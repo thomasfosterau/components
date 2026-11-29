@@ -57,6 +57,7 @@ An inline reference marker that registers its source with the surrounding biblio
   // paint, and leave staying-in-sync to the effect below. Without it Svelte
   // warns that the reference captures only the initial value — which is
   // exactly the intent, but worth stating rather than suppressing.
+  // oxlint-disable-next-line svelte/prefer-writable-derived -- registering writes the bibliography's state, which a `$derived` may not.
   let number = $state(untrack(() => manager.addCitation(citation)));
   $effect(() => {
     number = manager.addCitation(citation);

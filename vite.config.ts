@@ -7,6 +7,7 @@
 import { recommended as effectTsgoRecommended } from '@effect/tsgo/oxlint-presets';
 import effect from '@enfect/oxlint';
 import { defineConfig } from 'vite-plus';
+import eslintPluginSvelte from 'eslint-plugin-svelte';
 
 /** The files that use Effect; the Effect lint presets apply to these. Add a file when it starts using Effect. */
 const effectFiles = [
@@ -25,6 +26,15 @@ const effectFiles = [
   'packages/components/src/stories/forms/EntityForm.stories.svelte',
   'packages/components/tests/forms/fixtures/entity-form-definitions.ts',
 ];
+
+// eslint-plugin-svelte's `recommended` rules. oxlint lints only the `<script>`
+// blocks, so its template rules never fire.
+const svelteRecommended = Object.assign(
+  {},
+  ...eslintPluginSvelte.configs.recommended.flatMap((c) =>
+    c.name === 'svelte:recommended:rules' ? [c.rules] : [],
+  ),
+);
 
 export default defineConfig({
   // oxfmt can't format `.svelte`, so those are only linted. Lint runs without
@@ -133,6 +143,7 @@ export default defineConfig({
     categories: { correctness: 'error', suspicious: 'error', perf: 'error' },
     jsPlugins: [
       { name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' },
+      { name: 'svelte', specifier: 'eslint-plugin-svelte' },
       ...effect.configs.recommended.jsPlugins,
     ],
     rules: {
@@ -154,6 +165,7 @@ export default defineConfig({
       'typescript/consistent-return': 'off',
       // `Snippet<[]>` is the house spelling for a snippet with no arguments.
       'typescript/no-unnecessary-type-arguments': 'off',
+      ...svelteRecommended,
     },
     overrides: [
       // UI tests await each step in turn; the `mapbox-gl` doubles are empty classes.

@@ -51,8 +51,8 @@ function selectorFor(element: Element | null): string | undefined {
 export class NavigationStackState {
   /** The last navigation's direction; `undefined` on the first page load. */
   direction: NavigationDirection | undefined = $state();
-  readonly #titles = new Map<string, string>();
-  readonly #focus = new Map<string, string>();
+  readonly #titles = new Map<string, string>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- a plain cache, read on demand rather than rendered.
+  readonly #focus = new Map<string, string>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- a plain cache, read on demand rather than rendered.
   #page: StackPageEntry | undefined;
   #path: string | undefined;
   #arrival: string | undefined;

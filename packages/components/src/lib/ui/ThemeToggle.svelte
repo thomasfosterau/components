@@ -40,6 +40,7 @@ The light/dark switch: sets `data-theme` on the document element and remembers t
 -->
 <script lang="ts">
   import { Moon, Sun } from '@lucide/svelte';
+  import { onMount } from 'svelte';
   import Swap from './Swap.svelte';
 
   interface Props {
@@ -74,7 +75,7 @@ The light/dark switch: sets `data-theme` on the document element and remembers t
 
   // Read the remembered choice after mount: `localStorage` does not exist on
   // the server, and a value read during render would not survive hydration.
-  $effect(() => {
+  onMount(() => {
     try {
       const stored = globalThis.localStorage?.getItem(storageKey);
       if (stored === darkTheme || stored === lightTheme) value = stored;

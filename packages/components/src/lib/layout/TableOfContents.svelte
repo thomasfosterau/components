@@ -157,7 +157,7 @@
     if (elements.length === 0) return;
     const top = cssLength(offset);
     const topPx = top.endsWith('px') || top.endsWith('%') ? top : '0px';
-    const visible = new Set<string>();
+    const visible = new Set<string>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- the observer's own bookkeeping; `active` is the reactive output.
     const observer = new IntersectionObserver(
       (records) => {
         for (const record of records) {

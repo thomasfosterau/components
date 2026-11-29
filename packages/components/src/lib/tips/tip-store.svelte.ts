@@ -89,7 +89,7 @@ const INTERVALS: Readonly<Record<string, number>> = {
  * must not be invisible in the next reviewer's session.
  */
 export const memoryTipStorage = (): TipStorage => {
-  const memory = new Map<string, string>();
+  const memory = new Map<string, string>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- the storage backend, read through `getItem`.
   return {
     getItem: (key) => memory.get(key) ?? null,
     setItem: (key, value) => {
@@ -146,8 +146,8 @@ const frequencyAllows = (config: TipConfig, state: TipState): boolean => {
 export const createTipStore = (options: TipStoreOptions = {}): TipStore => {
   const storage = options.storage ?? browserTipStorage();
   const prefix = options.prefix ?? DEFAULT_PREFIX;
-  const configs = new Map<string, TipConfig>();
-  const states = $state(new Map<string, TipState>());
+  const configs = new Map<string, TipConfig>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- a plain cache, read on demand rather than rendered.
+  const states = $state(new Map<string, TipState>()); // oxlint-disable-line svelte/prefer-svelte-reactivity -- mutated in place, so it isn't reactive today; moving to SvelteMap needs a look at the reads that write it.
 
   const read = (id: string): TipState => {
     const live = states.get(id);
@@ -204,16 +204,16 @@ export const createTipStore = (options: TipStoreOptions = {}): TipStore => {
         ...state,
         status: 'available',
         displayCount: state.displayCount + 1,
-        lastShown: new Date().toISOString(),
+        lastShown: new Date().toISOString(), // oxlint-disable-line svelte/prefer-svelte-reactivity -- formatted at once, never kept.
       });
     },
 
     dismiss: (id) => {
-      write({ ...read(id), status: 'dismissed', dismissedAt: new Date().toISOString() });
+      write({ ...read(id), status: 'dismissed', dismissedAt: new Date().toISOString() }); // oxlint-disable-line svelte/prefer-svelte-reactivity -- formatted at once, never kept.
     },
 
     complete: (id) => {
-      write({ ...read(id), status: 'completed', completedAt: new Date().toISOString() });
+      write({ ...read(id), status: 'completed', completedAt: new Date().toISOString() }); // oxlint-disable-line svelte/prefer-svelte-reactivity -- formatted at once, never kept.
     },
 
     resetAll: () => {

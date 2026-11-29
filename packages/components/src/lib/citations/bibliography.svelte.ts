@@ -35,8 +35,8 @@ export interface BibliographyEntry {
  * style — and footnotes dedupe by their own key.
  */
 export class BibliographyManager {
-  #entries = $state(new Map<string, BibliographyEntry>());
-  #footnotes = $state(new Map<string, Footnote>());
+  #entries = $state(new Map<string, BibliographyEntry>()); // oxlint-disable-line svelte/prefer-svelte-reactivity -- mutated in place, so it isn't reactive today; moving to SvelteMap needs a look at the reads that write it.
+  #footnotes = $state(new Map<string, Footnote>()); // oxlint-disable-line svelte/prefer-svelte-reactivity -- mutated in place, so it isn't reactive today; moving to SvelteMap needs a look at the reads that write it.
   #nextOrder = $state(1);
 
   /**

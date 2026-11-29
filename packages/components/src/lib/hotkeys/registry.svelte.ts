@@ -258,7 +258,7 @@ export class HotkeyRegistry {
       // membership test would match nothing and remove nothing, leaking the
       // batch. `registerHotkeys` wires this closure to `$effect` cleanup, so
       // every reactive re-registration would otherwise accumulate duplicates.
-      const orders = new Set(added.map((entry) => entry.order));
+      const orders = new Set(added.map((entry) => entry.order)); // oxlint-disable-line svelte/prefer-svelte-reactivity -- a local, built and used within this function.
       this.#registrations = this.#registrations.filter((entry) => !orders.has(entry.order));
     };
   }

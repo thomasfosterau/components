@@ -116,11 +116,11 @@ The notification region, plus the context that lets any descendant push a toast 
   let failed = $state<Record<number, string>>({});
   let nextId = 1;
   let pageHidden = false;
-  const clocks = new Map<number, Clock>();
+  const clocks = new Map<number, Clock>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- bookkeeping that nothing renders or derives from.
   /** Each live toast's `result` promise, and the function that settles it. */
-  const results = new Map<number, Promise<ToastOutcome>>();
-  const resolvers = new Map<number, (outcome: ToastOutcome) => void>();
-  const outcomes = new Map<number, ToastOutcome>();
+  const results = new Map<number, Promise<ToastOutcome>>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- bookkeeping that nothing renders or derives from.
+  const resolvers = new Map<number, (outcome: ToastOutcome) => void>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- bookkeeping that nothing renders or derives from.
+  const outcomes = new Map<number, ToastOutcome>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- bookkeeping that nothing renders or derives from.
   const aborter = new AbortController();
 
   const held = (clock: Clock): boolean => clock.hovered || clock.focused || clock.busy || pageHidden;

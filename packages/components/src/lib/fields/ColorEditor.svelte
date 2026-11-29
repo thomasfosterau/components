@@ -13,6 +13,7 @@ The custom editor of `ColorPicker`: the saturation and brightness square, the hu
 
 <script lang="ts">
   import { Pipette } from '@lucide/svelte';
+  import { onMount } from 'svelte';
   import { Slider } from 'bits-ui';
   import ColorArea from './ColorArea.svelte';
   import { formatColor, hsvToRgb, parseColor, rgbToHsv, type Hsva } from './color.ts';
@@ -65,7 +66,8 @@ The custom editor of `ColorPicker`: the saturation and brightness square, the hu
   }
 
   let canEyeDrop = $state(false);
-  $effect(() => {
+  // Detected on mount: `window` does not exist on the server.
+  onMount(() => {
     canEyeDrop = 'EyeDropper' in window;
   });
 

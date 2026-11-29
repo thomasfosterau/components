@@ -24,7 +24,7 @@ Hands a title, a URL and some text to the platform share sheet.
 -->
 <script lang="ts">
   import { Share2 } from '@lucide/svelte';
-  import type { Snippet } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import Button from './Button.svelte';
   import type { ButtonVariant, Size, Tone } from './tones.ts';
 
@@ -77,11 +77,11 @@ Hands a title, a URL and some text to the platform share sheet.
   }: Props = $props();
 
   /**
-   * Whether this browser can share at all. Set from an effect, never at
+   * Whether this browser can share at all. Set on mount, never at
    * module or render scope: `navigator` does not exist on the server.
    */
   let shareable = $state(false);
-  $effect(() => {
+  onMount(() => {
     shareable = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   });
 

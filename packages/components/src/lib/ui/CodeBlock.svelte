@@ -30,6 +30,7 @@ A block of code, a shell transcript or a config file on daisyUI `mockup-code`, w
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
   import type { HTMLAttributes } from 'svelte/elements';
   import CopyButton from './CopyButton.svelte';
 
@@ -91,12 +92,11 @@ A block of code, a shell transcript or a config file on daisyUI `mockup-code`, w
         ? prefix(line)
         : (prefix ?? '');
 
-  let scroller: HTMLDivElement | undefined = $state();
   let overflowing = $state(false);
 
-  $effect(() => {
-    const node = scroller;
-    if (node === undefined || typeof ResizeObserver === 'undefined') return;
+  // Watches the scroller's width for as long as it is mounted.
+  const watchOverflow: Attachment<HTMLDivElement> = (node) => {
+    if (typeof ResizeObserver === 'undefined') return;
     const measure = (): void => {
       overflowing = node.scrollWidth > node.clientWidth;
     };
@@ -106,7 +106,7 @@ A block of code, a shell transcript or a config file on daisyUI `mockup-code`, w
     return () => {
       observer.disconnect();
     };
-  });
+  };
 
   const name = $derived(
     caption ?? [language, regionLabel].filter((part) => part !== undefined).join(' '),
@@ -120,7 +120,7 @@ A block of code, a shell transcript or a config file on daisyUI `mockup-code`, w
          content overflows), which the static check cannot see. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div
-      bind:this={scroller}
+      {@attach watchOverflow}
       class={['mockup-code overflow-x-auto', className]}
       data-language={language}
       role={overflowing ? 'region' : undefined}

@@ -194,7 +194,7 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
   /** Ids whose children are loading — what `aria-busy` reads. */
   const busy = new SvelteSet<string>();
   /** In-flight loads; plain, so the loading effect never tracks its own writes. */
-  const controllers = new Map<string, AbortController>();
+  const controllers = new Map<string, AbortController>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- bookkeeping that nothing renders or derives from.
 
   const shape: TreeShape<T> = {
     childrenOf: (node) => loaded.get(node.id) ?? node.children,
@@ -219,7 +219,7 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
   // A treeitem's name would otherwise be computed from its whole content,
   // its expanded group of descendants included; `aria-labelledby` pins it to
   // the row. Node ids are arbitrary strings, so the DOM ids are minted.
-  const rowIds = new Map<string, string>();
+  const rowIds = new Map<string, string>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- bookkeeping that nothing renders or derives from.
   function rowId(node: TreeNode<T>): string {
     let minted = rowIds.get(node.id);
     if (minted === undefined) {
@@ -229,7 +229,7 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
     return minted;
   }
 
-  const elements = new Map<string, HTMLElement>();
+  const elements = new Map<string, HTMLElement>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- bookkeeping that nothing renders or derives from.
   const nodeOf = new WeakMap<Element, TreeNode<T>>();
 
   function register(node: TreeNode<T>): Attachment<HTMLElement> {
@@ -380,6 +380,7 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
   }
 
   /** The arrow, Home and End keys. Whether one matched. */
+  // fallow-ignore-next-line complexity
   function navigationKey(event: KeyboardEvent, index: number, entry: VisibleTreeNode<T>): boolean {
     const { node } = entry;
     switch (event.key) {

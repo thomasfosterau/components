@@ -159,7 +159,7 @@ An always-visible list of options to choose one or several from, as a form field
   /** The options as rendered: ungrouped first, then each group in first-seen order. */
   const sections = $derived.by(() => {
     const ungrouped: ListboxOption[] = [];
-    const groups = new Map<string, ListboxOption[]>();
+    const groups = new Map<string, ListboxOption[]>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- a local, built and used within this function.
     for (const entry of entries) {
       if (entry.group === undefined) {
         ungrouped.push(entry);
@@ -206,7 +206,7 @@ An always-visible list of options to choose one or several from, as a form field
   const toggle = (index: number): void => {
     const entry = ordered[index];
     if (entry === undefined || !enabled(index)) return;
-    const next = new Set(values);
+    const next = new Set(values); // oxlint-disable-line svelte/prefer-svelte-reactivity -- a local, built and used within this function.
     if (next.has(entry.value)) next.delete(entry.value);
     else next.add(entry.value);
     anchor = index;
@@ -217,7 +217,7 @@ An always-visible list of options to choose one or several from, as a form field
   const selectRange = (to: number, keep: readonly string[] = []): void => {
     const from = anchor < 0 ? to : anchor;
     const [low, high] = from <= to ? [from, to] : [to, from];
-    const next = new Set(keep);
+    const next = new Set(keep); // oxlint-disable-line svelte/prefer-svelte-reactivity -- a local, built and used within this function.
     for (let index = low; index <= high; index += 1) {
       const entry = ordered[index];
       if (entry !== undefined && enabled(index)) next.add(entry.value);

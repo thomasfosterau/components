@@ -27,6 +27,7 @@ A static raster map first, upgraded to the interactive map once the page has hyd
   hydration would be a different thing to a screen reader than to everyone else.
 -->
 <script lang="ts">
+  import { onMount } from 'svelte';
   import DynamicMap from './DynamicMap.svelte';
   import StaticMap from './StaticMap.svelte';
   import type { MapCamera, MapStyle } from './types.ts';
@@ -70,10 +71,10 @@ A static raster map first, upgraded to the interactive map once the page has hyd
     class: className,
   }: Props = $props();
 
-  // Flipped from an effect, which never runs during SSR — so the first painted
+  // Flipped on mount, which never runs during SSR — so the first painted
   // frame is always the raster, on the server and on the client alike.
   let hydrated = $state(false);
-  $effect(() => {
+  onMount(() => {
     hydrated = true;
   });
 </script>

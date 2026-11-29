@@ -29,6 +29,7 @@
     "@types/node": "catalog:",
     "@typescript/native": "catalog:",
     "@vitest/coverage-istanbul": "catalog:",
+    "eslint-plugin-svelte": "catalog:",
     "fallow": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
