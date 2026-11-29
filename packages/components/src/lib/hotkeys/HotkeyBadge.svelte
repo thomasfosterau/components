@@ -19,6 +19,7 @@ A hotkey trigger as daisyUI `kbd` chips: ⌘ K for `'$mod+k'`, G then P for `['g
   of its own: it is read as part of the row it labels.
 -->
 <script lang="ts">
+  import { onMount } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { isApplePlatform, triggerDisplay } from './match.ts';
   import type { HotkeyTrigger } from './types.ts';
@@ -56,7 +57,7 @@ A hotkey trigger as daisyUI `kbd` chips: ⌘ K for `'$mod+k'`, G then P for `['g
 
   // Resolved client-side to avoid an SSR/client hydration mismatch.
   let apple = $state(false);
-  $effect(() => {
+  onMount(() => {
     apple = isApplePlatform();
   });
   const modLabel = $derived(apple ? commandLabel : controlLabel);

@@ -9,6 +9,7 @@ A field that records a keyboard shortcut: focus it and press the keys. It reject
   with platform glyphs and described in words ("Command Shift K").
 -->
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { X } from '@lucide/svelte';
   import type { HTMLInputAttributes } from 'svelte/elements';
   import { inputSize, type FieldSize } from '../fields/field-types.ts';
@@ -138,8 +139,9 @@ A field that records a keyboard shortcut: focus it and press the keys. It reject
   const errorId = `${uid}-error`;
   const registry = tryGetHotkeyRegistry();
 
+  // Resolved on mount to avoid an SSR/client hydration mismatch.
   let apple = $state(false);
-  $effect(() => {
+  onMount(() => {
     apple = isApplePlatform();
   });
 

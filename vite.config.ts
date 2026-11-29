@@ -133,6 +133,7 @@ export default defineConfig({
     categories: { correctness: 'error', suspicious: 'error', perf: 'error' },
     jsPlugins: [
       { name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' },
+      { name: 'svelte', specifier: 'eslint-plugin-svelte' },
       ...effect.configs.recommended.jsPlugins,
     ],
     rules: {
@@ -154,6 +155,22 @@ export default defineConfig({
       'typescript/consistent-return': 'off',
       // `Snippet<[]>` is the house spelling for a snippet with no arguments.
       'typescript/no-unnecessary-type-arguments': 'off',
+      // A new `$effect` is a decision, not a default: derive with `$derived`,
+      // act in event handlers, and touch the DOM from an attachment or
+      // `onMount`. At `warn` while the existing sites (129) are reviewed; a new one
+      // is a defect. `$bindable` stays unrestricted: `bind:value` and
+      // `bind:open` are this library's public API, as they are bits-ui's.
+      'no-restricted-globals': [
+        'warn',
+        {
+          name: '$effect',
+          message:
+            'Derive values with `$derived`, react to input in its event handler, and touch the DOM from an attachment or `onMount`. Where an effect really is the tool (syncing with a non-Svelte API), disable this with the reason.',
+        },
+      ],
+      // eslint-plugin-svelte's script-level rules; its template rules need
+      // svelte-eslint-parser, which oxlint doesn't run.
+      'svelte/prefer-writable-derived': 'error',
     },
     overrides: [
       // UI tests await each step in turn; the `mapbox-gl` doubles are empty classes.

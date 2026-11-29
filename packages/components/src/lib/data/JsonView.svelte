@@ -183,7 +183,8 @@ A read-only, collapsible tree of structured data: keys beside typed values, a fi
   const selected = new SvelteSet<string>();
   /** Long strings shown whole. */
   const whole = new SvelteSet<string>();
-  let status = $state('');
+  // A writable `$derived`: the search sets it, and copying overwrites it until the next search.
+  let status = $derived(searching ? matchesLabel(filtered.matches) : '');
 
   const reset = (ids: readonly string[]): void => {
     expanded.clear();
@@ -192,10 +193,6 @@ A read-only, collapsible tree of structured data: keys beside typed values, a fi
 
   $effect(() => {
     reset(searching ? filtered.expand : idsToDepth(roots, expandDepth));
-  });
-
-  $effect(() => {
-    status = searching ? matchesLabel(filtered.matches) : '';
   });
 
   const target = (): JsonEntry | undefined => {

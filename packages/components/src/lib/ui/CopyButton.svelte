@@ -27,7 +27,7 @@ A button that copies a value to the clipboard and announces that it worked — o
 -->
 <script lang="ts">
   import { Check, Copy } from '@lucide/svelte';
-  import type { Snippet } from 'svelte';
+  import { onDestroy, type Snippet } from 'svelte';
   import type { HTMLButtonAttributes } from 'svelte/elements';
   import Button from './Button.svelte';
   import type { ButtonVariant, Size, Tone } from './tones.ts';
@@ -113,7 +113,7 @@ A button that copies a value to the clipboard and announces that it worked — o
     }, resetAfter);
   };
 
-  $effect(() => () => {
+  onDestroy(() => {
     clearTimeout(timer);
   });
 

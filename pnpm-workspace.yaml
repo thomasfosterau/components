@@ -14,6 +14,8 @@ catalog:
   # Optional peer of `/entity-form`; a devDependency for its suite and story.
   '@thomasfosterau/effect-forms-svelte': ^0.4.2
   effect: 4.1.6
+  # Loaded by oxlint as a JS plugin: only its script-level rules run there.
+  eslint-plugin-svelte: 3.24.1
   # Peers `effect` at its own exact version: moves with `effect`.
   '@effect/vitest': 4.1.6
   '@thomasfosterau/effect-document': ^0.3.0

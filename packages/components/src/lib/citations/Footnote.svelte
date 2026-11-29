@@ -46,6 +46,7 @@ An inline note marker that registers its note with the surrounding footnote list
     return String(manager.footnotes().findIndex(([key]) => key === id) + 1);
   };
 
+  // oxlint-disable-next-line svelte/prefer-writable-derived -- registering writes the bibliography's state, which a `$derived` may not.
   let marker = $state(register());
   $effect(() => {
     marker = register();
