@@ -263,7 +263,7 @@ Frames a chosen image: a fixed crop frame over an image the reader pans, zooms, 
   };
 
   /** Pointers down on the frame, for drag-to-pan and pinch-to-zoom. */
-  const pointers = new Map<number, CropPoint>();
+  const pointers = new Map<number, CropPoint>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- bookkeeping that nothing renders or derives from.
 
   const midpoint = (): { centre: CropPoint; spread: number } => {
     const [a, b] = [...pointers.values()];

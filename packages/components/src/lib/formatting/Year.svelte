@@ -49,7 +49,7 @@ A `<time>` element carrying just a year, for dates whose precision really is a y
 
   const instant = $derived.by(() => {
     if (typeof value !== 'number') return new Date(value);
-    const date = new Date(Date.UTC(2000, 0, 1));
+    const date = new Date(Date.UTC(2000, 0, 1)); // oxlint-disable-line svelte/prefer-svelte-reactivity -- a local, built and used within this function.
     date.setUTCFullYear(value);
     return date;
   });

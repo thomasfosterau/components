@@ -196,7 +196,7 @@ export class VirtualWindow {
   viewportSize = $state(0);
 
   #options: VirtualWindowOptions;
-  #sizes = new Map<VirtualKey, number>();
+  #sizes = new Map<VirtualKey, number>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- `offsets` re-derives through `#version`, bumped on every write.
   /** Bumped on every new measurement, so `offsets` re-derives. */
   #version = $state(0);
 

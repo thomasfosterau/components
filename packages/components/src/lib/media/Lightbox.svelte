@@ -250,7 +250,7 @@ A full-screen viewer for one image or a set: zoom (pinch, Ctrl+wheel, double-cli
   }
 
   // Pointer gestures: one pointer pans when zoomed or swipes when fitted; two pinch.
-  const pointers = new Map<number, Point>();
+  const pointers = new Map<number, Point>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- bookkeeping that nothing renders or derives from.
   type Gesture =
     | { kind: 'pan'; start: ZoomState; origin: Point }
     | { kind: 'swipe'; origin: Point }

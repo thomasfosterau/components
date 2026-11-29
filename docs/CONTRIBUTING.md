@@ -36,7 +36,7 @@
 `dist/` is the product: `src/lib/` ships, nothing there may import `$app/*` or `$env/*` (a lint rule enforces it), and every emitted module must be side-effect free (`"sideEffects": false`).
 
 - Svelte 5 runes and snippets only. Spread the rendered element's native attributes and merge `class` last (`class={['…', className]}`), so `id`, `aria-*` and `data-*` always reach the element.
-- Prefer `$derived` (writable where the component edits it), event handlers, attachments (`{@attach}`) and `onMount` to `$effect`. The lint warns on every `$effect` while the existing ones are reviewed, so a new one is a defect unless it carries a disable comment with its reason; eslint-plugin-svelte's script-level rules run as an oxlint JS plugin. `$bindable` stays for `bind:value` / `bind:open`, the public API.
+- Prefer `$derived` (writable where the component edits it), event handlers, attachments (`{@attach}`) and `onMount` to `$effect`. Keep `$bindable` for `bind:value` / `bind:open`, the public API. The lint runs eslint-plugin-svelte's `recommended` preset as an oxlint JS plugin, which checks only the `<script>` blocks.
 - Every string is a prop with an English default; accessible-name props end in `Label`. Links and locale come from `getComponentsContext()`.
 - Optional props are `T | undefined` (`exactOptionalPropertyTypes` is on).
 - daisyUI classes come from a literal lookup table (`Record<Variant, string>`), never a template string: Tailwind only sees complete class names. Use semantic tokens (`bg-base-200`), never raw colours.

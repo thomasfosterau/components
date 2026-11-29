@@ -166,7 +166,7 @@ A read-only, collapsible tree of structured data: keys beside typed values, a fi
   const root = $derived(jsonTree(value, { sortKeys, rootLabel }));
   const roots = $derived(hideRoot && root.children !== undefined ? root.children : [root]);
   const entries = $derived.by(() => {
-    const byId = new Map<string, JsonEntry>();
+    const byId = new Map<string, JsonEntry>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- a local, built and used within this function.
     const walk = (node: TreeNode<JsonEntry>): void => {
       if (node.data !== undefined) byId.set(node.id, node.data);
       for (const child of node.children ?? []) walk(child);

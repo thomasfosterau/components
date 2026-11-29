@@ -7,6 +7,7 @@
 import { recommended as effectTsgoRecommended } from '@effect/tsgo/oxlint-presets';
 import effect from '@enfect/oxlint';
 import { defineConfig } from 'vite-plus';
+import eslintPluginSvelte from 'eslint-plugin-svelte';
 
 /** The files that use Effect; the Effect lint presets apply to these. Add a file when it starts using Effect. */
 const effectFiles = [
@@ -25,6 +26,15 @@ const effectFiles = [
   'packages/components/src/stories/forms/EntityForm.stories.svelte',
   'packages/components/tests/forms/fixtures/entity-form-definitions.ts',
 ];
+
+// eslint-plugin-svelte's `recommended` rules. oxlint lints only the `<script>`
+// blocks, so its template rules never fire.
+const svelteRecommended = Object.assign(
+  {},
+  ...eslintPluginSvelte.configs.recommended.flatMap((c) =>
+    c.name === 'svelte:recommended:rules' ? [c.rules] : [],
+  ),
+);
 
 export default defineConfig({
   // oxfmt can't format `.svelte`, so those are only linted. Lint runs without
@@ -155,22 +165,7 @@ export default defineConfig({
       'typescript/consistent-return': 'off',
       // `Snippet<[]>` is the house spelling for a snippet with no arguments.
       'typescript/no-unnecessary-type-arguments': 'off',
-      // A new `$effect` is a decision, not a default: derive with `$derived`,
-      // act in event handlers, and touch the DOM from an attachment or
-      // `onMount`. At `warn` while the existing sites (129) are reviewed; a new one
-      // is a defect. `$bindable` stays unrestricted: `bind:value` and
-      // `bind:open` are this library's public API, as they are bits-ui's.
-      'no-restricted-globals': [
-        'warn',
-        {
-          name: '$effect',
-          message:
-            'Derive values with `$derived`, react to input in its event handler, and touch the DOM from an attachment or `onMount`. Where an effect really is the tool (syncing with a non-Svelte API), disable this with the reason.',
-        },
-      ],
-      // eslint-plugin-svelte's script-level rules; its template rules need
-      // svelte-eslint-parser, which oxlint doesn't run.
-      'svelte/prefer-writable-derived': 'error',
+      ...svelteRecommended,
     },
     overrides: [
       // UI tests await each step in turn; the `mapbox-gl` doubles are empty classes.

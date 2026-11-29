@@ -328,7 +328,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   const busy = new SvelteSet<string>();
   /** Why a cell's last save (`'cell'` mode) or paste was rejected. */
   const saveErrors = new SvelteMap<string, string>();
-  const controllers = new Map<string, AbortController>();
+  const controllers = new Map<string, AbortController>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- bookkeeping that nothing renders or derives from.
   /** The undo history; immutable values, replaced on every change. */
   let history = $state.raw<EditHistory<T>>(emptyEditHistory());
 
@@ -658,6 +658,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   }
 
   /** Undo or redo one step: write each cell's earlier or later value, focus the first and announce it. */
+  // fallow-ignore-next-line complexity
   function replay(direction: GridHistoryKey): void {
     const moved = travel(history, direction);
     if (moved === undefined) return;
@@ -721,6 +722,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     else commitEdit(action);
   }
 
+  // fallow-ignore-next-line complexity
   function navigationKey(event: KeyboardEvent): void {
     const direction = undo ? gridHistoryKey(event) : undefined;
     if (direction !== undefined) {

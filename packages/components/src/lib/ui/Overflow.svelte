@@ -145,7 +145,7 @@ A row that shows as many items as fit and moves the rest, lowest priority first,
   let hidden: ReadonlySet<number> = $state(new Set());
   let ready = $state(false);
   let Menu: DropdownMenuComponent | undefined = $state();
-  const widths = new Map<string, number>();
+  const widths = new Map<string, number>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- a measurement cache read during layout, not rendered state.
 
   const slot = $derived(triggerSlot(hidden, items.length, collapseFrom));
   const hiddenEntries = $derived(
