@@ -12,7 +12,7 @@ Releases use [Changesets](https://github.com/changesets/changesets) and `vp pm p
 
 ## One-time setup
 
-1. A `release` environment, deployable from `trunk` only, with the owner as required reviewer.
+1. A `release` environment, deployable from `trunk` only, with no required reviewers (merging the version PR is the approval).
 2. _Settings → Actions → General_: allow GitHub Actions to create pull requests.
 3. A trusted publisher on npmjs.com for each package (repository `thomasfosterau/components`, workflow `release.yml`, environment `release`). npm accepts one only for an existing package, so publish a new package's first version by hand with a short-lived token, then add the publisher.
 
