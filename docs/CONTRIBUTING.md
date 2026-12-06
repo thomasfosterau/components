@@ -3,7 +3,7 @@
 ## Workflow
 
 - Branch off `trunk` and open a pull request into `trunk`; it is squash-merged. Never commit to `trunk` directly.
-- Open a draft PR as soon as you start, so others can see the work. Keep one PR per change, even a large one, and keep it free of conflicts (rebase onto `origin/trunk`; don't merge `trunk` in). Getting CI green is the author's job.
+- Open a draft PR as soon as you start, so others can see the work. Keep it free of conflicts (rebase onto `origin/trunk`; don't merge `trunk` in). Getting CI green is the author's job.
 - Found something out of scope? File an issue and move on. Keep issue bodies evergreen: context, problem and suggested fix in the body, not in a trail of comments.
 - Dependabot updates dependencies ([Dependencies](#dependencies)). Update one by hand only when your change needs it, or for the moves Dependabot can't make, which go in a PR from a new branch started from its PR's head (never push to a `dependabot/*` branch, which stops it rebasing; Dependabot closes its own PR once yours merges):
   - When a `toolchain` update bumps `vite-plus`: set the `vite` alias (`npm:@voidzero-dev/vite-plus-core@<version>`) to the same version, and the `.devcontainer/devcontainer.json` image tag with it.
