@@ -158,8 +158,10 @@ The block at the top of a page: its heading, supporting facts and actions.
     <div class="text-base-content/70 text-sm">{@render eyebrow()}</div>
   {/if}
 
-  <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-    <div class="flex min-w-0 flex-1 items-start gap-x-5">
+  <!-- Actions sit beside the title at every width, and wrap below it only when
+       the title would get less than 12rem. -->
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div class="flex min-w-0 flex-[1_1_12rem] items-start gap-x-5">
       {#if icon}
         <div class="avatar shrink-0" aria-hidden="true">
           <div class="bg-base-200 size-16 rounded-full">{@render icon()}</div>
