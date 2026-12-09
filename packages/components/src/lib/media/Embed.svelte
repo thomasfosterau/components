@@ -9,8 +9,9 @@ A click-to-load facade for a third-party iframe (YouTube, Vimeo, Google Maps, an
 -->
 <script lang="ts">
   import { Play } from '@lucide/svelte';
+  import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
-  import { embedSource, type EmbedProvider } from './embed-providers.ts';
+  import { embedSource, type EmbedProvider, type EmbedSource } from './embed-providers.ts';
 
   /** A consent category the app tracks: whether it is granted, and how to grant it. */
   export interface EmbedConsent {
@@ -76,6 +77,11 @@ A click-to-load facade for a third-party iframe (YouTube, Vimeo, Google Maps, an
      * @defaultValue `'This content can’t be embedded.'`
      */
     unavailableLabel?: string | undefined;
+    /**
+     * Renders the loaded content in place of the default iframe, for a wrapper that drives the player (as `YouTubePlayer` does).
+     * It gets the source and an attachment that moves focus into the iframe when the reader pressed the button.
+     */
+    frame?: Snippet<[source: EmbedSource, focus: (frame: HTMLIFrameElement) => void]> | undefined;
   }
 
   let {
@@ -95,6 +101,7 @@ A click-to-load facade for a third-party iframe (YouTube, Vimeo, Google Maps, an
     privacyNotice = (name) => `This will load content from ${name}, which may set cookies.`,
     linkLabel = (name) => `Open on ${name}`,
     unavailableLabel = 'This content can’t be embedded.',
+    frame,
     class: className,
     ...rest
   }: Props = $props();
@@ -130,8 +137,8 @@ A click-to-load facade for a third-party iframe (YouTube, Vimeo, Google Maps, an
   };
 
   /** Move focus into the player the reader just asked for, so its controls are next. */
-  const focusOnPress = (frame: HTMLIFrameElement): void => {
-    if (pressed) frame.focus();
+  const focusOnPress = (iframe: HTMLIFrameElement): void => {
+    if (pressed) iframe.focus();
   };
 </script>
 
@@ -146,7 +153,9 @@ A click-to-load facade for a third-party iframe (YouTube, Vimeo, Google Maps, an
   class={['bg-base-300 rounded-box relative overflow-hidden', className]}
   style:aspect-ratio={aspect}
 >
-  {#if live && source}
+  {#if live && source && frame}
+    {@render frame(source, focusOnPress)}
+  {:else if live && source}
     <iframe
       {title}
       src={source.src}

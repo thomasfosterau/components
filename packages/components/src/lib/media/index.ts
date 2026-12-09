@@ -19,6 +19,8 @@ export {
   type EmbedSource,
   type EmbedSourceOptions,
 } from './embed-providers.ts';
+export { default as YouTubePlayer } from './YouTubePlayer.svelte';
+export type { YouTubePlayerError, YouTubePlayerState } from './youtube-player.ts';
 export { default as ImageCompare } from './ImageCompare.svelte';
 export { default as Lightbox, type LightboxImage } from './Lightbox.svelte';
 export {
