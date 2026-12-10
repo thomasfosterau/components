@@ -39,8 +39,11 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
 
   Known limitation: bits-ui 2.20 gives every thumb the slider's global
   `aria-valuemin` / `aria-valuemax` rather than its neighbour's value, so in
-  range mode a thumb over-reports how far it can move (it still cannot cross:
-  `autoSort` is left on). Not hand-patched, so a bits-ui fix lands for free.
+  range mode a thumb over-reports how far it can move. Not hand-patched, so a
+  bits-ui fix lands for free. Thumbs never end up out of order: `swap` is
+  bits-ui's `autoSort`; `push` and `none` turn it off and settle the values
+  in the bound value's setter (`settleThumbs`), which also keeps
+  `minStepsBetweenValues` apart.
 
   `required` is accepted so `{...control}` spreads cleanly, but a slider
   always has a value, so it changes nothing.
@@ -51,7 +54,7 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import { rangeTone, type Tone } from '../ui/tones.ts';
   import { rangeSize, type FieldSize } from './field-types.ts';
-  import { clampToNeighbours, pageStep } from './slider-keys.ts';
+  import { largeKeyDirection, largeMove, settleThumbs, type ThumbCollision } from './slider-keys.ts';
 
   interface SliderBaseProps
     extends Omit<HTMLAttributes<HTMLSpanElement>, 'dir' | 'onchange' | 'children'> {
@@ -94,6 +97,23 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
      * @defaultValue `['Minimum', 'Maximum']`
      */
     thumbLabels?: readonly string[] | undefined;
+    /**
+     * How far Shift+arrow, Page Up and Page Down move, in the scale's units.
+     * Omitted, a tenth of the scale in whole steps.
+     */
+    largeStep?: number | undefined;
+    /**
+     * Range mode: the fewest steps kept between neighbouring thumbs. Only for
+     * a numeric `step`.
+     * @defaultValue `0`
+     */
+    minStepsBetweenValues?: number | undefined;
+    /**
+     * Range mode: what a thumb moved into another does. `swap` crosses and
+     * hands focus to the other thumb, `push` moves it along, `none` stops.
+     * @defaultValue `'swap'`
+     */
+    thumbCollisionBehavior?: ThumbCollision | undefined;
     /** Fired once per finished interaction (pointer-up, or a key press), for work that should not run per pixel. */
     onCommit?: ((value: number | readonly number[]) => void) | undefined;
     /** Posts the value under this name: one hidden input per thumb. */
@@ -164,6 +184,9 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
     locales = context.locale(),
     showValue = true,
     thumbLabels = ['Minimum', 'Maximum'],
+    largeStep,
+    minStepsBetweenValues = 0,
+    thumbCollisionBehavior = 'swap',
     onCommit,
     name,
     disabled = false,
@@ -204,6 +227,7 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
     min,
     max,
     step: steps,
+    autoSort: thumbCollisionBehavior === 'swap',
     orientation,
     disabled,
     class: [
@@ -235,22 +259,34 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
     onCommit?.(next);
   }
 
-  /** Page Up / Page Down: a tenth of the scale (at least one step), clamped between the neighbouring thumbs. */
+  const gap = $derived(typeof step === 'number' ? minStepsBetweenValues * step : 0);
+
+  /** Every range-mode write goes through here, so thumbs keep their order and their gap. */
+  function setValues(next: readonly number[], collision: ThumbCollision = thumbCollisionBehavior): void {
+    value = [...settleThumbs(values, next, gap, { min, max, step }, collision)];
+  }
+
+  /** Write one thumb's new value, then report the settled value as a commit. */
+  function applyKey(index: number, next: number): void {
+    if (multiple) {
+      // A key never swaps thumbs: it stops at the neighbour unless they push.
+      setValues(values.map((n, i) => (i === index ? next : n)), thumbCollisionBehavior === 'push' ? 'push' : 'none');
+      commit([...values]);
+    } else {
+      value = next;
+      commit(next);
+    }
+  }
+
+  /** Page Up / Page Down, and Shift with an arrow: a large step (bits-ui handles only plain arrows, Home and End). */
   function onThumbKeydown(event: KeyboardEvent, index: number): void {
-    if (disabled || (event.key !== 'PageUp' && event.key !== 'PageDown')) return;
+    const mirrored = readingDirection(context) === 'rtl' && !vertical;
+    const direction = disabled ? undefined : largeKeyDirection(event, mirrored);
+    if (direction === undefined) return;
     event.preventDefault();
-    const scale = { min, max, step };
     const current = values[index] ?? min;
-    const next = clampToNeighbours(
-      values,
-      index,
-      pageStep(current, event.key === 'PageUp' ? 1 : -1, scale),
-      scale,
-    );
-    if (next === current) return;
-    const updated = values.map((n, i) => (i === index ? next : n));
-    value = multiple ? updated : next;
-    commit(multiple ? updated : next);
+    const next = Math.min(max, Math.max(min, largeMove(current, direction, { min, max, step }, largeStep)));
+    if (next !== current) applyKey(index, next);
   }
 </script>
 
@@ -305,7 +341,7 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
       bind:value={
         () => [...values],
         (next: number[]) => {
-          value = next;
+          setValues(next);
         }
       }
       {...rootProps}

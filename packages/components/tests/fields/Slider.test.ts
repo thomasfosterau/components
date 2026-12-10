@@ -183,3 +183,66 @@ test('disabled takes every thumb out of the tab order', async () => {
   await expect.element(screen.getByRole('slider')).toHaveAttribute('tabindex', '-1');
   await expect.element(screen.getByRole('slider')).toHaveAttribute('aria-disabled', 'true');
 });
+
+const now = (screen: Awaited<ReturnType<typeof render>>): number[] =>
+  screen
+    .getByRole('slider')
+    .elements()
+    .map((el) => Number(el.getAttribute('aria-valuenow')));
+
+test('Shift with an arrow, Page Up and Page Down move by largeStep', async () => {
+  const screen = await render(Slider, {
+    label: 'Depth',
+    min: 0,
+    max: 100,
+    value: 50,
+    largeStep: 25,
+  });
+
+  const slider = screen.getByRole('slider', { name: 'Depth' });
+  instanceOf(slider.element(), HTMLElement).focus();
+  await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}');
+  await expect.element(slider).toHaveAttribute('aria-valuenow', '75');
+  await userEvent.keyboard('{PageDown}{PageDown}');
+  await expect.element(slider).toHaveAttribute('aria-valuenow', '25');
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.element(slider).toHaveAttribute('aria-valuenow', '26');
+});
+
+test('minStepsBetweenValues keeps the thumbs apart', async () => {
+  const screen = await render(Slider, {
+    type: 'multiple',
+    label: 'Hours of sun',
+    min: 0,
+    max: 12,
+    value: [4, 8],
+    minStepsBetweenValues: 2,
+    thumbCollisionBehavior: 'none',
+  });
+
+  instanceOf(
+    screen.getByRole('slider', { name: 'Hours of sun Minimum' }).element(),
+    HTMLElement,
+  ).focus();
+  await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}');
+  await expect.poll(() => now(screen)).toEqual([6, 8]);
+});
+
+test('push moves the neighbouring thumb along', async () => {
+  const screen = await render(Slider, {
+    type: 'multiple',
+    label: 'Hours of sun',
+    min: 0,
+    max: 12,
+    value: [4, 6],
+    minStepsBetweenValues: 1,
+    thumbCollisionBehavior: 'push',
+  });
+
+  instanceOf(
+    screen.getByRole('slider', { name: 'Hours of sun Minimum' }).element(),
+    HTMLElement,
+  ).focus();
+  await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
+  await expect.poll(() => now(screen)).toEqual([7, 8]);
+});
