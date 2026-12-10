@@ -24,6 +24,19 @@ A stack of headed, collapsible sections on bits-ui `Accordion`, with single- or 
 
   `headingLevel`, `variant`, `joined` and `searchable` reach the items
   through context (`accordion-context.ts`), so they cannot drift per item.
+  A closed panel always stays mounted (`hidden`), so its state — a form, a
+  video — survives closing; the Kit's `keepMounted` is the only behaviour.
+
+  Arrow keys: kept. The APG pattern made ↑ / ↓ between headers optional and
+  the Kit drops them, but they cost nothing for a reader who doesn't use
+  them and save Tab presses for one who does. `orientation="horizontal"`
+  moves them to ← / →. A test pins both.
+
+  Animating a panel: each panel carries `--accordion-panel-height` and
+  `--accordion-panel-width` (its measured size) and bits-ui's
+  `data-state="open" | "closed"`, plus `data-starting-style` /
+  `data-ending-style` while it enters and leaves, so a transition on
+  `height: var(--accordion-panel-height)` can run both ways.
 -->
 <script lang="ts">
   import { Accordion } from 'bits-ui';
@@ -53,6 +66,11 @@ A stack of headed, collapsible sections on bits-ui `Accordion`, with single- or 
      * @defaultValue `true`
      */
     searchable?: boolean | undefined;
+    /**
+     * Which arrows move between headers: ↑ / ↓, or ← / → for a row of items.
+     * @defaultValue `'vertical'`
+     */
+    orientation?: 'vertical' | 'horizontal' | undefined;
     /** Disable every item. */
     disabled?: boolean | undefined;
     /** The `AccordionItem`s. */
@@ -86,6 +104,7 @@ A stack of headed, collapsible sections on bits-ui `Accordion`, with single- or 
     variant = 'arrow',
     joined = true,
     searchable = true,
+    orientation = 'vertical',
     disabled = false,
     children,
     class: className,
@@ -106,7 +125,13 @@ A stack of headed, collapsible sections on bits-ui `Accordion`, with single- or 
     isLocked: (item) => type === 'single' && required && value === item,
   });
 
-  const rootClass = $derived(['w-full', joined && 'join join-vertical', className]);
+  const horizontal = $derived(orientation === 'horizontal');
+  const rootClass = $derived([
+    'w-full',
+    horizontal && 'flex',
+    joined && (horizontal ? 'join' : 'join join-vertical'),
+    className,
+  ]);
 </script>
 
 {#snippet root({ props }: { props: Record<string, unknown> })}
@@ -117,6 +142,7 @@ A stack of headed, collapsible sections on bits-ui `Accordion`, with single- or 
   <Accordion.Root
     type="single"
     {disabled}
+    {orientation}
     bind:value={
       () => (typeof value === 'string' ? value : ''),
       (next) => {
@@ -131,6 +157,7 @@ A stack of headed, collapsible sections on bits-ui `Accordion`, with single- or 
   <Accordion.Root
     type="multiple"
     {disabled}
+    {orientation}
     bind:value={() => [...openValues()], (next) => (value = next)}
     child={root}
   />

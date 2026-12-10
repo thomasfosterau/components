@@ -11,9 +11,17 @@
     headingLevel?: HeadingLevel | undefined;
     searchable?: boolean | undefined;
     initial?: string | undefined;
+    orientation?: 'vertical' | 'horizontal' | undefined;
   }
 
-  let { type = 'single', required = false, headingLevel, searchable, initial = '' }: Props = $props();
+  let {
+    type = 'single',
+    required = false,
+    headingLevel,
+    searchable,
+    initial = '',
+    orientation,
+  }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   let single = $state(initial);
@@ -27,7 +35,7 @@
 {/snippet}
 
 {#if type === 'single'}
-  <Accordion type="single" bind:value={single} {required} {headingLevel} {searchable}>
+  <Accordion type="single" bind:value={single} {required} {headingLevel} {searchable} {orientation}>
     {@render seasons()}
   </Accordion>
   <output data-testid="value">{single}</output>

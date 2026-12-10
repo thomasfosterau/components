@@ -91,6 +91,7 @@ One headed, collapsible section of an `Accordion`.
     role="region"
     aria-labelledby={triggerId}
     hiddenUntilFound={accordion.searchable()}
+    style="--accordion-panel-height: var(--bits-accordion-content-height); --accordion-panel-width: var(--bits-accordion-content-width)"
     class={['collapse-content', contentClass]}
   >
     {@render children()}
