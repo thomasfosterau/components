@@ -12,9 +12,9 @@ A daisyUI `textarea` with a bindable `value` and `FieldControl` wiring. `rows` d
 
   `autoGrow`: the field grows with its content from `minRows` to `maxRows`
   lines, then scrolls (`resize-none` while growing, `resize-y` once at the
-  cap). It is CSS `field-sizing: content` where the browser has it, with
-  `min-height` / `max-height` measured from the line height; elsewhere an
-  `$effect` sets the height from `scrollHeight` on every change. The server
+  cap). It is CSS `field-sizing: content`, with `min-height` / `max-height`
+  measured from the line height; a browser without it keeps `minRows`
+  lines and scrolls. The server
   renders `rows={minRows}`, so hydration does not jump, and the element is
   never replaced, so the caret and undo history survive.
 -->
@@ -120,7 +120,6 @@ A daisyUI `textarea` with a bindable `value` and `FieldControl` wiring. `rows` d
   const description = $derived(
     [describedBy, counting && countId].filter((part) => typeof part === 'string' && part !== '').join(' '),
   );
-  const native = typeof CSS !== 'undefined' && CSS.supports('field-sizing', 'content');
 
   $effect(() => {
     if (!autoGrow || textarea === undefined) {
@@ -131,25 +130,16 @@ A daisyUI `textarea` with a bindable `value` and `FieldControl` wiring. `rows` d
     bounds = { min: rowsHeight(computed, fewest), max: rowsHeight(computed, most) };
   });
 
-  // Track the content: set the height where `field-sizing` is missing, and
-  // note when it has reached the cap (which turns manual resizing back on).
+  // Note when the content has reached the cap, which turns manual resizing back on.
   $effect(() => {
     void value;
-    if (bounds === undefined || textarea === undefined) {
-      atCap = false;
-      return;
-    }
-    if (!native) {
-      textarea.style.height = 'auto';
-      textarea.style.height = `${Math.min(Math.max(textarea.scrollHeight, bounds.min), bounds.max)}px`;
-    }
-    atCap = textarea.scrollHeight > textarea.clientHeight;
+    atCap = bounds !== undefined && textarea !== undefined && textarea.scrollHeight > textarea.clientHeight;
   });
 
   const growStyle = $derived(
     bounds === undefined
       ? undefined
-      : `${native ? 'field-sizing: content; ' : ''}min-height: ${bounds.min}px; max-height: ${bounds.max}px;`,
+      : `field-sizing: content; min-height: ${bounds.min}px; max-height: ${bounds.max}px;`,
   );
 </script>
 

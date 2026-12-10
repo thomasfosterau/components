@@ -4,8 +4,7 @@ One column of a `WheelPicker`: a `role="spinbutton"` over a scroll-snapping list
 <!--
   WheelColumn — the column is the spinbutton; the rows inside are
   `aria-hidden`, so a screen reader hears "Hours, 7" rather than sixty
-  minutes. The list snaps with CSS scroll-snap and commits on `scrollend`
-  (or a short pause in `scroll`, where `scrollend` is missing).
+  minutes. The list snaps with CSS scroll-snap and commits on `scrollend`.
 -->
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
@@ -49,7 +48,6 @@ One column of a `WheelPicker`: a `role="spinbutton"` over a scroll-snapping list
 
   let list: HTMLDivElement | null = $state(null);
   let rowHeight = 0;
-  let settleTimer: ReturnType<typeof setTimeout> | undefined;
   let typed = '';
   let typedTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -85,18 +83,12 @@ One column of a `WheelPicker`: a `role="spinbutton"` over a scroll-snapping list
 
   /** Reads the snapped row once scrolling stops, skipping a disabled one. */
   const settle = (): void => {
-    clearTimeout(settleTimer);
     if (!list || disabled) return;
     const target = nearestEnabled(
       column.options,
       rowAt(list.scrollTop, measure(), column.options.length),
     );
     if (target !== -1) commit(target);
-  };
-
-  const onscroll = (): void => {
-    clearTimeout(settleTimer);
-    settleTimer = setTimeout(settle, 150);
   };
 
   const typeahead = (key: string): number => {
@@ -120,10 +112,7 @@ One column of a `WheelPicker`: a `role="spinbutton"` over a scroll-snapping list
     if (row) commit(Number(row.dataset['index']));
   };
 
-  $effect(() => () => {
-    clearTimeout(settleTimer);
-    clearTimeout(typedTimer);
-  });
+  $effect(() => () => clearTimeout(typedTimer));
 
   // Keeps the list on the selected row when the value changes from outside.
   $effect(() => {
@@ -162,7 +151,6 @@ One column of a `WheelPicker`: a `role="spinbutton"` over a scroll-snapping list
     style:scroll-snap-type="y mandatory"
     style:padding-block="calc(var(--wheel-row) * {(visibleRows - 1) / 2})"
     style:mask-image="linear-gradient(transparent, black 35%, black 65%, transparent)"
-    {onscroll}
     onscrollend={settle}
   >
     {#each column.options as option, at (option.value)}
