@@ -54,6 +54,16 @@ A daisyUI `checkbox` with its label in the same `<label>`, so the whole row is t
      * here so a spread `FieldControl` does not leak it as an attribute.
      */
     labelId?: string | undefined;
+    /**
+     * Focusable and announced, but a click or Space changes nothing.
+     * @defaultValue `false`
+     */
+    readOnly?: boolean | undefined;
+    /**
+     * Submitted under `name` while the box is unticked. Omitted, an unticked
+     * box submits nothing, as a native checkbox does.
+     */
+    uncheckedValue?: string | undefined;
   }
 
   let {
@@ -64,6 +74,10 @@ A daisyUI `checkbox` with its label in the same `<label>`, so the whole row is t
     invalid = false,
     describedBy = '',
     labelId: _labelId,
+    readOnly = false,
+    uncheckedValue,
+    name,
+    disabled,
     class: className,
     ...rest
   }: Props = $props();
@@ -75,9 +89,19 @@ A daisyUI `checkbox` with its label in the same `<label>`, so the whole row is t
     type="checkbox"
     bind:checked
     bind:indeterminate
+    {name}
+    {disabled}
+    aria-readonly={readOnly ? 'true' : undefined}
+    onclick={(event) => {
+      if (readOnly) event.preventDefault();
+      rest.onclick?.(event);
+    }}
     aria-invalid={invalid ? 'true' : undefined}
     aria-describedby={describedBy === '' ? undefined : describedBy}
     class={['checkbox', checkboxSize[size], invalid && 'checkbox-error']}
   />
   <span>{label}</span>
+  {#if uncheckedValue !== undefined && name !== undefined && name !== null && !checked && !disabled}
+    <input type="hidden" {name} value={uncheckedValue} />
+  {/if}
 </label>
