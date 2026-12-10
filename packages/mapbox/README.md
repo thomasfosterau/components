@@ -39,7 +39,7 @@ Everything comes from the package root. Props, snippets and ARIA are in each com
 | --- | --- |
 | `StaticMap` | One raster from the Mapbox Static Images API; no JavaScript, renders on the server |
 | `DynamicMap` | The interactive WebGL map, with a fallback when WebGL is unavailable |
-| `Map` | The raster first, the live map once the page has hydrated |
+| `Map` | The raster first, the live map on hydration, in view, or when the reader asks (`upgrade`) |
 | `MapEditor` | A plan-drawing surface for areas, paths and points |
 | `MapShapeView` | How one plan shape is drawn (`<g>` inside an `<svg>`) |
 | `staticMapUrl` | The Static Images API URL as a plain function |

@@ -68,3 +68,33 @@ test('passes the unavailable sentence through to the live half', async () => {
 
   await expect.element(screen.getByText('No map here')).toBeInTheDocument();
 });
+
+test('waits for the explore button before it upgrades, then focuses the live map', async () => {
+  const screen = await render(Map, {
+    ...props,
+    upgrade: 'interaction',
+    exploreLabel: 'Open the map',
+  });
+
+  await expect.element(screen.getByRole('img')).toHaveAccessibleName('The site’s location');
+  expect(screen.getByText('Map unavailable').elements()).toHaveLength(0);
+
+  await screen.getByRole('button', { name: 'Open the map' }).click();
+
+  await expect.element(screen.getByText('Map unavailable')).toBeInTheDocument();
+  expect(screen.getByRole('img').elements()).toHaveLength(0);
+  expect(screen.getByRole('button').elements()).toHaveLength(0);
+});
+
+test('upgrades a map in view when it waits for visibility', async () => {
+  const screen = await render(Map, { ...props, upgrade: 'visible' });
+
+  await expect.element(screen.getByText('Map unavailable')).toBeInTheDocument();
+});
+
+test('offers no explore button when it is told not to upgrade', async () => {
+  const screen = await render(Map, { ...props, interactive: false, upgrade: 'interaction' });
+
+  await expect.element(screen.getByRole('img')).toBeInTheDocument();
+  expect(screen.getByRole('button').elements()).toHaveLength(0);
+});
