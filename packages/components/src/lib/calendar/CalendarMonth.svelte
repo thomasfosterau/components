@@ -4,6 +4,7 @@
 <script lang="ts">
   import type { CalendarDate } from '@internationalized/date';
   import { tick } from 'svelte';
+  import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import CalendarDayEvents from './CalendarDayEvents.svelte';
   import type { CalendarEvent, PlacedEvent } from './events.ts';
 
@@ -70,15 +71,19 @@
     cellOf(day)?.focus();
   };
 
+  const context = getComponentsContext();
+  /** The weekdays run right to left in RTL, so Left is the next day there. */
+  const rtl = $derived(readingDirection(context) === 'rtl');
+
   /** Where each key takes the focused day. */
-  const moves: Record<string, (day: CalendarDate) => CalendarDate> = {
-    ArrowRight: (day) => day.add({ days: 1 }),
-    ArrowLeft: (day) => day.subtract({ days: 1 }),
+  const moves: Record<string, (day: CalendarDate) => CalendarDate> = $derived({
+    [rtl ? 'ArrowLeft' : 'ArrowRight']: (day: CalendarDate) => day.add({ days: 1 }),
+    [rtl ? 'ArrowRight' : 'ArrowLeft']: (day: CalendarDate) => day.subtract({ days: 1 }),
     ArrowDown: (day) => day.add({ weeks: 1 }),
     ArrowUp: (day) => day.subtract({ weeks: 1 }),
     PageDown: (day) => day.add({ months: 1 }),
     PageUp: (day) => day.subtract({ months: 1 }),
-  };
+  });
 
   const weekEdge = (day: CalendarDate, end: boolean): CalendarDate => {
     const week = weeks.find((each) => each.some((entry) => entry.compare(day) === 0)) ?? [];

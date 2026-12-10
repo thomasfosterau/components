@@ -1,0 +1,53 @@
+/** The shared arrow-key arithmetic, tested without a component. */
+
+import { expect, test } from 'vite-plus/test';
+import { arrowKeys, step, target } from '../../src/lib/ui/list-navigation.ts';
+
+test('arrowKeys names the keys for each orientation, swapping Left and Right in RTL', () => {
+  expect(arrowKeys('vertical')).toEqual({ next: ['ArrowDown'], previous: ['ArrowUp'] });
+  expect(arrowKeys('horizontal', 'ltr')).toEqual({ next: ['ArrowRight'], previous: ['ArrowLeft'] });
+  expect(arrowKeys('horizontal', 'rtl')).toEqual({ next: ['ArrowLeft'], previous: ['ArrowRight'] });
+  expect(arrowKeys('both', 'rtl')).toEqual({
+    next: ['ArrowLeft', 'ArrowDown'],
+    previous: ['ArrowRight', 'ArrowUp'],
+  });
+});
+
+test('none stops at either end', () => {
+  expect(step({ index: 4, count: 5 }, 1)).toBe(4);
+  expect(step({ index: 0, count: 5 }, -1)).toBe(0);
+});
+
+test('wrap goes round, escape leaves nothing active', () => {
+  expect(step({ index: 4, count: 5, loop: 'wrap' }, 1)).toBe(0);
+  expect(step({ index: 0, count: 5, loop: 'wrap' }, -1)).toBe(4);
+  expect(step({ index: 4, count: 5, loop: 'escape' }, 1)).toBe(-1);
+  expect(step({ index: 0, count: 5, loop: 'escape' }, -1)).toBe(-1);
+});
+
+test('from nothing active, next enters at the start and previous at the end', () => {
+  expect(step({ index: -1, count: 5, loop: 'escape' }, 1)).toBe(0);
+  expect(step({ index: -1, count: 5, loop: 'escape' }, -1)).toBe(4);
+  expect(step({ index: -1, count: 5, loop: 'none' }, -1)).toBe(0);
+});
+
+/** Items 2 and 4 are disabled. */
+const available = (index: number): boolean => index !== 2 && index !== 4;
+
+test('unavailable items are skipped, and an empty way keeps the index', () => {
+  expect(step({ index: 1, count: 5, available }, 1)).toBe(3);
+  expect(step({ index: 3, count: 5, available }, 1)).toBe(3);
+  expect(step({ index: 3, count: 5, loop: 'wrap', available }, 1)).toBe(0);
+  expect(step({ index: 0, count: 3, available: () => false }, 1)).toBe(0);
+  expect(step({ index: -1, count: 0 }, 1)).toBe(-1);
+});
+
+test('target follows the orientation and direction, and Home/End skip unavailable items', () => {
+  const list = { index: 2, count: 5, available: (index: number) => index !== 0 && index !== 4 };
+  expect(target('ArrowLeft', { ...list, orientation: 'horizontal', dir: 'rtl' })).toBe(3);
+  expect(target('ArrowLeft', { ...list, orientation: 'horizontal' })).toBe(1);
+  expect(target('ArrowDown', { ...list, orientation: 'horizontal' })).toBeUndefined();
+  expect(target('Home', { ...list, orientation: 'vertical' })).toBe(1);
+  expect(target('End', { ...list, orientation: 'vertical' })).toBe(3);
+  expect(target('x', { ...list, orientation: 'both' })).toBeUndefined();
+});

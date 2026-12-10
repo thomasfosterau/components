@@ -11,6 +11,8 @@
  * @module
  */
 
+import type { Direction } from '../context.svelte.ts';
+
 /** A cell of the grid: 0-based row (0 is the header row) and column. */
 export interface GridPoint {
   readonly row: number;
@@ -66,6 +68,9 @@ const controlMoves: Record<string, Move> = {
   End: (_, bounds) => ({ row: bounds.rows - 1, col: bounds.cols - 1 }),
 };
 
+/** In RTL the columns run right to left, so Left and Right swap. */
+const mirrored: Record<string, string> = { ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft' };
+
 /**
  * Where a navigation-mode key moves the active cell, or `undefined` for a
  * key that is not a move. Moves stop at the edges rather than wrapping, as
@@ -75,10 +80,12 @@ export function gridMove(
   event: GridKeyEvent,
   at: GridPoint,
   bounds: GridBounds,
+  dir: Direction = 'ltr',
 ): GridPoint | undefined {
   if (event.altKey) return undefined;
   const control = event.ctrlKey || event.metaKey;
-  const move = control ? controlMoves[event.key] : plainMoves[event.key];
+  const key = dir === 'rtl' ? (mirrored[event.key] ?? event.key) : event.key;
+  const move = control ? controlMoves[key] : plainMoves[key];
   return move === undefined ? undefined : clampPoint(move(at, bounds), bounds);
 }
 

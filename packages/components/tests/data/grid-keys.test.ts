@@ -39,6 +39,15 @@ test('arrows move one cell and stop at the edges', () => {
   expect(gridMove(key('ArrowDown'), { row: 4, col: 2 }, bounds)).toEqual({ row: 4, col: 2 });
 });
 
+test('in RTL, Left moves to the next column and Right to the previous', () => {
+  expect(gridMove(key('ArrowLeft'), { row: 1, col: 0 }, bounds, 'rtl')).toEqual({ row: 1, col: 1 });
+  expect(gridMove(key('ArrowRight'), { row: 1, col: 1 }, bounds, 'rtl')).toEqual({
+    row: 1,
+    col: 0,
+  });
+  expect(gridMove(key('ArrowDown'), { row: 1, col: 0 }, bounds, 'rtl')).toEqual({ row: 2, col: 0 });
+});
+
 test('Home and End go to the row’s ends; with Ctrl or ⌘, to the grid’s', () => {
   expect(gridMove(key('Home'), { row: 3, col: 2 }, bounds)).toEqual({ row: 3, col: 0 });
   expect(gridMove(key('End'), { row: 3, col: 0 }, bounds)).toEqual({ row: 3, col: 2 });
