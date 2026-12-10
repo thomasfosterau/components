@@ -36,12 +36,15 @@ A person's or entity's picture in daisyUI's `avatar` frame, with an initials (or
 <script module lang="ts">
   import { avatarShape, maskShape, type AvatarShape, type MaskShape } from './tones.ts';
 
+  /** Where an Avatar's image is: still loading, shown, or failed (or never given). */
+  export type AvatarStatus = 'loading' | 'loaded' | 'error';
+
   /** Every `shape` an Avatar takes: its own radii, then the masks (`circle` stays the radius). */
   const frameShape: Record<AvatarShape | MaskShape, string> = { ...maskShape, ...avatarShape };
 </script>
 
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { initialsOf } from './avatar.ts';
   import { avatarSize, type Size } from './tones.ts';
@@ -82,6 +85,8 @@ A person's or entity's picture in daisyUI's `avatar` frame, with an initials (or
     delayMs?: number | undefined;
     /** A custom fallback (an icon) in place of the initials. */
     fallback?: Snippet<[]> | undefined;
+    /** Called as the image starts loading, loads or fails, so the caller can style around it. A missing `src` reports `'error'` at once. */
+    onStatusChange?: ((status: AvatarStatus) => void) | undefined;
   }
 
   let {
@@ -95,18 +100,30 @@ A person's or entity's picture in daisyUI's `avatar` frame, with an initials (or
     offlineLabel = 'Offline',
     delayMs = 0,
     fallback,
+    onStatusChange,
     class: className,
     ...rest
   }: Props = $props();
 
-  let status = $state<'loading' | 'loaded' | 'error'>('loading');
+  let status = $state<AvatarStatus>('loading');
+  /** Untracked, so the effects that call it don't re-run on their own write. */
+  const setStatus = (next: AvatarStatus): void => {
+    untrack(() => {
+      if (next === status) return;
+      status = next;
+      onStatusChange?.(next);
+    });
+  };
   let delayElapsed = $state(false);
   let image: HTMLImageElement | null | undefined = $state();
 
   // A new `src` starts loading again; the fallback waits `delayMs` first.
   $effect(() => {
-    if (src === undefined) return;
-    status = 'loading';
+    if (src === undefined) {
+      setStatus('error');
+      return;
+    }
+    setStatus('loading');
     delayElapsed = delayMs <= 0;
     if (delayMs <= 0) return;
     const timer = setTimeout(() => {
@@ -120,7 +137,7 @@ A person's or entity's picture in daisyUI's `avatar` frame, with an initials (or
   // An image that finished before hydration fired its event too early to hear.
   $effect(() => {
     if (image === undefined || image === null || !image.complete) return;
-    status = image.naturalWidth > 0 ? 'loaded' : 'error';
+    setStatus(image.naturalWidth > 0 ? 'loaded' : 'error');
   });
 
   const showImage = $derived(src !== undefined && status !== 'error');
@@ -164,10 +181,10 @@ A person's or entity's picture in daisyUI's `avatar` frame, with an initials (or
         alt=""
         class={status === 'loaded' ? 'size-full object-cover' : 'absolute size-0 opacity-0'}
         onload={() => {
-          status = 'loaded';
+          setStatus('loaded');
         }}
         onerror={() => {
-          status = 'error';
+          setStatus('error');
         }}
       />
     {/if}

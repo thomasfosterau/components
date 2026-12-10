@@ -5,7 +5,7 @@
  * the group and its "+N" are named.
  */
 
-import { expect, test } from 'vite-plus/test';
+import { expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import Avatar from '../../src/lib/ui/Avatar.svelte';
 import { initialsOf } from '../../src/lib/ui/avatar.ts';
@@ -96,4 +96,20 @@ test('a masked avatar inside a link leaves the link (and its focus ring) unclipp
   const link = screen.getByRole('link').element();
   expect(link.closest('.mask')).toBeNull();
   expect(link.querySelector('.mask-squircle')).not.toBeNull();
+});
+
+test('without a src the fallback shows at once, whatever delayMs, and reports error', async () => {
+  const onStatusChange = vi.fn<(status: string) => void>();
+  const screen = await render(Avatar, { name: 'Ada Lovelace', delayMs: 10_000, onStatusChange });
+
+  await expect.element(screen.getByText('AL')).toBeVisible();
+  expect(screen.container.querySelector('img')).toBeNull();
+  expect(onStatusChange).toHaveBeenLastCalledWith('error');
+});
+
+test('onStatusChange reports loaded once the image arrives', async () => {
+  const onStatusChange = vi.fn<(status: string) => void>();
+  await render(Avatar, { src: PIXEL, name: 'Ada Lovelace', onStatusChange });
+
+  await expect.poll(() => onStatusChange.mock.lastCall?.[0]).toBe('loaded');
 });
