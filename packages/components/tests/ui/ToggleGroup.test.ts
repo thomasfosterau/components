@@ -125,3 +125,32 @@ test('class merges last and data-* reach the root; vertical and block apply', as
   expect(root.classList.contains('join-vertical')).toBe(true);
   expect(root.getAttribute('aria-orientation')).toBe('vertical');
 });
+
+test('horizontal: Up and Down do nothing; vertical: Left and Right do nothing', async () => {
+  const horizontal = await render(ToggleGroupFixture, { initial: 'grid' });
+  instanceOf(horizontal.getByRole('radio', { name: 'Grid' }).element(), HTMLElement).focus();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(horizontal.getByRole('radio', { name: 'Grid' })).toHaveFocus();
+  await expect.element(horizontal.getByTestId('bound')).toHaveTextContent('grid');
+  await horizontal.unmount();
+
+  const vertical = await render(ToggleGroupFixture, { initial: 'grid', orientation: 'vertical' });
+  instanceOf(vertical.getByRole('radio', { name: 'Grid' }).element(), HTMLElement).focus();
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.element(vertical.getByRole('radio', { name: 'Grid' })).toHaveFocus();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(vertical.getByRole('radio', { name: 'List' })).toHaveFocus();
+  await expect.element(vertical.getByTestId('bound')).toHaveTextContent('list');
+});
+
+test('an arrow with Alt, Ctrl, Meta or Shift neither moves nor selects', async () => {
+  const screen = await render(ToggleGroupFixture, { initial: 'grid' });
+
+  const grid = screen.getByRole('radio', { name: 'Grid' });
+  instanceOf(grid.element(), HTMLElement).focus();
+  for (const modifier of ['Alt', 'Control', 'Meta', 'Shift']) {
+    await userEvent.keyboard(`{${modifier}>}{ArrowRight}{/${modifier}}`);
+    await expect.element(grid).toHaveFocus();
+  }
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('grid');
+});
