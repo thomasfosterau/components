@@ -84,10 +84,10 @@ test('Discard asks first, and confirming calls onDiscard', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
   expect(onDiscard).not.toHaveBeenCalled();
   await expect
-    .element(screen.getByRole('dialog', { name: 'Discard changes?' }))
+    .element(screen.getByRole('alertdialog', { name: 'Discard changes?' }))
     .toBeInTheDocument();
 
-  await userEvent.click(screen.getByRole('dialog').getByRole('button', { name: 'Discard' }));
+  await userEvent.click(screen.getByRole('alertdialog').getByRole('button', { name: 'Discard' }));
   await vi.waitFor(() => {
     expect(onDiscard).toHaveBeenCalledOnce();
   });

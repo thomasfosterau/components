@@ -26,11 +26,11 @@ test('confirm opens a named dialog; confirming resolves true and returns focus',
   focus(trigger);
 
   const answer = dialogs.confirm({ title: 'Delete bed 5?', confirmLabel: 'Delete', tone: 'error' });
-  await expect.element(screen.getByRole('dialog', { name: 'Delete bed 5?' })).toBeVisible();
+  await expect.element(screen.getByRole('alertdialog', { name: 'Delete bed 5?' })).toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'Delete', exact: true }));
 
   await expect(answer).resolves.toBe(true);
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+  await expect.element(screen.getByRole('alertdialog')).not.toBeInTheDocument();
   await expect.element(trigger).toHaveFocus();
 });
 
@@ -79,13 +79,13 @@ test('concurrent requests open one at a time and resolve independently', async (
 
   const first = dialogs.confirm({ title: 'First?' });
   const second = dialogs.confirm({ title: 'Second?' });
-  await expect.element(screen.getByRole('dialog', { name: 'First?' })).toBeVisible();
-  expect(screen.getByRole('dialog').elements()).toHaveLength(1);
+  await expect.element(screen.getByRole('alertdialog', { name: 'First?' })).toBeVisible();
+  expect(screen.getByRole('alertdialog').elements()).toHaveLength(1);
 
   await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   await expect(first).resolves.toBe(false);
 
-  await expect.element(screen.getByRole('dialog', { name: 'Second?' })).toBeVisible();
+  await expect.element(screen.getByRole('alertdialog', { name: 'Second?' })).toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'OK' }));
   await expect(second).resolves.toBe(true);
 });
@@ -97,13 +97,13 @@ test('aborting the signal closes the open dialog, or drops a queued one, as canc
 
   const first = dialogs.confirm({ title: 'First?' }, open.signal);
   const second = dialogs.prompt({ title: 'Second?', label: 'Name' }, queued.signal);
-  await expect.element(screen.getByRole('dialog', { name: 'First?' })).toBeVisible();
+  await expect.element(screen.getByRole('alertdialog', { name: 'First?' })).toBeVisible();
 
   queued.abort();
   await expect(second).resolves.toBeUndefined();
   open.abort();
   await expect(first).resolves.toBe(false);
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+  await expect.element(screen.getByRole('alertdialog')).not.toBeInTheDocument();
 
   await expect(dialogs.confirm({ title: 'Never shown' }, open.signal)).resolves.toBe(false);
 });
@@ -113,7 +113,7 @@ test('when the focused element is removed, focus lands on its nearest focusable 
   focus(screen.getByRole('button', { name: 'Delete Bed 4' }));
 
   const answer = dialogs.confirm({ title: 'Delete bed 4?' });
-  await expect.element(screen.getByRole('dialog')).toBeVisible();
+  await expect.element(screen.getByRole('alertdialog')).toBeVisible();
   screen.component.remove('Bed 4');
   await userEvent.click(screen.getByRole('button', { name: 'OK' }));
 

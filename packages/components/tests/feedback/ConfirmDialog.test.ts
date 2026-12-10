@@ -20,7 +20,9 @@ test('a resolving callback closes the dialog and navigates', async () => {
   });
 
   await userEvent.click(screen.getByRole('button', { name: 'Delete garden' }));
-  await expect.element(screen.getByRole('dialog', { name: 'Delete this garden?' })).toBeVisible();
+  await expect
+    .element(screen.getByRole('alertdialog', { name: 'Delete this garden?' }))
+    .toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'Delete', exact: true }));
 
   await expect.element(screen.getByTestId('open-state')).toHaveTextContent('closed');
@@ -139,4 +141,28 @@ test('the body children render inside the dialog', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Delete garden' }));
 
   await expect.element(screen.getByTestId('body')).toHaveTextContent('This cannot be undone.');
+});
+
+test('opens as an alert dialog with focus on Cancel, and ignores a press outside', async () => {
+  const screen = await render(ConfirmDialogFixture, { onConfirm: () => Promise.resolve() });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Delete garden' }));
+  const dialog = screen.getByRole('alertdialog', { name: 'Delete this garden?' });
+  await expect.element(dialog).toHaveAccessibleDescription('Every bed and plant in it goes too.');
+  await expect.element(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+
+  // Playwright won't click through bits-ui's `pointer-events: none` body, so press it by hand.
+  const point = { clientX: innerWidth - 1, clientY: innerHeight - 1 };
+  for (const type of ['pointerdown', 'pointerup', 'click'] as const) {
+    document.body.dispatchEvent(
+      new PointerEvent(type, { ...point, bubbles: true, pointerType: 'mouse' }),
+    );
+  }
+  // bits-ui settles an outside press after a 10 ms debounce.
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  await expect.element(dialog).toBeVisible();
+  await expect.element(screen.getByTestId('open-state')).toHaveTextContent('open');
+
+  await userEvent.keyboard('{Escape}');
+  await expect.element(screen.getByTestId('open-state')).toHaveTextContent('closed');
 });

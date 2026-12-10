@@ -64,6 +64,13 @@ A modal on bits-ui’s `Dialog`, wearing daisyUI’s `modal-box`.
      * element focused before it opened.
      */
     finalFocus?: (() => HTMLElement | null | undefined) | undefined;
+    /**
+     * Make it an alert dialog, for a question the reader must answer:
+     * `role="alertdialog"`, and a press outside never closes it. Escape and
+     * the close button still do.
+     * @defaultValue `false`
+     */
+    alert?: boolean | undefined;
     /** The dialog body, under the title and description. */
     children: Snippet<[]>;
   }
@@ -79,6 +86,7 @@ A modal on bits-ui’s `Dialog`, wearing daisyUI’s `modal-box`.
     actions,
     initialFocus,
     finalFocus,
+    alert = false,
     children,
   }: Props = $props();
 </script>
@@ -93,6 +101,7 @@ A modal on bits-ui’s `Dialog`, wearing daisyUI’s `modal-box`.
   {actions}
   {initialFocus}
   {finalFocus}
+  {alert}
   {children}
   layout="modal"
   contentClass={[

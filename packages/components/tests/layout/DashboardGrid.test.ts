@@ -208,7 +208,7 @@ test('Reset asks first, then restores the default layout', async () => {
   });
 
   await screen.getByRole('button', { name: 'Reset layout' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Reset the dashboard layout?' });
+  const dialog = page.getByRole('alertdialog', { name: 'Reset the dashboard layout?' });
   await expect.element(dialog).toBeVisible();
   expect(onLayoutChange).not.toHaveBeenCalled();
   await dialog.getByRole('button', { name: 'Reset' }).click();

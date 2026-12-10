@@ -21,7 +21,9 @@ A destructive action behind a modal confirmation, run either as a callback (`onC
   Pass exactly one of the two. With neither, the confirm button does nothing
   — there is no action to take.
 
-  ARIA contract: `Dialog`'s, plus a failure surfaced as an `Alert` with
+  ARIA contract: `Dialog`'s as an alert dialog (`role="alertdialog"`, and a
+  press outside doesn't close it), with initial focus on Cancel, the least
+  destructive answer, plus a failure surfaced as an `Alert` with
   `live="assertive"` inside the dialog (the reader pressed confirm and
   nothing visible happened, so the reason has to interrupt). Both buttons are
   `disabled` while the callback is in flight and the confirm button swaps its
@@ -140,6 +142,12 @@ A destructive action behind a modal confirmation, run either as a callback (`onC
 
   const context = getComponentsContext();
 
+  let cancelButton: HTMLElement | undefined;
+  const keepCancel = (node: HTMLElement): void => {
+    cancelButton = node;
+  };
+  const initialFocus = (): HTMLElement | undefined => cancelButton;
+
   let pending = $state(false);
   let errorMessage = $state<string | undefined>(undefined);
 
@@ -163,7 +171,18 @@ A destructive action behind a modal confirmation, run either as a callback (`onC
     (form?.enhance ?? context.enhance)?.(node);
 </script>
 
-<Dialog bind:open {title} {description} {closeLabel} {size} class={className} {trigger} {finalFocus}>
+<Dialog
+  bind:open
+  alert
+  {title}
+  {description}
+  {closeLabel}
+  {size}
+  class={className}
+  {trigger}
+  {initialFocus}
+  {finalFocus}
+>
   {#if children}
     {@render children()}
   {/if}
@@ -172,7 +191,7 @@ A destructive action behind a modal confirmation, run either as a callback (`onC
   {/if}
 
   {#snippet actions({ close })}
-    <Button variant="ghost" disabled={pending} onclick={close}>{cancelLabel}</Button>
+    <Button variant="ghost" disabled={pending} onclick={close} {@attach keepCancel}>{cancelLabel}</Button>
     {#if form === undefined}
       <Button {tone} loading={pending} onclick={confirm}>
         {pending ? pendingLabel : confirmLabel}
