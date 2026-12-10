@@ -52,6 +52,8 @@ export interface FieldOption {
   readonly value: string;
   readonly label: string;
   readonly disabled?: boolean | undefined;
+  /** `RadioGroup`: the option takes focus and the arrow keys pass over it, but it can't be picked. */
+  readonly readOnly?: boolean | undefined;
   /** A line under the label; the option's accessible description in the `cards` variant. */
   readonly description?: string | undefined;
 }

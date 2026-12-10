@@ -95,3 +95,69 @@ test('bare strings become options, and a horizontal group says so', async () => 
   await expect.element(group).toHaveAttribute('aria-orientation', 'horizontal');
   await expect.element(screen.getByRole('radio', { name: 'Newest' })).toBeChecked();
 });
+
+test('a read-only group moves focus with the arrows but picks nothing', async () => {
+  const screen = await render(RadioGroup, {
+    legend: 'Who can see this garden',
+    options: VISIBILITY,
+    value: 'public',
+    readOnly: true,
+  });
+
+  await expect.element(screen.getByRole('radiogroup')).toHaveAttribute('aria-readonly', 'true');
+  await userEvent.click(screen.getByRole('radio', { name: 'Followers' }));
+  await expect.element(screen.getByRole('radio', { name: 'Anyone' })).toBeChecked();
+
+  await userEvent.click(screen.getByRole('radio', { name: 'Anyone' }));
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(screen.getByRole('radio', { name: 'Followers' })).toHaveFocus();
+  await userEvent.keyboard(' ');
+  await expect.element(screen.getByRole('radio', { name: 'Anyone' })).toBeChecked();
+});
+
+test('a read-only option takes focus but cannot be picked, by click, Space or arrow', async () => {
+  const screen = await render(RadioGroup, {
+    legend: 'Who can see this garden',
+    options: VISIBILITY.map((option) =>
+      option.value === 'followers' ? { ...option, readOnly: true } : option,
+    ),
+    value: 'public',
+  });
+
+  const followers = screen.getByRole('radio', { name: 'Followers' });
+  await userEvent.click(followers);
+  await expect.element(followers).not.toBeChecked();
+
+  await userEvent.click(screen.getByRole('radio', { name: 'Anyone' }));
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(followers).toHaveFocus();
+  await userEvent.keyboard(' ');
+  await expect.element(followers).not.toBeChecked();
+  await expect.element(screen.getByRole('radio', { name: 'Anyone' })).toBeChecked();
+
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(screen.getByRole('radio', { name: 'Only me' })).toBeChecked();
+});
+
+test('Enter does not pick, as with a native radio', async () => {
+  const screen = await render(RadioGroup, {
+    legend: 'Who can see this garden',
+    options: VISIBILITY,
+  });
+
+  await userEvent.tab();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(screen.getByRole('radio', { name: 'Anyone' })).not.toBeChecked();
+});
+
+test('aria-invalid sits on the radiogroup, not on each radio', async () => {
+  const screen = await render(RadioGroup, {
+    legend: 'Who can see this garden',
+    options: VISIBILITY,
+    errors: ['Choose who can see it.'],
+  });
+
+  await expect.element(screen.getByRole('radiogroup')).toHaveAttribute('aria-invalid', 'true');
+  for (const radio of screen.getByRole('radio').elements())
+    expect(radio.getAttribute('aria-invalid')).toBeNull();
+});
