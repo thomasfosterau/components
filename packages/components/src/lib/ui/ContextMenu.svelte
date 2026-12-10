@@ -36,6 +36,7 @@ A menu that opens at the pointer on a right-click (or long-press) of a region, o
 -->
 <script lang="ts">
   import { ContextMenu } from 'bits-ui';
+  import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import type { Snippet } from 'svelte';
   import { menuParts } from './menu-parts/parts.ts';
   import { setMenuParts } from './menu-parts/menu-parts.ts';
@@ -67,6 +68,7 @@ A menu that opens at the pointer on a right-click (or long-press) of a region, o
     children,
   }: Props = $props();
 
+  const context = getComponentsContext();
   setMenuParts(menuParts('context'));
 
   // Shift+F10 and the Menu key: open at the region's bottom-left corner by
@@ -91,7 +93,7 @@ A menu that opens at the pointer on a right-click (or long-press) of a region, o
   };
 </script>
 
-<ContextMenu.Root bind:open>
+<ContextMenu.Root bind:open dir={readingDirection(context)}>
   <ContextMenu.Trigger {disabled} tabindex={0} onkeydown={openFromKeyboard}>
     {#snippet child({ props })}
       {@render trigger({ props })}

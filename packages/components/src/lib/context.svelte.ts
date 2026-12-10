@@ -41,7 +41,16 @@ export interface ComponentsContext {
    * `undefined` leaves those forms as plain POSTs.
    */
   readonly enhance: EnhanceForm | undefined;
+  /**
+   * Which way text runs, so arrow keys follow it. `undefined` falls back to
+   * the document's `dir`. The app still sets `dir` on `<html>` itself; this
+   * only tells components. A function, so a reactive locale is re-read.
+   */
+  readonly direction: () => Direction | undefined;
 }
+
+/** Which way text runs. */
+export type Direction = 'ltr' | 'rtl';
 
 /**
  * A progressive enhancement attached to a `<form>` element, returning its
@@ -76,6 +85,7 @@ export const defaultComponentsContext: ComponentsContext = {
   },
   isCurrent: (href) => href !== '' && href === currentPathname(),
   enhance: undefined,
+  direction: () => undefined,
 };
 
 const CONTEXT_KEY = Symbol('@thomasfosterau/components:context');
@@ -94,10 +104,22 @@ export function setComponentsContext(context: {
     navigate: context.navigate ?? defaultComponentsContext.navigate,
     isCurrent: context.isCurrent ?? defaultComponentsContext.isCurrent,
     enhance: context.enhance ?? defaultComponentsContext.enhance,
+    direction: context.direction ?? defaultComponentsContext.direction,
   });
 }
 
 /** Read the app-integration context, falling back to {@link defaultComponentsContext}. */
 export function getComponentsContext(): ComponentsContext {
   return getContext<ComponentsContext | undefined>(CONTEXT_KEY) ?? defaultComponentsContext;
+}
+
+/**
+ * The reading direction a component should follow: the context's, else the
+ * document's computed `direction`, else `'ltr'` off the client.
+ */
+export function readingDirection(context: ComponentsContext = getComponentsContext()): Direction {
+  const given = context.direction();
+  if (given !== undefined) return given;
+  if (typeof document === 'undefined') return 'ltr';
+  return getComputedStyle(document.documentElement).direction === 'rtl' ? 'rtl' : 'ltr';
 }

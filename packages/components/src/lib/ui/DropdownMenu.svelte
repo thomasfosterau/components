@@ -21,6 +21,7 @@ An application menu behind a trigger — a bits-ui dropdown of `MenuItem`s style
 -->
 <script lang="ts">
   import { DropdownMenu } from 'bits-ui';
+  import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import type { Snippet } from 'svelte';
   import { menuParts } from './menu-parts/parts.ts';
   import { setMenuParts } from './menu-parts/menu-parts.ts';
@@ -58,10 +59,11 @@ An application menu behind a trigger — a bits-ui dropdown of `MenuItem`s style
     children,
   }: Props = $props();
 
+  const context = getComponentsContext();
   setMenuParts(menuParts('dropdown'));
 </script>
 
-<DropdownMenu.Root bind:open>
+<DropdownMenu.Root bind:open dir={readingDirection(context)}>
   {#if trigger}
     <DropdownMenu.Trigger>
       {#snippet child({ props })}
