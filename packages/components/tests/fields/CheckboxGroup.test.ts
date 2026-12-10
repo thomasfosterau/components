@@ -98,6 +98,42 @@ test('selectAll: the parent follows its children, and ticks or clears the enable
   await userEvent.click(parent);
   await expect.element(parent).not.toBeChecked();
   await expect.element(screen.getByTestId('values')).toHaveTextContent(/^$/);
+
+  // From none, the parent restores the hand-picked mix rather than ticking all.
+  await userEvent.click(parent);
+  await expect.element(parent).toBePartiallyChecked();
+  await expect.element(screen.getByTestId('values')).toHaveTextContent(/^Kale$/);
+});
+
+test('selectAll: from none with no mix to restore, the parent ticks all; a press on an option forgets the mix', async () => {
+  const screen = await render(CheckboxMixedFixture, {});
+
+  const parent = screen.getByRole('checkbox', { name: 'All vegetables' });
+  await userEvent.click(parent);
+  await expect.element(screen.getByTestId('values')).toHaveTextContent('Kale|Leek');
+
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Leek' }));
+  await userEvent.click(parent);
+  await userEvent.click(parent);
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Kale' }));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Kale' }));
+  await userEvent.click(parent);
+  await expect.element(parent).toBeChecked();
+});
+
+test('selectAll: a ticked disabled option stays ticked through the whole cycle', async () => {
+  const screen = await render(CheckboxMixedFixture, { initial: ['Okra'] });
+
+  const parent = screen.getByRole('checkbox', { name: 'All vegetables' });
+  const okra = screen.getByRole('checkbox', { name: 'Okra' });
+  await expect.element(okra).toBeChecked();
+
+  await userEvent.click(parent);
+  await expect.element(parent).toBeChecked();
+  await userEvent.click(parent);
+  await expect.element(parent).not.toBeChecked();
+  await expect.element(okra).toBeChecked();
+  await expect.element(screen.getByTestId('values')).toHaveTextContent(/^Okra$/);
 });
 
 test('selectAll: the parent controls the options and is never submitted', async () => {

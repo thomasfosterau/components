@@ -16,9 +16,10 @@ Several checkboxes answering one question, inside one `Fieldset`.
 
   `selectAll` adds a parent checkbox (the APG mixed-state pattern) above the
   options, indented under it: ticked when every enabled option is, mixed
-  when some are, clear when none are. Activating it while mixed or clear
-  ticks every enabled option; while ticked, clears them. A disabled option is
-  never changed.
+  when some are, clear when none are. Activating it cycles mixed → all →
+  none → the last mix (or all, when there was none), so a stray press
+  doesn't lose a hand-picked selection; a press on an option forgets the
+  mix. A disabled option is never changed, ticked or not.
 
   `variant="cards"` lays the options out as a grid of tiles. Each tile is a
   `<label>` around a native checkbox, so the whole tile toggles it; the box
@@ -133,7 +134,11 @@ Several checkboxes answering one question, inside one `Fieldset`.
   const entries = $derived(toFieldOptions(options));
   const invalid = $derived(errors.length > 0);
 
+  /** The hand-picked selection the parent replaced, restored after "none". */
+  let lastMix: readonly string[] | undefined;
+
   const toggle = (value: string, ticked: boolean): void => {
+    lastMix = undefined;
     values = ticked ? [...values, value] : values.filter((entry) => entry !== value);
   };
 
@@ -145,11 +150,15 @@ Several checkboxes answering one question, inside one `Fieldset`.
   const allTicked = $derived(changeable.length > 0 && tickedCount === changeable.length);
   const someTicked = $derived(tickedCount > 0 && !allTicked);
 
-  /** Mixed or none → tick every changeable option; all → clear them. */
+  /** Mixed → all → none → the last mix, or all when there was none. */
   const toggleAll = (): void => {
-    const own = new Set(changeable.map((option) => option.value));
-    const kept = values.filter((value) => !own.has(value));
-    values = allTicked ? kept : [...kept, ...changeable.map((option) => option.value)];
+    const own = changeable.map((option) => option.value);
+    const ownSet = new Set(own);
+    const kept = values.filter((value) => !ownSet.has(value));
+    if (someTicked) lastMix = values.filter((value) => ownSet.has(value));
+    if (allTicked) values = kept;
+    else if (tickedCount === 0 && lastMix !== undefined) values = [...kept, ...lastMix.filter((value) => ownSet.has(value))];
+    else values = [...kept, ...own];
   };
 </script>
 

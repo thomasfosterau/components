@@ -6,13 +6,15 @@
 
   interface Props {
     onSubmitted?: ((data: FormData) => void) | undefined;
+    initial?: readonly string[] | undefined;
   }
 
-  let { onSubmitted }: Props = $props();
+  let { onSubmitted, initial = [] }: Props = $props();
 
   let checked = $state(false);
   let indeterminate = $state(true);
-  let values = $state<string[]>([]);
+  // svelte-ignore state_referenced_locally
+  let values = $state<string[]>([...initial]);
 </script>
 
 <Checkbox label="All beds" bind:checked bind:indeterminate />
