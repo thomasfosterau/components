@@ -1,8 +1,8 @@
 <!-- @component
-A `Toggle` that subscribes this browser to Web Push, or unsubscribes it, through the caller’s `enable` / `disable`.
+A `Switch` that subscribes this browser to Web Push, or unsubscribes it, through the caller’s `enable` / `disable`.
 -->
 <!--
-  PushToggle — the browser half of Web Push behind one `Toggle`: it reads
+  PushToggle — the browser half of Web Push behind one `Switch`: it reads
   whether THIS browser is subscribed, and turns the subscription on or off
   through the caller's `enable` / `disable`.
 
@@ -16,7 +16,7 @@ A `Toggle` that subscribes this browser to Web Push, or unsubscribes it, through
   Every failure of `enable` is a different thing to tell the reader — the
   browser cannot, the site cannot, or they said no — so `enable` RESOLVES with
   an outcome instead of throwing, and each reason renders its own message.
-  The switch writes back what actually happened (see `Toggle`), so a denied
+  The switch writes back what actually happened (see `Switch`), so a denied
   permission never reads as "on".
 
   The subscription state is read on mount, from the browser, rather than
@@ -25,12 +25,12 @@ A `Toggle` that subscribes this browser to Web Push, or unsubscribes it, through
   `readSubscribed` default to the real browser checks and exist so a caller
   (or a test) can supply its own.
 
-  ARIA contract: `Toggle`'s — a native checkbox with `role="switch"`, named by
+  ARIA contract: `Switch`'s — a native checkbox with `role="switch"`, named by
   `label`. The notice under it is a polite live region, so a refusal is
   announced when it appears.
 -->
 <script lang="ts">
-  import Toggle from './Toggle.svelte';
+  import Switch from './Switch.svelte';
 
   /** Why `enable` did not subscribe this browser. */
   export type PushDeclineReason = 'unsupported' | 'unavailable' | 'denied';
@@ -159,7 +159,7 @@ A `Toggle` that subscribes this browser to Web Push, or unsubscribes it, through
   <p class={['text-base-content/70 text-sm', className]}>{unavailableMessage}</p>
 {:else}
   <div class={['flex flex-col gap-2', className]}>
-    <Toggle
+    <Switch
       {label}
       {description}
       checked={subscribed}

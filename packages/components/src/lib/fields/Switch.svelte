@@ -2,7 +2,7 @@
 A switch for an on/off setting that takes effect immediately, rather than a checkbox submitted with a form.
 -->
 <!--
-  Toggle — a switch: an on/off setting that takes effect immediately, rather
+  Switch — an on/off setting that takes effect immediately, rather
   than a checkbox whose value is submitted with a form.
 
   ARIA contract: a native `<input type="checkbox">` carrying `role="switch"`,
@@ -60,6 +60,16 @@ A switch for an on/off setting that takes effect immediately, rather than a chec
      * here so a spread `FieldControl` does not leak it as an attribute.
      */
     labelId?: string | undefined;
+    /**
+     * Focusable and announced, but a click or Space changes nothing.
+     * @defaultValue `false`
+     */
+    readOnly?: boolean | undefined;
+    /**
+     * Submitted under `name` while the switch is off. Omitted, an off switch
+     * submits nothing, as a native checkbox does.
+     */
+    uncheckedValue?: string | undefined;
   }
 
   let {
@@ -72,6 +82,10 @@ A switch for an on/off setting that takes effect immediately, rather than a chec
     describedBy = '',
     labelId: _labelId,
     disabled = false,
+    readOnly = false,
+    uncheckedValue,
+    required,
+    name,
     class: className,
     ...rest
   }: Props = $props();
@@ -119,9 +133,16 @@ A switch for an on/off setting that takes effect immediately, rather than a chec
       role="switch"
       {checked}
       disabled={disabled || pending}
+      {name}
+      {required}
+      aria-required={required ? 'true' : undefined}
+      aria-readonly={readOnly ? 'true' : undefined}
       aria-busy={pending ? 'true' : undefined}
       aria-invalid={invalid ? 'true' : undefined}
       aria-describedby={described === '' ? undefined : described}
+      onclick={(event) => {
+        if (readOnly) event.preventDefault();
+      }}
       onchange={(event) => {
         void settle(event.currentTarget);
       }}
@@ -129,6 +150,9 @@ A switch for an on/off setting that takes effect immediately, rather than a chec
     />
     <span>{label}</span>
   </label>
+  {#if uncheckedValue !== undefined && name !== undefined && !checked && !disabled}
+    <input type="hidden" {name} value={uncheckedValue} />
+  {/if}
   {#if description !== undefined}
     <p id={descriptionId} class="fieldset-label">{description}</p>
   {/if}

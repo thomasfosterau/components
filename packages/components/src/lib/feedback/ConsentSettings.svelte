@@ -5,7 +5,7 @@ The per-category consent form for a cookie settings page: one switch per categor
   ConsentSettings — where a reader changes or withdraws a choice, as easily
   as they gave it.
 
-  ARIA contract: a `<form>` named by `title`, one `Toggle` per category
+  ARIA contract: a `<form>` named by `title`, one `Switch` per category
   (named by its label, described by its description), and a polite
   `role="status"` that says `savedLabel` after a save. A required
   category's switch is on and disabled. Before the reader has chosen,
@@ -14,7 +14,7 @@ The per-category consent form for a cookie settings page: one switch per categor
 -->
 <script lang="ts">
   import type { HTMLFormAttributes } from 'svelte/elements';
-  import Toggle from '../fields/Toggle.svelte';
+  import Switch from '../fields/Switch.svelte';
   import Button from '../ui/Button.svelte';
   import { getConsent, type ConsentApi } from './consent.svelte.ts';
 
@@ -78,9 +78,9 @@ The per-category consent form for a cookie settings page: one switch per categor
   <h2 id={titleId} class="text-lg font-semibold">{title}</h2>
   {#each consent.categories as category (category.id)}
     {#if category.required === true}
-      <Toggle label={category.label} description={category.description} checked disabled />
+      <Switch label={category.label} description={category.description} checked disabled />
     {:else}
-      <Toggle
+      <Switch
         label={category.label}
         description={category.description}
         name="consent"
