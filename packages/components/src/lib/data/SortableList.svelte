@@ -50,7 +50,9 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
   import { flip } from 'svelte/animate';
   import type { HTMLAttributes } from 'svelte/elements';
   import { prefersReducedMotion } from 'svelte/motion';
+  import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import DropdownMenu from '../ui/DropdownMenu.svelte';
+  import { arrowKeys } from '../ui/list-navigation.ts';
   import IconButtonCore from '../ui/IconButtonCore.svelte';
   import MenuItem from '../ui/MenuItem.svelte';
   import VisuallyHidden from '../ui/VisuallyHidden.svelte';
@@ -277,8 +279,8 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
     void refocus(triggers, k);
   };
 
-  const reversed = (): boolean =>
-    !vertical && list !== undefined && getComputedStyle(list).direction === 'rtl';
+  const context = getComponentsContext();
+  const reversed = (): boolean => !vertical && readingDirection(context, list) === 'rtl';
 
   // ── Keyboard ──────────────────────────────────────────────────────────
 
@@ -294,11 +296,10 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
       return;
     }
     const at = indexIn(draft, k);
-    const back = vertical ? 'ArrowUp' : reversed() ? 'ArrowRight' : 'ArrowLeft';
-    const forward = vertical ? 'ArrowDown' : reversed() ? 'ArrowLeft' : 'ArrowRight';
+    const keys = arrowKeys(vertical ? 'vertical' : 'horizontal', readingDirection(context, list));
     const targets: Record<string, number> = {
-      [back]: at - 1,
-      [forward]: at + 1,
+      [keys.previous[0] ?? '']: at - 1,
+      [keys.next[0] ?? '']: at + 1,
       Home: 0,
       End: draft.length - 1,
     };

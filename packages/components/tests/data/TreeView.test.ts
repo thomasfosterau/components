@@ -148,6 +148,22 @@ describe('TreeView', () => {
       .toHaveFocus();
   });
 
+  test('in RTL, ← expands and → collapses', async () => {
+    document.documentElement.dir = 'rtl';
+    try {
+      const screen = await render(TreeView, { nodes: taxa, label: 'Taxa' });
+      const rosaceae = screen.getByRole('treeitem', { name: 'Rosaceae' });
+
+      await userEvent.tab();
+      await userEvent.keyboard('{ArrowLeft}');
+      await expect.element(rosaceae).toHaveAttribute('aria-expanded', 'true');
+      await userEvent.keyboard('{ArrowRight}');
+      await expect.element(rosaceae).toHaveAttribute('aria-expanded', 'false');
+    } finally {
+      document.documentElement.removeAttribute('dir');
+    }
+  });
+
   test('→ expands, → again enters, ← returns to the parent, ← collapses', async () => {
     const screen = await render(TreeView, { nodes: taxa, label: 'Taxa' });
     const rosaceae = screen.getByRole('treeitem', { name: 'Rosaceae' });

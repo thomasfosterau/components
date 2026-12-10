@@ -115,11 +115,15 @@ export function getComponentsContext(): ComponentsContext {
 
 /**
  * The reading direction a component should follow: the context's, else the
- * document's computed `direction`, else `'ltr'` off the client.
+ * computed `direction` of `element` (or of the document), else `'ltr'` off
+ * the client.
  */
-export function readingDirection(context: ComponentsContext = getComponentsContext()): Direction {
+export function readingDirection(
+  context: ComponentsContext = getComponentsContext(),
+  element?: Element,
+): Direction {
   const given = context.direction();
   if (given !== undefined) return given;
   if (typeof document === 'undefined') return 'ltr';
-  return getComputedStyle(document.documentElement).direction === 'rtl' ? 'rtl' : 'ltr';
+  return getComputedStyle(element ?? document.documentElement).direction === 'rtl' ? 'rtl' : 'ltr';
 }

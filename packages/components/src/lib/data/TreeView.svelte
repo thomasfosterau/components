@@ -80,6 +80,8 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
 
 <script lang="ts" generics="T">
   import { ChevronRight } from '@lucide/svelte';
+  import { getComponentsContext, readingDirection } from '../context.svelte.ts';
+  import { arrowKeys } from '../ui/list-navigation.ts';
   import type { Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import type {
@@ -183,6 +185,10 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
     class: className,
     ...rest
   }: Props = $props();
+
+  const context = getComponentsContext();
+  const elementOf = (target: EventTarget | null): Element | undefined =>
+    target instanceof Element ? target : undefined;
 
   const TYPEAHEAD_MS = 500;
   const busyId = $derived(`${id}-busy`);
@@ -383,7 +389,14 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
   // fallow-ignore-next-line complexity
   function navigationKey(event: KeyboardEvent, index: number, entry: VisibleTreeNode<T>): boolean {
     const { node } = entry;
-    switch (event.key) {
+    // In RTL a child sits to the left, so Left expands and Right collapses.
+    const inline = arrowKeys('horizontal', readingDirection(context, elementOf(event.currentTarget)));
+    const key = inline.next.includes(event.key)
+      ? 'ArrowRight'
+      : inline.previous.includes(event.key)
+        ? 'ArrowLeft'
+        : event.key;
+    switch (key) {
       case 'ArrowDown':
       case 'ArrowUp': {
         const target =

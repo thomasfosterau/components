@@ -3,6 +3,8 @@ One column of a `Cascader`: a listbox of one level's nodes, with `aria-activedes
 -->
 <script lang="ts">
   import { ChevronRight } from '@lucide/svelte';
+  import { getComponentsContext, readingDirection } from '../context.svelte.ts';
+  import { arrowKeys, type ArrowKeys } from '../ui/list-navigation.ts';
   import Spinner from '../ui/Spinner.svelte';
   import { isBranch, type CascaderNode } from './cascader.ts';
   import { createTypeahead } from './typeahead.ts';
@@ -48,6 +50,8 @@ One column of a `Cascader`: a listbox of one level's nodes, with `aria-activedes
     onBack,
   }: Props = $props();
 
+  const context = getComponentsContext();
+
   const optionId = (index: number): string => `${id}-option-${index}`;
   const enabled = (index: number): boolean => nodes[index]?.disabled !== true;
 
@@ -78,18 +82,17 @@ One column of a `Cascader`: a listbox of one level's nodes, with `aria-activedes
     if (active >= 0 && enabled(active)) onOpen(active);
   };
 
-  /** The action for a key, given whether the column reads right to left. */
-  const action = (key: string, rtl: boolean): (() => void) | undefined => {
+  /** The action for a key; inward and outward follow the reading direction. */
+  const action = (key: string, inline: ArrowKeys): (() => void) | undefined => {
     const move = moves[key];
     if (move !== undefined) return () => moveTo(move());
-    if (key === 'Enter' || key === (rtl ? 'ArrowLeft' : 'ArrowRight')) return open;
-    if (key === (rtl ? 'ArrowRight' : 'ArrowLeft')) return onBack;
+    if (key === 'Enter' || inline.next.includes(key)) return open;
+    if (inline.previous.includes(key)) return onBack;
     return undefined;
   };
 
   const onkeydown = (event: KeyboardEvent & { currentTarget: HTMLElement }): void => {
-    const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
-    const run = action(event.key, rtl);
+    const run = action(event.key, arrowKeys('horizontal', readingDirection(context, event.currentTarget)));
     const typed = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
     if (run === undefined && !typed) return;
     event.preventDefault();
