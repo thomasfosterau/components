@@ -6,6 +6,7 @@
 import { userEvent } from 'vite-plus/test/browser';
 import { expect, test } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
+import ToolbarDisabledFixture from './fixtures/ToolbarDisabledFixture.svelte';
 import ToolbarFixture from './fixtures/ToolbarFixture.svelte';
 import { instanceOf } from '../dom.ts';
 
@@ -97,4 +98,20 @@ test('an arrow with a modifier does not move across the toolbar', async () => {
     await userEvent.keyboard(`{${modifier}>}{ArrowRight}{/${modifier}}`);
     await expect.element(undo).toHaveFocus();
   }
+});
+
+test('a disabled button stays in the arrow-key order, announced and inert, unless focusableWhenDisabled is off', async () => {
+  const screen = await render(ToolbarDisabledFixture, {});
+
+  instanceOf(screen.getByRole('button', { name: 'Undo' }).element(), HTMLElement).focus();
+  await userEvent.keyboard('{ArrowRight}');
+  const redo = screen.getByRole('button', { name: 'Redo' });
+  await expect.element(redo).toHaveFocus();
+  await expect.element(redo).toHaveAttribute('aria-disabled', 'true');
+  await userEvent.keyboard('{Enter}');
+  await expect.element(screen.getByTestId('clicks')).toHaveTextContent('0');
+
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.element(screen.getByRole('button', { name: 'Cut' })).toHaveFocus();
+  await expect.element(screen.getByRole('button', { name: 'Paste' })).toBeDisabled();
 });
