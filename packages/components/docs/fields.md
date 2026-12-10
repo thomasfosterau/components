@@ -163,7 +163,7 @@ Prefer a plain `TextInput` with a hint ("For example, 0412 345 678") and validat
 
 ```svelte
 <script lang="ts">
-  import { FormField, TextInput, Select, Textarea, CheckboxGroup, RadioGroup, Toggle, Combobox } from '@thomasfosterau/components';
+  import { FormField, TextInput, Select, Textarea, CheckboxGroup, RadioGroup, Switch, Combobox } from '@thomasfosterau/components';
 </script>
 
 <!-- One id becomes the label's `for`, the input's `aria-describedby`/`aria-invalid`, and the error region's id. -->
@@ -178,7 +178,7 @@ Prefer a plain `TextInput` with a hint ("For example, 0412 345 678") and validat
 <CheckboxGroup legend="Growing conditions" name="conditions" options={conditionOptions} bind:values={conditions} />
 
 <!-- onChange may refuse: whatever it resolves to is written back, so a denied permission never leaves the switch reading "on". -->
-<Toggle label="Notify this browser" checked={registered} onChange={(next) => (next ? registerPush() : unregisterPush())} />
+<Switch label="Notify this browser" checked={registered} onChange={(next) => (next ? registerPush() : unregisterPush())} />
 
 <!-- Debounced, latest-wins, previous results stay on screen while the next are in flight. -->
 <Combobox
@@ -187,6 +187,8 @@ Prefer a plain `TextInput` with a hint ("For example, 0412 345 678") and validat
   bind:value={taxonId}
 />
 ```
+
+`Switch` was named `Toggle`, which stays exported as a deprecated alias. A pressed button rather than a setting is `ToggleButton`.
 
 ## Forms
 

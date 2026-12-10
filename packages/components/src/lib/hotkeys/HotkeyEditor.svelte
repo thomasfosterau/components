@@ -11,7 +11,7 @@ A settings table of every registered command and its shortcut, each re-recordabl
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import SearchInput from '../fields/SearchInput.svelte';
-  import Toggle from '../fields/Toggle.svelte';
+  import Switch from '../fields/Switch.svelte';
   import { getHotkeyRegistry } from './context.svelte.ts';
   import HotkeyInput from './HotkeyInput.svelte';
   import type { HotkeyChord } from './types.ts';
@@ -129,7 +129,7 @@ A settings table of every registered command and its shortcut, each re-recordabl
         <SearchInput label={searchLabel} bind:value={query} class="max-w-xs" />
       {/if}
       {#if singleKeyToggle}
-        <Toggle
+        <Switch
           label={singleKeyLabel}
           description={singleKeyDescription}
           bind:checked={registry.singleKeyEnabled}

@@ -46,7 +46,9 @@ export { default as Slider } from './Slider.svelte';
 export { default as TagsInput } from './TagsInput.svelte';
 export { default as Textarea } from './Textarea.svelte';
 export { default as TextInput } from './TextInput.svelte';
-export { default as Toggle } from './Toggle.svelte';
+export { default as Switch } from './Switch.svelte';
+/** @deprecated Renamed `Switch`. */
+export { default as Toggle } from './Switch.svelte';
 export { default as TransferList } from './TransferList.svelte';
 export { default as TreeSelect } from './TreeSelect.svelte';
 export {
