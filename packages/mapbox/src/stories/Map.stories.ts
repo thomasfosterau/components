@@ -41,3 +41,16 @@ export const StaticOnly: Story = {
     interactive: false,
   },
 };
+
+/** Waits for the reader: the explore button over the raster swaps in the live map. */
+export const UpgradesOnInteraction: Story = {
+  args: {
+    accessToken,
+    style,
+    camera,
+    width: 640,
+    height: 360,
+    alt: 'The site’s location',
+    upgrade: 'interaction',
+  },
+};
