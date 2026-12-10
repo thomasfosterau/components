@@ -22,6 +22,7 @@ A modal panel that slides in from an edge: a filters sheet, a mobile action shee
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import DialogFrame from './DialogFrame.svelte';
+  import type { CloseRequest } from './dismissal.ts';
   import { drawerHeight, drawerSide, drawerWidth, type DrawerSide, type DrawerSize } from './sizes.ts';
 
   interface Props {
@@ -54,6 +55,11 @@ A modal panel that slides in from an edge: a filters sheet, a mobile action shee
     trigger?: Snippet<[{ props: Record<string, unknown> }]> | undefined;
     /** A footer row that stays in view; receives `close`. */
     actions?: Snippet<[{ close: () => void }]> | undefined;
+    /**
+     * Asked with the reason before Escape, a press outside or the close
+     * button closes it; return `false` to keep it open (unsaved changes).
+     */
+    onCloseRequest?: CloseRequest | undefined;
     /** The panel body; it scrolls when long. */
     children: Snippet<[]>;
   }
@@ -69,6 +75,7 @@ A modal panel that slides in from an edge: a filters sheet, a mobile action shee
     class: className,
     trigger,
     actions,
+    onCloseRequest,
     children,
   }: Props = $props();
 
@@ -83,6 +90,7 @@ A modal panel that slides in from an edge: a filters sheet, a mobile action shee
   {hideTitle}
   {trigger}
   {actions}
+  {onCloseRequest}
   {children}
   layout="sheet"
   contentClass={[

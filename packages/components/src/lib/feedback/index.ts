@@ -44,5 +44,6 @@ export type { TimelineDate, TimelineEntry } from './Timeline.svelte';
 export * from './consent.svelte.ts';
 export * from './dialogs.ts';
 export * from './navigation-progress.svelte.ts';
+export * from './dismissal.ts';
 export * from './sizes.ts';
 export * from './toaster.ts';

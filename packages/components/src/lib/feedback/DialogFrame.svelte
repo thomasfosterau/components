@@ -19,6 +19,7 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
   import type { Snippet } from 'svelte';
   import type { ClassValue } from 'svelte/elements';
   import IconButtonCore from '../ui/IconButtonCore.svelte';
+  import type { CloseRequest } from './dismissal.ts';
 
   interface Props {
     open?: boolean | undefined;
@@ -53,6 +54,8 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
     modalityChanges?: boolean | undefined;
     /** An alert dialog: `role="alertdialog"`, and a press outside never closes it. */
     alert?: boolean | undefined;
+    /** Asked before Escape, a press outside or the close button closes it; `false` refuses. */
+    onCloseRequest?: CloseRequest | undefined;
     children: Snippet<[]>;
   }
 
@@ -73,6 +76,7 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
     modal = true,
     modalityChanges = false,
     alert = false,
+    onCloseRequest,
     children,
   }: Props = $props();
 
@@ -112,9 +116,18 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
   $effect(() => {
     if (modal) modalSince = performance.now();
   });
-  /** A press that began while the dialog was not modal never closes it. */
+  /** A press that began while the dialog was not modal never closes it; nor does a refused one. */
   const onInteractOutside = (event: PointerEvent): void => {
-    if (event.timeStamp < modalSince) event.preventDefault();
+    if (event.timeStamp < modalSince || onCloseRequest?.('outside-press') === false) event.preventDefault();
+  };
+
+  /** An IME uses Escape to cancel composition, so that Escape isn't a request. */
+  const onEscapeKeydown = (event: KeyboardEvent): void => {
+    if (event.isComposing || onCloseRequest?.('escape-key') === false) event.preventDefault();
+  };
+
+  const closeFromButton = (): void => {
+    if (onCloseRequest?.('close-button') !== false) open = false;
   };
 </script>
 
@@ -140,6 +153,7 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
       preventBodyPointerEvents={modal}
       interactOutsideBehavior={modal && !alert ? 'close' : 'ignore'}
       {onInteractOutside}
+      {onEscapeKeydown}
     >
       <!-- `child`, so `aria-modal` can follow `modal` and `role` can be `alertdialog`: bits-ui always sets both. -->
       {#snippet child({ props: panel })}
@@ -147,13 +161,9 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
           {@render grabber?.()}
           <div class={['flex items-start justify-between gap-4', sheet && 'px-4 pt-4']}>
             <Dialog.Title class={hideTitle ? 'sr-only' : 'text-lg font-semibold'}>{title}</Dialog.Title>
-            <Dialog.Close>
-              {#snippet child({ props })}
-                <IconButtonCore {...props} label={closeLabel} size="sm" class="-mt-1 -mr-1 ms-auto">
-                  {#snippet icon()}<X class="size-4" />{/snippet}
-                </IconButtonCore>
-              {/snippet}
-            </Dialog.Close>
+            <IconButtonCore label={closeLabel} size="sm" class="-mt-1 -mr-1 ms-auto" onclick={closeFromButton}>
+              {#snippet icon()}<X class="size-4" />{/snippet}
+            </IconButtonCore>
           </div>
           {#if description !== undefined}
             <Dialog.Description class={['text-base-content/70 mt-1 text-sm leading-6', sheet && 'px-4']}>

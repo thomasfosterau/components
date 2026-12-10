@@ -4,12 +4,14 @@
 <script lang="ts">
   import Dialog from '../../../src/lib/feedback/Dialog.svelte';
   import Button from '../../../src/lib/ui/Button.svelte';
+  import type { CloseRequest } from '../../../src/lib/feedback/dismissal.ts';
 
   interface Props {
     open?: boolean;
     title?: string;
     withDescription?: boolean;
     closeLabel?: string | undefined;
+    onCloseRequest?: CloseRequest | undefined;
   }
 
   let {
@@ -17,6 +19,7 @@
     title = 'Move this plant?',
     withDescription = true,
     closeLabel,
+    onCloseRequest,
   }: Props = $props();
 
   const description = $derived(withDescription ? 'It keeps its history.' : undefined);
@@ -24,7 +27,7 @@
 
 <p data-testid="open-state">{open ? 'open' : 'closed'}</p>
 
-<Dialog bind:open {title} {description} {closeLabel}>
+<Dialog bind:open {title} {description} {closeLabel} {onCloseRequest}>
   {#snippet trigger({ props })}
     <Button {...props}>Move plant</Button>
   {/snippet}

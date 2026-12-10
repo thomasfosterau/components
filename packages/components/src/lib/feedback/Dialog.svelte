@@ -28,6 +28,7 @@ A modal on bits-ui’s `Dialog`, wearing daisyUI’s `modal-box`.
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import DialogFrame from './DialogFrame.svelte';
+  import type { CloseRequest } from './dismissal.ts';
   import { dialogSize, type DialogSize } from './sizes.ts';
 
   interface Props {
@@ -71,6 +72,11 @@ A modal on bits-ui’s `Dialog`, wearing daisyUI’s `modal-box`.
      * @defaultValue `false`
      */
     alert?: boolean | undefined;
+    /**
+     * Asked with the reason before Escape, a press outside or the close
+     * button closes it; return `false` to keep it open (unsaved changes).
+     */
+    onCloseRequest?: CloseRequest | undefined;
     /** The dialog body, under the title and description. */
     children: Snippet<[]>;
   }
@@ -87,6 +93,7 @@ A modal on bits-ui’s `Dialog`, wearing daisyUI’s `modal-box`.
     initialFocus,
     finalFocus,
     alert = false,
+    onCloseRequest,
     children,
   }: Props = $props();
 </script>
@@ -102,6 +109,7 @@ A modal on bits-ui’s `Dialog`, wearing daisyUI’s `modal-box`.
   {initialFocus}
   {finalFocus}
   {alert}
+  {onCloseRequest}
   {children}
   layout="modal"
   contentClass={[
