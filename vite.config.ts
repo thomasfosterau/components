@@ -56,6 +56,12 @@ export default defineConfig({
           'vp run -r sync && vp check && vp run check && vp run -r test:unit && vp run -r build && vp run --filter ./packages/components storybook:build && pnpm audit --audit-level high',
         cache: false,
       },
+      // The `latest` CI leg: only what runs on Node, so the Node-independent
+      // gates run once (create's docs/testing.md).
+      'ci:node': {
+        command: 'vp run -r sync && vp run -r test:unit && vp run -r build',
+        cache: false,
+      },
       // The Chromium the pinned `playwright` expects, for the browser suites,
       // which depend on this task; a no-op when it is already installed.
       // Skipped when `PLAYWRIGHT_CHROMIUM_EXECUTABLE` names a preinstalled

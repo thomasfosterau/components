@@ -62,11 +62,11 @@ The Effect lint rules apply to the files listed in `effectFiles` (root `vite.con
 
 ### Tests
 
-Test logic and behaviour that can regress: keyboard handling, focus, ARIA, edge cases. Don't test what the type system or a lint rule already guarantees, or trivial code. Tests import from `vite-plus/test` (Effect suites use `@effect/vitest`).
+Follow the shared [testing policy](https://github.com/thomasfosterau/create/blob/trunk/docs/testing.md). Test logic and behaviour that can regress: keyboard handling, focus, ARIA, edge cases. Don't test what the type system or a lint rule already guarantees, or trivial code. Tests import from `vite-plus/test` (Effect suites use `@effect/vitest`).
 
 ## Before pushing
 
-Run `vp run ci` (or the gates one by one: `vp check`, `vp run check`, `vp run -r test:unit`, `vp run -r build`, `vp run --filter ./packages/components storybook:build`, `pnpm audit --audit-level high`). Say in the PR body which gates you couldn't run and why.
+CI runs `vp run ci` on Node `lts` and `vp run ci:node` (the suites and builds) on `latest`; the dev container builds only when its inputs change. Run `vp run ci` (or the gates one by one: `vp check`, `vp run check`, `vp run -r test:unit`, `vp run -r build`, `vp run --filter ./packages/components storybook:build`, `pnpm audit --audit-level high`). Say in the PR body which gates you couldn't run and why.
 
 ## Dependencies
 
