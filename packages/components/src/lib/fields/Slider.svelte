@@ -48,7 +48,7 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
 <script lang="ts">
   import { Slider } from 'bits-ui';
   import type { HTMLAttributes } from 'svelte/elements';
-  import { getComponentsContext } from '../context.svelte.ts';
+  import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import { rangeTone, type Tone } from '../ui/tones.ts';
   import { rangeSize, type FieldSize } from './field-types.ts';
   import { clampToNeighbours, pageStep } from './slider-keys.ts';
@@ -150,6 +150,8 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
         value?: number[] | undefined;
       });
 
+  const context = getComponentsContext();
+
   let {
     type = 'single',
     value = $bindable(),
@@ -159,7 +161,7 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
     orientation = 'horizontal',
     ticks = false,
     formatValue,
-    locales = getComponentsContext().locale(),
+    locales = context.locale(),
     showValue = true,
     thumbLabels = ['Minimum', 'Maximum'],
     onCommit,
@@ -197,6 +199,7 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
 
   /** What both `Slider.Root` branches share; only `type` and the bound value differ. */
   const rootProps = $derived({
+    dir: readingDirection(context),
     onValueCommit: commit,
     min,
     max,

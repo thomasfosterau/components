@@ -13,6 +13,7 @@ Two images (or any two snippets) stacked under a divider that reveals one over t
   import { Slider } from 'bits-ui';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import { pageStep } from '../fields/slider-keys.ts';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'dir'> {
@@ -32,7 +33,7 @@ Two images (or any two snippets) stacked under a divider that reveals one over t
     step?: number | undefined;
     /**
      * Reading direction; in `'rtl'` the leading image is on the right and the keys flip.
-     * @defaultValue `'ltr'`
+     * @defaultValue the components context's direction, else the document's
      */
     dir?: 'ltr' | 'rtl' | undefined;
     /**
@@ -58,7 +59,7 @@ Two images (or any two snippets) stacked under a divider that reveals one over t
     after,
     value = $bindable(50),
     step = 1,
-    dir = 'ltr',
+    dir: dirProp,
     sliderLabel = 'Comparison position',
     beforeLabel,
     afterLabel,
@@ -67,6 +68,9 @@ Two images (or any two snippets) stacked under a divider that reveals one over t
     class: className,
     ...rest
   }: Props = $props();
+
+  const context = getComponentsContext();
+  const dir = $derived(dirProp ?? readingDirection(context));
 
   const scale = { min: 0, max: 100, step: 1 };
   const position = $derived(Math.min(100, Math.max(0, value)));
@@ -93,6 +97,7 @@ Two images (or any two snippets) stacked under a divider that reveals one over t
     value = next;
     commit(next);
   }
+
 </script>
 
 <div

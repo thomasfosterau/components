@@ -35,12 +35,14 @@ A full-screen viewer for one image or a set: zoom (pinch, Ctrl+wheel, double-cli
     /** A smaller image for the thumbnail button. Falls back to `src`. */
     readonly thumbnailSrc?: string | undefined;
   }
+
 </script>
 
 <script lang="ts">
   import { ChevronLeft, ChevronRight, RotateCcw, X, ZoomIn, ZoomOut } from '@lucide/svelte';
   import { Dialog } from 'bits-ui';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import IconButtonCore from '../ui/IconButtonCore.svelte';
   import LightboxThumbnails from './LightboxThumbnails.svelte';
   import {
@@ -80,7 +82,7 @@ A full-screen viewer for one image or a set: zoom (pinch, Ctrl+wheel, double-cli
     loop?: boolean | undefined;
     /**
      * Reading direction; in `'rtl'` the arrow keys, swipes and Previous/Next swap sides.
-     * @defaultValue `'ltr'`
+     * @defaultValue the components context's direction, else the document's
      */
     dir?: 'ltr' | 'rtl' | undefined;
     /**
@@ -130,7 +132,7 @@ A full-screen viewer for one image or a set: zoom (pinch, Ctrl+wheel, double-cli
     thumbnails = false,
     maxZoom = 4,
     loop = false,
-    dir = 'ltr',
+    dir: dirProp,
     dialogLabel = 'Image viewer',
     closeLabel = 'Close',
     previousLabel = 'Previous image',
@@ -143,6 +145,9 @@ A full-screen viewer for one image or a set: zoom (pinch, Ctrl+wheel, double-cli
     class: className,
     ...rest
   }: Props = $props();
+
+  const context = getComponentsContext();
+  const dir = $derived(dirProp ?? readingDirection(context));
 
   const zoomStep = 0.5;
   /** daisyUI's ghost hover and focus fill is light; on the dark backdrop the icon would vanish into it. */

@@ -25,6 +25,7 @@ Site navigation where some top-level entries open a panel of further links (a me
 -->
 <script lang="ts">
   import { NavigationMenu } from 'bits-ui';
+  import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import NavigationMenuItem from './NavigationMenuItem.svelte';
@@ -68,6 +69,8 @@ Site navigation where some top-level entries open a panel of further links (a me
     class: className,
     ...rest
   }: Props = $props();
+
+  const context = getComponentsContext();
 </script>
 
 {#snippet stack()}
@@ -93,7 +96,7 @@ Site navigation where some top-level entries open a panel of further links (a me
     <nav {...rest} aria-label={label} class={className}>{@render stack()}</nav>
   {/if}
 {:else}
-  <NavigationMenu.Root bind:value {delayDuration}>
+  <NavigationMenu.Root bind:value {delayDuration} dir={readingDirection(context)}>
     {#snippet child({ props })}
       {#if label === undefined}
         <div {...props} {...rest} class={className}>{@render row()}</div>
