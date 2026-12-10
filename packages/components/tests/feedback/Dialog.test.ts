@@ -5,10 +5,12 @@
  * Chromium; a DOM shim models none of this faithfully.
  */
 
-import { expect, test } from 'vite-plus/test';
+import { expect, test, vi } from 'vite-plus/test';
 import { userEvent } from 'vite-plus/test/browser';
 import { render } from 'vitest-browser-svelte';
+import type { CloseReason } from '../../src/lib/feedback/dismissal.ts';
 import DialogFixture from './fixtures/DialogFixture.svelte';
+import NestedDialogFixture from './fixtures/NestedDialogFixture.svelte';
 
 test('starts closed, rendering only the trigger', async () => {
   const screen = await render(DialogFixture);
@@ -90,4 +92,78 @@ test('opens from a bound `open`, and carries no description when given none', as
   const dialog = screen.getByRole('dialog');
   await expect.element(dialog).toHaveAccessibleName('Move this plant?');
   expect(dialog.element().getAttribute('aria-describedby')).toBeNull();
+});
+
+/** Press outside the panel by hand: Playwright won't click through bits-ui's `pointer-events: none` body. */
+const pressOutside = async (): Promise<void> => {
+  const point = { clientX: innerWidth - 1, clientY: innerHeight - 1 };
+  for (const type of ['pointerdown', 'pointerup', 'click'] as const) {
+    document.body.dispatchEvent(
+      new PointerEvent(type, { ...point, bubbles: true, cancelable: true, pointerType: 'mouse' }),
+    );
+  }
+  // bits-ui settles an outside press after a 10 ms debounce.
+  await new Promise((resolve) => setTimeout(resolve, 50));
+};
+
+test('onCloseRequest hears each reason, and false keeps the dialog open', async () => {
+  const onCloseRequest = vi.fn<(reason: CloseReason) => boolean>(() => false);
+  const screen = await render(DialogFixture, { onCloseRequest });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Move plant' }));
+  await userEvent.keyboard('{Escape}');
+  await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+  await pressOutside();
+
+  expect(onCloseRequest.mock.calls.map(([reason]) => reason)).toEqual([
+    'escape-key',
+    'close-button',
+    'outside-press',
+  ]);
+  await expect.element(screen.getByTestId('open-state')).toHaveTextContent('open');
+});
+
+test('an accepted request closes it', async () => {
+  const onCloseRequest = vi.fn<(reason: CloseReason) => boolean>(() => true);
+  const screen = await render(DialogFixture, { onCloseRequest });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Move plant' }));
+  await pressOutside();
+
+  await expect.element(screen.getByTestId('open-state')).toHaveTextContent('closed');
+  expect(onCloseRequest).toHaveBeenCalledWith('outside-press');
+});
+
+test('an Escape that ends IME composition does not close it', async () => {
+  const screen = await render(DialogFixture);
+
+  await userEvent.click(screen.getByRole('button', { name: 'Move plant' }));
+  document.activeElement?.dispatchEvent(
+    new KeyboardEvent('keydown', {
+      key: 'Escape',
+      isComposing: true,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  await expect.element(screen.getByTestId('open-state')).toHaveTextContent('open');
+});
+
+test('Escape closes only the top dialog, and a refusal there does not close the one below', async () => {
+  let refuse = true;
+  const screen = await render(NestedDialogFixture, { innerRequest: () => !refuse });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Open outer' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Open inner' }));
+  await expect.element(screen.getByTestId('state')).toHaveTextContent('outer inner');
+
+  await userEvent.keyboard('{Escape}');
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  await expect.element(screen.getByTestId('state')).toHaveTextContent('outer inner');
+
+  refuse = false;
+  await userEvent.keyboard('{Escape}');
+  await expect.element(screen.getByTestId('state')).toHaveTextContent(/^outer\s*$/u);
 });
