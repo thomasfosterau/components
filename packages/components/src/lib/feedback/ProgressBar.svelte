@@ -38,7 +38,9 @@ A native `<progress>` in a daisyUI tone.
      * @defaultValue `'primary'`
      */
     tone?: Tone | undefined;
-    /** Print the percentage beside the bar. */
+    /** What a screen reader hears, and `showValue` prints, e.g. `'3 of 10 files'`; the locale's percentage when omitted. Ignored while indeterminate. */
+    valueText?: string | undefined;
+    /** Print the value text beside the bar. */
     showValue?: boolean | undefined;
     /** Locale(s) for the percentage. Defaults to the components context's. */
     locales?: string | readonly string[] | undefined;
@@ -51,6 +53,7 @@ A native `<progress>` in a daisyUI tone.
     value,
     max = 100,
     tone = 'primary',
+    valueText: valueTextProp,
     showValue = false,
     locales,
     class: className,
@@ -72,7 +75,9 @@ A native `<progress>` in a daisyUI tone.
       maximumFractionDigits: 1,
     }),
   );
-  const valueText = $derived(fraction === undefined ? undefined : percent.format(fraction));
+  const valueText = $derived(
+    fraction === undefined ? undefined : (valueTextProp ?? percent.format(fraction)),
+  );
 </script>
 
 <div class={['flex items-center gap-3', className]}>
@@ -85,6 +90,6 @@ A native `<progress>` in a daisyUI tone.
     aria-valuetext={valueText}
   ></progress>
   {#if showValue && valueText !== undefined}
-    <span class="w-14 shrink-0 text-right text-sm tabular-nums" aria-hidden="true">{valueText}</span>
+    <span class="min-w-14 shrink-0 text-right text-sm tabular-nums" aria-hidden="true">{valueText}</span>
   {/if}
 </div>

@@ -67,3 +67,18 @@ test('takes a tone from the lookup table and merges the caller’s class', async
   await expect.element(bar).toHaveClass('progress-warning');
   expect(bar.element().parentElement).toHaveClass('mt-4');
 });
+
+test('valueText replaces the percentage, read and printed', async () => {
+  const screen = await render(ProgressBar, {
+    label: 'Uploading',
+    value: 3,
+    max: 10,
+    valueText: '3 of 10 files',
+    showValue: true,
+  });
+
+  await expect
+    .element(screen.getByRole('progressbar', { name: 'Uploading' }))
+    .toHaveAttribute('aria-valuetext', '3 of 10 files');
+  await expect.element(screen.getByText('3 of 10 files')).toBeVisible();
+});
