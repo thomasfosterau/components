@@ -86,6 +86,12 @@ One choice from a short, known list, on bits-ui’s `RadioGroup`.
     /** Disables every option. */
     disabled?: boolean | undefined;
     /**
+     * The arrow keys still move focus, but nothing can be picked; announced
+     * with `aria-readonly`. An option's own `readOnly` does the same for it alone.
+     * @defaultValue `false`
+     */
+    readOnly?: boolean | undefined;
+    /**
      * Rows of markers and labels, or a grid of selectable cards.
      * @defaultValue `'list'`
      */
@@ -115,6 +121,7 @@ One choice from a short, known list, on bits-ui’s `RadioGroup`.
     required = false,
     requiredLabel = '(required)',
     disabled = false,
+    readOnly = false,
     variant = 'list',
     columns = 3,
     indicator = 'end',
@@ -140,6 +147,20 @@ One choice from a short, known list, on bits-ui’s `RadioGroup`.
     if (cards) return ['grid gap-3', choiceColumns[columns]];
     return ['flex gap-3', orientation === 'horizontal' ? 'flex-row flex-wrap' : 'flex-col'];
   });
+
+  /** Enter never picks, as with a native radio; cancelling it first stops bits-ui's own click. */
+  const cancelEnter = (event: KeyboardEvent): void => {
+    if (event.key === 'Enter') event.preventDefault();
+  };
+
+  const readOnlyValues = $derived(
+    new Set(entries.filter((option) => option.readOnly === true).map((option) => option.value)),
+  );
+
+  /** A read-only option can't be picked by click, Space or selection following focus. */
+  const pick = (next: string): void => {
+    if (!readOnlyValues.has(next)) value = next;
+  };
 
   const FOCUSABLE =
     'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
@@ -170,6 +191,7 @@ One choice from a short, known list, on bits-ui’s `RadioGroup`.
   {@const titleId = `${uid}-card-${index}`}
   {@const descriptionId = `${uid}-card-${index}-description`}
   <RadioGroup.Item
+    onkeydown={cancelEnter}
     value={option.value}
     disabled={option.disabled === true}
     data-choice-card=""
@@ -204,11 +226,12 @@ One choice from a short, known list, on bits-ui’s `RadioGroup`.
     {/if}
   </span>
   <RadioGroup.Root
-    bind:value
+    bind:value={() => value, pick}
     {orientation}
     {...name === undefined ? {} : { name }}
     {required}
     {disabled}
+    readonly={readOnly}
     aria-labelledby={legendId}
     aria-orientation={orientation}
     aria-describedby={describedBy === '' ? undefined : describedBy}
@@ -221,6 +244,7 @@ One choice from a short, known list, on bits-ui’s `RadioGroup`.
         {@render cardItem(option, index)}
       {:else}
         <RadioGroup.Item
+          onkeydown={cancelEnter}
           value={option.value}
           disabled={option.disabled === true}
           class="rounded-field focus-visible:outline-primary flex cursor-pointer items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
