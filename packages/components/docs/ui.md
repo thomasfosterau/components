@@ -4,7 +4,7 @@ Each component's props, defaults, snippets and ARIA contract are in its doc comm
 
 Buttons, badges and surfaces — the family every other family builds on: `Alert` is what a form's errors surface in, `Card` is the surface a section is drawn on, `Button` is what a dialog's actions are. An icon-only control is an `IconButton`, never a `Button` with an `aria-label` and empty text: `Button`'s `children` is its name, and `IconButton` adds the required `label`, the tooltip and the 24×24 target.
 
-`Tooltip` is for a few words of supplementary text on hover and focus, and must hold nothing interactive. For a paragraph, or anything with a link, use `ContextualHelp`, which opens a popover on click (see [fields](fields.md#contextual-help)).
+`Tooltip` is for a few words of supplementary text on hover and focus, and must hold nothing interactive. For a paragraph, or anything with a link, use `ContextualHelp`, which opens a popover on click (see [fields](fields.md#contextual-help)). A lone `Tooltip` works with no setup. Wrap a row of them in `TooltipProvider` (every `Toolbar` already is one) and, once one has shown, the next opens at once and only one shows at a time.
 
 `ui` also exports:
 

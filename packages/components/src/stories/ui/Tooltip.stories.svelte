@@ -3,6 +3,7 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import Button from '../../lib/ui/Button.svelte';
   import Tooltip from '../../lib/ui/Tooltip.svelte';
+  import TooltipProvider from '../../lib/ui/TooltipProvider.svelte';
   import VisuallyHidden from '../../lib/ui/VisuallyHidden.svelte';
 
   const sides = ['top', 'right', 'bottom', 'left'] as const;
@@ -58,4 +59,18 @@
       </Tooltip>
     {/each}
   </div>
+</Story>
+
+<Story name="Shared provider" asChild>
+  <TooltipProvider>
+    <div class="flex gap-2 p-16">
+      {#each ['Cut', 'Copy', 'Paste'] as action (action)}
+        <Tooltip text={`${action} the selection`}>
+          {#snippet children({ props })}
+            <Button {...props} variant="soft">{action}</Button>
+          {/snippet}
+        </Tooltip>
+      {/each}
+    </div>
+  </TooltipProvider>
 </Story>

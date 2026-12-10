@@ -2,6 +2,7 @@ import { userEvent } from 'vite-plus/test/browser';
 import { expect, test } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import TooltipFixture from './fixtures/TooltipFixture.svelte';
+import TooltipProviderFixture from './fixtures/TooltipProviderFixture.svelte';
 
 test('opens on keyboard focus and describes — never labels — the trigger', async () => {
   const screen = await render(TooltipFixture, {
@@ -42,4 +43,25 @@ test('closes on Escape', async () => {
   await userEvent.keyboard('{Escape}');
 
   expect(screen.getByText('Hello').elements()).toHaveLength(0);
+});
+
+test('activating the trigger closes it', async () => {
+  const screen = await render(TooltipFixture, { text: 'Hello', triggerLabel: 'Trigger' });
+
+  await userEvent.tab();
+  await expect.element(screen.getByText('Hello')).toBeVisible();
+  await userEvent.keyboard('{Enter}');
+
+  await expect.poll(() => screen.getByText('Hello').elements()).toHaveLength(0);
+});
+
+test('inside a TooltipProvider, the next tooltip opens without the delay once one has shown', async () => {
+  const screen = await render(TooltipProviderFixture, {});
+
+  await userEvent.tab();
+  await expect.element(screen.getByText('Cut the selection')).toBeVisible();
+
+  await userEvent.hover(screen.getByRole('button', { name: 'Copy' }));
+  await expect.element(screen.getByText('Copy the selection'), { timeout: 1000 }).toBeVisible();
+  expect(screen.getByText('Cut the selection').elements()).toHaveLength(0);
 });

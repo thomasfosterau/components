@@ -16,7 +16,9 @@ A `role="toolbar"` on bits-ui `Toolbar`: one Tab stop, arrow keys between its co
   ARIA and keyboard contract: bits-ui's `role="toolbar"` and roving
   tabindex; ← / → (↑ / ↓ when vertical), Home / End, wrapping with `loop`.
   We add the name (`label` → `aria-label`) and `aria-orientation`, and an
-  arrow with Alt, Ctrl, Meta or Shift does nothing.
+  arrow with Alt, Ctrl, Meta or Shift does nothing. The controls share one
+  `TooltipProvider`, so once one tooltip has shown, the next button's opens
+  at once.
 
   `items` and `item` render the controls from data instead of `children`;
   with `overflow` too, those that don't fit move into a trailing "More"
@@ -32,6 +34,7 @@ A `role="toolbar"` on bits-ui `Toolbar`: one Tab stop, arrow keys between its co
   import ItemsOrChildren from './ItemsOrChildren.svelte';
   import { ignoreModifiedArrows } from './list-navigation.ts';
   import ToolbarOverflow from './ToolbarOverflow.svelte';
+  import TooltipProvider from './TooltipProvider.svelte';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
     /** Accessible name ("Formatting", "Bulk actions"). */
@@ -78,21 +81,23 @@ A `role="toolbar"` on bits-ui `Toolbar`: one Tab stop, arrow keys between its co
   const rowClass = 'rounded-box bg-base-200 items-center gap-1 p-1';
 </script>
 
-<Toolbar.Root orientation={rowOrientation} {loop}>
-  {#snippet child({ props })}
-    {#if overflow && items !== undefined && item !== undefined}
-      <ToolbarOverflow root={{ ...rest, ...props, onkeydowncapture: ignoreModifiedArrows }} {label} {items} {item} {moreLabel} class={[rowClass, className]} />
-    {:else}
-      <div
-        {...rest}
-        {...props}
-        aria-label={label}
-        aria-orientation={rowOrientation}
-        onkeydowncapture={ignoreModifiedArrows}
-        class={['inline-flex', rowClass, rowOrientation === 'vertical' && 'flex-col', className]}
-      >
-        <ItemsOrChildren {items} {item} {children} />
-      </div>
-    {/if}
-  {/snippet}
-</Toolbar.Root>
+<TooltipProvider>
+  <Toolbar.Root orientation={rowOrientation} {loop}>
+    {#snippet child({ props })}
+      {#if overflow && items !== undefined && item !== undefined}
+        <ToolbarOverflow root={{ ...rest, ...props, onkeydowncapture: ignoreModifiedArrows }} {label} {items} {item} {moreLabel} class={[rowClass, className]} />
+      {:else}
+        <div
+          {...rest}
+          {...props}
+          aria-label={label}
+          aria-orientation={rowOrientation}
+          onkeydowncapture={ignoreModifiedArrows}
+          class={['inline-flex', rowClass, rowOrientation === 'vertical' && 'flex-col', className]}
+        >
+          <ItemsOrChildren {items} {item} {children} />
+        </div>
+      {/if}
+    {/snippet}
+  </Toolbar.Root>
+</TooltipProvider>
