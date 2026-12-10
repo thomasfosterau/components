@@ -260,7 +260,7 @@ describe('saveBar', () => {
     await expect.element(bar).toBeInTheDocument();
 
     await userEvent.click(bar.getByRole('button', { name: 'Discard' }));
-    await userEvent.click(screen.getByRole('dialog').getByRole('button', { name: 'Discard' }));
+    await userEvent.click(screen.getByRole('alertdialog').getByRole('button', { name: 'Discard' }));
     await expect.element(title).toHaveValue('');
     await expect.element(screen.getByRole('region')).not.toBeInTheDocument();
   });

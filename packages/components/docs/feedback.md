@@ -4,6 +4,8 @@ Each component's props, defaults, snippets and ARIA contract are in its doc comm
 
 Dialogs, toasts, progress — chrome around something that just happened, or is happening now. What these share is the live region and the announcement order, not the markup.
 
+`ConfirmDialog` is an alert dialog (`role="alertdialog"`): a press outside doesn't close it, and it opens with focus on Cancel, the least destructive answer. Escape and the close button still cancel. Pass `alert` to a plain `Dialog` for any other question the reader must answer.
+
 `feedback` also exports `sizes.ts` (`DialogSize`, `ToastPosition`, `BarSize`, `StatsOrientation` and their class tables `dialogSize`, `toastPosition`, `barSize`, `statsOrientation`), `consent.svelte.ts` (`createConsent`, `setConsent`, `getConsent`, `cookieStorage`, `parseConsentChoice`, `ConsentApi`, `ConsentCategory`, `ConsentChoice`, `ConsentOptions`, `ConsentStorage`, `CategoryConsent`), `dialogs.ts` (`getDialogs`, `setDialogs`, `DialogsApi`, `ConfirmRequest`, `PromptRequest`, `AlertRequest`), `navigation-progress.svelte.ts` (`createNavigationProgress`, `setNavigationProgress`, `getNavigationProgress`, `NavigationProgressApi`) and `toaster.ts` (`getToaster`, `setToaster`, `Toast`, `NewToast`, `ToastTone`, `ToastAction`, `ToastOutcome`, `ToasterApi`), plus the prop types below. `colourToken` on a `SegmentBar` segment or a `TimelineEntry` is a CSS custom-property name your theme declares — see `ui`'s `colourTokenStyle`.
 
 | Type | What it is |

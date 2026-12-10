@@ -51,6 +51,8 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
      * the overlay blocks pointer input.
      */
     modalityChanges?: boolean | undefined;
+    /** An alert dialog: `role="alertdialog"`, and a press outside never closes it. */
+    alert?: boolean | undefined;
     children: Snippet<[]>;
   }
 
@@ -70,6 +72,7 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
     contentProps,
     modal = true,
     modalityChanges = false,
+    alert = false,
     children,
   }: Props = $props();
 
@@ -135,12 +138,12 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
       trapFocus={modal}
       preventScroll={!modalityChanges}
       preventBodyPointerEvents={modal}
-      interactOutsideBehavior={modal ? 'close' : 'ignore'}
+      interactOutsideBehavior={modal && !alert ? 'close' : 'ignore'}
       {onInteractOutside}
     >
-      <!-- `child`, so `aria-modal` can follow `modal`: bits-ui always sets it. -->
+      <!-- `child`, so `aria-modal` can follow `modal` and `role` can be `alertdialog`: bits-ui always sets both. -->
       {#snippet child({ props: panel })}
-        <div {...panel} aria-modal={modal ? 'true' : undefined}>
+        <div {...panel} role={alert ? 'alertdialog' : 'dialog'} aria-modal={modal ? 'true' : undefined}>
           {@render grabber?.()}
           <div class={['flex items-start justify-between gap-4', sheet && 'px-4 pt-4']}>
             <Dialog.Title class={hideTitle ? 'sr-only' : 'text-lg font-semibold'}>{title}</Dialog.Title>
