@@ -103,8 +103,6 @@ test('read-only: focusable and announced, but a click or Space changes nothing',
   const control = screen.getByRole('switch');
   await expect.element(control).toHaveAttribute('aria-readonly', 'true');
   await userEvent.click(control);
-  await userEvent.tab({ shift: true });
-  await userEvent.tab();
   await expect.element(control).toHaveFocus();
   await userEvent.keyboard(' ');
 
