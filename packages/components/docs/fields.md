@@ -1,6 +1,6 @@
 # Fields and forms
 
-Form controls wired through the `FormField` + `FieldControl` contract, and the parts of a form that are not one control (`AuthCard`, `ErrorSummary`, `FormErrors`, `FormActions`, `SearchForm`, `HiddenField`, `SaveBar`, the leave guard). Each component's props, defaults, snippets and ARIA contract are in its doc comments, so they show on hover in your editor and in the generated `.d.ts`; this guide covers what a doc comment cannot: how the family fits together, which component to choose, and worked examples.
+Form controls wired through the `FormField` + `FieldControl` contract, and the parts of a form that are not one control (`AuthCard`, `Form`, `ErrorSummary`, `FormErrors`, `FormActions`, `SearchForm`, `HiddenField`, `SaveBar`, the leave guard). Each component's props, defaults, snippets and ARIA contract are in its doc comments, so they show on hover in your editor and in the generated `.d.ts`; this guide covers what a doc comment cannot: how the family fits together, which component to choose, and worked examples.
 
 Form controls wired through the `FormField` + `FieldControl` contract. `FormField` (one control) or `Fieldset` (a group) owns the label, hint and errors; it derives `hintId`/`errorId` from a single `id` and hands `children` a `FieldControl`:
 
@@ -191,6 +191,8 @@ Prefer a plain `TextInput` with a hint ("For example, 0412 345 678") and validat
 ## Forms
 
 Three components carry error messages, split by where the reader meets them. `FieldErrors` (inside `FormField` and `Fieldset`) sits under its control and says what is wrong with it. `FormErrors` holds the messages that belong to the submission and have no field. `ErrorSummary` sits at the top of the form after a failed submission, repeats both in one list, and takes focus so that a screen-reader user, who hears nothing from a reloaded page, learns that it failed and where, and a sighted user on a long form does not have to hunt. The repetition is deliberate; use the summary alongside the field errors, not instead of them.
+
+`Form` is the other way to answer a failed submission: a `<form>` (with `novalidate`, and the app's `enhance` as usual) that moves focus to the first control marked `aria-invalid="true"` once the render settles, after the submit and again when an enhanced request settles. Its text is selected, ready to retype. Use it on a short form, where the field's own error is in view and the reader can fix it at once. Use `ErrorSummary` on a long one, where the reader needs the whole list before fixing anything. Don't use both: each moves focus. `focusFirstInvalid(form)` is the same rule for a form you render yourself: a group that can't take focus passes it to its first enabled control, a radio to its group's checked radio, controls joined with `form=` count, and disabled ones are skipped.
 
 The split from `fields` is by who owns the message: a `FormErrors` message has no field to attach to, and a `FormActions` row belongs to the form rather than anything in it.
 
