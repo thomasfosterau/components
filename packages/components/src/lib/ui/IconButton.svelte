@@ -17,14 +17,14 @@ An icon-only button or link whose accessible name is a required `label`, shown a
 
   Disabled with a tooltip, the control is `aria-disabled` rather than
   `disabled`, so it stays focusable and its name discoverable on hover; its
-  activation is swallowed.
+  activation is swallowed. Without one, `focusableWhenDisabled` opts in.
 -->
 <script lang="ts">
   import type { ComponentProps } from 'svelte';
   import IconButtonCore from './IconButtonCore.svelte';
   import Tooltip from './Tooltip.svelte';
 
-  interface Props extends Omit<ComponentProps<typeof IconButtonCore>, 'focusableWhenDisabled'> {
+  interface Props extends ComponentProps<typeof IconButtonCore> {
     /**
      * Show `label` as a tooltip on hover and focus.
      * @defaultValue `true`

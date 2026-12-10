@@ -15,6 +15,13 @@ The daisyUI `btn` with tone, variant and size; `loading` disables it and sets `a
 
   `type` defaults to `button`: a button inside a form that does not say what
   it is submits it, which is almost never what a call site means.
+
+  `focusableWhenDisabled` keeps a disabled or loading button in the tab
+  order: it is `aria-disabled` rather than `disabled`, so focus doesn't drop
+  mid-press and a tooltip can say why it's unavailable, and its clicks
+  (keyboard-made ones included) are cancelled. daisyUI sets
+  `pointer-events: none` on `[aria-disabled=true]`, which would stop the
+  hover, so `pointer-events-auto` undoes it.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -51,6 +58,11 @@ The daisyUI `btn` with tone, variant and size; `loading` disables it and sets `a
     shape?: ButtonShape | undefined;
     /** Disables the button, marks it busy and shows a spinner. */
     loading?: boolean | undefined;
+    /**
+     * Disabled or loading, stay focusable (`aria-disabled`) instead of `disabled`.
+     * @defaultValue `false`
+     */
+    focusableWhenDisabled?: boolean | undefined;
     /** Full-width. */
     block?: boolean | undefined;
     /** Leading icon, replaced by the spinner while `loading`. */
@@ -70,15 +82,26 @@ The daisyUI `btn` with tone, variant and size; `loading` disables it and sets `a
     children,
     type = 'button',
     disabled = false,
+    focusableWhenDisabled = false,
     class: className,
     ...rest
   }: Props = $props();
+
+  const unavailable = $derived(disabled === true || loading);
+
+  /** A disabled button that stays focusable must still not activate. */
+  const guard = (event: MouseEvent): void => {
+    if (!unavailable) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
 </script>
 
 <button
   {...rest}
   {type}
-  disabled={disabled || loading}
+  disabled={unavailable && !focusableWhenDisabled}
+  aria-disabled={unavailable && focusableWhenDisabled ? 'true' : undefined}
   aria-busy={loading ? 'true' : undefined}
   class={[
     'btn',
@@ -87,8 +110,10 @@ The daisyUI `btn` with tone, variant and size; `loading` disables it and sets `a
     buttonSize[size],
     buttonShape[shape],
     block && 'btn-block',
+    unavailable && focusableWhenDisabled && 'btn-disabled pointer-events-auto cursor-not-allowed',
     className,
   ]}
+  onclickcapture={guard}
 >
   {#if loading}
     <Spinner decorative size="sm" />
