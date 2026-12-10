@@ -46,6 +46,7 @@ An always-visible list of options to choose one or several from, as a form field
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { toFieldOptions, type FieldOption, type FieldSize } from './field-types.ts';
+  import { step, target as moveTarget } from '../ui/list-navigation.ts';
   import { createTypeahead } from './typeahead.ts';
 
   /** A `Listbox` option: a `FieldOption`, optionally under a `group` heading. */
@@ -233,14 +234,6 @@ An always-visible list of options to choose one or several from, as a form field
     else commitValue(entry.value);
   };
 
-  /** The nearest enabled option from `start` in `step` direction, or `start`'s own if none. */
-  const nextEnabled = (start: number, step: 1 | -1): number => {
-    for (let index = start; index >= 0 && index < ordered.length; index += step) {
-      if (enabled(index)) return index;
-    }
-    return active;
-  };
-
   const moveTo = (index: number): void => {
     if (index < 0 || index >= ordered.length) return;
     active = index;
@@ -263,43 +256,32 @@ An always-visible list of options to choose one or several from, as a form field
     const mod = event.ctrlKey || event.metaKey;
     const recommended = multiple && selectionModel === 'recommended';
     const from = active < 0 ? -1 : active;
-    let target: number | undefined;
+    const target = moveTarget(event.key, {
+      index: from,
+      count: ordered.length,
+      orientation: 'vertical',
+      available: enabled,
+    });
 
-    switch (event.key) {
-      case 'ArrowDown':
-        target = nextEnabled(from + 1, 1);
-        break;
-      case 'ArrowUp':
-        target = nextEnabled(Math.max(from - 1, 0), -1);
-        break;
-      case 'Home':
-        target = nextEnabled(0, 1);
-        break;
-      case 'End':
-        target = nextEnabled(ordered.length - 1, -1);
-        break;
-      case ' ':
+    if (target === undefined) {
+      if (event.key === ' ') {
         event.preventDefault();
         if (active < 0) return;
         if (!multiple) selectOnly(active);
         else if (recommended && event.shiftKey) selectRange(active, values);
         else toggle(active);
-        return;
-      default:
-        if (recommended && mod && event.key.toLowerCase() === 'a') {
-          event.preventDefault();
-          commitValues(new Set(ordered.filter((_, index) => enabled(index)).map((e) => e.value)));
-          return;
-        }
-        if (event.key.length === 1 && !mod && !event.altKey) {
-          event.preventDefault();
-          typeahead(event.key);
-        }
-        return;
+      } else if (recommended && mod && event.key.toLowerCase() === 'a') {
+        event.preventDefault();
+        commitValues(new Set(ordered.filter((_, index) => enabled(index)).map((e) => e.value)));
+      } else if (event.key.length === 1 && !mod && !event.altKey) {
+        event.preventDefault();
+        typeahead(event.key);
+      }
+      return;
     }
 
     event.preventDefault();
-    if (target === undefined || target < 0) return;
+    if (target < 0) return;
     moveTo(target);
     if (!multiple) {
       selectOnly(target);
@@ -332,7 +314,7 @@ An always-visible list of options to choose one or several from, as a form field
   const onfocus = (): void => {
     if (active >= 0 || ordered.length === 0) return;
     const firstSelected = ordered.findIndex((entry, index) => enabled(index) && isSelected(entry));
-    active = firstSelected >= 0 ? firstSelected : nextEnabled(0, 1);
+    active = firstSelected >= 0 ? firstSelected : step({ index: -1, count: ordered.length, available: enabled }, 1);
   };
 
   // In option order whatever order `values` arrived in (a caller's initial

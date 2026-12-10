@@ -56,6 +56,24 @@ test('month: today is aria-current="date"', async () => {
   expect(current.map((cell) => cell.getAttribute('data-date'))).toEqual([now.toString()]);
 });
 
+test('month: in RTL, Left is the next day', async () => {
+  document.documentElement.dir = 'rtl';
+  try {
+    const screen = await render(EventCalendarFixture, { props: { events, view: 'month' } });
+
+    screen
+      .getByRole('gridcell', { name: /Friday 23 October/u })
+      .element()
+      .focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect
+      .element(screen.getByRole('gridcell', { name: /Saturday 24 October/u }))
+      .toHaveFocus();
+  } finally {
+    document.documentElement.removeAttribute('dir');
+  }
+});
+
 test('month: arrows move by day, PageDown to the next month, and the heading follows', async () => {
   const screen = await render(EventCalendarFixture, { props: { events, view: 'month' } });
 

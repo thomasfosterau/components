@@ -107,6 +107,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   import { flushSync, tick, untrack, type Snippet } from 'svelte';
   import type { HTMLTableAttributes } from 'svelte/elements';
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+  import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import Checkbox from '../fields/Checkbox.svelte';
   import type { Size } from '../ui/tones.ts';
   import GridCellEditor from './GridCellEditor.svelte';
@@ -300,6 +301,8 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     class: className,
     ...rest
   }: Props = $props();
+
+  const context = getComponentsContext();
 
   const uid = $props.id();
   const captionId = `${uid}-caption`;
@@ -730,7 +733,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
       replay(direction);
       return;
     }
-    const next = gridMove(event, at, bounds);
+    const next = gridMove(event, at, bounds, readingDirection(context));
     if (next !== undefined) {
       event.preventDefault();
       const corner = extendsRange(event) && isBodyPoint(at) && isBodyPoint(next) ? (anchor ?? at) : undefined;

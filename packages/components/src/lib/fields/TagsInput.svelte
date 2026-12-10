@@ -32,7 +32,7 @@ An open-ended list of short strings the reader types — tags, aliases, keywords
   the caret at the start does the same move; Arrow Up / Down walk the
   suggestions; a paste containing delimiters is split into one tag each. On a
   remove button: Arrow Left / Right move between tags (Right past the last
-  returns to the input); Delete / Backspace / Enter / Space remove the tag.
+  returns to the input), swapped in RTL; Delete / Backspace / Enter / Space remove the tag.
   Focus is never lost after a removal: it lands on the tag that took its
   place, else the one before, else the input.
 
@@ -47,6 +47,8 @@ An open-ended list of short strings the reader types — tags, aliases, keywords
   import { Combobox } from 'bits-ui';
   import { tick, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { getComponentsContext, readingDirection } from '../context.svelte.ts';
+  import { arrowKeys } from '../ui/list-navigation.ts';
   import { inputSize, type FieldSize } from './field-types.ts';
   import { LatestSearch } from './latest-search.svelte.ts';
 
@@ -272,12 +274,16 @@ An open-ended list of short strings the reader types — tags, aliases, keywords
     commitText();
   }
 
-  /** Backspace in an empty input, or Arrow Left at its start, moves into the tags. */
+  const context = getComponentsContext();
+  /** Left and Right swap in RTL, where the tags run right to left. */
+  const tagKeys = $derived(arrowKeys('horizontal', readingDirection(context)));
+
+  /** Backspace in an empty input, or the arrow towards the tags at its start, moves into the tags. */
   function reachesTags(event: KeyboardEvent): boolean {
     if (values.length === 0) return false;
     if (event.key === 'Backspace') return text === '';
     const target = event.currentTarget as HTMLInputElement;
-    return event.key === 'ArrowLeft' && target.selectionStart === 0 && target.selectionEnd === 0;
+    return tagKeys.previous.includes(event.key) && target.selectionStart === 0 && target.selectionEnd === 0;
   }
 
   function inputKeydown(event: KeyboardEvent): void {
@@ -317,10 +323,10 @@ An open-ended list of short strings the reader types — tags, aliases, keywords
     if (removeKeys.has(event.key)) {
       event.preventDefault();
       void remove(index);
-    } else if (event.key === 'ArrowLeft') {
+    } else if (tagKeys.previous.includes(event.key)) {
       event.preventDefault();
       focusTag(Math.max(0, index - 1));
-    } else if (event.key === 'ArrowRight') {
+    } else if (tagKeys.next.includes(event.key)) {
       event.preventDefault();
       focusTag(index + 1);
     }

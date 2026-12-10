@@ -88,6 +88,24 @@ test('arrow keys move between the tags and back to the input', async () => {
   await expect.element(screen.getByRole('button', { name: 'Remove a' })).toHaveFocus();
 });
 
+test('in RTL, Right moves into the tags and Left back out', async () => {
+  document.documentElement.dir = 'rtl';
+  try {
+    const screen = await render(TagsInputFixture, { values: ['a', 'b'] });
+
+    const input = screen.getByLabelText('Tags');
+    await userEvent.click(input);
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(screen.getByRole('button', { name: 'Remove b' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(screen.getByRole('button', { name: 'Remove a' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+    await expect.element(input).toHaveFocus();
+  } finally {
+    document.documentElement.removeAttribute('dir');
+  }
+});
+
 test('max disables the input at the cap', async () => {
   const screen = await render(TagsInputFixture, { values: ['a'], max: 2 });
 
