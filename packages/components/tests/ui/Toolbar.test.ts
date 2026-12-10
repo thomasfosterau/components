@@ -72,3 +72,29 @@ test('the separator runs across the toolbar; the link resolves through href()', 
     .element(screen.getByRole('link', { name: 'Help' }))
     .toHaveAttribute('href', '/app/help');
 });
+
+test('vertical: ↓ runs through the toggle sets, which select only on Space and add no Tab stop', async () => {
+  const screen = await render(ToolbarFixture, { orientation: 'vertical' });
+
+  instanceOf(screen.getByRole('button', { name: 'Undo' }).element(), HTMLElement).focus();
+  await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}');
+  const centre = screen.getByRole('radio', { name: 'Centre' });
+  await expect.element(centre).toHaveFocus();
+  await expect.element(screen.getByTestId('state')).toHaveTextContent('|left');
+  await userEvent.keyboard(' ');
+  await expect.element(screen.getByTestId('state')).toHaveTextContent('|centre');
+
+  await userEvent.tab();
+  await expect.element(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+});
+
+test('an arrow with a modifier does not move across the toolbar', async () => {
+  const screen = await render(ToolbarFixture, {});
+
+  const undo = screen.getByRole('button', { name: 'Undo' });
+  instanceOf(undo.element(), HTMLElement).focus();
+  for (const modifier of ['Alt', 'Control', 'Meta', 'Shift']) {
+    await userEvent.keyboard(`{${modifier}>}{ArrowRight}{/${modifier}}`);
+    await expect.element(undo).toHaveFocus();
+  }
+});

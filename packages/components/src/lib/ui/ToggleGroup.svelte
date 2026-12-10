@@ -22,6 +22,8 @@ A set of toggle buttons answering one question, exclusively or independently, on
     every field control. An item's name never changes with state; an
     icon-only item reads its `label` as visually hidden text, and
     `tooltip` opts in to showing it on hover and focus.
+  - An arrow with Alt, Ctrl, Meta or Shift does nothing, and the arrows
+    across the orientation do nothing either.
   - With `name`, the selection posts with a form: one hidden input per
     selected value (bits-ui's group has no hidden inputs of its own).
 -->
@@ -32,6 +34,7 @@ A set of toggle buttons answering one question, exclusively or independently, on
   import type { HTMLAttributes } from 'svelte/elements';
   import { toggleClasses, toggleSetters, type ToggleGroupItem } from './toggle-classes.ts';
   import { buttonSize, type ButtonVariant, type Size, type Tone } from './tones.ts';
+  import { ignoreModifiedArrows } from './list-navigation.ts';
   import Tooltip from './Tooltip.svelte';
 
   type Props = Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'children'> & {
@@ -159,6 +162,7 @@ A set of toggle buttons answering one question, exclusively or independently, on
     aria-invalid={invalid ? 'true' : undefined}
     aria-required={type === 'single' && required ? 'true' : undefined}
     aria-orientation={orientation}
+    onkeydowncapture={ignoreModifiedArrows}
     onkeydown={selectFollowsFocus}
     onfocusin={focusChecked}
     class={['join', orientation === 'vertical' && 'join-vertical', block && 'flex w-full', className]}
