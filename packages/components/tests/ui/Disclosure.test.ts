@@ -2,8 +2,10 @@ import { userEvent } from 'vite-plus/test/browser';
 import { expect, test } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import Disclosure from '../../src/lib/ui/Disclosure.svelte';
+import DisclosureBindFixture from './fixtures/DisclosureBindFixture.svelte';
 import DisclosureGroupFixture from './fixtures/DisclosureGroupFixture.svelte';
 import { textSnippet } from './snippets.ts';
+import { instanceOf } from '../dom.ts';
 
 test('is a native details/summary, with no hand-written ARIA', async () => {
   const screen = await render(Disclosure, {
@@ -67,4 +69,14 @@ test('a shared name makes an exclusive native group: opening one closes the othe
   second?.click();
   await expect.element(screen.getByText('Second body.')).toBeVisible();
   await expect.element(screen.getByText('First body.')).not.toBeVisible();
+});
+
+test('bind:open follows an open the browser makes itself, as find in page does', async () => {
+  const screen = await render(DisclosureBindFixture, {});
+
+  const details = instanceOf(screen.getByTestId('disclosure').element(), HTMLDetailsElement);
+  details.open = true;
+  await expect.element(screen.getByTestId('state')).toHaveTextContent('open');
+  details.open = false;
+  await expect.element(screen.getByTestId('state')).toHaveTextContent('closed');
 });
