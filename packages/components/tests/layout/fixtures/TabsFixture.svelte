@@ -16,6 +16,7 @@
     activateOnFocus?: boolean;
     orientation?: 'horizontal' | 'vertical';
     keepMounted?: boolean;
+    dir?: 'ltr' | 'rtl';
   }
 
   let {
@@ -27,9 +28,10 @@
     activateOnFocus,
     orientation,
     keepMounted,
+    dir,
   }: Props = $props();
 
-  setComponentsContext({ isCurrent: (href) => href === currentHref });
+  setComponentsContext({ isCurrent: (href) => href === currentHref, direction: () => dir });
 
   // The initial selection seeds local state once; `untrack` states that.
   let value = $state(untrack(() => initial));

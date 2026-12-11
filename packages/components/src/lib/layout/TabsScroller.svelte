@@ -8,7 +8,6 @@
 -->
 <script lang="ts">
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
-  import { Tabs as BitsTabs } from 'bits-ui';
   import { tick, type Snippet } from 'svelte';
   import type { ClassValue } from 'svelte/elements';
   import IconButtonCore from '../ui/IconButtonCore.svelte';
@@ -29,6 +28,8 @@
     items: readonly TabItem[];
     /** Classes on the tab list. */
     class: ClassValue;
+    /** The tab list's role, orientation and roving focus, from `Tabs`. */
+    listAttributes: Record<string | symbol, unknown>;
   }
 
   let {
@@ -39,6 +40,7 @@
     selected,
     items,
     class: className,
+    listAttributes,
   }: Props = $props();
 
   let list: HTMLElement | null = $state(null);
@@ -128,8 +130,9 @@
   style:flex-direction={rtl ? 'row-reverse' : 'row'}
 >
   {#if overflowing}{@render scrollButton(-1)}{/if}
-  <BitsTabs.List
-    bind:ref={list}
+  <div
+    {...listAttributes}
+    bind:this={list}
     class={className}
     aria-label={label}
     style="display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; min-width: 0;"
@@ -137,6 +140,6 @@
     onfocusin={revealFocused}
   >
     {@render children()}
-  </BitsTabs.List>
+  </div>
   {#if overflowing}{@render scrollButton(1)}{/if}
 </div>

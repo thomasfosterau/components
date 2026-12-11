@@ -310,3 +310,21 @@ test('panels: hidden panels keep their content unless keepMounted is off', async
   await expect.element(screen.getByTestId('panel-tcp')).toBeVisible();
   expect(screen.getByTestId('panel-fp').elements()).toHaveLength(0);
 });
+
+test('panels: Tab into the strip lands on the selected tab, not the first', async () => {
+  const screen = await render(TabsFixture, { items, initial: 'booths' });
+
+  await userEvent.click(screen.getByTestId('value'));
+  await userEvent.tab();
+  await expect.element(screen.getByRole('tab', { name: 'Polling places' })).toHaveFocus();
+});
+
+test('panels: under RTL, ← moves to the next tab', async () => {
+  const screen = await render(TabsFixture, { items, dir: 'rtl' });
+
+  screen.getByRole('tab', { name: 'First preferences' }).element().focus();
+  await userEvent.keyboard('{ArrowLeft}');
+  const second = screen.getByRole('tab', { name: 'Two-candidate preferred' });
+  await expect.element(second).toHaveFocus();
+  await expect.element(second).toHaveAttribute('aria-selected', 'true');
+});
