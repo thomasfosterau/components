@@ -44,6 +44,9 @@ export interface FieldsetControl {
   readonly labelId: string;
 }
 
+/** How an `Autocomplete`'s text and suggestions affect each other; the values of `aria-autocomplete`. */
+export type AutocompleteMode = 'list' | 'both' | 'inline' | 'none';
+
 /** Size steps shared by the field primitives (daisyUI has no `xl` field). */
 export type FieldSize = 'xs' | 'sm' | 'md' | 'lg';
 
