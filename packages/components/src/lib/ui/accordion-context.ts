@@ -24,6 +24,10 @@ export interface AccordionContext {
   readonly isOpen: (value: string) => boolean;
   /** Whether closing this open item is refused (`type="single"` with `required`). */
   readonly isLocked: (value: string) => boolean;
+  /** Whether every item is disabled. */
+  readonly disabled: () => boolean;
+  /** Open or close the item with this value, as its button does. */
+  readonly toggle: (value: string) => void;
 }
 
 /** Lend `context` to the `AccordionItem`s below. */

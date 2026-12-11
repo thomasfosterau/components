@@ -1,5 +1,5 @@
 <!-- @component
-A stack of headed, collapsible sections on bits-ui `Accordion`, with single- or multi-open behaviour.
+A stack of headed, collapsible sections, with single- or multi-open behaviour.
 -->
 <!--
   Accordion — a vertical stack of `AccordionItem`s, each a real heading whose
@@ -12,9 +12,10 @@ A stack of headed, collapsible sections on bits-ui `Accordion`, with single- or 
   open" value and no "keep one open" rule. A single `Disclosure` stays
   native; this is for the heading-structured, coordinated case.
 
-  ARIA and keyboard contract (APG Accordion): bits-ui gives each trigger
-  `aria-expanded`, Enter / Space to toggle, ↑ / ↓ and Home / End between
-  headers. We render each header as a native `<h{headingLevel}>`, wire
+  ARIA and keyboard contract (APG Accordion): each trigger is a native
+  button with `aria-expanded`, so Enter / Space toggle it, and ↑ / ↓ and
+  Home / End move between enabled headers (`list-navigation.ts`, wrapping).
+  Each header is a native `<h{headingLevel}>`, we wire
   `aria-controls` from the button to its panel, and make each panel a
   `region` labelled by its button. With `required`, the open item's button
   reports `aria-disabled="true"`, so a reader isn't offered an action that
@@ -33,16 +34,18 @@ A stack of headed, collapsible sections on bits-ui `Accordion`, with single- or 
   moves them to ← / →. A test pins both.
 
   Animating a panel: each panel carries `--accordion-panel-height` and
-  `--accordion-panel-width` (its measured size) and bits-ui's
+  `--accordion-panel-width` (its measured size) and
   `data-state="open" | "closed"`, plus `data-starting-style` /
-  `data-ending-style` while it enters and leaves, so a transition on
+  `data-ending-style` while it enters and leaves; a closing panel stays
+  visible until its transitions finish, so a transition on
   `height: var(--accordion-panel-height)` can run both ways.
 -->
 <script lang="ts">
-  import { Accordion } from 'bits-ui';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import { setAccordionContext } from './accordion-context.ts';
+  import { target } from './list-navigation.ts';
   import type { DisclosureVariant, HeadingLevel } from './tones.ts';
 
   type Props = Omit<HTMLAttributes<HTMLDivElement>, 'onchange'> & {
@@ -108,6 +111,7 @@ A stack of headed, collapsible sections on bits-ui `Accordion`, with single- or 
     disabled = false,
     children,
     class: className,
+    onkeydown: onKeydownProp,
     ...rest
   }: Props = $props();
 
@@ -123,7 +127,50 @@ A stack of headed, collapsible sections on bits-ui `Accordion`, with single- or 
     searchable: () => searchable,
     isOpen: (item) => openValues().includes(item),
     isLocked: (item) => type === 'single' && required && value === item,
+    disabled: () => disabled,
+    toggle,
   });
+
+  const components = getComponentsContext();
+  let root = $state<HTMLDivElement>();
+
+  function toggle(item: string): void {
+    const open = openValues().includes(item);
+    if (type === 'single') {
+      // `required`: closing the open item is refused.
+      if (open && required) return;
+      value = open ? '' : item;
+    } else {
+      value = open ? openValues().filter((other) => other !== item) : [...openValues(), item];
+    }
+  }
+
+  /** This accordion's own triggers, not those of an accordion nested in a panel. */
+  function triggers(): HTMLButtonElement[] {
+    if (!root) return [];
+    const own = root.querySelectorAll<HTMLButtonElement>('[data-accordion-trigger]');
+    return [...own].filter((trigger) => trigger.closest('[data-accordion-root]') === root);
+  }
+
+  function onkeydown(event: KeyboardEvent & { currentTarget: HTMLDivElement }): void {
+    onKeydownProp?.(event);
+    if (event.defaultPrevented) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const list = triggers();
+    const index = list.indexOf(event.target as HTMLButtonElement);
+    if (index < 0) return;
+    const next = target(event.key, {
+      index,
+      count: list.length,
+      loop: 'wrap',
+      available: (at) => !list[at]?.disabled,
+      orientation,
+      dir: readingDirection(components, root),
+    });
+    if (next === undefined) return;
+    event.preventDefault();
+    if (next >= 0) list[next]?.focus();
+  }
 
   const horizontal = $derived(orientation === 'horizontal');
   const rootClass = $derived([
@@ -134,31 +181,13 @@ A stack of headed, collapsible sections on bits-ui `Accordion`, with single- or 
   ]);
 </script>
 
-{#snippet root({ props }: { props: Record<string, unknown> })}
-  <div {...rest} {...props} class={rootClass}>{@render children()}</div>
-{/snippet}
-
-{#if type === 'single'}
-  <Accordion.Root
-    type="single"
-    {disabled}
-    {orientation}
-    bind:value={
-      () => (typeof value === 'string' ? value : ''),
-      (next) => {
-        // `required`: a change to '' is the open item closing; refuse it.
-        if (required && next === '') return;
-        value = next;
-      }
-    }
-    child={root}
-  />
-{:else}
-  <Accordion.Root
-    type="multiple"
-    {disabled}
-    {orientation}
-    bind:value={() => [...openValues()], (next) => (value = next)}
-    child={root}
-  />
-{/if}
+<div
+  {...rest}
+  bind:this={root}
+  data-accordion-root=""
+  data-orientation={orientation}
+  {onkeydown}
+  class={rootClass}
+>
+  {@render children()}
+</div>
