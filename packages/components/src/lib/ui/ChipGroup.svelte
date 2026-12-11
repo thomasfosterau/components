@@ -19,6 +19,6 @@ A named, wrapping set of `ActionChip`s (`role="group"`); each chip stays its own
   let { label, children, class: className, ...rest }: Props = $props();
 </script>
 
-<div {...rest} role="group" aria-label={label} class={['flex flex-wrap gap-2', className]}>
+<div {...rest} role="group" aria-label={label} class={['flex flex-wrap gap-2 supports-[flex-wrap:balance]:[flex-wrap:balance]', className]}>
   {@render children()}
 </div>
