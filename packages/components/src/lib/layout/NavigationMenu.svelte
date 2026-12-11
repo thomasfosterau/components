@@ -13,7 +13,11 @@ Site navigation where some top-level entries open a panel of further links (a me
   opens it unless `openOnHover` is false, and Escape closes it and returns
   focus to the trigger. Its panel renders right after the trigger, so Tab
   goes trigger, panel links, next trigger, and a closed panel's links are
-  not in the order. The current page's link is `aria-current="page"`, and
+  not in the order; Shift+Tab from the panel returns to its trigger, and
+  focus leaving the section (Tab past the panel's last link) closes it. A
+  press on a trigger just after hover opened it keeps it open. Each section
+  has its own panel under its trigger: there is no shared viewport whose
+  size animates between panels, so style the panels themselves. The current page's link is `aria-current="page"`, and
   the trigger of the section holding it `aria-current="true"` so a reader
   knows where they are; vertically, the section holding it starts open.
   With `label` it is its own named `<nav>`; without,
@@ -71,6 +75,14 @@ Site navigation where some top-level entries open a panel of further links (a me
   }: Props = $props();
 
   const context = getComponentsContext();
+
+  /** Focus leaving the open section (Tab past its panel's last link) closes it. */
+  const leaveSection = (event: FocusEvent & { currentTarget: HTMLElement }): void => {
+    const open = event.currentTarget.querySelector('[aria-expanded="true"]')?.closest('li');
+    if (open === null || open === undefined) return;
+    if (event.relatedTarget instanceof Node && open.contains(event.relatedTarget)) return;
+    value = '';
+  };
 </script>
 
 {#snippet stack()}
@@ -99,9 +111,11 @@ Site navigation where some top-level entries open a panel of further links (a me
   <NavigationMenu.Root bind:value {delayDuration} dir={readingDirection(context)}>
     {#snippet child({ props })}
       {#if label === undefined}
-        <div {...props} {...rest} class={className}>{@render row()}</div>
+        <div {...props} {...rest} class={className} onfocusout={leaveSection}>{@render row()}</div>
       {:else}
-        <nav {...props} {...rest} aria-label={label} class={className}>{@render row()}</nav>
+        <nav {...props} {...rest} aria-label={label} class={className} onfocusout={leaveSection}>
+          {@render row()}
+        </nav>
       {/if}
     {/snippet}
   </NavigationMenu.Root>
