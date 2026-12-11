@@ -1,6 +1,8 @@
 import { userEvent } from 'vite-plus/test/browser';
 import { expect, test } from 'vite-plus/test';
+import { createRawSnippet } from 'svelte';
 import { render } from 'vitest-browser-svelte';
+import type { FieldOption } from '../../src/lib/fields/field-types.ts';
 import Select from '../../src/lib/fields/Select.svelte';
 
 const RANKS = [
@@ -82,4 +84,24 @@ test('invalid marks the control and carries the description', async () => {
   await expect.element(select).toHaveAttribute('aria-invalid', 'true');
   await expect.element(select).toHaveAttribute('aria-describedby', 'rank-error');
   await expect.element(select).toHaveClass('select-error');
+});
+
+test('option content renders inside each option, which keeps its label as its name and its value', async () => {
+  const option = createRawSnippet((entry: () => FieldOption) => ({
+    render: () => `<span class="rank"><span class="swatch"></span>${entry().label}</span>`,
+  }));
+  const screen = await render(Select, {
+    'aria-label': 'Rank',
+    options: RANKS,
+    value: 'genus',
+    option,
+  });
+
+  // The content of a closed select has no box, so the option is found with hidden content included.
+  const genus = screen.getByRole('option', { name: 'Genus', exact: true, includeHidden: true });
+  await expect.element(genus).toBeInTheDocument();
+  expect(genus.element().querySelector('.rank')).not.toBeNull();
+  const select = screen.getByRole('combobox', { name: 'Rank' });
+  await userEvent.selectOptions(select, 'family');
+  await expect.element(select).toHaveValue('family');
 });
