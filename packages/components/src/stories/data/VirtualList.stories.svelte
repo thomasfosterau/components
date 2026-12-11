@@ -2,6 +2,7 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import LinkListItem from '../../lib/data/LinkListItem.svelte';
   import VirtualList from '../../lib/data/VirtualList.svelte';
+  import FollowEndVirtualList from './FollowEndVirtualList.svelte';
   import InfiniteVirtualList from './InfiniteVirtualList.svelte';
 
   interface Taxon {
@@ -91,6 +92,10 @@
 
 <Story name="Infinite load" asChild>
   <InfiniteVirtualList total={500} />
+</Story>
+
+<Story name="Follow the end (a log)" asChild>
+  <FollowEndVirtualList />
 </Story>
 
 <Story name="Feed" asChild>

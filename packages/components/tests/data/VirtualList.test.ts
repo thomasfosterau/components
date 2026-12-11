@@ -259,3 +259,40 @@ test('feed mode: Ctrl+End / Ctrl+Home leave the feed, whichever rows are rendere
   await userEvent.keyboard('{Control>}{Home}{/Control}');
   await expect.element(screen.getByRole('button', { name: 'Before the feed' })).toHaveFocus();
 });
+
+test('followEnd starts at the end and follows appended rows until the reader scrolls up', async () => {
+  const screen = await render(VirtualListFixture, { items: rows(50), followEnd: true });
+  const scroller = scrollerOf(screen);
+
+  await expect.poll(() => positions(screen, 'listitem')).toContain(50);
+  await screen.rerender({ items: rows(60) });
+  await expect.poll(() => positions(screen, 'listitem')).toContain(60);
+  await expect
+    .poll(() => scroller.scrollTop + scroller.clientHeight)
+    .toBeGreaterThanOrEqual(60 * 40 - 2);
+
+  await scrollTo(scroller, 0);
+  await screen.rerender({ items: rows(70) });
+  await frame();
+  await frame();
+  expect(scroller.scrollTop).toBe(0);
+});
+
+test('removing the focused row hands focus to the row that takes its place', async () => {
+  let api: VirtualListApi | undefined;
+  const all = rows(100);
+  const screen = await render(VirtualListFixture, {
+    items: all,
+    onApi: (handle) => {
+      api = handle;
+    },
+  });
+  await expect.poll(() => api).toBeDefined();
+  await api?.scrollToIndex(3, { focus: true });
+  await expect.poll(() => document.activeElement?.getAttribute('aria-posinset')).toBe('4');
+
+  await screen.rerender({ items: all.filter((entry) => entry.id !== 3) });
+
+  await expect.poll(() => document.activeElement?.textContent?.trim()).toBe('Observation 4');
+  expect(document.activeElement?.closest('[role="list"]')).not.toBeNull();
+});

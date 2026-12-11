@@ -49,6 +49,11 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
     `scrollToIndex(…, { focus: true })` and the feed keys), never in the tab
     order — the controls inside a row are.
   - `scrollToIndex` moves focus only when asked (`{ focus: true }`).
+  - Removing the focused row's item moves focus to the row now in its
+    place (or the new last row), so focus doesn't drop to `<body>`.
+  - `followEnd` (chat, logs): the list starts at its end, and while the
+    reader is there, rows appended keep the end in view; once they scroll
+    up, it stays put.
   - Find-in-page and browse mode cannot reach unrendered rows; that is the
     trade-off of virtualising, stated in the README.
 -->
@@ -111,6 +116,11 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
     semantics?: 'list' | 'feed' | undefined;
     /** The list's accessible name. Required for `feed`. */
     label?: string | undefined;
+    /**
+     * Start at the end, and keep it in view as rows are appended while the reader is there.
+     * @defaultValue `false`
+     */
+    followEnd?: boolean | undefined;
     /** Bindable handle: `scrollToIndex(index, { align, focus })`, `scrollToKey(key, options)`. */
     api?: VirtualListApi | undefined;
   }
@@ -128,6 +138,7 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
     busy = false,
     semantics = 'list',
     label,
+    followEnd = false,
     api = $bindable(),
     class: className,
     ...rest
@@ -182,17 +193,24 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
     }
   }
 
+  /** The reader was at the end when they last scrolled (or never scrolled). */
+  let atEnd = true;
+
   $effect(() => {
     const target = scroller === 'window' ? window : viewport;
     if (target === undefined || list === undefined) return;
     update();
     const onChange = (): void => update();
-    target.addEventListener('scroll', onChange, { passive: true });
+    const onScroll = (): void => {
+      update();
+      atEnd = view.scrollOffset + view.viewportSize >= view.totalSize - 2;
+    };
+    target.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onChange);
     const resize = new ResizeObserver(onChange);
     if (viewport !== undefined) resize.observe(viewport);
     return () => {
-      target.removeEventListener('scroll', onChange);
+      target.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onChange);
       resize.disconnect();
     };
@@ -300,11 +318,37 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
 
   api = { scrollToIndex, scrollToKey };
 
+  /** The row that last held focus, kept while focus is on nothing else, so its removal can hand focus on. */
+  let lastFocus: { readonly key: VirtualKey; readonly index: number } | undefined;
+
   /** Pin whichever row now holds focus, or none. */
   function syncPin(): void {
     const index = rowIndexOf(document.activeElement);
     pinnedKey = index === undefined ? undefined : keys[index];
+    if (index !== undefined && pinnedKey !== undefined) lastFocus = { key: pinnedKey, index };
+    else if (document.activeElement !== document.body) lastFocus = undefined;
   }
+
+  // The focused row's item was removed: focus the row that took its place.
+  $effect(() => {
+    const present = indexByKey;
+    if (lastFocus === undefined || present.has(lastFocus.key)) return;
+    const { index } = lastFocus;
+    lastFocus = undefined;
+    const active = document.activeElement;
+    if (items.length === 0 || (active !== null && active !== document.body)) return;
+    untrack(() => void scrollToIndex(Math.min(index, items.length - 1), { focus: true }));
+  });
+
+  // `followEnd`: rows appended while the reader was at the end keep it in view.
+  let followedCount = 0;
+  $effect(() => {
+    const count = items.length;
+    const grew = count > followedCount;
+    followedCount = count;
+    if (!followEnd || !grew || !atEnd || count === 0) return;
+    untrack(() => void scrollToIndex(count - 1, { align: 'end' }));
+  });
 
   function onfocusout(): void {
     // Focus is mid-move during `focusout`; read where it landed afterwards.
