@@ -1,5 +1,103 @@
 # @thomasfosterau/components
 
+## 0.9.0
+
+### Minor Changes
+
+- 3cd48b0: `Accordion` takes `orientation` (`'horizontal'` moves between headers with ← / → and lays the items out in a row). Each panel publishes `--accordion-panel-height` and `--accordion-panel-width` for animating it, alongside bits-ui's `data-state` and starting/ending style attributes.
+- 939729d: feat(components): `Autocomplete`, a text input with suggestions whose text is the value
+
+  `mode` follows `aria-autocomplete` (`list`, `both`, `inline`, `none`), `inline` draws the list in the page, and `name` posts the text as typed.
+
+- be4c516: `Button` takes `focusableWhenDisabled`: disabled or loading, it stays in the tab order as `aria-disabled` and ignores clicks, Enter and Space. `IconButton` now accepts the same prop when `tooltip` is off.
+- 15de1e9: `CheckboxGroup`'s `selectAll` parent now cycles mixed → all → none → the last mix (or all, when there was none), so a stray press doesn't lose a hand-picked selection. A press on an option forgets the mix.
+- 1125916: `Checkbox` gains `readOnly` (focusable and announced with `aria-readonly`, but a click or Space changes nothing) and `uncheckedValue`, posted under `name` while the box is unticked.
+- e5d8835: feat(components): `Combobox` filters by locale, ignoring accents, and `required` blocks the form
+
+  A static `Combobox` list now matches without regard to case or accents, folding case by the context's locale, and takes `filter` (`'contains'`, `'wordStart'` or a function). `createTextFilter` and `foldText` are exported. A `required` `Combobox` now stops a wrapping form submitting until an item is chosen, and Escape on a closed one clears its text and selection.
+
+- 84ad6e7: `ConfirmDialog` is now an alert dialog: it renders `role="alertdialog"`, a press outside no longer closes it, and it opens with focus on Cancel. `Dialog` takes a new `alert` prop for other questions the reader must answer.
+- 4631608: `Badge` with a `colourToken` now honours `variant`: `soft` stays the default look, and `solid` fills the badge with the token's colour and writes its text in `contrast-color()` of it. `ColorSwatchGroup` draws the checked swatch's check in `contrast-color()` too, so it works for any colour the browser understands; the internal `contrastingInk` helper is gone.
+- bb3c792: `Dialog` and `Drawer` take `onCloseRequest(reason)`, called before Escape, a press outside or the close button closes them; return `false` to keep them open. `CloseReason` and `CloseRequest` are exported. An Escape that ends IME composition no longer closes a dialog.
+- 214aff8: feat(components): `Dialog` gains `modal` modes and `closeOnOutsidePress`
+
+  `modal` is `true` (the default), `'trap-focus'` (focus stays inside, the page stays usable) or `false` (non-modal; focus moving out asks to close it). `CloseReason` gains `'focus-out'` for that request. `closeOnOutsidePress={false}` keeps a modal dialog open on a press outside.
+
+- 5270597: Add `DirectionProvider` and a `direction` key on the components context. Sliders, `DropdownMenu`, `ContextMenu`, `NavigationMenu`, `ImageCompare` and `Lightbox` now follow it, falling back to the document's direction, so their arrow keys flip in right-to-left pages without a per-component `dir`. `ImageCompare` and `Lightbox` keep their `dir` prop as an override.
+- 3f039d2: `DropdownMenu` takes `filterable` (a search box that hides non-matching items, with `filterLabel` and `emptyLabel`) and `openOnHover` with `openDelay` and `closeDelay`. A hover-opened menu doesn't take focus or lock scrolling, and a click on its trigger pins it open.
+- 15865e1: `Dropzone` takes `accept` as a list as well as a string. An empty pick or drop now changes and reports nothing (it used to clear a single-file zone). A single-file zone given several files refuses them all as too many instead of keeping the first. A drop is refused inside a `<fieldset disabled>`.
+- ddfb2e4: New `Editable`: text that opens an input from its edit button, saves through `onSubmit(next, signal)` and shows only the value it resolved to; a throw keeps the editor open with the message.
+- 8cb0529: `Fieldset` takes `disabled`, the native attribute, which disables every control inside, nested fieldsets included.
+- a80e518: `FormField` takes `validate`: the control's native constraint message (`required`, `type`, `pattern`, …) shows through `FieldErrors` and `aria-invalid` once focus leaves the field or a submit finds it invalid. App `errors` take precedence, the browser's bubble is suppressed, and a submit focuses the first invalid field. Pair it with `<Form novalidate={false}>`.
+- c8e4a0b: `FormField` writes `data-focused`, `data-touched`, `data-dirty`, `data-filled` and `data-invalid` on its root, takes a bindable `touched`, a `filled` override, and `showErrors` (`'touched'` holds errors back until the field has been left). Focus moving into a popup the control owns doesn't count as leaving.
+- 64efd1e: New `Form`: a `<form>` (with `novalidate` and the components context's `enhance`) that, after a submit or an enhanced request settling, focuses the first control marked `aria-invalid="true"` and selects its text. `focusFirstInvalid(form)` exports the same rule: an invalid group passes focus to its first enabled control, a radio to its group's checked radio, `form=` controls count, disabled ones are skipped.
+- 296948b: `keyboardInset()` is a new attachment that writes `--keyboard-inset` while a touch device's software keyboard covers the bottom of the page. The pure detection behind it, `keyboardStep`, is exported too. `BottomSheet` and `SaveBar` now use it, so they sit above the keyboard instead of under it.
+- 9c95ba7: `ProgressBar` takes `valueText` for a non-numeric reading ("3 of 10 files"). `Avatar` takes `onStatusChange`, reporting `'loading'`, `'loaded'` or `'error'` (a missing `src` is `'error'` at once), and exports the `AvatarStatus` type.
+- 37f128d: New `@thomasfosterau/components/menubar` entry: `Menubar` and `MenubarMenu`, a desktop-app menu bar on bits-ui's `Menubar`. Its menus take the same `MenuItem`, `MenuSeparator`, `MenuCheckboxItem`, `MenuRadioGroup` / `MenuRadioItem` and `MenuSub` children as `DropdownMenu`, and its bindable `value` names the open menu.
+- 550d0f6: feat(components): option groups for `Select` and `MultiSelect`, and `MultiSelect` gains `readonly` and native `required`
+
+  A `FieldOption` takes a `group`, which `Select` renders as an `<optgroup>` and `MultiSelect` as a named group with a heading; `groupFieldOptions` splits a list into those runs. `MultiSelect`'s `readonly` keeps the list browsable but its selection fixed, and a `required` `MultiSelect` now blocks a wrapping form's submission while nothing is selected.
+
+- 134dcaf: `Menu` and `NavigationRail` now move between their links with the arrow keys, stopping at either end. Every link stays in the Tab order. The same behaviour is exported as the `navigationArrows()` attachment.
+- 0d4049f: `NumberField` takes `smallStep` (Alt+Arrow, a tenth of `step` by default), `allowWheel` (the wheel steps a focused field; off by default) and `onValueChange`, called with each typed value and each step. Arrow keys and the stepper now step from a typed, uncommitted value rather than the last committed one.
+- d004630: `PinInput` takes `onReject`, called with typed or pasted text its `charset` refused, and `autoSubmit`, which submits the enclosing form through its own validation once the code is complete.
+- fbfae62: `Popover` takes `modal` (`false`, `'trap-focus'` by default, or `true` to stop the page scrolling), `openOnHover` with `openDelay` and `closeDelay`, and the positioning props `alignOffset`, `avoidCollisions`, `collisionPadding`, `sticky`, `hideWhenDetached` and `anchor`.
+- 5cd6e39: feat(components): `positioned`, an attachment that places a popup against an anchor with CSS anchor positioning
+
+  For popups bits-ui doesn't own. It flips, then shifts, hides while the anchor is out of view, and writes `--anchor-width`, `--anchor-height`, `data-side` and `data-anchor-hidden`. `positionArea`, `positionFallbacks` and `sideOf` are exported too.
+
+- 0af9dd8: `RadioGroup` gains `readOnly` (the arrow keys still move focus, but nothing can be picked; `aria-readonly` on the group), and an option can be read-only on its own through `FieldOption`'s new `readOnly`. Enter no longer picks an option, as with a native radio.
+- 503ef48: `Select` takes an `option` snippet for rich option content (an icon or swatch beside the label) where the browser has customizable select, which daisyUI's `select` already turns on with `appearance: base-select`. Other browsers show each option's `label`.
+- 2451869: `Slider` gains `largeStep` (Shift with an arrow, Page Up and Page Down; a tenth of the scale by default, as before), and in range mode `minStepsBetweenValues` and `thumbCollisionBehavior` (`'swap'`, the default and the old behaviour, `'push'` or `'none'`). Page Up and Page Down now go through the same rule, so they stop at a neighbouring thumb unless it pushes.
+- b38742b: `SortableList`: while a row is held from the keyboard, activating another row's handle drops it at that row's place, and moving focus between handles no longer cancels the move. The list, the held row and its handle carry `data-moving`, and the row it would land next to carries `data-drop-position="before" | "after"`.
+- 284fa8f: `Toggle` is now `Switch`, matching bits-ui and other kits; `Toggle` stays exported as a deprecated alias. `Switch` gains `readOnly` (focusable, but a click or Space changes nothing), announces `required` through `aria-required`, and takes `uncheckedValue`, submitted under `name` while the switch is off.
+- 8d777d9: `Table`'s `pinRows` takes `'page'`: the header (and `foot`) stick to the page, below a pinned `Navbar`, while the table still scrolls sideways. It uses single-axis scroll containers (`overflow: auto clip`), so it works where the browser supports them; elsewhere the header scrolls with the page.
+- b517d40: `Tabs` in panels mode takes `activateOnFocus` (off: arrows move focus and Enter or Space selects), `orientation` (`'vertical'` puts the tabs beside the panel), `loop`, and `keepMounted` (off: only the selected panel renders).
+- 91705d7: Post toasts from outside components: `createToaster()` returns a toaster any module can post to, and `<Toaster relay={toaster}>` shows its toasts, including those posted before it mounted. A new `@thomasfosterau/components/toaster-service` entry offers the same toaster as an Effect service (`ToasterService`, `ToasterService.layer(relay)`, `UnknownToast`); `effect`, an optional peer, is required by that entry only.
+- 9b23609: `ToasterApi` gains `update(id, changes, durationMs?)` and `promise(work, { loading, success, error })`, a sticky loading toast that becomes the outcome. F6 moves focus into the `Toaster` region while it holds a toast, and back again; the region is now `role="region"`, so its `aria-label` names a landmark.
+- 63572c4: A disabled `ToolbarButton` now stays in the toolbar's arrow-key order as `aria-disabled` (its clicks cancelled), so a reader finds it and hears that it is unavailable. `focusableWhenDisabled={false}` restores the old behaviour.
+- 45489fa: `ToggleButton`, `ToggleGroup` and the `Toolbar` family no longer use bits-ui. `ToggleButton` is a native `<button aria-pressed>`; `ToggleGroup`, `Toolbar` and `ToolbarToggleGroup` share one roving-focus implementation, which mirrors the arrow keys in RTL. Roles, names, states and keys are unchanged, except:
+
+  - New `ToolbarInput`: a text field in a toolbar's arrow-key order, which keeps ← / → for its caret until the caret reaches the end they point to.
+  - New `disabled` on `Toolbar`. A disabled `ToolbarToggleGroup` item, group or toolbar now stays in the arrow-key order as `aria-disabled` rather than being skipped.
+  - The toolbar takes its arrow keys before its controls do, so a menu trigger in a vertical toolbar leaves ↑ / ↓ to the toolbar.
+  - Before script runs, every toolbar and toggle-group item is its own Tab stop.
+
+- d29e4e8: New `TooltipProvider`: the `Tooltip`s inside it share one state, so once one has shown the next opens without the delay, and one shows at a time. A lone `Tooltip` still needs no provider. `Toolbar` wraps its controls in one. `Tooltip`'s `openDelay` now defaults to its provider's (400 ms alone, as before).
+- 5b1033d: `Tour` and `TourAnchor` (`/tips`): a guided sequence of anchored steps with Next, Back, Skip and "Step 2 of 4", remembered as one tip in a `TipStore`. A step whose anchor isn't mounted is skipped.
+- b199a62: feat(components): `VirtualList` gains `followEnd`, and removing the focused row keeps focus in the list
+
+  `followEnd` starts the list at its end and keeps the end in view as rows are appended while the reader is there, for a chat or a log. Removing the item whose row holds focus now moves focus to the row that takes its place, rather than dropping it to the page.
+
+- 2e00a32: Copy and wrapping rows wrap more evenly. `Alert`, `Card` bodies and `EmptyState` descriptions use `text-wrap: pretty`, so a paragraph doesn't end on a single word. `Heading` and the `EmptyState` title use `text-wrap: balance`. `ChipGroup` and `FilterBar` balance their rows with `flex-wrap: balance` where the browser supports it, so the last row isn't left with one item. `Cluster` takes a new `balance` prop that does the same. Browsers without these features wrap as before.
+
+### Patch Changes
+
+- 843b0fc: `Accordion` and `Navbar`'s menu toggle no longer use bits-ui. Their roles, names, states and keys are unchanged. `--accordion-panel-height` and `--accordion-panel-width` now hold the panel's measured size in pixels (bits-ui's `--bits-accordion-content-*` variables are gone), a closing panel stays shown with `data-ending-style` until its transitions finish, and ↑ / ↓ / ← / → between headers follow `DirectionProvider`.
+- 82fdcc7: `ContextMenu`'s long press on touch and pen now opens after 500 ms held within 10 px (it was 700 ms, cancelled by any movement), and a press outside just after it opens no longer closes it. A right-button release at the point the menu opened no longer picks the item under it.
+- 992085c: Drop the JavaScript fallbacks for features that are now Baseline. `PageHeader`'s collapsing title runs only on a CSS view timeline (a browser without scroll-driven animations shows no compact bar), `Textarea`'s `autoGrow` relies on `field-sizing: content` (without it the field keeps `minRows` lines and scrolls), and `WheelColumn` commits on `scrollend` alone.
+- ffd1785: `EventCalendar` with no `view` now picks the agenda from its own width (under 640px as it mounts) rather than the viewport's, so a calendar in a side panel or a narrow column opens on the agenda, and a wide one on a phone in landscape keeps the month.
+- 589b688: A virtualised `EditableGrid` sets `scroll-axis-lock: none` on its scroller, so a diagonal swipe pans the grid diagonally instead of locking to one axis, in browsers that support it.
+- 9d80cae: `LinkPreview` places its card against the line of a wrapped link that the pointer rested on (the first line for keyboard focus), rather than against the whole link's bounding box.
+
+  Escape now closes the card at once. Before, a pointer resting where the card opened cancelled bits-ui's delayed close, so Escape did nothing.
+
+- ee1ef27: In right-to-left pages, Left and Right now swap in `TagsInput`'s tag row, `EventCalendar`'s month grid and an editable `DataGrid`, following the components context's direction or the document's.
+- 8274dfd: In a `ToggleGroup` or a `Toolbar`, an arrow key with Alt, Ctrl, Meta or Shift no longer moves focus or changes the selection, so those shortcuts stay the browser's and the app's.
+- fe26462: `NavigationMenu` closes a section's panel when focus leaves the section, for example on Tab past its last link. Before, the panel stayed open behind the next trigger.
+- 0764a10: `RadioGroup`, `ColorSwatchGroup` and `Rating` no longer use bits-ui. `RadioGroup` and `ColorSwatchGroup` are native `<input type="radio">`s under a `role="radiogroup"`: one tab stop, arrows (all four, wrapping, ← / → following `DirectionProvider`) that move and pick, read-only options that take focus without being picked, and native form posting under `name`. Their radios now report `checked` natively rather than `aria-checked`, and `RadioGroup` draws its marker with daisyUI's `radio`. `Rating` is a hand-rolled slider with the same keys, digit entry, half steps, hover preview and first-star clearing; its star wrappers are now `[data-rating-item]`.
+- 5c8b0b5: `RangeCalendar` now previews a range while the end is still being chosen. The days from the start to the hovered or focused day show as a lighter band, across every month shown. Escape clears a start that has no end yet.
+- 2ea6165: `ReferenceList` and `FootnoteList` now grow when a citation or footnote registers after they render, and a `TipStore`'s state is reactive, so anything reading `getState` or `shouldDisplay` in a template follows `dismiss`, `complete` and `resetAll`.
+- 94d57d2: `Slider`, `ColorPicker`'s hue and opacity strips and `ImageCompare` no longer use bits-ui; they share one internal slider engine. Roles, names, values and keys are unchanged (arrows, Shift+arrow, Page Up / Page Down, Home / End, ← / → mirrored in RTL), as are thumb collisions and `minStepsBetweenValues`. A press anywhere on the track picks up the nearest thumb and drags it; in `swap` mode a dragged thumb that crosses its neighbour hands focus over. `Slider`'s ticks and fill are positioned with inline styles.
+- b56855b: `Tabs` panels mode (and its `scrollButtons` scroller) no longer uses bits-ui. It is a hand-rolled APG tab widget on the same roving-focus implementation as `Toolbar` and `ToggleGroup`. Roles, names, states and keys are unchanged, except that the arrow keys now mirror under RTL, and before script runs every tab is its own Tab stop.
+- 0025cdf: `TreeView` swaps Left and Right in right-to-left pages: Left expands and Right collapses. `TreeView`, `Cascader` and `SortableList` now also follow a `DirectionProvider`, falling back to their own element's direction.
+- 706440e: Typeahead in `Listbox`, `Cascader`, `TreeView` and `WheelPicker` now shares one implementation:
+
+  - A doubled letter matches a label that starts with it doubled ("Aaron" for "aa"). Otherwise it keeps cycling.
+  - A key that matches nothing clears the query.
+  - Space types a space while a query is under way, so "New York" can be reached; after a pause, Space selects as before.
+  - IME composition and Alt, Ctrl or Meta chords no longer type.
+
 ## 0.8.0
 
 ### Minor Changes

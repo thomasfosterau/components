@@ -1,5 +1,73 @@
 # @thomasfosterau/components-mapbox
 
+## 0.4.0
+
+### Minor Changes
+
+- 0b7122f: `Map` takes `upgrade`: `'hydrate'` (the default, as before), `'visible'` (once the raster nears the viewport) or `'interaction'` (only when the reader presses an explore button over the raster, named by the new `exploreLabel` prop, after which focus moves to the live map). With `'interaction'`, a page whose reader never touches the map downloads no Mapbox GL code.
+
+### Patch Changes
+
+- Updated dependencies [843b0fc]
+- Updated dependencies [3cd48b0]
+- Updated dependencies [939729d]
+- Updated dependencies [be4c516]
+- Updated dependencies [15de1e9]
+- Updated dependencies [1125916]
+- Updated dependencies [e5d8835]
+- Updated dependencies [84ad6e7]
+- Updated dependencies [82fdcc7]
+- Updated dependencies [4631608]
+- Updated dependencies [992085c]
+- Updated dependencies [bb3c792]
+- Updated dependencies [214aff8]
+- Updated dependencies [5270597]
+- Updated dependencies [3f039d2]
+- Updated dependencies [15865e1]
+- Updated dependencies [ddfb2e4]
+- Updated dependencies [ffd1785]
+- Updated dependencies [8cb0529]
+- Updated dependencies [a80e518]
+- Updated dependencies [c8e4a0b]
+- Updated dependencies [64efd1e]
+- Updated dependencies [589b688]
+- Updated dependencies [296948b]
+- Updated dependencies [9c95ba7]
+- Updated dependencies [9d80cae]
+- Updated dependencies [ee1ef27]
+- Updated dependencies [37f128d]
+- Updated dependencies [8274dfd]
+- Updated dependencies [550d0f6]
+- Updated dependencies [134dcaf]
+- Updated dependencies [fe26462]
+- Updated dependencies [0d4049f]
+- Updated dependencies [d004630]
+- Updated dependencies [fbfae62]
+- Updated dependencies [5cd6e39]
+- Updated dependencies [0af9dd8]
+- Updated dependencies [0764a10]
+- Updated dependencies [5c8b0b5]
+- Updated dependencies [2ea6165]
+- Updated dependencies [503ef48]
+- Updated dependencies [2451869]
+- Updated dependencies [94d57d2]
+- Updated dependencies [b38742b]
+- Updated dependencies [284fa8f]
+- Updated dependencies [8d777d9]
+- Updated dependencies [b517d40]
+- Updated dependencies [b56855b]
+- Updated dependencies [91705d7]
+- Updated dependencies [9b23609]
+- Updated dependencies [63572c4]
+- Updated dependencies [45489fa]
+- Updated dependencies [d29e4e8]
+- Updated dependencies [5b1033d]
+- Updated dependencies [0025cdf]
+- Updated dependencies [706440e]
+- Updated dependencies [b199a62]
+- Updated dependencies [2e00a32]
+  - @thomasfosterau/components@0.9.0
+
 ## 0.3.1
 
 ### Patch Changes
