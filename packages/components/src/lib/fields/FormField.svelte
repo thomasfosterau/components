@@ -37,6 +37,22 @@ The label, hint and errors frame around one control, handing it the `FieldContro
   typing" rule. The error region keeps its text node when the same message
   comes back, so a resubmission with the same error doesn't re-announce it.
 
+  Native constraints (`validate`): the browser already knows `required`,
+  `type="email"`, `pattern`, `min` / `max`, `minlength`. With `validate`,
+  the control's `validationMessage` is shown through the same
+  `FieldErrors` once focus leaves the field or a submit finds it invalid,
+  and it is the same `invalid` the control turns into `aria-invalid`, so
+  the colour, the accessible state and the message never disagree. It
+  updates on leaving and on submit, never while typing (so the alert isn't
+  re-announced per keystroke), and clears as soon as the value becomes
+  valid. App errors win: while `errors` has messages, only they show. A
+  submit's `invalid` event is cancelled, so the browser's own bubble
+  doesn't appear beside ours, and focus moves to the form's first invalid
+  field. Nothing is marked on a pristine field, and no success colour is
+  offered: green implies a check the server may still refuse. A `Form`
+  turns the browser's checks off by default; give it
+  `novalidate={false}` to let them run.
+
   `help` renders beside the label but outside the `<label>` element: a button
   inside a label is invalid, and would steal the label's click. Pass a
   `ContextualHelp`.
@@ -49,6 +65,27 @@ The label, hint and errors frame around one control, handing it the `FieldContro
   /** Takes focus from a forwarded label click: in the tab order and not disabled. */
   const focusable = (element: HTMLElement): boolean =>
     element.tabIndex >= 0 && !element.hasAttribute('disabled');
+
+  /** A control with native constraint validation. */
+  type Validatable = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+
+  const validatable = (target: unknown): target is Validatable =>
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement;
+
+  /** Forms whose first invalid control has taken focus in the current validation pass. */
+  const focusedForms = new WeakSet<HTMLFormElement>();
+
+  /** Focus the first control a validation pass finds invalid; the rest of the pass leaves focus alone. */
+  function focusFirst(control: Validatable): void {
+    const form = control.form;
+    if (form === null || focusedForms.has(form)) return;
+    focusedForms.add(form);
+    control.focus();
+    // A task, not a microtask: microtasks run between the browser's `invalid` events.
+    setTimeout(() => focusedForms.delete(form));
+  }
 </script>
 
 <script lang="ts">
@@ -90,6 +127,11 @@ The label, hint and errors frame around one control, handing it the `FieldContro
     showErrors?: 'always' | 'touched' | undefined;
     /** Whether the control holds a value, for `data-filled`. Omitted, it is read from a native control inside. */
     filled?: boolean | undefined;
+    /**
+     * Show the browser's message for a failed native constraint (`required`, `type`, `pattern`, …) once focus leaves the field or a submit finds it invalid. `errors` take precedence.
+     * @defaultValue `false`
+     */
+    validate?: boolean | undefined;
     /** Beside the label, outside it: a `ContextualHelp`. */
     help?: Snippet<[]> | undefined;
   }
@@ -104,6 +146,7 @@ The label, hint and errors frame around one control, handing it the `FieldContro
     touched = $bindable(false),
     showErrors = 'always',
     filled: filledProp,
+    validate = false,
     children,
     help,
     class: className,
@@ -119,7 +162,12 @@ The label, hint and errors frame around one control, handing it the `FieldContro
   const labelId = $derived(`${id}-label`);
   const hintId = $derived(`${id}-hint`);
   const errorId = $derived(`${id}-error`);
-  const shownErrors = $derived(showErrors === 'always' || touched ? errors : []);
+  /** The browser's message for the control's failed constraint, once shown; `''` when none. */
+  let nativeMessage = $state('');
+  const appErrors = $derived(showErrors === 'always' || touched ? errors : []);
+  const shownErrors = $derived(
+    appErrors.length > 0 || !validate || nativeMessage === '' ? appErrors : [nativeMessage],
+  );
   const invalid = $derived(shownErrors.length > 0);
 
   let root = $state<HTMLDivElement | null>(null);
@@ -139,10 +187,27 @@ The label, hint and errors frame around one control, handing it the `FieldContro
     );
   }
 
+  /** The native control this field labels, if it has constraint validation. */
+  function nativeControl(): Validatable | undefined {
+    const element = root?.ownerDocument.getElementById(id);
+    return validatable(element) ? element : undefined;
+  }
+
   function leave(event: FocusEvent): void {
     if (within(event.relatedTarget)) return;
     focused = false;
     touched = true;
+    const element = validate ? nativeControl() : undefined;
+    if (element !== undefined) nativeMessage = element.validity.valid ? '' : element.validationMessage;
+  }
+
+  /** A submit (or `checkValidity()`) found the control invalid: show why, instead of the browser's bubble. */
+  function onInvalid(event: Event): void {
+    if (!validate || !validatable(event.target)) return;
+    event.preventDefault();
+    touched = true;
+    nativeMessage = event.target.validationMessage;
+    focusFirst(event.target);
   }
 
   function hasValue(element: EventTarget | null): boolean | undefined {
@@ -158,6 +223,8 @@ The label, hint and errors frame around one control, handing it the `FieldContro
   function edited(event: Event): void {
     dirty = true;
     nativeFilled = hasValue(event.target) ?? nativeFilled;
+    // Clear as soon as it is fixed; a new failure waits for the next leave.
+    if (validatable(event.target) && event.target.validity.valid) nativeMessage = '';
   }
 
   /** Read the initial fill from the control the label names. */
@@ -230,6 +297,7 @@ The label, hint and errors frame around one control, handing it the `FieldContro
     edited(event);
     onchange?.(event);
   }}
+  oninvalidcapture={onInvalid}
   class={['fieldset', className]}
 >
   {#if help === undefined}
