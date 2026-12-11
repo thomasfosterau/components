@@ -62,6 +62,7 @@ test('Escape closes the card at once, even with the pointer resting on it', asyn
 
   before.focus();
   await userEvent.tab();
+  await expect.poll(card).toBeDefined();
   await userEvent.keyboard('{Escape}');
   await expect.poll(card).toBeUndefined();
 });
