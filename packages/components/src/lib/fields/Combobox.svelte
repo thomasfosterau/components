@@ -67,12 +67,29 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
   While it runs the input is `aria-busy` and a polite status says
   `creatingLabel`; a rejection shows `createErrorLabel` as an alert and
   leaves the selection as it was. Typing again, or unmounting, aborts it.
+
+  **Filtering.** A static list is filtered by `filter`: `'contains'` (the
+  default) or `'wordStart'`, both ignoring case and accents and folding case
+  by the context's locale, or a function of your own. An asynchronous search
+  is never filtered here: the server's results are shown as they are.
+
+  **Escape** closes an open list; on a closed one it clears the text and the
+  selection, as a native search field does.
+
+  **Required.** In id mode the posted id rides on a visually hidden text
+  input (not `type="hidden"`, which the browser never validates) that carries
+  `required`, so a wrapping form won't submit until an item is chosen;
+  typed text that picked nothing doesn't count. Focus sent to it moves on to
+  the visible input. In query mode the visible input is the posted control
+  and takes `required` itself.
 -->
 <script lang="ts" generics="T">
   import { Combobox } from 'bits-ui';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { getComponentsContext } from '../context.svelte.ts';
   import { inputSize, type FieldSize } from './field-types.ts';
+  import { createTextFilter, foldText, type TextFilter, type TextFilterMode } from './text-filter.ts';
   import { LatestSearch } from './latest-search.svelte.ts';
 
   /** Keys of the root `<div>`'s attributes that this component claims for itself. */
@@ -83,6 +100,12 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
     value?: string | undefined;
     /** A static list, filtered here by label. Ignored when `onSearch` is set. */
     items?: readonly T[] | undefined;
+    /**
+     * How a static list is matched against the text: a mode, or a function of
+     * `(label, query)`. Not applied to `onSearch` results.
+     * @defaultValue `'contains'`
+     */
+    filter?: TextFilterMode | TextFilter | undefined;
     /**
      * Fetch matches for a query. Debounced by `debounceMs`; `signal` aborts
      * when a newer query supersedes this one, so pass it to `fetch`.
@@ -202,6 +225,7 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
   let {
     value = $bindable(),
     items,
+    filter = 'contains',
     onSearch,
     debounceMs = 150,
     getId,
@@ -241,6 +265,11 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
   /** The create option's value: not an id any caller's `getId` returns. */
   const CREATE_VALUE = '\u0000create';
 
+  const context = getComponentsContext();
+  const matches = $derived(
+    typeof filter === 'function' ? filter : createTextFilter(filter, context.locale()),
+  );
+
   const uid = $props.id();
   const inputId = $derived(idProp ?? uid);
 
@@ -270,9 +299,8 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
   const visible = $derived.by(() => {
     if (onSearch !== undefined) return results;
     const all = [...(items ?? []), ...created];
-    const needle = query.trim().toLowerCase();
-    if (needle === '') return all;
-    return all.filter((entry) => getLabel(entry).toLowerCase().includes(needle));
+    if (query.trim() === '') return all;
+    return all.filter((entry) => matches(getLabel(entry), query));
   });
 
   const trimmedQuery = $derived(query.trim());
@@ -280,7 +308,10 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
     onCreate !== undefined &&
       !creating &&
       trimmedQuery !== '' &&
-      !visible.some((entry) => getLabel(entry).toLowerCase() === trimmedQuery.toLowerCase()),
+      !visible.some(
+        (entry) =>
+          foldText(getLabel(entry), context.locale()) === foldText(trimmedQuery, context.locale()),
+      ),
   );
 
   const selectedLabel = $derived.by(() => {
@@ -359,7 +390,21 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
 
   const navigationKeys = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp']);
 
+  /** Escape on a closed list empties the field, as a native search input does. */
+  const clear = (): void => {
+    query = '';
+    if (input !== null) input.value = '';
+    navigated = false;
+    searcher.clear();
+    onQueryChange?.('');
+    choose('');
+  };
+
   const keydown = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape' && !open && (query !== '' || value !== undefined)) {
+      clear();
+      return;
+    }
     if (navigationKeys.has(event.key)) {
       navigated = true;
       return;
@@ -390,7 +435,7 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
   </Combobox.Item>
 {/snippet}
 
-<div {...rest} class={['fieldset w-full', className]}>
+<div {...rest} class={['fieldset relative w-full', className]}>
   <label class={['label', hideLabel && 'sr-only']} for={inputId}>{label}</label>
 
   <Combobox.Root
@@ -405,6 +450,7 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
       id={inputId}
       {...initialText === undefined ? {} : { defaultValue: initialText }}
       {...postsQuery && name !== undefined ? { name } : {}}
+      required={postsQuery && required ? true : undefined}
       {placeholder}
       autocomplete="off"
       aria-describedby={describedBy === '' ? undefined : describedBy}
@@ -472,8 +518,16 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
     and nothing else about the widget should depend on it. In query mode the
     visible input above carries `name` instead.
   -->
-  {#if name !== undefined && !postsQuery}
-    <input type="hidden" {name} value={value ?? ''} />
+  {#if !postsQuery && (name !== undefined || (required && !disabled))}
+    <input
+      {name}
+      value={value ?? ''}
+      required={required && !disabled ? true : undefined}
+      tabindex="-1"
+      aria-hidden="true"
+      onfocus={() => input?.focus()}
+      class="pointer-events-none absolute size-px opacity-0"
+    />
   {/if}
 
   <p class="sr-only" role="status">{creating ? creatingLabel : ''}</p>

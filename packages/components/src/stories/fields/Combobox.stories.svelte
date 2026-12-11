@@ -76,6 +76,22 @@
   </div>
 </Story>
 
+<Story name="Word-start filter, required" asChild>
+  <form class="max-w-sm" onsubmit={(event) => event.preventDefault()}>
+    <Combobox
+      label="Taxon"
+      placeholder="Type the start of a word"
+      items={TAXA}
+      filter="wordStart"
+      required
+      getId={taxonId}
+      getLabel={taxonLabel}
+      name="taxonId"
+    />
+    <button type="submit" class="btn mt-3">Save</button>
+  </form>
+</Story>
+
 <Story name="Pick or create" asChild>
   <div class="max-w-sm">
     <Combobox
