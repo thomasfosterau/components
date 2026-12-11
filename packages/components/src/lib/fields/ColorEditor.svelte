@@ -2,7 +2,7 @@
 The custom editor of `ColorPicker`: the saturation and brightness square, the hue and opacity strips, the hex field and the eyedropper. Internal: not exported.
 -->
 <!--
-  The strips are bits-ui `Slider`s; the square is `ColorArea`. The strip
+  The strips are `SliderBase` tracks; the square is `ColorArea`. The strip
   gradients are inline: they paint the colour being edited, not theme.
 -->
 <script lang="ts" module>
@@ -14,7 +14,7 @@ The custom editor of `ColorPicker`: the saturation and brightness square, the hu
 <script lang="ts">
   import { Pipette } from '@lucide/svelte';
   import { onMount } from 'svelte';
-  import { Slider } from 'bits-ui';
+  import SliderBase from './SliderBase.svelte';
   import ColorArea from './ColorArea.svelte';
   import { formatColor, hsvToRgb, parseColor, rgbToHsv, type Hsva } from './color.ts';
 
@@ -93,51 +93,58 @@ The custom editor of `ColorPicker`: the saturation and brightness square, the hu
       {brightnessLabel}
       onChange={(s, v) => onChange({ ...hsva, s, v })}
     />
-    <Slider.Root
-      type="single"
-      bind:value={() => Math.round(hsva.h), (h: number) => onChange({ ...hsva, h })}
+    <SliderBase
+      values={[Math.round(hsva.h)]}
+      onValues={([h = 0]) => onChange({ ...hsva, h })}
       min={0}
       max={360}
       step={1}
-      thumbPositioning="exact"
+      orientation="horizontal"
+      dir="ltr"
       class="relative flex h-4 w-full touch-none items-center"
     >
-      <span
-        class="h-3 w-full rounded-full"
-        style:background="linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%))"
-      ></span>
-      <Slider.Thumb
-        index={0}
-        aria-label={hueLabel}
-        aria-valuetext="{Math.round(hsva.h)}°"
-        class="focus-visible:outline-primary size-4 rounded-full border-2 border-white shadow ring-1 ring-black/40 focus-visible:outline-2 focus-visible:outline-offset-2"
-        style="background-color: hsl({hsva.h} 100% 50%);"
-      />
-    </Slider.Root>
+      {#snippet track()}
+        <span
+          class="h-3 w-full rounded-full"
+          style:background="linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%))"
+        ></span>
+      {/snippet}
+      {#snippet thumb({ props })}
+        <span
+          {...props}
+          aria-label={hueLabel}
+          aria-valuetext="{Math.round(hsva.h)}°"
+          class="focus-visible:outline-primary size-4 rounded-full border-2 border-white shadow ring-1 ring-black/40 focus-visible:outline-2 focus-visible:outline-offset-2"
+          style="{props['style']} background-color: hsl({hsva.h} 100% 50%);"
+        ></span>
+      {/snippet}
+    </SliderBase>
     {#if alpha}
-      <Slider.Root
-        type="single"
-        bind:value={
-          () => Math.round(hsva.alpha * 100),
-          (a: number) => onChange({ ...hsva, alpha: a / 100 })
-        }
+      <SliderBase
+        values={[Math.round(hsva.alpha * 100)]}
+        onValues={([a = 0]) => onChange({ ...hsva, alpha: a / 100 })}
         min={0}
         max={100}
         step={1}
-        thumbPositioning="exact"
+        orientation="horizontal"
+        dir="ltr"
         class="relative flex h-4 w-full touch-none items-center"
       >
-        <span
-          class="h-3 w-full rounded-full"
-          style:background="linear-gradient(to right, transparent, {opaqueCss}), {checkerboard}"
-        ></span>
-        <Slider.Thumb
-          index={0}
-          aria-label={alphaLabel}
-          aria-valuetext="{Math.round(hsva.alpha * 100)}%"
-          class="focus-visible:outline-primary bg-base-100 size-4 rounded-full border-2 border-white shadow ring-1 ring-black/40 focus-visible:outline-2 focus-visible:outline-offset-2"
-        />
-      </Slider.Root>
+        {#snippet track()}
+          <span
+            class="h-3 w-full rounded-full"
+            style:background="linear-gradient(to right, transparent, {opaqueCss}), {checkerboard}"
+          ></span>
+        {/snippet}
+        {#snippet thumb({ props })}
+          <span
+            {...props}
+            aria-label={alphaLabel}
+            aria-valuetext="{Math.round(hsva.alpha * 100)}%"
+            class="focus-visible:outline-primary bg-base-100 size-4 rounded-full border-2 border-white shadow ring-1 ring-black/40 focus-visible:outline-2 focus-visible:outline-offset-2"
+          ></span>
+        {/snippet}
+      </SliderBase>
     {/if}
     <div class="flex items-center gap-2">
       <input

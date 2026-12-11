@@ -1,7 +1,7 @@
 /**
- * The Page Up / Page Down arithmetic behind `Slider`, which bits-ui 2.20's
- * thumb keyboard handler does not cover. Pure, so the component's key handler
- * stays a dispatch and the arithmetic is testable on its own.
+ * The large-step and thumb-collision arithmetic behind `SliderBase`. Pure,
+ * so the component's handlers stay a dispatch and the arithmetic is
+ * testable on its own.
  *
  * @module
  */
@@ -101,7 +101,7 @@ function pushFrom(
 /**
  * The values a range slider settles on after one thumb moves from `previous`
  * to `next`, keeping thumbs at least `gap` apart. `swap` takes `next` as it is
- * (bits-ui already swapped the crossing thumbs) or refuses it when too close;
+ * (the caller already sorted the crossing thumbs) or refuses it when too close;
  * `none` stops the moved thumb at its neighbour; `push` moves the neighbours
  * along until they reach the scale's ends.
  */
@@ -132,7 +132,7 @@ const KEY_DIRECTION: Readonly<Record<string, 1 | -1>> = {
 
 /**
  * Which way a large-move key goes: Page Up / Page Down always, an arrow only
- * with Shift (bits-ui handles plain arrows). `mirrored` flips Left and Right.
+ * with Shift (a plain arrow is a single step). `mirrored` flips Left and Right.
  */
 export function largeKeyDirection(
   event: { readonly key: string; readonly shiftKey: boolean },

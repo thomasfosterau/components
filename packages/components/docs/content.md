@@ -91,7 +91,7 @@ While it loads, an `Image` can show a `placeholder` painted as the `<img>`'s own
 <Image src={photo.url} alt={photo.alt} width={1280} height={720} placeholder={thumbHashPlaceholder(photo.thumbhash)} retryable />
 ```
 
-`ImageCompare`'s divider is a bits-ui slider (`role="slider"`, named by `sliderLabel`), so it takes the arrow, Page, Home and End keys and announces `valueText(value)`; name the whole comparison with `aria-label`. Both images keep their own `alt`. `dir="rtl"` puts the leading image on the right.
+`ImageCompare`'s divider is a slider (`role="slider"`, named by `sliderLabel`), so it takes the arrow, Page, Home and End keys and announces `valueText(value)`; name the whole comparison with `aria-label`. Both images keep their own `alt`. `dir="rtl"` puts the leading image on the right.
 
 `Lightbox` opens an image, or a set, full screen on bits-ui's `Dialog`. Give it `thumbnails` for a list of "View {alt}" buttons that open it, or bind `index` and set it yourself (`undefined` is closed). Every image needs `alt`, which the live region also reads ("Image 3 of 12: …"). ←/→ move between images and Home/End go to the ends, but **while zoomed the arrow keys pan instead**, and Escape resets the zoom before a second Escape closes. Pinch, Ctrl+wheel, double-click, swipe and swipe-down-to-close each have a button or key, and the zoom transition is off under `prefers-reduced-motion`.
 
