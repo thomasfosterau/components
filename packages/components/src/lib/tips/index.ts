@@ -11,6 +11,9 @@
 
 export { default as PopoverTip } from './PopoverTip.svelte';
 export { default as Tip } from './Tip.svelte';
+export { default as Tour } from './Tour.svelte';
+export { default as TourAnchor } from './TourAnchor.svelte';
+export type { TourStep } from './tour-context.ts';
 export { createTipStack, soloTipStack, type TipStack } from './tip-stack.ts';
 export {
   browserTipStorage,
