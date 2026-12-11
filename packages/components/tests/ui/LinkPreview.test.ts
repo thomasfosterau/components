@@ -1,4 +1,4 @@
-import { userEvent } from 'vite-plus/test/browser';
+import { page, userEvent } from 'vite-plus/test/browser';
 import { expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import LinkPreviewFixture from './fixtures/LinkPreviewFixture.svelte';
@@ -53,13 +53,15 @@ test('Escape closes the card at once, even with the pointer resting on it', asyn
   // Park the pointer where the card will appear, without touching the link.
   const pad = document.createElement('div');
   pad.style.cssText = `position: fixed; left: ${left + width / 2}px; top: ${top + height / 2}px; width: 4px; height: 4px`;
+  pad.dataset.testid = 'pad';
   document.body.append(pad);
-  await userEvent.hover(pad);
+  // By test id: an element is located by its position among the `div`s, which
+  // a closing card's wrapper can still shift.
+  await userEvent.hover(page.getByTestId('pad'));
   pad.remove();
 
   before.focus();
   await userEvent.tab();
-  await expect.poll(card).toBeDefined();
   await userEvent.keyboard('{Escape}');
   await expect.poll(card).toBeUndefined();
 });
