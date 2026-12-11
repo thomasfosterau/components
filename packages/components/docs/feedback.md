@@ -39,6 +39,8 @@ Dialogs, toasts, progress — chrome around something that just happened, or is 
 <Toaster position="bottom-end"><DialogHost>{@render children()}</DialogHost></Toaster>
 ```
 
+**Reaching the toasts.** Focus never moves into the `Toaster` by itself, so F6 moves it there while any toast shows, and F6 again returns it to where it was. Tab then reaches each toast's buttons.
+
 ```svelte
 <script lang="ts">
   // Anywhere below a Toaster.
@@ -52,6 +54,15 @@ Dialogs, toasts, progress — chrome around something that just happened, or is 
     const id = toaster.add({ title: 'Bed deleted', action: { label: 'Undo', onAction: () => showBed(bed) } });
     if ((await toaster.result(id)) !== 'action') await purgeBed(bed); // 'dismissed' or 'timeout'
   }
+
+  // A toast that follows the work: sticky while it runs, then the outcome on the usual timer.
+  toaster.promise(savePlan(), {
+    loading: { title: 'Saving the plan' },
+    success: (beds) => ({ title: `Saved ${beds} beds` }),
+    error: (reason) => ({ title: 'Could not save the plan', description: String(reason) }),
+  });
+  // Or change one yourself; a duration restarts its timer.
+  toaster.update(id, { title: 'Bed restored', tone: 'success' }, 4_000);
 
   // Anywhere below a DialogHost (one in the root layout, next to the Toaster).
   const dialogs = getDialogs();

@@ -27,6 +27,15 @@ The notification region, plus the context that lets any descendant push a toast 
   a rejection keeps the toast, now sticky and in the error tone, with
   `formatActionError(error)` in place of its description.
 
+  `update(id, changes)` changes a toast in place (and restarts its timer
+  when given a duration); `promise(work, { loading, success, error })`
+  shows a sticky loading toast and turns it into the outcome. A changed
+  toast is announced again by the region, as its text changes.
+
+  F6 moves focus into the region while it holds any toast,
+  and F6 again, from inside, returns focus to where it was: the landmark
+  shortcut a reader needs, since focus never moves there by itself.
+
   Timing (WCAG 2.2.1): a toast with an action lives `actionDurationMs`, never
   the short default, and every toast's timer pauses while the pointer is over
   it, focus is inside it, its action is pending, or the page is hidden.
@@ -40,7 +49,13 @@ The notification region, plus the context that lets any descendant push a toast 
   import { alertTone } from '../ui/tones.ts';
   import Button from '../ui/Button.svelte';
   import { toastPosition, type ToastPosition } from './sizes.ts';
-  import { setToaster, type Toast, type ToastOutcome, type ToasterApi } from './toaster.ts';
+  import {
+    setToaster,
+    type NewToast,
+    type Toast,
+    type ToastOutcome,
+    type ToasterApi,
+  } from './toaster.ts';
 
   interface Props {
     /**
@@ -211,29 +226,61 @@ The notification region, plus the context that lets any descendant push a toast 
     }
   };
 
+  /** Start (or restart) a toast's timer at `lifetime`; `0` leaves it sticky. */
+  const startClock = (id: number, lifetime: number): void => {
+    const previous = clocks.get(id);
+    stopClock(id);
+    if (lifetime <= 0) return;
+    const clock: Clock = {
+      remaining: lifetime,
+      startedAt: 0,
+      timer: undefined,
+      hovered: previous?.hovered ?? false,
+      focused: previous?.focused ?? false,
+      busy: false,
+    };
+    clocks.set(id, clock);
+    run(id, clock);
+  };
+
+  const lifetimeOf = (toast: NewToast, duration: number | undefined): number =>
+    duration ?? (toast.action === undefined ? durationMs : actionDurationMs);
+
+  const add = (toast: NewToast, duration?: number): number => {
+    const id = nextId++;
+    toasts = [...toasts, { ...toast, tone: toast.tone ?? 'info', id }];
+    results.set(
+      id,
+      new Promise<ToastOutcome>((resolve) => {
+        resolvers.set(id, resolve);
+      }),
+    );
+    startClock(id, lifetimeOf(toast, duration));
+    return id;
+  };
+
+  const update = (id: number, changes: Partial<NewToast>, duration?: number): boolean => {
+    const current = toasts.find((toast) => toast.id === id);
+    if (current === undefined) return false;
+    const next: Toast = { ...current, ...changes, tone: changes.tone ?? current.tone, id };
+    toasts = toasts.map((toast) => (toast.id === id ? next : toast));
+    delete failed[id];
+    if (duration !== undefined) startClock(id, duration);
+    return true;
+  };
+
   const api: ToasterApi = {
-    add(toast, duration) {
-      const id = nextId++;
-      toasts = [...toasts, { ...toast, tone: toast.tone ?? 'info', id }];
-      results.set(
-        id,
-        new Promise<ToastOutcome>((resolve) => {
-          resolvers.set(id, resolve);
-        }),
+    add,
+    update,
+    promise(work, states) {
+      const id = add(states.loading, 0);
+      const settle = (toast: NewToast, tone: Toast['tone']): void => {
+        update(id, { description: undefined, action: undefined, ...toast, tone: toast.tone ?? tone }, lifetimeOf(toast, undefined));
+      };
+      work.then(
+        (value) => settle(typeof states.success === 'function' ? states.success(value) : states.success, 'success'),
+        (reason: unknown) => settle(typeof states.error === 'function' ? states.error(reason) : states.error, 'error'),
       );
-      const lifetime = duration ?? (toast.action === undefined ? durationMs : actionDurationMs);
-      if (lifetime > 0) {
-        const clock: Clock = {
-          remaining: lifetime,
-          startedAt: 0,
-          timer: undefined,
-          hovered: false,
-          focused: false,
-          busy: false,
-        };
-        clocks.set(id, clock);
-        run(id, clock);
-      }
       return id;
     },
     dismiss,
@@ -261,6 +308,26 @@ The notification region, plus the context that lets any descendant push a toast 
     return () => document.removeEventListener('visibilitychange', onVisibility);
   });
 
+  let region = $state<HTMLElement | null>(null);
+  /** Where focus was when F6 moved it into the region. */
+  let returnTo: HTMLElement | null = null;
+
+  const onWindowKeydown = (event: KeyboardEvent): void => {
+    if (event.key !== 'F6' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (region === null) return;
+    const active = document.activeElement;
+    if (active instanceof Node && region.contains(active)) {
+      event.preventDefault();
+      (returnTo?.isConnected === true ? returnTo : document.body).focus();
+      returnTo = null;
+      return;
+    }
+    if (toasts.length === 0) return;
+    event.preventDefault();
+    returnTo = active instanceof HTMLElement ? active : null;
+    region.focus();
+  };
+
   $effect(() => () => {
     aborter.abort();
     for (const id of resolvers.keys()) end(id, 'dismissed');
@@ -269,10 +336,15 @@ The notification region, plus the context that lets any descendant push a toast 
   });
 </script>
 
+<svelte:window onkeydown={onWindowKeydown} />
+
 {@render children()}
 
 <div
-  class={['toast z-50', toastPosition[position], className]}
+  bind:this={region}
+  class={['toast z-50 focus-visible:outline-none', toastPosition[position], className]}
+  role="region"
+  tabindex="-1"
   aria-live="polite"
   aria-label={regionLabel}
 >
