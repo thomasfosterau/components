@@ -39,6 +39,7 @@ export { default as NavigationMenu } from './NavigationMenu.svelte';
 export { default as NavigationRail } from './NavigationRail.svelte';
 export { default as NavigationStack } from './NavigationStack.svelte';
 export { default as PageHeader } from './PageHeader.svelte';
+export { default as ScrollRegion } from './ScrollRegion.svelte';
 export { default as Section } from './Section.svelte';
 export { default as Sidebar } from './Sidebar.svelte';
 export { default as Spacer } from './Spacer.svelte';
