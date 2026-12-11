@@ -76,3 +76,31 @@
     </FormField>
   </div>
 </Story>
+
+<Story name="Grouped" asChild>
+  <div class="max-w-sm">
+    <FormField label="Growing conditions" required>
+      {#snippet children(control)}
+        <MultiSelect
+          {...control}
+          options={[
+            { value: 'sun', label: 'Full sun', group: 'Light' },
+            { value: 'part', label: 'Part shade', group: 'Light' },
+            { value: 'drained', label: 'Well-drained', group: 'Soil' },
+            { value: 'moist', label: 'Moist', group: 'Soil' },
+          ]}
+        />
+      {/snippet}
+    </FormField>
+  </div>
+</Story>
+
+<Story name="Read-only" asChild>
+  <div class="max-w-sm">
+    <FormField label="Growing conditions" hint="Set by the bed's template.">
+      {#snippet children(control)}
+        <MultiSelect {...control} options={conditions} values={['Full sun', 'Moist']} readonly />
+      {/snippet}
+    </FormField>
+  </div>
+</Story>

@@ -8,7 +8,9 @@ Dialogs, toasts, progress — chrome around something that just happened, or is 
 
 `Dialog` and `Drawer` take `onCloseRequest(reason)`, called before Escape, a press outside or the close button closes them, with `reason` one of `'escape-key'`, `'outside-press'` or `'close-button'`. Return `false` to keep it open, say while a form has unsaved changes. Escape closes only the topmost layer, so a refused Escape in a nested dialog leaves both open, and an Escape that ends IME composition closes nothing. Setting `open` yourself skips the request.
 
-`feedback` also exports `sizes.ts` (`DialogSize`, `ToastPosition`, `BarSize`, `StatsOrientation` and their class tables `dialogSize`, `toastPosition`, `barSize`, `statsOrientation`), `consent.svelte.ts` (`createConsent`, `setConsent`, `getConsent`, `cookieStorage`, `parseConsentChoice`, `ConsentApi`, `ConsentCategory`, `ConsentChoice`, `ConsentOptions`, `ConsentStorage`, `CategoryConsent`), `dismissal.ts` (`CloseReason`, `CloseRequest`), `dialogs.ts` (`getDialogs`, `setDialogs`, `DialogsApi`, `ConfirmRequest`, `PromptRequest`, `AlertRequest`), `navigation-progress.svelte.ts` (`createNavigationProgress`, `setNavigationProgress`, `getNavigationProgress`, `NavigationProgressApi`) and `toaster.ts` (`getToaster`, `setToaster`, `Toast`, `NewToast`, `ToastTone`, `ToastAction`, `ToastOutcome`, `ToasterApi`), plus the prop types below. `colourToken` on a `SegmentBar` segment or a `TimelineEntry` is a CSS custom-property name your theme declares — see `ui`'s `colourTokenStyle`.
+`Dialog`'s `modal` is `true` (overlay, focus trap, scroll lock, an inert page), `'trap-focus'` (focus stays inside, but the page behind still scrolls and takes presses, with no `aria-modal`), or `false` (non-modal: focus moving to an element outside asks to close it, with reason `'focus-out'`). `closeOnOutsidePress={false}` stops a press outside closing a modal one. A dialog opened from inside another is nested: Escape and presses outside reach only the top one, the panel below carries `data-nested-open` and `--bits-dialog-nested-count`, and the top one `data-nested`, for styling the stack.
+
+`feedback` also exports `sizes.ts` (`DialogSize`, `ToastPosition`, `BarSize`, `StatsOrientation` and their class tables `dialogSize`, `toastPosition`, `barSize`, `statsOrientation`), `consent.svelte.ts` (`createConsent`, `setConsent`, `getConsent`, `cookieStorage`, `parseConsentChoice`, `ConsentApi`, `ConsentCategory`, `ConsentChoice`, `ConsentOptions`, `ConsentStorage`, `CategoryConsent`), `dismissal.ts` (`CloseReason`, `CloseRequest`), `dialogs.ts` (`getDialogs`, `setDialogs`, `DialogsApi`, `ConfirmRequest`, `PromptRequest`, `AlertRequest`), `navigation-progress.svelte.ts` (`createNavigationProgress`, `setNavigationProgress`, `getNavigationProgress`, `NavigationProgressApi`) and `toaster.ts` (`getToaster`, `setToaster`, `Toast`, `NewToast`, `ToastTone`, `ToastAction`, `ToastOutcome`, `ToasterApi`), `toaster-relay.ts` (`createToaster`, `ToasterRelay`), plus the prop types below. `colourToken` on a `SegmentBar` segment or a `TimelineEntry` is a CSS custom-property name your theme declares — see `ui`'s `colourTokenStyle`.
 
 | Type | What it is |
 | --- | --- |
@@ -37,6 +39,27 @@ Dialogs, toasts, progress — chrome around something that just happened, or is 
 <Toaster position="bottom-end"><DialogHost>{@render children()}</DialogHost></Toaster>
 ```
 
+**Posting from outside components.** `getToaster()` only works during a component's setup. For a sync service, a connection monitor or any other module, create a toaster with `createToaster()`, hand it to the root `<Toaster relay={toaster}>`, and post to it from anywhere: it has the same `add`, `update`, `promise`, `dismiss` and `result`. Toasts posted before the `Toaster` mounts wait and show in order once it does.
+
+```ts
+// toasts.ts
+import { createToaster } from '@thomasfosterau/components';
+export const toaster = createToaster();
+
+// sync.ts
+import { toaster } from './toasts.ts';
+socket.addEventListener('close', () => toaster.add({ title: 'Connection lost', tone: 'error' }, 0));
+```
+
+```svelte
+<!-- +layout.svelte -->
+<Toaster relay={toaster}>{@render children()}</Toaster>
+```
+
+Apps built on Effect can post as a service instead: `@thomasfosterau/components/toaster-service` exports `ToasterService`, a `Context.Service` whose `add`, `update`, `dismiss` and `result` return Effects, provided with `ToasterService.layer(toaster)` over the same relay (`result` fails with `UnknownToast` for an id it never issued). That entry needs `effect` installed; nothing else does.
+
+**Reaching the toasts.** Focus never moves into the `Toaster` by itself, so F6 moves it there while any toast shows, and F6 again returns it to where it was. Tab then reaches each toast's buttons.
+
 ```svelte
 <script lang="ts">
   // Anywhere below a Toaster.
@@ -50,6 +73,15 @@ Dialogs, toasts, progress — chrome around something that just happened, or is 
     const id = toaster.add({ title: 'Bed deleted', action: { label: 'Undo', onAction: () => showBed(bed) } });
     if ((await toaster.result(id)) !== 'action') await purgeBed(bed); // 'dismissed' or 'timeout'
   }
+
+  // A toast that follows the work: sticky while it runs, then the outcome on the usual timer.
+  toaster.promise(savePlan(), {
+    loading: { title: 'Saving the plan' },
+    success: (beds) => ({ title: `Saved ${beds} beds` }),
+    error: (reason) => ({ title: 'Could not save the plan', description: String(reason) }),
+  });
+  // Or change one yourself; a duration restarts its timer.
+  toaster.update(id, { title: 'Bed restored', tone: 'success' }, 4_000);
 
   // Anywhere below a DialogHost (one in the root layout, next to the Toaster).
   const dialogs = getDialogs();

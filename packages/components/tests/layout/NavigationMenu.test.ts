@@ -96,3 +96,44 @@ test('vertical is a disclosure per section, usable on a phone', async () => {
   await expect.element(nav.getByRole('link', { name: 'Trees' })).toBeVisible();
   await expect.element(nav.getByRole('link', { name: 'About' })).toBeVisible();
 });
+
+test('Shift+Tab from the panel goes back to its trigger, and the panel stays open', async () => {
+  await page.viewport(1280, 800);
+  const screen = await render(NavigationMenuFixture);
+  const plants = screen.getByRole('button', { name: 'Plants' });
+
+  await plants.click();
+  await userEvent.tab();
+  await expect.element(screen.getByRole('link', { name: /Trees/ })).toHaveFocus();
+  await userEvent.tab({ shift: true });
+
+  await expect.element(plants).toHaveFocus();
+  await expect.element(plants).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('Tab past the panel moves on to the next trigger and closes the panel', async () => {
+  await page.viewport(1280, 800);
+  const screen = await render(NavigationMenuFixture);
+  const plants = screen.getByRole('button', { name: 'Plants' });
+
+  await plants.click();
+  await userEvent.tab();
+  await userEvent.tab();
+  await expect.element(screen.getByRole('link', { name: /Shrubs/ })).toHaveFocus();
+  await userEvent.tab();
+
+  await expect.element(screen.getByRole('button', { name: 'Guides' })).toHaveFocus();
+  await expect.element(plants).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('a press soon after hover opened the panel keeps it open', async () => {
+  await page.viewport(1280, 800);
+  const screen = await render(NavigationMenuFixture, { hover: true });
+  const plants = screen.getByRole('button', { name: 'Plants' });
+
+  await userEvent.hover(plants);
+  await expect.element(plants).toHaveAttribute('aria-expanded', 'true');
+  await plants.click();
+
+  await expect.element(plants).toHaveAttribute('aria-expanded', 'true');
+});

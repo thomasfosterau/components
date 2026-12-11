@@ -229,3 +229,59 @@ test('a cancelled pointer (the browser took the gesture) puts the item back', as
   expect(onReorder).not.toHaveBeenCalled();
   expect(order()).toBe('Bed 1, Bed 2, Bed 3, Bed 4, Bed 5, Bed 6');
 });
+
+test('activating another row’s handle drops the held row at that row’s place', async () => {
+  const onReorder = vi.fn<(from: number, to: number) => void>();
+  const screen = await render(SortableListFixture, { onReorder });
+  const held = screen.getByRole('button', { name: 'Reorder Bed 1' });
+  const other = screen.getByRole('button', { name: 'Reorder Bed 4' });
+
+  focus(held.element());
+  await userEvent.keyboard(' ');
+  // A screen reader's swipe moves focus to another handle: that is not a cancel.
+  focus(other.element());
+  await expect.element(held).toHaveAttribute('aria-pressed', 'true');
+  await userEvent.keyboard(' ');
+
+  expect(onReorder).toHaveBeenCalledExactlyOnceWith(0, 3);
+  await expect.poll(order).toBe('Bed 2, Bed 3, Bed 4, Bed 1, Bed 5, Bed 6');
+  // A handle drop focuses the moved row's handle.
+  await expect.element(held).toHaveFocus();
+});
+
+test('focus leaving the handles cancels a keyboard move', async () => {
+  const screen = await render(SortableListFixture);
+  const held = screen.getByRole('button', { name: 'Reorder Bed 2' });
+
+  focus(held.element());
+  await userEvent.keyboard(' ');
+  await userEvent.keyboard('{ArrowDown}');
+  const element = held.element();
+  if (element instanceof HTMLElement) element.blur();
+
+  await expect.poll(announced).toBe('Reorder cancelled. Bed 2 returned to position 2.');
+  await expect.element(held).toHaveAttribute('aria-pressed', 'false');
+  expect(order()).toBe('Bed 1, Bed 2, Bed 3, Bed 4, Bed 5, Bed 6');
+});
+
+test('data-moving and data-drop-position mark the held row and where it would land', async () => {
+  const screen = await render(SortableListFixture);
+  const list = screen.getByRole('list', { name: 'Beds' });
+  const row = (name: string) => screen.getByRole('listitem').filter({ hasText: name });
+
+  focus(screen.getByRole('button', { name: 'Reorder Bed 2' }).element());
+  await userEvent.keyboard(' ');
+  await expect.element(list).toHaveAttribute('data-moving', '');
+  await expect.element(row('Bed 2')).toHaveAttribute('data-moving', '');
+  // Still in its place: no landing mark.
+  expect(document.querySelector('[data-drop-position]')).toBeNull();
+
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(row('Bed 3')).toHaveAttribute('data-drop-position', 'after');
+  await userEvent.keyboard('{ArrowUp}{ArrowUp}');
+  await expect.element(row('Bed 1')).toHaveAttribute('data-drop-position', 'before');
+
+  await userEvent.keyboard('{Escape}');
+  await expect.element(list).not.toHaveAttribute('data-moving');
+  expect(document.querySelector('[data-drop-position]')).toBeNull();
+});

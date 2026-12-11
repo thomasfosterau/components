@@ -39,7 +39,7 @@ The row of filter options above a list, as links rather than a form.
   const context = getComponentsContext();
 </script>
 
-<nav {...rest} aria-label={label} class={['flex flex-wrap items-center gap-2', className]}>
+<nav {...rest} aria-label={label} class={['flex flex-wrap items-center gap-2 supports-[flex-wrap:balance]:[flex-wrap:balance]', className]}>
   {#each options as option (option.key)}
     <a
       href={context.href(option.href)}

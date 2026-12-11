@@ -19,7 +19,7 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
   import type { Snippet } from 'svelte';
   import type { ClassValue } from 'svelte/elements';
   import IconButtonCore from '../ui/IconButtonCore.svelte';
-  import type { CloseRequest } from './dismissal.ts';
+  import { focusLeft, type CloseReason, type CloseRequest } from './dismissal.ts';
 
   interface Props {
     open?: boolean | undefined;
@@ -44,8 +44,16 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
      * Whether the dialog is modal right now. When false the overlay hides,
      * focus is not trapped, the page takes pointer input, a click outside
      * doesn't close it and `aria-modal` is dropped. Escape still closes it.
+     * `'trap-focus'` is the same but keeps focus trapped inside.
      */
-    modal?: boolean | undefined;
+    modal?: boolean | 'trap-focus' | undefined;
+    /**
+     * A press outside asks to close it, while modal.
+     * @defaultValue `true`
+     */
+    closeOnOutsidePress?: boolean | undefined;
+    /** Focus moving to an element outside asks to close it: a non-modal `Dialog`. */
+    closeOnFocusOut?: boolean | undefined;
     /**
      * Set when `modal` can change while open. bits-ui fixes its scroll lock at
      * open, so the frame locks the page's scroll itself, following `modal`;
@@ -74,6 +82,8 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
     grabber,
     contentProps,
     modal = true,
+    closeOnOutsidePress = true,
+    closeOnFocusOut = false,
     modalityChanges = false,
     alert = false,
     onCloseRequest,
@@ -102,7 +112,7 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
   const sheet = $derived(layout === 'sheet');
 
   $effect(() => {
-    if (!modalityChanges || !open || !modal) return;
+    if (!modalityChanges || !open || !blocking) return;
     const root = document.documentElement;
     const previous = root.style.overflow;
     root.style.overflow = 'hidden';
@@ -114,7 +124,7 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
   /** When `modal` last turned on: bits-ui settles a click outside after a delay, by which time it may have. */
   let modalSince = 0;
   $effect(() => {
-    if (modal) modalSince = performance.now();
+    if (blocking) modalSince = performance.now();
   });
   /** A press that began while the dialog was not modal never closes it; nor does a refused one. */
   const onInteractOutside = (event: PointerEvent): void => {
@@ -126,9 +136,19 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
     if (event.isComposing || onCloseRequest?.('escape-key') === false) event.preventDefault();
   };
 
-  const closeFromButton = (): void => {
-    if (onCloseRequest?.('close-button') !== false) open = false;
+  /** Ask to close; a refusal keeps it open. */
+  const requestClose = (reason: CloseReason): void => {
+    if (onCloseRequest?.(reason) !== false) open = false;
   };
+
+  /** A non-modal dialog: focus moving to something outside asks to close it. */
+  const onfocusout = (event: FocusEvent): void => {
+    if (focusLeft(event)) requestClose('focus-out');
+  };
+
+  const blocking = $derived(modal === true);
+
+  const closeFromButton = (): void => requestClose('close-button');
 </script>
 
 <Dialog.Root bind:open>
@@ -142,22 +162,23 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
   <Dialog.Portal>
     <!-- daisyUI's `modal-backdrop` is a child of an open `.modal`; this is
          the same scrim as an element bits-ui can animate and dismiss from. -->
-    <Dialog.Overlay class={['bg-base-300/60 fixed inset-0 z-40', !modal && 'hidden']} />
+    <Dialog.Overlay class={['bg-base-300/60 fixed inset-0 z-40', !blocking && 'hidden']} />
     <Dialog.Content
       {...contentProps}
       class={contentClass}
       {onOpenAutoFocus}
       {onCloseAutoFocus}
-      trapFocus={modal}
-      preventScroll={!modalityChanges}
-      preventBodyPointerEvents={modal}
-      interactOutsideBehavior={modal && !alert ? 'close' : 'ignore'}
+      trapFocus={modal !== false}
+      preventScroll={!modalityChanges && blocking}
+      preventBodyPointerEvents={blocking}
+      interactOutsideBehavior={blocking && !alert && closeOnOutsidePress ? 'close' : 'ignore'}
       {onInteractOutside}
       {onEscapeKeydown}
+      onfocusout={closeOnFocusOut ? onfocusout : undefined}
     >
       <!-- `child`, so `aria-modal` can follow `modal` and `role` can be `alertdialog`: bits-ui always sets both. -->
       {#snippet child({ props: panel })}
-        <div {...panel} role={alert ? 'alertdialog' : 'dialog'} aria-modal={modal ? 'true' : undefined}>
+        <div {...panel} role={alert ? 'alertdialog' : 'dialog'} aria-modal={blocking ? 'true' : undefined}>
           {@render grabber?.()}
           <div class={['flex items-start justify-between gap-4', sheet && 'px-4 pt-4']}>
             <Dialog.Title class={hideTitle ? 'sr-only' : 'text-lg font-semibold'}>{title}</Dialog.Title>

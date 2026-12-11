@@ -70,7 +70,7 @@ A heading at any level with a stable `id`, optionally with a copyable anchor lin
   this={`h${level}`}
   {...rest}
   id={headingId}
-  class={['group scroll-mt-16 font-bold', levelClasses[level], className]}
+  class={['group scroll-mt-16 font-bold text-balance', levelClasses[level], className]}
 >
   {#if typeof children === 'string'}
     {children}

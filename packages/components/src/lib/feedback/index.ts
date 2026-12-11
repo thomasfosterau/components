@@ -47,3 +47,4 @@ export * from './navigation-progress.svelte.ts';
 export * from './dismissal.ts';
 export * from './sizes.ts';
 export * from './toaster.ts';
+export * from './toaster-relay.ts';

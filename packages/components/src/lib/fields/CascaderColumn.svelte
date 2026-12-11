@@ -7,7 +7,7 @@ One column of a `Cascader`: a listbox of one level's nodes, with `aria-activedes
   import { arrowKeys, type ArrowKeys } from '../ui/list-navigation.ts';
   import Spinner from '../ui/Spinner.svelte';
   import { isBranch, type CascaderNode } from './cascader.ts';
-  import { createTypeahead } from './typeahead.ts';
+  import { createTypeahead, isPrintable } from './typeahead.ts';
 
   interface Props {
     id: string;
@@ -93,7 +93,7 @@ One column of a `Cascader`: a listbox of one level's nodes, with `aria-activedes
 
   const onkeydown = (event: KeyboardEvent & { currentTarget: HTMLElement }): void => {
     const run = action(event.key, arrowKeys('horizontal', readingDirection(context, event.currentTarget)));
-    const typed = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+    const typed = isPrintable(event);
     if (run === undefined && !typed) return;
     event.preventDefault();
     if (run !== undefined) {

@@ -41,7 +41,8 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
     moves to the parent; Home/End first/last visible node; Enter calls
     `onActivate` (and selects, in single selection); Space selects (single)
     or toggles (multiple); `*` expands every sibling parent; printable
-    characters typeahead (500 ms buffer; one key repeated cycles). In
+    characters typeahead (500 ms buffer; one key repeated cycles; Space
+    types a space while a query is under way). In
     multiple selection Shift+↓/↑ moves and adds the node reached to the
     selection, Shift+Space selects from the node last toggled (by Space or a
     click) to the focused one, Ctrl/⌘+Shift+Home/End selects from the focused
@@ -79,9 +80,11 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
 </script>
 
 <script lang="ts" generics="T">
+  import { onMount } from 'svelte';
   import { ChevronRight } from '@lucide/svelte';
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import { arrowKeys } from '../ui/list-navigation.ts';
+  import { createTypeahead, isPrintable } from '../fields/typeahead.ts';
   import type { Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import type {
@@ -98,7 +101,6 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
     previousTreeIndex,
     siblingParentIds,
     treeIndexOf,
-    typeaheadTreeIndex,
     visibleTreeNodes,
     type TreeNode,
     type VisibleTreeNode,
@@ -190,7 +192,6 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
   const elementOf = (target: EventTarget | null): Element | undefined =>
     target instanceof Element ? target : undefined;
 
-  const TYPEAHEAD_MS = 500;
   const busyId = $derived(`${id}-busy`);
 
   /** Children fetched by `loadChildren`, by parent id. */
@@ -296,13 +297,11 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
     busy.delete(nodeId);
   }
 
-  let typed = '';
-  let typedTimer: ReturnType<typeof setTimeout> | undefined;
+  const typeAhead = createTypeahead();
 
-  $effect(() => () => {
+  onMount(() => () => {
     for (const controller of controllers.values()) controller.abort();
     controllers.clear();
-    clearTimeout(typedTimer);
   });
 
   function focusNode(node: TreeNode<T> | undefined): void {
@@ -359,13 +358,9 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
   }
 
   function typeahead(index: number, key: string): void {
-    clearTimeout(typedTimer);
-    typed += key;
-    typedTimer = setTimeout(() => {
-      typed = '';
-    }, TYPEAHEAD_MS);
-    const match = typeaheadTreeIndex(visible, index, typed);
-    if (match !== -1) focusNode(visible[match]?.node);
+    const labels = visible.map((entry) => entry.node.label);
+    const match = typeAhead(key, labels, () => true, index);
+    if (match !== undefined) focusNode(visible[match]?.node);
   }
 
   /** Multiple selection's chords: Ctrl/⌘+A, Ctrl/⌘+Shift+Home/End, Shift+Space. Whether one matched. */
@@ -427,10 +422,10 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
   /** Enter, Space, `*` and typeahead. Whether one matched. */
   function actionKey(event: KeyboardEvent, index: number, node: TreeNode<T>): boolean {
     if (event.key === 'Enter') activate(node);
-    else if (event.key === ' ') toggleNode(node);
+    else if (event.key === ' ' && !typeAhead.typing()) toggleNode(node);
     else if (event.key === '*') {
       for (const siblingId of siblingParentIds(visible, index)) expanded.add(siblingId);
-    } else if (event.key.length === 1 && event.key.trim() !== '') typeahead(index, event.key);
+    } else if (isPrintable(event)) typeahead(index, event.key);
     else return false;
     return true;
   }

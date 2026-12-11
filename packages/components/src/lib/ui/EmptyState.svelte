@@ -56,9 +56,9 @@ The quiet card an index or result list shows instead of a bare empty list: a hea
   {#if icon}
     <div class="text-base-content/50 mb-2" aria-hidden="true">{@render icon()}</div>
   {/if}
-  <svelte:element this={`h${headingLevel}`} class="text-2xl font-semibold">{title}</svelte:element>
+  <svelte:element this={`h${headingLevel}`} class="text-2xl font-semibold text-balance">{title}</svelte:element>
   {#if description !== undefined}
-    <p class="text-base-content/70 max-w-prose leading-7">{description}</p>
+    <p class="text-base-content/70 max-w-prose leading-7 text-pretty">{description}</p>
   {/if}
   {#if action}
     <div class="mt-2">{@render action()}</div>

@@ -44,6 +44,9 @@ export interface FieldsetControl {
   readonly labelId: string;
 }
 
+/** How an `Autocomplete`'s text and suggestions affect each other; the values of `aria-autocomplete`. */
+export type AutocompleteMode = 'list' | 'both' | 'inline' | 'none';
+
 /** Size steps shared by the field primitives (daisyUI has no `xl` field). */
 export type FieldSize = 'xs' | 'sm' | 'md' | 'lg';
 
@@ -56,6 +59,11 @@ export interface FieldOption {
   readonly readOnly?: boolean | undefined;
   /** A line under the label; the option's accessible description in the `cards` variant. */
   readonly description?: string | undefined;
+  /**
+   * `Select`, `MultiSelect`: the heading the option is listed under. Neighbouring
+   * options with the same `group` share one heading; keep a group's options together.
+   */
+  readonly group?: string | undefined;
 }
 
 /** How a `RadioGroup` or `CheckboxGroup` lays out its options. */
@@ -97,6 +105,24 @@ export function toFieldOptions(options: readonly FieldOptionInput[]): readonly F
   return options.map((option) =>
     typeof option === 'string' ? { value: option, label: option } : option,
   );
+}
+
+/** A run of neighbouring options under one heading, or under none. */
+export interface FieldOptionGroup {
+  /** The heading; `undefined` for options outside any group. */
+  readonly label: string | undefined;
+  readonly options: readonly FieldOption[];
+}
+
+/** Split options into runs of neighbours that share a `group`, keeping their order. */
+export function groupFieldOptions(options: readonly FieldOption[]): readonly FieldOptionGroup[] {
+  const groups: { label: string | undefined; options: FieldOption[] }[] = [];
+  for (const option of options) {
+    const last = groups.at(-1);
+    if (last !== undefined && last.label === option.group) last.options.push(option);
+    else groups.push({ label: option.group, options: [option] });
+  }
+  return groups;
 }
 
 /** Literal daisyUI class per `FieldSize` for `TextInput`; a lookup table so Tailwind's scanner sees every class. */

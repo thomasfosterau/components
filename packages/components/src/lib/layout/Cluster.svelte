@@ -37,6 +37,12 @@ Inline items that wrap onto new lines with a token gap: a row of tags or buttons
      * @defaultValue `'div'`
      */
     as?: FlowElement | undefined;
+    /**
+     * Spread items evenly across the fewest rows, so the last row isn't left
+     * with one item. Needs `flex-wrap: balance`; elsewhere items wrap as usual.
+     * @defaultValue `false`
+     */
+    balance?: boolean | undefined;
     children: Snippet<[]>;
   }
 
@@ -45,6 +51,7 @@ Inline items that wrap onto new lines with a token gap: a row of tags or buttons
     align = 'center',
     justify,
     as = 'div',
+    balance = false,
     children,
     class: className,
     ...rest
@@ -59,6 +66,7 @@ Inline items that wrap onto new lines with a token gap: a row of tags or buttons
   role={list ? 'list' : rest.role}
   class={[
     'flex flex-wrap',
+    balance && 'supports-[flex-wrap:balance]:[flex-wrap:balance]',
     gapClass[gap],
     alignClass[align],
     justify !== undefined && justifyClass[justify],

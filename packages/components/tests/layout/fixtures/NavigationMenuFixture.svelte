@@ -7,9 +7,10 @@
   interface Props {
     currentHref?: string | undefined;
     orientation?: 'horizontal' | 'vertical' | undefined;
+    hover?: boolean | undefined;
   }
 
-  let { currentHref = '/', orientation }: Props = $props();
+  let { currentHref = '/', orientation, hover = false }: Props = $props();
 
   setComponentsContext({
     isCurrent: (href) => href === currentHref,
@@ -32,6 +33,6 @@
 <Navbar label="Primary">
   {#snippet start()}<a href="/" rel="home">Garden</a>{/snippet}
   {#snippet center()}
-    <NavigationMenu {sections} {orientation} openOnHover={false} />
+    <NavigationMenu {sections} {orientation} openOnHover={hover} />
   {/snippet}
 </Navbar>

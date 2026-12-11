@@ -124,7 +124,7 @@ The bordered `base-100` surface: a padded body with an optional heading, a figur
   {#if figure}
     <figure>{@render figure()}</figure>
   {/if}
-  <div class={['card-body', !padded && 'p-0', bodyClass]}>
+  <div class={['card-body text-pretty', !padded && 'p-0', bodyClass]}>
     {#if title !== undefined}
       <svelte:element this={`h${headingLevel}`} class="card-title">{title}</svelte:element>
     {/if}

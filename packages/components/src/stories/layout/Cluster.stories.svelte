@@ -11,3 +11,9 @@
     {#each tags as tag (tag)}<li class="badge badge-outline">{tag}</li>{/each}
   </Cluster>
 </Story>
+
+<Story name="Balanced rows" asChild>
+  <Cluster as="ul" balance class="max-w-xs">
+    {#each tags as tag (tag)}<li class="badge badge-outline">{tag}</li>{/each}
+  </Cluster>
+</Story>

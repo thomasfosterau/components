@@ -1,17 +1,16 @@
 <!-- @component
-A number, or a `[low, high]` range, picked from a bounded, stepped scale by dragging or with the arrow keys, on bits-ui's `Slider`.
+A number, or a `[low, high]` range, picked from a bounded, stepped scale by dragging or with the arrow keys.
 -->
 <!--
   Slider — one component, two modes. `type="single"` binds a `number`;
   `type="multiple"` binds a `number[]` with one thumb per entry. Built on
-  bits-ui's `Slider` (pointer drag, arrow / Home / End keys, non-crossing
-  thumbs) and wired through the `FieldControl` contract like every other
-  control in `fields/`.
+  the internal `SliderBase` (pointer drag, the keys, thumb collisions) and
+  wired through the `FieldControl` contract like every other control in
+  `fields/`.
 
   Why not `TextInput type="range"` or daisyUI's `range` on a native input: a
   native range has one thumb, no ticks and no consistent value readout, and
-  the keyboard model across two thumbs is exactly what AGENTS.md reserves for
-  bits-ui. The daisyUI `range` CLASSES are still the colour and size
+  the keyboard model across two thumbs needs one. The daisyUI `range` CLASSES are still the colour and size
   vocabulary: `rangeTone` sets `color` (the fill, read as `currentColor`) and
   `--range-thumb` (the thumb face), and `rangeSize` sets `--range-thumb-size`,
   which the thumb and the track are sized from. The `range` class itself is
@@ -19,11 +18,11 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
 
   ARIA contract (APG slider and multi-thumb slider): every thumb is
   `role="slider"` with `aria-valuemin/max/now` and `aria-orientation` from
-  bits-ui. This file adds `aria-valuetext` from `formatValue`, the accessible
-  name, `aria-describedby` / `aria-invalid` from `FieldControl`, Page Up /
-  Page Down (bits-ui 2.20 handles only the arrows, Home and End; a page is a
-  tenth of the scale, at least one step), and one hidden `<input>` per thumb
-  under `name`, so a plain form posts the value.
+  `SliderBase`, which also takes Page Up / Page Down and Shift+arrow (a
+  page is `largeStep`, else a tenth of the scale, at least one step). This
+  file adds `aria-valuetext` from `formatValue`, the accessible name,
+  `aria-describedby` / `aria-invalid` from `FieldControl`, and one hidden
+  `<input>` per thumb under `name`, so a plain form posts the value.
 
   Naming: a `<label for>` cannot name a `role="slider"` span, so the `id` goes
   on the first thumb (the second is `${id}-1`) and the name comes from
@@ -37,24 +36,22 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
   The visible readout is `aria-hidden`: the same text is each thumb's
   `aria-valuetext`, and announcing it twice would be noise.
 
-  Known limitation: bits-ui 2.20 gives every thumb the slider's global
-  `aria-valuemin` / `aria-valuemax` rather than its neighbour's value, so in
-  range mode a thumb over-reports how far it can move. Not hand-patched, so a
-  bits-ui fix lands for free. Thumbs never end up out of order: `swap` is
-  bits-ui's `autoSort`; `push` and `none` turn it off and settle the values
-  in the bound value's setter (`settleThumbs`), which also keeps
-  `minStepsBetweenValues` apart.
+  Every thumb reports the slider's global `aria-valuemin` / `aria-valuemax`,
+  as before. Thumbs never end up out of order: `SliderBase` settles every
+  move through `settleThumbs`, which also keeps `minStepsBetweenValues`
+  apart.
 
   `required` is accepted so `{...control}` spreads cleanly, but a slider
   always has a value, so it changes nothing.
 -->
 <script lang="ts">
-  import { Slider } from 'bits-ui';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import { rangeTone, type Tone } from '../ui/tones.ts';
   import { rangeSize, type FieldSize } from './field-types.ts';
-  import { largeKeyDirection, largeMove, settleThumbs, type ThumbCollision } from './slider-keys.ts';
+  import SliderBase from './SliderBase.svelte';
+  import { percentOf } from './slider-core.ts';
+  import type { ThumbCollision } from './slider-keys.ts';
 
   interface SliderBaseProps
     extends Omit<HTMLAttributes<HTMLSpanElement>, 'dir' | 'onchange' | 'children'> {
@@ -217,23 +214,15 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
   const format = $derived(formatValue ?? ((n: number) => numberFormat.format(n)));
   const readout = $derived(values.map((n) => format(n)).join(' – '));
 
-  // bits-ui wants a mutable array; ours is readonly at the API.
-  const steps = $derived(typeof step === 'number' ? step : [...step]);
+  const scale = $derived({ min, max, step });
+  const gap = $derived(typeof step === 'number' ? minStepsBetweenValues * step : 0);
 
-  /** What both `Slider.Root` branches share; only `type` and the bound value differ. */
-  const rootProps = $derived({
-    dir: readingDirection(context),
-    onValueCommit: commit,
-    min,
-    max,
-    step: steps,
-    autoSort: thumbCollisionBehavior === 'swap',
-    orientation,
-    disabled,
-    class: [
-      'relative flex touch-none items-center select-none data-[disabled]:opacity-30',
-      vertical ? 'h-full w-(--range-thumb-size) flex-col' : 'h-(--range-thumb-size) w-full',
-    ],
+  /** One tick per step, or per snap point, as a percent along the track. */
+  const tickPercents = $derived.by((): readonly number[] => {
+    if (!ticks) return [];
+    if (typeof step !== 'number') return step.map((point) => percentOf(point, scale));
+    const count = step > 0 ? Math.floor((max - min) / step) : 0;
+    return Array.from({ length: count + 1 }, (_, index) => percentOf(min + index * step, scale));
   });
 
   function thumbId(index: number): string {
@@ -255,75 +244,30 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
     return multiple ? `${labelId} ${thumbId(index)}` : labelId;
   }
 
-  function commit(next: number | readonly number[]): void {
-    onCommit?.(next);
+  function setValues(next: readonly number[]): void {
+    value = multiple ? [...next] : (next[0] ?? min);
   }
 
-  const gap = $derived(typeof step === 'number' ? minStepsBetweenValues * step : 0);
-
-  /** Every range-mode write goes through here, so thumbs keep their order and their gap. */
-  function setValues(next: readonly number[], collision: ThumbCollision = thumbCollisionBehavior): void {
-    value = [...settleThumbs(values, next, gap, { min, max, step }, collision)];
+  function commit(next: readonly number[]): void {
+    onCommit?.(multiple ? [...next] : (next[0] ?? min));
   }
 
-  /** Write one thumb's new value, then report the settled value as a commit. */
-  function applyKey(index: number, next: number): void {
-    if (multiple) {
-      // A key never swaps thumbs: it stops at the neighbour unless they push.
-      setValues(values.map((n, i) => (i === index ? next : n)), thumbCollisionBehavior === 'push' ? 'push' : 'none');
-      commit([...values]);
-    } else {
-      value = next;
-      commit(next);
-    }
+  /** The fill between the lowest thumb (or the start) and the highest, in screen terms. */
+  function fillStyle(percents: readonly number[]): string {
+    const from = multiple ? (percents[0] ?? 0) : 0;
+    const to = percents.at(-1) ?? 0;
+    if (vertical) return `position: absolute; left: 0; right: 0; bottom: ${from}%; top: ${100 - to}%;`;
+    const start = readingDirection(context) === 'rtl' ? 'right' : 'left';
+    const end = start === 'left' ? 'right' : 'left';
+    return `position: absolute; top: 0; bottom: 0; ${start}: ${from}%; ${end}: ${100 - to}%;`;
   }
 
-  /** Page Up / Page Down, and Shift with an arrow: a large step (bits-ui handles only plain arrows, Home and End). */
-  function onThumbKeydown(event: KeyboardEvent, index: number): void {
-    const mirrored = readingDirection(context) === 'rtl' && !vertical;
-    const direction = disabled ? undefined : largeKeyDirection(event, mirrored);
-    if (direction === undefined) return;
-    event.preventDefault();
-    const current = values[index] ?? min;
-    const next = Math.min(max, Math.max(min, largeMove(current, direction, { min, max, step }, largeStep)));
-    if (next !== current) applyKey(index, next);
+  function tickStyle(percent: number): string {
+    if (vertical) return `position: absolute; bottom: ${percent}%; translate: 0 50%;`;
+    const side = readingDirection(context) === 'rtl' ? 'right' : 'left';
+    return `position: absolute; ${side}: ${percent}%; translate: ${side === 'left' ? '-50%' : '50%'} 0;`;
   }
 </script>
-
-{#snippet parts({
-  thumbItems,
-  tickItems,
-}: {
-  thumbItems: { index: number }[];
-  tickItems: { index: number }[];
-})}
-  <span
-    class={[
-      'relative grow overflow-hidden rounded-full bg-base-300',
-      vertical ? 'h-full w-[calc(var(--range-thumb-size)*0.5)]' : 'h-[calc(var(--range-thumb-size)*0.5)] w-full',
-    ]}
-  >
-    <Slider.Range class={['bg-current', vertical ? 'w-full' : 'h-full']} />
-  </span>
-  {#if ticks}
-    {#each tickItems as { index } (index)}
-      <Slider.Tick {index} class="size-1 rounded-full bg-base-content/30" />
-    {/each}
-  {/if}
-  {#each thumbItems as { index } (index)}
-    <Slider.Thumb
-      {index}
-      id={thumbId(index)}
-      aria-label={ariaLabel(index)}
-      aria-labelledby={ariaLabelledBy(index)}
-      aria-valuetext={format(values[index] ?? min)}
-      aria-describedby={describedBy === '' ? undefined : describedBy}
-      aria-invalid={invalid ? 'true' : undefined}
-      onkeydown={(event: KeyboardEvent) => onThumbKeydown(event, index)}
-      class="size-(--range-thumb-size) cursor-grab rounded-full border-4 border-current bg-(--range-thumb) shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current data-[active]:cursor-grabbing data-[disabled]:cursor-not-allowed"
-    />
-  {/each}
-{/snippet}
 
 <span
   {...rest}
@@ -335,33 +279,51 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
     className,
   ]}
 >
-  {#if multiple}
-    <Slider.Root
-      type="multiple"
-      bind:value={
-        () => [...values],
-        (next: number[]) => {
-          setValues(next);
-        }
-      }
-      {...rootProps}
-    >
-      {#snippet children(snippetProps)}{@render parts(snippetProps)}{/snippet}
-    </Slider.Root>
-  {:else}
-    <Slider.Root
-      type="single"
-      bind:value={
-        () => values[0] ?? min,
-        (next: number) => {
-          value = next;
-        }
-      }
-      {...rootProps}
-    >
-      {#snippet children(snippetProps)}{@render parts(snippetProps)}{/snippet}
-    </Slider.Root>
-  {/if}
+  <SliderBase
+    {values}
+    onValues={setValues}
+    onCommit={commit}
+    {min}
+    {max}
+    {step}
+    {orientation}
+    dir={readingDirection(context)}
+    {disabled}
+    {largeStep}
+    collision={thumbCollisionBehavior}
+    {gap}
+    thumbSize="var(--range-thumb-size)"
+    class={[
+      'relative flex touch-none items-center select-none data-[disabled]:opacity-30',
+      vertical ? 'h-full w-(--range-thumb-size) flex-col' : 'h-(--range-thumb-size) w-full',
+    ]}
+  >
+    {#snippet track({ percents })}
+      <span
+        class={[
+          'relative grow overflow-hidden rounded-full bg-base-300',
+          vertical ? 'h-full w-[calc(var(--range-thumb-size)*0.5)]' : 'h-[calc(var(--range-thumb-size)*0.5)] w-full',
+        ]}
+      >
+        <span class="bg-current" style={fillStyle(percents)}></span>
+      </span>
+      {#each tickPercents as percent, index (index)}
+        <span aria-hidden="true" class="size-1 rounded-full bg-base-content/30" style={tickStyle(percent)}></span>
+      {/each}
+    {/snippet}
+    {#snippet thumb({ index, value: entry, props })}
+      <span
+        {...props}
+        id={thumbId(index)}
+        aria-label={ariaLabel(index)}
+        aria-labelledby={ariaLabelledBy(index)}
+        aria-valuetext={format(entry)}
+        aria-describedby={describedBy === '' ? undefined : describedBy}
+        aria-invalid={invalid ? 'true' : undefined}
+        class="size-(--range-thumb-size) cursor-grab rounded-full border-4 border-current bg-(--range-thumb) shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current data-[active]:cursor-grabbing data-[disabled]:cursor-not-allowed"
+      ></span>
+    {/snippet}
+  </SliderBase>
   {#if showValue}
     <span aria-hidden="true" class="text-sm whitespace-nowrap text-base-content tabular-nums">{readout}</span>
   {/if}

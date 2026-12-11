@@ -20,6 +20,7 @@ The single global `keydown` listener that drives the hotkey registry; hotkeys ne
   document-level key router over an app-owned registry, not a widget.
 -->
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { getHotkeyRegistry } from './context.svelte.ts';
   import {
     SEQUENCE_TIMEOUT_MS,
@@ -108,7 +109,7 @@ The single global `keydown` listener that drives the hotkey registry; hotkeys ne
     armSequenceTimeout();
   }
 
-  $effect(() => () => {
+  onMount(() => () => {
     if (sequenceTimer !== undefined) clearTimeout(sequenceTimer);
   });
 </script>

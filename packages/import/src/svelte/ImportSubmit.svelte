@@ -20,6 +20,7 @@ The import's last step: map every row of the table, report the rows that do not 
   "Issue" label beside an `aria-hidden` icon, so nothing rests on colour.
 -->
 <script lang="ts" generics="S extends ServiceFreeTarget">
+  import { onMount } from 'svelte';
   import { Alert, Button } from '@thomasfosterau/components';
   import type {
     ImportSpec,
@@ -196,7 +197,7 @@ The import's last step: map every row of the table, report the rows that do not 
     return () => controller.abort();
   });
 
-  $effect(() => () => submitController?.abort());
+  onMount(() => () => submitController?.abort());
 
   const titleOf = (key: string): string =>
     target.descriptor.fields.find((field) => field.key === key)?.title ?? key;

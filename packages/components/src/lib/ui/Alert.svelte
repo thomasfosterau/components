@@ -95,7 +95,7 @@ The daisyUI `alert`: a tone-coloured notice with an icon, an optional lead-in an
   {:else}
     <Info class="size-5 shrink-0" aria-hidden="true" />
   {/if}
-  <div>
+  <div class="text-pretty">
     {#if title !== undefined}
       <p class="font-semibold">{title}</p>
     {/if}

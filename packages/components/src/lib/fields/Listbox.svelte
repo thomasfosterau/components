@@ -47,7 +47,7 @@ An always-visible list of options to choose one or several from, as a form field
   import type { HTMLAttributes } from 'svelte/elements';
   import { toFieldOptions, type FieldOption, type FieldSize } from './field-types.ts';
   import { step, target as moveTarget } from '../ui/list-navigation.ts';
-  import { createTypeahead } from './typeahead.ts';
+  import { createTypeahead, isPrintable } from './typeahead.ts';
 
   /** A `Listbox` option: a `FieldOption`, optionally under a `group` heading. */
   interface ListboxOption extends FieldOption {
@@ -264,7 +264,7 @@ An always-visible list of options to choose one or several from, as a form field
     });
 
     if (target === undefined) {
-      if (event.key === ' ') {
+      if (event.key === ' ' && !typeAhead.typing()) {
         event.preventDefault();
         if (active < 0) return;
         if (!multiple) selectOnly(active);
@@ -273,7 +273,7 @@ An always-visible list of options to choose one or several from, as a form field
       } else if (recommended && mod && event.key.toLowerCase() === 'a') {
         event.preventDefault();
         commitValues(new Set(ordered.filter((_, index) => enabled(index)).map((e) => e.value)));
-      } else if (event.key.length === 1 && !mod && !event.altKey) {
+      } else if (isPrintable(event)) {
         event.preventDefault();
         typeahead(event.key);
       }

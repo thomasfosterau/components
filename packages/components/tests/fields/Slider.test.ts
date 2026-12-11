@@ -246,3 +246,16 @@ test('push moves the neighbouring thumb along', async () => {
   await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
   await expect.poll(() => now(screen)).toEqual([7, 8]);
 });
+
+test('in RTL, ArrowLeft raises the value', async () => {
+  document.documentElement.dir = 'rtl';
+  try {
+    const screen = await render(Slider, { label: 'Depth', value: 10 });
+    const slider = screen.getByRole('slider', { name: 'Depth' });
+    instanceOf(slider.element(), HTMLElement).focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect.element(slider).toHaveAttribute('aria-valuenow', '11');
+  } finally {
+    document.documentElement.removeAttribute('dir');
+  }
+});

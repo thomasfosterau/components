@@ -58,6 +58,12 @@
   </div>
 </Story>
 
+<Story name="Panels, vertical and manual" asChild>
+  <Tabs {items} label="Results views" orientation="vertical" activateOnFocus={false} variant="box">
+    {#snippet panel(item)}<p class="leading-7">{item.label}</p>{/snippet}
+  </Tabs>
+</Story>
+
 <Story name="Variants and sizes" asChild>
   <div class="space-y-6">
     <Tabs {items} variant="box" size="sm" label="Boxed" />

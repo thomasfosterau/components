@@ -20,6 +20,13 @@ Choose one or many files by dropping them on a target or through a "Choose files
   A drop is NOT filtered by the browser against `accept`, which is why the
   checks run on drops too.
 
+  Batch rules: an empty pick or drop changes and reports nothing. A
+  single-file zone given several files refuses them all as too many rather
+  than guessing which one was meant. A mixed batch keeps what passes and
+  reports both lists in one `onSelect`. A `<fieldset disabled>` doesn't stop
+  drops on a `<div>`, so the zone also refuses a drop while its inner input
+  is disabled by an ancestor.
+
   ARIA contract (no APG pattern; these are the guarantees):
   - The drop area is never the only way in. The "Choose files" `<button>`
     opens the native picker, and it carries the `FieldControl` id, so
@@ -55,8 +62,8 @@ Choose one or many files by dropping them on a target or through a "Choose files
      * @defaultValue `[]`
      */
     files?: File[] | undefined;
-    /** The native `accept` syntax (`image/*`, `.pdf`, `application/json`); also enforced on drop. */
-    accept?: string | undefined;
+    /** The native `accept` syntax (`image/*`, `.pdf`, `application/json`), as one comma-separated string or a list; also enforced on drop. */
+    accept?: string | readonly string[] | undefined;
     /** Per-file size cap, in bytes. Omitted, there is no cap. */
     maxBytes?: number | undefined;
     /** Cap on the number of files; extra files are rejected with `tooManyMessage`. */
@@ -185,6 +192,7 @@ Choose one or many files by dropping them on a target or through a "Choose files
   const previewUrls = new SvelteMap<File, string>();
 
   const cap = $derived(multiple ? maxFiles : 1);
+  const acceptList = $derived(typeof accept === 'string' || accept === undefined ? accept : accept.join(','));
   const messages = $derived(rejectionMessages(rejections));
   const described = $derived(
     [describedBy, messages.length > 0 ? errorsId : ''].filter((part) => part !== '').join(' '),
@@ -204,7 +212,7 @@ Choose one or many files by dropping them on a target or through a "Choose files
 
   /** Which rule, if any, refuses `candidate` once `taken` files are already in. */
   function refusal(candidate: File, taken: number): FileRejection['reason'] | undefined {
-    if (!acceptMatches(candidate, accept)) return 'wrong-type';
+    if (!acceptMatches(candidate, acceptList)) return 'wrong-type';
     if (exceedsSize(candidate, maxBytes)) return 'too-large';
     if (cap !== undefined && taken >= cap) return 'too-many';
     return undefined;
@@ -212,6 +220,11 @@ Choose one or many files by dropping them on a target or through a "Choose files
 
   /** Check a pick or a drop, keep what passes, explain what does not. */
   function take(incoming: readonly File[]): void {
+    if (incoming.length === 0) return;
+    if (!multiple && incoming.length > 1) {
+      report([], incoming.map((candidate) => ({ file: candidate, reason: 'too-many' })));
+      return;
+    }
     const base = multiple ? files : [];
     const accepted: File[] = [];
     const rejected: FileRejection[] = [];
@@ -221,10 +234,17 @@ Choose one or many files by dropping them on a target or through a "Choose files
       else rejected.push({ file: candidate, reason });
     }
     if (accepted.length > 0 || !multiple) files = [...base, ...accepted];
+    report(accepted, rejected);
+  }
+
+  function report(accepted: readonly File[], rejected: readonly FileRejection[]): void {
     rejections = rejected;
     announcement = selectedMessage(files.length);
     onSelect?.(accepted, rejected);
   }
+
+  /** `disabled`, or an ancestor `<fieldset disabled>` (which reaches the inner input but not a drop). */
+  const blocked = (): boolean => disabled || (input?.matches(':disabled') ?? false);
 
   async function remove(index: number): Promise<void> {
     files = files.filter((_, at) => at !== index);
@@ -267,7 +287,7 @@ Choose one or many files by dropping them on a target or through a "Choose files
 
   function dragOver(event: DragEvent): void {
     event.preventDefault();
-    if (disabled) return;
+    if (blocked()) return;
     dragging = true;
     if (event.dataTransfer !== null) event.dataTransfer.dropEffect = 'copy';
   }
@@ -281,7 +301,7 @@ Choose one or many files by dropping them on a target or through a "Choose files
   function drop(event: DragEvent): void {
     event.preventDefault();
     dragging = false;
-    if (disabled) return;
+    if (blocked()) return;
     take([...(event.dataTransfer?.files ?? [])]);
   }
 
@@ -349,7 +369,7 @@ Choose one or many files by dropping them on a target or through a "Choose files
     tabindex="-1"
     aria-hidden="true"
     {name}
-    {accept}
+    accept={acceptList}
     {multiple}
     {required}
     {disabled}

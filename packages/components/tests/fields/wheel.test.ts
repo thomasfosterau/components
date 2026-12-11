@@ -11,7 +11,6 @@ import {
   numericRange,
   rowAt,
   stepIndex,
-  typeaheadIndex,
   wheelKeyTarget,
   type WheelOption,
 } from '../../src/lib/fields/wheel.ts';
@@ -46,13 +45,6 @@ describe('wheel arithmetic', () => {
     expect(edgeIndex(options, -1)).toBe(5);
     expect(nearestEnabled(options, 2)).toBe(1);
     expect(nearestEnabled([], 0)).toBe(-1);
-  });
-
-  test('typeaheadIndex finds the next label starting with the typed text', () => {
-    expect(typeaheadIndex(options, 0, '4')).toBe(3);
-    expect(typeaheadIndex(options, 3, '4')).toBe(5);
-    expect(typeaheadIndex(options, 5, '4')).toBe(3);
-    expect(typeaheadIndex(options, 0, '3')).toBe(-1);
   });
 
   test('rowAt rounds to the nearest row within the list', () => {
@@ -160,8 +152,9 @@ describe('date wheel', () => {
 const key = (
   name: string,
   modifiers: Partial<KeyboardEvent> = {},
-): Pick<KeyboardEvent, 'key' | 'altKey' | 'ctrlKey' | 'metaKey'> => ({
+): Pick<KeyboardEvent, 'key' | 'altKey' | 'ctrlKey' | 'metaKey' | 'isComposing'> => ({
   key: name,
+  isComposing: false,
   altKey: false,
   ctrlKey: false,
   metaKey: false,
