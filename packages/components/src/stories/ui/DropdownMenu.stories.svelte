@@ -98,3 +98,38 @@
     </DropdownMenu>
   </div>
 </Story>
+
+<!-- A search box above the items: typing hides the ones that don't match, and ↓ moves into the rest. -->
+<Story name="Filterable" asChild>
+  <div class="flex justify-start p-10">
+    <DropdownMenu label="Move to" align="start" filterable>
+      {#snippet trigger({ props })}
+        <Button {...props}>Move to <ChevronDown class="size-4" aria-hidden="true" /></Button>
+      {/snippet}
+      <MenuGroup label="Beds">
+        <MenuItem>North bed</MenuItem>
+        <MenuItem>South bed</MenuItem>
+        <MenuItem>Raised bed</MenuItem>
+      </MenuGroup>
+      <MenuSeparator />
+      <MenuGroup label="Pots">
+        <MenuItem>Herb pot</MenuItem>
+        <MenuItem>Lemon tree pot</MenuItem>
+      </MenuGroup>
+    </DropdownMenu>
+  </div>
+</Story>
+
+<!-- Opens when a mouse rests on the trigger; a click pins it open. -->
+<Story name="Opens on hover" asChild>
+  <div class="flex justify-start p-10">
+    <DropdownMenu label="View" align="start" openOnHover>
+      {#snippet trigger({ props })}
+        <Button {...props} variant="ghost">View <ChevronDown class="size-4" aria-hidden="true" /></Button>
+      {/snippet}
+      <MenuItem>List</MenuItem>
+      <MenuItem>Grid</MenuItem>
+      <MenuItem>Plan</MenuItem>
+    </DropdownMenu>
+  </div>
+</Story>

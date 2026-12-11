@@ -12,6 +12,7 @@ Internal: the bits-ui item a `MenuItem` renders inside a `DropdownMenu` or `Cont
 -->
 <script lang="ts">
   import { DropdownMenu } from 'bits-ui';
+  import { FilteredItem } from './menu-filter.svelte.ts';
   import type { ItemPartProps } from './menu-parts.ts';
 
   let {
@@ -24,10 +25,12 @@ Internal: the bits-ui item a `MenuItem` renders inside a `DropdownMenu` or `Cont
     keyshortcuts,
     label,
   }: ItemPartProps = $props();
+
+  const filter = new FilteredItem();
 </script>
 
-<li role="none" class={className}>
-  <DropdownMenu.Item {disabled} {onSelect}>
+<li role="none" class={className} hidden={filter.hidden} {@attach filter.register}>
+  <DropdownMenu.Item disabled={disabled || filter.hidden} {onSelect}>
     {#snippet child({ props })}
       {#if href === undefined}
         <button
