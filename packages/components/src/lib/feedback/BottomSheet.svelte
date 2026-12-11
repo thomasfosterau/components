@@ -56,9 +56,10 @@ A panel that rises from the bottom edge and rests at one of several heights (det
 <script lang="ts">
   import { X } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
-  import type { Attachment } from 'svelte/attachments';
+  import { createAttachmentKey, type Attachment } from 'svelte/attachments';
   import type { HTMLAttributes } from 'svelte/elements';
   import IconButtonCore from '../ui/IconButtonCore.svelte';
+  import { keyboardInset } from '../ui/keyboard-inset.ts';
   import DialogFrame from './DialogFrame.svelte';
   import type { SheetDetent } from './sizes.ts';
 
@@ -155,11 +156,13 @@ A panel that rises from the bottom edge and rests at one of several heights (det
   let dragHeight = $state<number | undefined>(undefined);
 
   const restingStyle = (value: SheetDetent | undefined): string =>
-    value === undefined || value === 'content' ? 'max-height: 92dvh' : `height: ${value * 100}dvh`;
+    value === undefined || value === 'content'
+      ? 'max-height: calc(92dvh - var(--keyboard-inset, 0px))'
+      : `height: ${value * 100}dvh; max-height: calc(100dvh - var(--keyboard-inset, 0px))`;
   const style = $derived(dragHeight === undefined ? restingStyle(detents[index]) : `height: ${dragHeight}px`);
 
   const panelClass = $derived([
-    'bg-base-100 rounded-t-box fixed inset-x-0 bottom-0 z-50 flex flex-col pb-[env(safe-area-inset-bottom)] shadow-2xl outline-none',
+    'bg-base-100 rounded-t-box fixed inset-x-0 bottom-[var(--keyboard-inset,0px)] z-50 flex flex-col pb-[env(safe-area-inset-bottom)] shadow-2xl outline-none',
     dragHeight === undefined && 'transition-[height] duration-200 motion-reduce:transition-none',
     className,
   ]);
@@ -396,7 +399,7 @@ A panel that rises from the bottom edge and rests at one of several heights (det
     modal={modalNow}
     modalityChanges={interactiveBelow !== undefined}
     contentClass={panelClass}
-    contentProps={{ ...rest, style, 'data-bottom-sheet': '' }}
+    contentProps={{ ...rest, style, 'data-bottom-sheet': '', [createAttachmentKey()]: keyboardInset() }}
   />
 {:else if open}
   <section
@@ -407,6 +410,7 @@ A panel that rises from the bottom edge and rests at one of several heights (det
     {style}
     data-bottom-sheet
     {@attach collapseOnEscape}
+    {@attach keyboardInset()}
   >
     {@render grabber()}
     <div class="flex items-start justify-between gap-4 px-4">

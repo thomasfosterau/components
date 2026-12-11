@@ -89,6 +89,15 @@ export { default as VisuallyHidden } from './VisuallyHidden.svelte';
 
 export * from './colour-token.ts';
 export type { FabMenuItem, FabPosition, FabSize } from './fab.ts';
+export {
+  isTextField,
+  keyboardInset,
+  keyboardStep,
+  initialKeyboardState,
+  KEYBOARD_MIN_PX,
+  type KeyboardSample,
+  type KeyboardState,
+} from './keyboard-inset.ts';
 export * from './menu-context.ts';
 export * from './slug.ts';
 export * from './truncate.ts';
