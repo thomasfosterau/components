@@ -9,12 +9,15 @@ Internal: the bits-ui group a `MenuGroup` renders inside a `DropdownMenu` or `Co
 -->
 <script lang="ts">
   import { DropdownMenu } from 'bits-ui';
+  import { FilteredGroup } from './menu-filter.svelte.ts';
   import type { GroupPartProps } from './menu-parts.ts';
 
   let { label, showLabel, class: className, children }: GroupPartProps = $props();
+
+  const group = new FilteredGroup();
 </script>
 
-<li role="none" class={className}>
+<li role="none" class={className} hidden={group.hidden} {@attach group.register}>
   <DropdownMenu.Group aria-label={showLabel ? undefined : label}>
     {#if showLabel}
       <DropdownMenu.GroupHeading class="menu-title px-2">{label}</DropdownMenu.GroupHeading>

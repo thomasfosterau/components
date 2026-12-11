@@ -32,6 +32,10 @@ Buttons, badges and surfaces — the family every other family builds on: `Alert
 </Toolbar>
 ```
 
+**A long menu can filter.** `DropdownMenu filterable` puts a search box above the items: typing hides the items whose text doesn't contain the query, and their empty groups and separators with them, and hidden items leave the arrow-key order. Focus starts in the box, typeahead stays off while typing, ↓ moves into the matches, and a `role="status"` line says `emptyLabel` when none match. The query clears when the menu closes. Items inside a `MenuSub` aren't filtered, only its own label. For picking a value rather than running a command, use a `Combobox`.
+
+**Menus that open on hover.** `openOnHover` opens a `DropdownMenu` when a mouse rests on its trigger for `openDelay` (100 ms) and closes it `closeDelay` (300 ms) after the pointer leaves both. A hover-opened menu leaves focus and scrolling alone; a click on the trigger pins it open. Keyboard and touch work as before, so keep it for menu bars and toolbars where hovering across neighbours is expected.
+
 **A default action with alternatives is a `SplitButton`.** "Save ▾" runs Save on the main part and offers "Save as draft" behind the chevron: two Tab stops in a `join`, with the alternatives as the same `MenuItem`s a `DropdownMenu` takes. Name the chevron for what it holds (`menuLabel="More save options"`), not "More". Like `DropdownMenu`, it loads bits-ui's menu runtime, so keep it off components every page renders.
 
 **A link's preview is supplementary.** `LinkPreview` shows a card while a link is hovered or keyboard-focused: a taxon's photo, an author's bio. The card takes no focus and never shows on touch, so the link's name and its destination must carry the meaning, and nothing interactive goes in the card; a "Follow" button there is unreachable by keyboard and belongs in a `Popover`. `Tooltip` is for a few words, `LinkPreview` for a card, `Popover` for anything you act on. `load` fetches the card's data the first time it opens.

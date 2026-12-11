@@ -12,14 +12,17 @@ Internal: the bits-ui checkbox item a `MenuCheckboxItem` renders inside a `Dropd
 <script lang="ts">
   import { Check } from '@lucide/svelte';
   import { DropdownMenu } from 'bits-ui';
+  import { FilteredItem } from './menu-filter.svelte.ts';
   import type { CheckboxItemPartProps } from './menu-parts.ts';
 
   let { checked, onCheckedChange, disabled, class: className, label }: CheckboxItemPartProps =
     $props();
+
+  const filter = new FilteredItem();
 </script>
 
-<li role="none" class={className}>
-  <DropdownMenu.CheckboxItem {checked} {onCheckedChange} {disabled}>
+<li role="none" class={className} hidden={filter.hidden} {@attach filter.register}>
+  <DropdownMenu.CheckboxItem {checked} {onCheckedChange} disabled={disabled || filter.hidden}>
     {#snippet children({ checked: on })}
       <span class="grid size-4 shrink-0 place-items-center" aria-hidden="true">
         {#if on}<Check class="size-4" />{/if}

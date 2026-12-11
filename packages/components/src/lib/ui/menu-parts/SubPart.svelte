@@ -11,14 +11,19 @@ Internal: the bits-ui submenu a `MenuSub` renders inside a `DropdownMenu` or `Co
 <script lang="ts">
   import { ChevronRight } from '@lucide/svelte';
   import { DropdownMenu } from 'bits-ui';
+  import { FilteredItem, setMenuFilter } from './menu-filter.svelte.ts';
   import type { SubPartProps } from './menu-parts.ts';
 
   let { label, disabled, class: className, children }: SubPartProps = $props();
+
+  // The submenu's trigger is filtered by its label; the items inside it are not.
+  const filter = new FilteredItem();
+  setMenuFilter(undefined);
 </script>
 
-<li role="none" class={className}>
+<li role="none" class={className} hidden={filter.hidden} {@attach filter.register}>
   <DropdownMenu.Sub>
-    <DropdownMenu.SubTrigger {disabled} class="flex justify-between">
+    <DropdownMenu.SubTrigger disabled={disabled || filter.hidden} class="flex justify-between">
       <span>{label}</span>
       <ChevronRight class="size-4" aria-hidden="true" />
     </DropdownMenu.SubTrigger>
