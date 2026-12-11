@@ -18,6 +18,11 @@ A card of supplementary detail shown while a link is hovered or keyboard-focused
   dropped from the props spread on the link, because they would turn a
   link into a button and promise a dialog a screen reader can never open.
 
+  A link that wraps onto several lines is a set of line boxes, and its
+  bounding box can sit far from where the reader is looking. The card is
+  placed against the line the pointer last rested on (the first line for
+  keyboard focus), as Floating UI's `inline()` would.
+
   `load` runs the first time the card opens, with a signal aborted if it
   closes first; a `Skeleton` (`role="status"`, `loadingLabel`) shows
   meanwhile, and the result is kept for later opens.
@@ -25,6 +30,7 @@ A card of supplementary detail shown while a link is hovered or keyboard-focused
 <script lang="ts" generics="T">
   import { LinkPreview } from 'bits-ui';
   import { untrack, type Snippet } from 'svelte';
+  import { createAttachmentKey } from 'svelte/attachments';
   import Skeleton from './Skeleton.svelte';
 
   interface Props {
@@ -94,7 +100,33 @@ A card of supplementary detail shown while a link is hovered or keyboard-focused
   let data: T | undefined = $state.raw();
   let controller: AbortController | undefined;
 
-  /** A link's props without the button and dialog semantics bits-ui adds. */
+  let link: HTMLElement | null = null;
+  /** Which of the link's line boxes the card is placed against. */
+  let line = 0;
+
+  /** The line box under a point, or `undefined` off every line. */
+  function lineAt(element: HTMLElement, x: number, y: number): number | undefined {
+    const index = [...element.getClientRects()].findIndex(
+      (rect) => y >= rect.top && y <= rect.bottom && x >= rect.left - 1 && x <= rect.right + 1,
+    );
+    return index === -1 ? undefined : index;
+  }
+
+  /** A virtual anchor: the chosen line box of the link, or its whole box on one line. */
+  const anchor = {
+    getBoundingClientRect: (): DOMRect => {
+      if (link === null) return new DOMRect();
+      const rects = link.getClientRects();
+      return rects.length > 1 ? (rects[Math.min(line, rects.length - 1)] ?? rects[0]!) : link.getBoundingClientRect();
+    },
+    get contextElement(): HTMLElement | undefined {
+      return link ?? undefined;
+    },
+  };
+
+  type Handler<E extends Event> = ((event: E) => void) | undefined;
+
+  /** A link's props without the button and dialog semantics bits-ui adds, tracking the line under the pointer. */
   const linkProps = (props: Record<string, unknown>): Record<string, unknown> => {
     const {
       role: _role,
@@ -103,7 +135,25 @@ A card of supplementary detail shown while a link is hovered or keyboard-focused
       'aria-controls': _controls,
       ...kept
     } = props;
-    return kept;
+    const move = kept['onpointermove'] as Handler<PointerEvent>;
+    const focus = kept['onfocus'] as Handler<FocusEvent>;
+    return {
+      ...kept,
+      onpointermove: (event: PointerEvent) => {
+        if (link !== null && !open) line = lineAt(link, event.clientX, event.clientY) ?? line;
+        move?.(event);
+      },
+      onfocus: (event: FocusEvent) => {
+        if (!open) line = 0;
+        focus?.(event);
+      },
+      [createAttachmentKey()]: (element: HTMLElement) => {
+        link = element;
+        return () => {
+          if (link === element) link = null;
+        };
+      },
+    };
   };
 
   const fetchPreview = async (loader: (signal: AbortSignal) => Promise<T>): Promise<void> => {
@@ -151,6 +201,7 @@ A card of supplementary detail shown while a link is hovered or keyboard-focused
       {side}
       {align}
       {sideOffset}
+      customAnchor={anchor}
       class={['card card-border bg-base-100 rounded-box z-50 w-80 p-4 shadow-md', className]}
     >
       {#if phase === 'loading'}
