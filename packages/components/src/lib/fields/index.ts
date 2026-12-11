@@ -24,6 +24,7 @@ export { default as Combobox } from './Combobox.svelte';
 export { default as ContextualHelp, type ContextualHelpPlacement } from './ContextualHelp.svelte';
 export { default as DateInput } from './DateInput.svelte';
 export { default as Dropzone } from './Dropzone.svelte';
+export { default as Editable } from './Editable.svelte';
 export { default as FieldErrors } from './FieldErrors.svelte';
 export { default as Fieldset } from './Fieldset.svelte';
 export { default as FileInput } from './FileInput.svelte';
