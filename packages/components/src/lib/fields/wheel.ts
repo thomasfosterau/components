@@ -1,10 +1,12 @@
 /**
  * The arithmetic behind `WheelPicker`: stepping over disabled options,
- * typeahead, snapping a scroll offset to a row, and the numeric range a
+ * which keys type, snapping a scroll offset to a row, and the numeric range a
  * column reports as a spinbutton. No DOM, so it is tested directly.
  *
  * @module
  */
+
+import { isPrintable } from './typeahead.ts';
 
 /** One row of a wheel column. */
 export interface WheelOption {
@@ -71,23 +73,6 @@ export const nearestEnabled = (options: readonly WheelOption[], index: number): 
   return -1;
 };
 
-/** The next enabled option after `from`, cycling, whose label starts with `query`. */
-export const typeaheadIndex = (
-  options: readonly WheelOption[],
-  from: number,
-  query: string,
-): number => {
-  const needle = query.toLocaleLowerCase();
-  const { length } = options;
-  for (let offset = 1; offset <= length; offset += 1) {
-    const index = (from + offset) % length;
-    if (enabled(options, index) && options[index]?.label.toLocaleLowerCase().startsWith(needle)) {
-      return index;
-    }
-  }
-  return -1;
-};
-
 /** The row centred at `scrollTop`, for rows `rowHeight` tall, within the list. */
 export const rowAt = (scrollTop: number, rowHeight: number, count: number): number =>
   rowHeight <= 0 ? 0 : Math.min(Math.max(Math.round(scrollTop / rowHeight), 0), count - 1);
@@ -120,7 +105,7 @@ export const WHEEL_PAGE = 5;
 export const wheelKeyTarget = (
   options: readonly WheelOption[],
   index: number,
-  event: Pick<KeyboardEvent, 'key' | 'altKey' | 'ctrlKey' | 'metaKey'>,
+  event: Pick<KeyboardEvent, 'key' | 'altKey' | 'ctrlKey' | 'metaKey' | 'isComposing'>,
   loop = false,
 ): number | 'type' | undefined => {
   if (event.altKey || event.ctrlKey || event.metaKey) return undefined;
@@ -134,5 +119,5 @@ export const wheelKeyTarget = (
   };
   const move = moves[event.key];
   if (move !== undefined) return move();
-  return event.key.length === 1 ? 'type' : undefined;
+  return isPrintable(event) ? 'type' : undefined;
 };

@@ -13,10 +13,10 @@ One column of a `WheelPicker`: a `role="spinbutton"` over a scroll-snapping list
     nearestEnabled,
     numericRange,
     rowAt,
-    typeaheadIndex,
     wheelKeyTarget,
     type WheelColumnDef,
   } from './wheel.ts';
+  import { createTypeahead } from './typeahead.ts';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
     column: WheelColumnDef;
@@ -48,8 +48,7 @@ One column of a `WheelPicker`: a `role="spinbutton"` over a scroll-snapping list
 
   let list: HTMLDivElement | null = $state(null);
   let rowHeight = 0;
-  let typed = '';
-  let typedTimer: ReturnType<typeof setTimeout> | undefined;
+  const typeAhead = createTypeahead();
 
   const found = $derived(column.options.findIndex((option) => option.value === value));
   const index = $derived(found === -1 ? Math.max(edgeIndex(column.options, 1), 0) : found);
@@ -92,11 +91,9 @@ One column of a `WheelPicker`: a `role="spinbutton"` over a scroll-snapping list
   };
 
   const typeahead = (key: string): number => {
-    clearTimeout(typedTimer);
-    typed += key;
-    typedTimer = setTimeout(() => (typed = ''), 600);
-    const match = typeaheadIndex(column.options, typed.length > 1 ? index - 1 : index, typed);
-    return match === -1 ? typeaheadIndex(column.options, index, key) : match;
+    const { options } = column;
+    const labels = options.map((option) => option.label);
+    return typeAhead(key, labels, (at) => options[at]?.disabled !== true, index) ?? -1;
   };
 
   const onkeydown = (event: KeyboardEvent): void => {
@@ -111,8 +108,6 @@ One column of a `WheelPicker`: a `role="spinbutton"` over a scroll-snapping list
     const row = event.target.closest<HTMLElement>('[data-index]');
     if (row) commit(Number(row.dataset['index']));
   };
-
-  $effect(() => () => clearTimeout(typedTimer));
 
   // Keeps the list on the selected row when the value changes from outside.
   $effect(() => {
