@@ -1,5 +1,5 @@
 /**
- * `Accordion` — APG accordion on bits-ui: real headings, `aria-expanded`
+ * `Accordion` — APG accordion: real headings, `aria-expanded`
  * buttons controlling labelled regions, single / multiple / required, and
  * find-in-page-reachable closed panels.
  */
@@ -122,8 +122,54 @@ test('horizontal: ← / → move between headers, ↓ does not', async () => {
 test('each panel publishes its measured size for animation', async () => {
   const screen = await render(AccordionFixture, { initial: 'spring' });
 
-  const panel = screen.getByRole('region', { name: 'Spring' }).element();
-  expect(panel.getAttribute('style')).toContain(
-    '--accordion-panel-height: var(--bits-accordion-content-height)',
-  );
+  const panel = instanceOf(screen.getByRole('region', { name: 'Spring' }).element(), HTMLElement);
+  expect(panel.style.getPropertyValue('--accordion-panel-height')).toBe(`${panel.scrollHeight}px`);
+  expect(panel.style.getPropertyValue('--accordion-panel-width')).toMatch(/^\d+px$/);
+});
+
+test('find-in-page opens a closed panel: beforematch opens its item', async () => {
+  const screen = await render(AccordionFixture, {});
+
+  const panel = screen.container.querySelector('[data-accordion-content]');
+  panel?.dispatchEvent(new Event('beforematch'));
+  await expect
+    .element(screen.getByRole('button', { name: 'Spring', exact: true }))
+    .toHaveAttribute('aria-expanded', 'true');
+  await expect.element(screen.getByTestId('value')).toHaveTextContent('spring');
+});
+
+test('End and Home go to the last and first enabled header; ↓ wraps', async () => {
+  const screen = await render(AccordionFixture, {});
+
+  const spring = screen.getByRole('button', { name: 'Spring', exact: true });
+  const summer = screen.getByRole('button', { name: 'Summer', exact: true });
+  instanceOf(spring.element(), HTMLButtonElement).focus();
+  await userEvent.keyboard('{End}');
+  await expect.element(summer).toHaveFocus();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(spring).toHaveFocus();
+  await userEvent.keyboard('{End}{Home}');
+  await expect.element(spring).toHaveFocus();
+});
+
+test('horizontal in RTL: ← moves to the next header', async () => {
+  const screen = await render(AccordionFixture, { orientation: 'horizontal', dir: 'rtl' });
+
+  const spring = screen.getByRole('button', { name: 'Spring', exact: true });
+  instanceOf(spring.element(), HTMLButtonElement).focus();
+  await userEvent.keyboard('{ArrowLeft}');
+  await expect.element(screen.getByRole('button', { name: 'Summer', exact: true })).toHaveFocus();
+});
+
+test('a closing panel stays shown, marked data-ending-style, until its transition ends', async () => {
+  const screen = await render(AccordionFixture, { initial: 'spring', transition: true });
+
+  const spring = screen.getByRole('button', { name: 'Spring', exact: true });
+  const panel = instanceOf(screen.getByRole('region', { name: 'Spring' }).element(), HTMLElement);
+  await spring.click();
+  await expect.element(spring).toHaveAttribute('aria-expanded', 'false');
+  expect(panel.hasAttribute('data-ending-style')).toBe(true);
+  expect(panel.hidden).toBe(false);
+  await expect.poll(() => panel.hasAttribute('hidden'), { timeout: 2000 }).toBe(true);
+  expect(panel.hasAttribute('data-ending-style')).toBe(false);
 });

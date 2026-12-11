@@ -12,16 +12,13 @@ The site banner: brand, primary links and account controls, with a disclosure fo
   landmark, the named navigation inside it, the responsive bar, and the
   toggle.
 
-  The toggle is bits-ui's `Collapsible`, not a hand-rolled button and a
-  `hidden` div (which is what three of the four apps had) and not a
+  The toggle is a `<button>` with `aria-expanded` and `aria-controls`, not a
   `<details>`. `<details>` would be tempting — it is the native disclosure —
   but its ARIA is implicit: the browser maps the open state internally and
   exposes no `aria-controls`, so the toggle cannot say WHICH region it opens,
   and a `<summary>` cannot be styled as a `btn` without fighting the marker.
-  `Collapsible` gives the pairing this needs and nothing else: a real
-  `<button type="button">` carrying `aria-expanded` and `aria-controls`
-  pointing at the panel's id, and the panel kept in the DOM with `hidden` when
-  closed so the reference always resolves.
+  The panel stays in the DOM with `hidden` when closed, so the
+  `aria-controls` reference always resolves.
 
   ARIA contract: `<header>` at the top of the document is the `banner`
   landmark; the `<nav aria-label>` inside it is the named navigation. The
@@ -39,7 +36,6 @@ The site banner: brand, primary links and account controls, with a disclosure fo
   the bar.
 -->
 <script lang="ts">
-  import { Collapsible } from 'bits-ui';
   import { Menu as MenuIcon } from '@lucide/svelte';
   import { untrack, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
@@ -107,6 +103,9 @@ The site banner: brand, primary links and account controls, with a disclosure fo
     ...rest
   }: Props = $props();
 
+  const uid = $props.id();
+  const panelId = `${uid}-menu`;
+
   const stuck = $derived(scrollBehavior !== 'static');
   const elevate = $derived(elevateOnScroll ?? stuck);
 
@@ -167,49 +166,52 @@ The site banner: brand, primary links and account controls, with a disclosure fo
   );
 </script>
 
-<Collapsible.Root bind:open={menuOpen}>
-  {#snippet child({ props })}
-    <header
-      {...rest}
-      {...props}
-      bind:this={bar}
-      data-scrolled={elevate && scrolled ? '' : undefined}
-      class={[
-        'bg-base-200 border-b',
-        border,
-        stuck && 'sticky top-0 z-40',
-        stuck && 'transition-[transform,box-shadow] duration-200 motion-reduce:transition-none',
-        className,
-      ]}
-      style:position={stuck ? 'sticky' : undefined}
-      style:top={stuck ? '0' : undefined}
-      style:transform={hidden ? 'translateY(-100%)' : undefined}
-      onfocusin={onFocusIn}
-      onfocusout={onFocusOut}
-    >
-      <nav aria-label={label} class="navbar mx-auto max-w-7xl px-4 sm:px-6">
-        <div class="navbar-start min-w-0">{@render start()}</div>
-        {#if center}
-          <div class="navbar-center hidden lg:flex">{@render center()}</div>
-        {/if}
-        <div class="navbar-end gap-2">
-          {#if end}{@render end()}{/if}
-          {#if menu}
-            <Collapsible.Trigger>
-              {#snippet child({ props: triggerProps })}
-                <IconButtonCore {...triggerProps} label={menuLabel} class="lg:hidden">
-                  {#snippet icon()}<MenuIcon class="size-5" />{/snippet}
-                </IconButtonCore>
-              {/snippet}
-            </Collapsible.Trigger>
-          {/if}
-        </div>
-      </nav>
+<header
+  {...rest}
+  bind:this={bar}
+  data-scrolled={elevate && scrolled ? '' : undefined}
+  class={[
+    'bg-base-200 border-b',
+    border,
+    stuck && 'sticky top-0 z-40',
+    stuck && 'transition-[transform,box-shadow] duration-200 motion-reduce:transition-none',
+    className,
+  ]}
+  style:position={stuck ? 'sticky' : undefined}
+  style:top={stuck ? '0' : undefined}
+  style:transform={hidden ? 'translateY(-100%)' : undefined}
+  onfocusin={onFocusIn}
+  onfocusout={onFocusOut}
+>
+  <nav aria-label={label} class="navbar mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="navbar-start min-w-0">{@render start()}</div>
+    {#if center}
+      <div class="navbar-center hidden lg:flex">{@render center()}</div>
+    {/if}
+    <div class="navbar-end gap-2">
+      {#if end}{@render end()}{/if}
       {#if menu}
-        <Collapsible.Content class="border-base-300 border-t px-4 py-3 lg:hidden">
-          {@render menu()}
-        </Collapsible.Content>
+        <IconButtonCore
+          aria-expanded={menuOpen}
+          aria-controls={panelId}
+          data-state={menuOpen ? 'open' : 'closed'}
+          onclick={() => (menuOpen = !menuOpen)}
+          label={menuLabel}
+          class="lg:hidden"
+        >
+          {#snippet icon()}<MenuIcon class="size-5" />{/snippet}
+        </IconButtonCore>
       {/if}
-    </header>
-  {/snippet}
-</Collapsible.Root>
+    </div>
+  </nav>
+  {#if menu}
+    <div
+      id={panelId}
+      hidden={!menuOpen}
+      data-state={menuOpen ? 'open' : 'closed'}
+      class="border-base-300 border-t px-4 py-3 lg:hidden"
+    >
+      {@render menu()}
+    </div>
+  {/if}
+</header>

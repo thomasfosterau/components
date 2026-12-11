@@ -15,7 +15,7 @@
       docs: {
         description: {
           component:
-            'The site banner: `<header>` (the `banner` landmark) around a named `<nav>`, with `start` / `center` / `end` regions the app fills. The responsive toggle is bits-ui `Collapsible`, so the button carries a real `aria-expanded` and an `aria-controls` pointing at the panel — which a `<details>` cannot express. Narrow the viewport to see it.',
+            'The site banner: `<header>` (the `banner` landmark) around a named `<nav>`, with `start` / `center` / `end` regions the app fills. The responsive toggle is a button that carries a real `aria-expanded` and an `aria-controls` pointing at the panel — which a `<details>` cannot express. Narrow the viewport to see it.',
         },
       },
     },

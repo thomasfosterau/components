@@ -6,14 +6,14 @@ One headed, collapsible section of an `Accordion`.
   `Accordion`, which supplies the heading level, the marker and the open
   state (see `accordion-context.ts`).
 
-  The header is a native `<h{level}>` rendered through bits-ui's `child`
-  snippet, so the redundant `role="heading"` / `aria-level` bits-ui would put
-  on a `<div>` are dropped. The daisyUI marker is the heading's `::after`,
-  outside the button, so it never joins the button's accessible name.
+  The header is a native `<h{level}>`. The daisyUI marker is the heading's
+  `::after`, outside the button, so it never joins the button's accessible
+  name. Find-in-page opens a closed `hidden="until-found"` panel through
+  `beforematch`, as it would a `<details>`.
 -->
 <script lang="ts">
-  import { Accordion } from 'bits-ui';
   import type { Snippet } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getAccordionContext } from './accordion-context.ts';
   import { collapseVariant } from './tones.ts';
@@ -48,54 +48,105 @@ One headed, collapsible section of an `Accordion`.
   const contentId = `${uid}-content`;
   const open = $derived(accordion.isOpen(value));
   const locked = $derived(accordion.isLocked(value));
+  const inert = $derived(disabled ?? accordion.disabled());
+  const dataState = $derived(open ? 'open' : 'closed');
+  /** A closing panel stays shown until its exit transitions finish. */
+  let closing = $state(false);
+  /** The open state the panel last settled into; `undefined` before the first render. */
+  let settled: boolean | undefined;
+
+  function measure(panel: HTMLElement): void {
+    panel.style.setProperty('--accordion-panel-height', `${panel.scrollHeight}px`);
+    panel.style.setProperty('--accordion-panel-width', `${panel.scrollWidth}px`);
+  }
+
+  /** Measures and marks the panel's entry and exit as `open` changes. */
+  function presence(isOpen: boolean): Attachment<HTMLElement> {
+    return (panel) => {
+      const previous = settled;
+      settled = isOpen;
+      if (isOpen) {
+        closing = false;
+        panel.removeAttribute('hidden');
+        panel.removeAttribute('data-ending-style');
+        measure(panel);
+        if (previous !== false) return;
+        panel.setAttribute('data-starting-style', '');
+        const frame = requestAnimationFrame(() => panel.removeAttribute('data-starting-style'));
+        return () => cancelAnimationFrame(frame);
+      }
+      if (previous !== true) return;
+      // Shown again until the exit transitions, which `data-ending-style` starts, finish.
+      panel.removeAttribute('hidden');
+      closing = true;
+      panel.setAttribute('data-ending-style', '');
+      let cancelled = false;
+      const finished = panel.getAnimations().map((animation) => animation.finished);
+      void Promise.allSettled(finished).then(() => {
+        if (cancelled) return undefined;
+        panel.removeAttribute('data-ending-style');
+        closing = false;
+        return undefined;
+      });
+      return () => {
+        cancelled = true;
+      };
+    };
+  }
+
+  /** Find-in-page reached a closed panel: open it, as `<details>` would. */
+  const onbeforematch = (): void => {
+    if (!accordion.isOpen(value)) accordion.toggle(value);
+  };
+  const revealOnMatch: Attachment<HTMLElement> = (panel) => {
+    panel.addEventListener('beforematch', onbeforematch);
+    return () => panel.removeEventListener('beforematch', onbeforematch);
+  };
 </script>
 
-<Accordion.Item {value} {...disabled === undefined ? {} : { disabled }}>
-  {#snippet child({ props: itemProps })}
-    <div
-      {...rest}
-      {...itemProps}
-      class={[
-        'collapse border-base-300 bg-base-100 border',
-        open ? 'collapse-open' : 'collapse-close',
-        collapseVariant[accordion.variant()],
-        accordion.joined() && 'join-item',
-        className,
-      ]}
+<div
+  {...rest}
+  data-state={dataState}
+  data-disabled={inert ? '' : undefined}
+  class={[
+    'collapse border-base-300 bg-base-100 border',
+    open || closing ? 'collapse-open' : 'collapse-close',
+    collapseVariant[accordion.variant()],
+    accordion.joined() && 'join-item',
+    className,
+  ]}
+>
+  <svelte:element
+    this={`h${accordion.headingLevel()}`}
+    data-state={dataState}
+    class="collapse-title p-0 text-base font-medium"
+  >
+    <button
+      type="button"
+      id={triggerId}
+      aria-expanded={open}
+      aria-controls={contentId}
+      {...locked ? { 'aria-disabled': 'true' } : {}}
+      disabled={inert}
+      data-accordion-trigger=""
+      data-state={dataState}
+      onclick={() => accordion.toggle(value)}
+      class="w-full cursor-pointer px-4 py-4 pe-12 text-start disabled:cursor-not-allowed disabled:opacity-60"
     >
-  <Accordion.Header level={accordion.headingLevel()}>
-    {#snippet child({ props })}
-      {@const { role: _role, 'aria-level': _level, ...headerProps } = props}
-      <svelte:element
-        this={`h${accordion.headingLevel()}`}
-        {...headerProps}
-        class="collapse-title p-0 text-base font-medium"
-      >
-        <Accordion.Trigger id={triggerId}>
-          {#snippet child({ props: triggerProps })}
-            <button
-              {...triggerProps}
-              aria-controls={contentId}
-              {...locked ? { 'aria-disabled': 'true' } : {}}
-              class="w-full cursor-pointer px-4 py-4 pe-12 text-start disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {#if typeof title === 'string'}{title}{:else}{@render title()}{/if}
-            </button>
-          {/snippet}
-        </Accordion.Trigger>
-      </svelte:element>
-    {/snippet}
-  </Accordion.Header>
-  <Accordion.Content
+      {#if typeof title === 'string'}{title}{:else}{@render title()}{/if}
+    </button>
+  </svelte:element>
+  <div
     id={contentId}
     role="region"
     aria-labelledby={triggerId}
-    hiddenUntilFound={accordion.searchable()}
-    style="--accordion-panel-height: var(--bits-accordion-content-height); --accordion-panel-width: var(--bits-accordion-content-width)"
+    data-accordion-content=""
+    data-state={dataState}
+    hidden={open || closing ? undefined : accordion.searchable() ? 'until-found' : true}
+    {@attach presence(open)}
+    {@attach revealOnMatch}
     class={['collapse-content', contentClass]}
   >
     {@render children()}
-  </Accordion.Content>
-    </div>
-  {/snippet}
-</Accordion.Item>
+  </div>
+</div>

@@ -2,6 +2,7 @@
      read what the Accordion reports back. -->
 <script lang="ts">
   import Accordion from '../../../src/lib/ui/Accordion.svelte';
+  import DirectionProvider from '../../../src/lib/ui/DirectionProvider.svelte';
   import AccordionItem from '../../../src/lib/ui/AccordionItem.svelte';
   import type { HeadingLevel } from '../../../src/lib/ui/tones.ts';
 
@@ -12,6 +13,9 @@
     searchable?: boolean | undefined;
     initial?: string | undefined;
     orientation?: 'vertical' | 'horizontal' | undefined;
+    dir?: 'ltr' | 'rtl' | undefined;
+    /** Give each panel a short opacity transition, to observe the exit. */
+    transition?: boolean | undefined;
   }
 
   let {
@@ -21,6 +25,8 @@
     searchable,
     initial = '',
     orientation,
+    dir = 'ltr',
+    transition = false,
   }: Props = $props();
 
   // svelte-ignore state_referenced_locally
@@ -29,19 +35,34 @@
 </script>
 
 {#snippet seasons()}
-  <AccordionItem value="spring" title="Spring">Sow broad beans.</AccordionItem>
+  <AccordionItem
+    value="spring"
+    title="Spring"
+    contentClass={transition ? 'fade' : undefined}
+  >Sow broad beans.</AccordionItem>
   <AccordionItem value="summer" title="Summer">Water at dusk.</AccordionItem>
   <AccordionItem value="autumn" title="Autumn" disabled>Lift the potatoes.</AccordionItem>
 {/snippet}
 
-{#if type === 'single'}
-  <Accordion type="single" bind:value={single} {required} {headingLevel} {searchable} {orientation}>
-    {@render seasons()}
-  </Accordion>
-  <output data-testid="value">{single}</output>
-{:else}
-  <Accordion type="multiple" bind:value={multiple} {headingLevel} {searchable}>
-    {@render seasons()}
-  </Accordion>
-  <output data-testid="value">{multiple.join(',')}</output>
-{/if}
+<DirectionProvider {dir}>
+  {#if type === 'single'}
+    <Accordion type="single" bind:value={single} {required} {headingLevel} {searchable} {orientation}>
+      {@render seasons()}
+    </Accordion>
+    <output data-testid="value">{single}</output>
+  {:else}
+    <Accordion type="multiple" bind:value={multiple} {headingLevel} {searchable}>
+      {@render seasons()}
+    </Accordion>
+    <output data-testid="value">{multiple.join(',')}</output>
+  {/if}
+</DirectionProvider>
+
+<style>
+  :global(.fade[data-ending-style]) {
+    opacity: 0;
+  }
+  :global(.fade) {
+    transition: opacity 150ms;
+  }
+</style>
