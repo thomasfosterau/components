@@ -45,7 +45,7 @@ Dated events on a calendar: a month grid, week and day time grids and an agenda 
     events?: readonly CalendarEvent[] | undefined;
     /**
      * The view. Bindable.
-     * @defaultValue `'month'`, or `'agenda'` below `sm`
+     * @defaultValue `'month'`, or `'agenda'` when the calendar is under 640px wide as it mounts
      */
     view?: CalendarView | undefined;
     /**
@@ -205,9 +205,11 @@ Dated events on a calendar: a month grid, week and day time grids and an agenda 
     }
   });
 
+  let root: HTMLElement | undefined = $state();
+  // The calendar's own width, not the viewport's, so one in a side panel opens on the agenda.
   let narrow = $state(false);
   onMount(() => {
-    narrow = !globalThis.matchMedia?.('(min-width: 640px)').matches;
+    narrow = root !== undefined && root.clientWidth < 640;
   });
   const current = $derived<CalendarView>(view ?? (narrow ? 'agenda' : 'month'));
 
@@ -344,7 +346,7 @@ Dated events on a calendar: a month grid, week and day time grids and an agenda 
   };
 </script>
 
-<section {...rest} aria-labelledby={headingId} class={['flex flex-col gap-3', className]}>
+<section {...rest} bind:this={root} aria-labelledby={headingId} class={['flex flex-col gap-3', className]}>
   <header class="flex flex-wrap items-center gap-2">
     <h2 id={headingId} aria-live="polite" class="me-auto text-lg font-semibold">{heading}</h2>
     <button type="button" class="btn btn-sm" onclick={() => setDate(now)}>{todayLabel}</button>
