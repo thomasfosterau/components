@@ -108,22 +108,6 @@ export function parseColor(css: string): Rgba | undefined {
   return { r: clamp01(r), g: clamp01(g), b: clamp01(b), alpha: clamp01(alpha) };
 }
 
-/** WCAG relative luminance of an sRGB colour, 0 (black) to 1 (white). */
-function luminance({ r, g, b }: Rgba): number {
-  return 0.2126 * decode(r) + 0.7152 * decode(g) + 0.0722 * decode(b);
-}
-
-/**
- * The ink, black or white, with the higher WCAG contrast against `css`
- * (alpha ignored); `undefined` when `css` can't be parsed.
- */
-export function contrastingInk(css: string): '#000000' | '#ffffff' | undefined {
-  const colour = parseColor(css);
-  if (colour === undefined) return undefined;
-  const l = luminance(colour);
-  return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? '#000000' : '#ffffff';
-}
-
 /** A colour in HSV, as the custom editor edits it: `h` in degrees (0–360), `s`, `v` and `alpha` in 0–1. */
 export interface Hsva {
   readonly h: number;

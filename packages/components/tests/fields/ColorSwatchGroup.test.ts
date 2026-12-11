@@ -43,8 +43,8 @@ test('arrow keys check the next swatch, and the check is drawn in contrasting in
   await expect.element(sunflower).toHaveAttribute('aria-checked', 'true');
   await expect.element(sunflower).toHaveFocus();
   expect(onValueChange).toHaveBeenLastCalledWith('#ffeb3b');
-  expect(instanceOf(sunflower.element(), HTMLElement).style.color).toBe('rgb(0, 0, 0)');
-  expect(instanceOf(moss.element(), HTMLElement).style.color).toBe('rgb(255, 255, 255)');
+  expect(getComputedStyle(sunflower.element()).color).toBe('rgb(0, 0, 0)');
+  expect(getComputedStyle(moss.element()).color).toBe('rgb(255, 255, 255)');
 });
 
 test('inside a FormField it is named by the label, described by the hint, and posts its value', async () => {

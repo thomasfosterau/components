@@ -12,8 +12,7 @@ One colour from a palette of named swatches, on bits-ui's `RadioGroup`: a tag's 
   else leaves the swatch unfilled. bits-ui takes `style` as an object, as
   `style:` directives don't reach a component. The chrome (rings, focus
   outline) uses semantic tokens. The selected swatch's check is drawn in
-  black or white, whichever contrasts more with that swatch (`color.ts`),
-  and the swatch also gets a ring so the state survives a swatch close to
+  `contrast-color()` of the swatch, black or white, and the swatch also gets a ring so the state survives a swatch close to
   the background.
 
   Named by `aria-labelledby={labelId}` inside a `FormField`; outside one,
@@ -33,7 +32,7 @@ One colour from a palette of named swatches, on bits-ui's `RadioGroup`: a tag's 
   import { Check } from '@lucide/svelte';
   import { RadioGroup } from 'bits-ui';
   import type { HTMLAttributes } from 'svelte/elements';
-  import { contrastingInk, safeCssColor } from './color.ts';
+  import { safeCssColor } from './color.ts';
   import type { FieldSize } from './field-types.ts';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'dir'> {
@@ -137,7 +136,7 @@ One colour from a palette of named swatches, on bits-ui's `RadioGroup`: a tag's 
       title={swatch.label}
       style={fill === undefined
         ? undefined
-        : { backgroundColor: fill, color: contrastingInk(fill) ?? 'inherit' }}
+        : { backgroundColor: fill, color: `contrast-color(${fill})` }}
       class={[
         'rounded-field grid cursor-pointer place-items-center border border-base-content/20',
         'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary',

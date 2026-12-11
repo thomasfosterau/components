@@ -96,6 +96,19 @@ export const badgeVariant: Record<BadgeVariant, string> = {
   ghost: 'badge-ghost',
 };
 
+/**
+ * Classes per `BadgeVariant` for a `Badge` coloured by a `colourToken`
+ * (`--badge-colour`): the subject colour as fill or outline, with text that
+ * stays legible on it. A lookup table so Tailwind's scanner sees every class.
+ */
+export const badgeTokenVariant: Record<BadgeVariant, string> = {
+  solid: 'border-(--badge-colour) bg-(--badge-colour) [color:contrast-color(var(--badge-colour))]',
+  outline: 'border-(--badge-colour) bg-transparent text-base-content',
+  soft: 'border-(--badge-colour) bg-(--badge-colour)/15 text-base-content',
+  dash: 'border-dashed border-(--badge-colour) bg-transparent text-base-content',
+  ghost: 'border-transparent bg-(--badge-colour)/15 text-base-content',
+};
+
 /** Literal daisyUI class per `Size` for `Badge`; a lookup table so Tailwind's scanner sees every class. */
 export const badgeSize: Record<Size, string> = {
   xs: 'badge-xs',

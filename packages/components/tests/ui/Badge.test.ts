@@ -43,6 +43,20 @@ test('a colourToken binds the custom property and replaces the tone', async () =
   await expect.element(badge).not.toHaveClass('badge-error');
 });
 
+test('a colourToken badge keeps its variant, and a solid one inks its text in contrast-color()', async () => {
+  const screen = await render(Badge, {
+    children: textSnippet('Full sun'),
+    colourToken: '--demo-sun',
+    variant: 'solid',
+    'data-testid': 'b',
+  });
+
+  const badge = screen.getByTestId('b');
+  await expect.element(badge).toHaveClass('bg-(--badge-colour)');
+  await expect.element(badge).toHaveClass('[color:contrast-color(var(--badge-colour))]');
+  await expect.element(badge).not.toHaveClass('text-base-content');
+});
+
 test('a colourToken that is not a custom property name cannot escape the var()', async () => {
   const screen = await render(Badge, {
     children: textSnippet('Nope'),
