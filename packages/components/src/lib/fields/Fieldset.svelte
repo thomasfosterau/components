@@ -21,6 +21,16 @@ The `FormField` frame — legend, hint, errors — for a group of controls rathe
   group renders its own `role="radiogroup"` element, and a role inside a
   `<fieldset>` would be named by nothing, so it names itself from a heading it
   renders instead. That is the one place the two frames diverge.
+
+  One value or several fields: both. `hint` and `errors` belong to the
+  group's own value (which boxes are ticked). For a section of separate
+  fields ("Billing details": company, tax id), leave them unset and put a
+  `FormField` per field inside; each keeps its own label and errors.
+
+  `disabled` is the native attribute, so every form control inside, at any
+  depth and in nested fieldsets, is disabled by the browser and left out of
+  a submission; controls that read it themselves (`Dropzone`'s drops) do
+  too.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -45,6 +55,11 @@ The `FormField` frame — legend, hint, errors — for a group of controls rathe
      * @defaultValue `'(required)'`
      */
     requiredLabel?: string | undefined;
+    /**
+     * Disable every control inside, nested fieldsets included (the native `<fieldset disabled>`).
+     * @defaultValue `false`
+     */
+    disabled?: boolean | undefined;
     /** The grouped controls; receives the legend's id as `labelId`. */
     children: Snippet<[FieldsetControl]>;
   }
@@ -55,6 +70,7 @@ The `FormField` frame — legend, hint, errors — for a group of controls rathe
     errors = [],
     required = false,
     requiredLabel = '(required)',
+    disabled = false,
     children,
     class: className,
     ...rest
@@ -76,6 +92,7 @@ The `FormField` frame — legend, hint, errors — for a group of controls rathe
 <fieldset
   {...rest}
   aria-describedby={describedBy === '' ? undefined : describedBy}
+  {disabled}
   data-invalid={invalid ? '' : undefined}
   class={['fieldset', className]}
 >
