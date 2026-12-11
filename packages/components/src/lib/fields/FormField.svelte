@@ -25,6 +25,18 @@ The label, hint and errors frame around one control, handing it the `FieldContro
   `<label>`, so the accessible name reads "Scientific name (required)" rather
   than "Scientific name star".
 
+  Interaction state: the root carries `data-focused` while focus is inside,
+  `data-touched` once focus has left it, `data-dirty` after the first input
+  or change event, `data-filled` while a native control inside holds a value
+  (or per `filled`), and `data-invalid` with errors showing, for styling.
+  Focus moving into a popup the control owns (an element named by an
+  `aria-controls` inside the field, such as a select's listbox) counts as
+  still inside, so opening a picker doesn't touch the field.
+  `showErrors="touched"` holds the errors back until the field is touched
+  or `touched` is set (say, on submit), the usual "don't scold while
+  typing" rule. The error region keeps its text node when the same message
+  comes back, so a resubmission with the same error doesn't re-announce it.
+
   `help` renders beside the label but outside the `<label>` element: a button
   inside a label is invalid, and would steal the label's click. Pass a
   `ContextualHelp`.
@@ -66,6 +78,18 @@ The label, hint and errors frame around one control, handing it the `FieldContro
     requiredLabel?: string | undefined;
     /** The control; receives the `FieldControl` props to spread. */
     children: Snippet<[FieldControl]>;
+    /**
+     * Whether focus has left the field since it last received it (or since this was reset). Bindable: set it on submit to show held-back errors.
+     * @defaultValue `false`
+     */
+    touched?: boolean | undefined;
+    /**
+     * When to show `errors`: `'always'`, or only once the field is `touched`.
+     * @defaultValue `'always'`
+     */
+    showErrors?: 'always' | 'touched' | undefined;
+    /** Whether the control holds a value, for `data-filled`. Omitted, it is read from a native control inside. */
+    filled?: boolean | undefined;
     /** Beside the label, outside it: a `ContextualHelp`. */
     help?: Snippet<[]> | undefined;
   }
@@ -77,9 +101,16 @@ The label, hint and errors frame around one control, handing it the `FieldContro
     errors = [],
     required = false,
     requiredLabel = '(required)',
+    touched = $bindable(false),
+    showErrors = 'always',
+    filled: filledProp,
     children,
     help,
     class: className,
+    onfocusin,
+    onfocusout,
+    oninput,
+    onchange,
     ...rest
   }: Props = $props();
 
@@ -88,7 +119,51 @@ The label, hint and errors frame around one control, handing it the `FieldContro
   const labelId = $derived(`${id}-label`);
   const hintId = $derived(`${id}-hint`);
   const errorId = $derived(`${id}-error`);
-  const invalid = $derived(errors.length > 0);
+  const shownErrors = $derived(showErrors === 'always' || touched ? errors : []);
+  const invalid = $derived(shownErrors.length > 0);
+
+  let root = $state<HTMLDivElement | null>(null);
+  let focused = $state(false);
+  let dirty = $state(false);
+  let nativeFilled = $state(false);
+  const filled = $derived(filledProp ?? nativeFilled);
+
+  /** Whether `target` is inside the field, or inside a popup a control in it owns. */
+  function within(target: EventTarget | null): boolean {
+    if (!(target instanceof Node) || root === null) return false;
+    if (root.contains(target)) return true;
+    return Array.from(root.querySelectorAll('[aria-controls]')).some((owner) =>
+      (owner.getAttribute('aria-controls') ?? '')
+        .split(' ')
+        .some((controlled) => document.getElementById(controlled)?.contains(target) === true),
+    );
+  }
+
+  function leave(event: FocusEvent): void {
+    if (within(event.relatedTarget)) return;
+    focused = false;
+    touched = true;
+  }
+
+  function hasValue(element: EventTarget | null): boolean | undefined {
+    if (element instanceof HTMLInputElement && (element.type === 'checkbox' || element.type === 'radio')) {
+      return element.checked;
+    }
+    if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) {
+      return element.value !== '';
+    }
+    return undefined;
+  }
+
+  function edited(event: Event): void {
+    dirty = true;
+    nativeFilled = hasValue(event.target) ?? nativeFilled;
+  }
+
+  /** Read the initial fill from the control the label names. */
+  function readFill(node: HTMLDivElement): void {
+    nativeFilled = hasValue(node.ownerDocument.getElementById(id)) ?? false;
+  }
 
   const control = $derived<FieldControl>({
     id,
@@ -130,7 +205,33 @@ The label, hint and errors frame around one control, handing it the `FieldContro
   </label>
 {/snippet}
 
-<div {...rest} class={['fieldset', className]}>
+<div
+  {...rest}
+  bind:this={root}
+  {@attach readFill}
+  data-focused={focused ? '' : undefined}
+  data-touched={touched ? '' : undefined}
+  data-dirty={dirty ? '' : undefined}
+  data-filled={filled ? '' : undefined}
+  data-invalid={invalid ? '' : undefined}
+  onfocusin={(event) => {
+    focused = true;
+    onfocusin?.(event);
+  }}
+  onfocusout={(event) => {
+    leave(event);
+    onfocusout?.(event);
+  }}
+  oninput={(event) => {
+    edited(event);
+    oninput?.(event);
+  }}
+  onchange={(event) => {
+    edited(event);
+    onchange?.(event);
+  }}
+  class={['fieldset', className]}
+>
   {#if help === undefined}
     {@render fieldLabel()}
   {:else}
@@ -143,5 +244,5 @@ The label, hint and errors frame around one control, handing it the `FieldContro
   {#if hint !== undefined}
     <p class="fieldset-label" id={hintId}>{hint}</p>
   {/if}
-  <FieldErrors {errors} id={errorId} />
+  <FieldErrors errors={shownErrors} id={errorId} />
 </div>

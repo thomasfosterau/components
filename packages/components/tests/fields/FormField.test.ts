@@ -1,8 +1,10 @@
+import { userEvent } from 'vite-plus/test/browser';
 import { expect, test } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import FormFieldFixture from './fixtures/FormFieldFixture.svelte';
 import FormFieldHelpFixture from './fixtures/FormFieldHelpFixture.svelte';
 import FormFieldRoleFixture from './fixtures/FormFieldRoleFixture.svelte';
+import FormFieldStateFixture from './fixtures/FormFieldStateFixture.svelte';
 
 /**
  * The wiring is the whole component: one `id` becomes the label's `for`, the
@@ -140,4 +142,48 @@ test('help sits beside the label, not inside it, and the label still focuses the
 
   await screen.getByText('Zone', { exact: true }).click();
   await expect.element(screen.getByRole('textbox', { name: 'Zone' })).toHaveFocus();
+});
+
+test('the root reports focused, touched, dirty and filled as data attributes', async () => {
+  const screen = await render(FormFieldStateFixture, {});
+  const field = screen.getByTestId('field');
+  const input = screen.getByRole('textbox', { name: 'Common name' });
+
+  await expect.element(field).not.toHaveAttribute('data-filled');
+  await userEvent.click(input);
+  await expect.element(field).toHaveAttribute('data-focused');
+  await expect.element(field).not.toHaveAttribute('data-touched');
+  await userEvent.keyboard('Dog rose');
+  await expect.element(field).toHaveAttribute('data-dirty');
+  await expect.element(field).toHaveAttribute('data-filled');
+
+  await userEvent.click(screen.getByRole('button', { name: 'Elsewhere' }));
+  await expect.element(field).not.toHaveAttribute('data-focused');
+  await expect.element(field).toHaveAttribute('data-touched');
+});
+
+test('focus moving into a popup the control owns does not touch the field', async () => {
+  const screen = await render(FormFieldStateFixture, {});
+  const field = screen.getByTestId('field');
+
+  await userEvent.click(screen.getByRole('textbox', { name: 'Common name' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Dog rose' }));
+
+  await expect.element(field).toHaveAttribute('data-focused');
+  await expect.element(field).not.toHaveAttribute('data-touched');
+});
+
+test('showErrors="touched" holds errors back until the field is left or touched is set', async () => {
+  const screen = await render(FormFieldStateFixture, {
+    errors: ['Enter a name.'],
+    showErrors: 'touched',
+  });
+  const input = screen.getByRole('textbox', { name: 'Common name' });
+
+  expect(screen.getByRole('alert').elements()).toHaveLength(0);
+  await expect.element(input).not.toHaveAttribute('aria-invalid');
+  await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+
+  await expect.element(screen.getByRole('alert')).toHaveTextContent('Enter a name.');
+  await expect.element(input).toHaveAttribute('aria-invalid', 'true');
 });
