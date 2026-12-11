@@ -23,6 +23,11 @@ A fixed-length code — a sign-in code, a TOTP, an invite code — typed one cha
   a keystroke that does not match and become the input's `pattern`.
   `pasteTransformer` defaults to stripping whitespace and hyphens, so a code
   pasted from an email as "123 456" or "123-456" lands as "123456".
+  `onReject` hears what the charset refused (a typed letter, a pasted code
+  with letters in it), so the app can say why nothing happened; the field
+  still drops it. `autoSubmit` submits the enclosing form once the code is
+  complete, through `requestSubmit`, so the form's own validation and
+  submit handlers run.
 
   Styling decision (the issue asked for one to be recorded): bits-ui's
   explicit `PinInput.Cell` elements, styled with `input`-like utilities and
@@ -39,6 +44,7 @@ A fixed-length code — a sign-in code, a TOTP, an invite code — typed one cha
 -->
 <script lang="ts">
   import { PinInput, REGEXP_ONLY_DIGITS, REGEXP_ONLY_DIGITS_AND_CHARS } from 'bits-ui';
+  import { tick } from 'svelte';
   import type { HTMLInputAttributes } from 'svelte/elements';
   import { pinCellSize, type FieldSize } from './field-types.ts';
 
@@ -69,6 +75,13 @@ A fixed-length code — a sign-in code, a TOTP, an invite code — typed one cha
     masked?: boolean | undefined;
     /** Called once every cell is filled, with the full code — typically to submit. */
     onComplete?: ((code: string) => void) | undefined;
+    /** Called with text the `charset` refused, typed or pasted (after `pasteTransformer`). The field drops it either way. */
+    onReject?: ((text: string) => void) | undefined;
+    /**
+     * Submit the enclosing form once every cell is filled, through its own validation.
+     * @defaultValue `false`
+     */
+    autoSubmit?: boolean | undefined;
     /** Normalise pasted text before it is applied. Defaults to stripping whitespace and hyphens. */
     pasteTransformer?: ((text: string) => string) | undefined;
     /**
@@ -112,6 +125,8 @@ A fixed-length code — a sign-in code, a TOTP, an invite code — typed one cha
     charset = 'numeric',
     masked = false,
     onComplete,
+    onReject,
+    autoSubmit = false,
     pasteTransformer = (text: string) => text.replace(/[\s-]/g, ''),
     autocomplete = 'one-time-code',
     size = 'md',
@@ -121,24 +136,55 @@ A fixed-length code — a sign-in code, a TOTP, an invite code — typed one cha
     labelId: _labelId,
     invalid = false,
     class: className,
+    onbeforeinput,
+    onkeydown,
+    onpaste,
     ...rest
   }: Props = $props();
 
   const uid = $props.id();
   const inputId = $derived(id ?? uid);
+  const pattern = $derived(charset === 'numeric' ? REGEXP_ONLY_DIGITS : REGEXP_ONLY_DIGITS_AND_CHARS);
+  let input = $state<HTMLInputElement | null>(null);
+
+  function reject(text: string): void {
+    if (text !== '' && !new RegExp(pattern).test(text)) onReject?.(text);
+  }
+
+  async function complete(code: string): Promise<void> {
+    onComplete?.(code);
+    if (!autoSubmit) return;
+    // bits-ui calls this before the bound value reaches the input.
+    await tick();
+    input?.form?.requestSubmit();
+  }
 </script>
 
 <PinInput.Root
   {...rest}
   bind:value
+  bind:inputRef={input}
   {inputId}
   maxlength={length}
-  pattern={charset === 'numeric' ? REGEXP_ONLY_DIGITS : REGEXP_ONLY_DIGITS_AND_CHARS}
+  {pattern}
   inputmode={charset === 'numeric' ? 'numeric' : 'text'}
   {autocomplete}
   {disabled}
   {pasteTransformer}
-  onComplete={(code: string) => onComplete?.(code)}
+  onComplete={(code: string) => void complete(code)}
+  onbeforeinput={(event: InputEvent & { currentTarget: EventTarget & HTMLInputElement }) => {
+    if (event.inputType.startsWith('insert') && event.inputType !== 'insertFromPaste') reject(event.data ?? '');
+    onbeforeinput?.(event);
+  }}
+  onkeydown={(event: KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement }) => {
+    // bits-ui cancels a refused key here, so no input event follows.
+    if (event.key.length === 1 && !event.ctrlKey && !event.metaKey) reject(event.key);
+    onkeydown?.(event);
+  }}
+  onpaste={(event: ClipboardEvent & { currentTarget: EventTarget & HTMLInputElement }) => {
+    reject(pasteTransformer(event.clipboardData?.getData('text/plain') ?? ''));
+    onpaste?.(event);
+  }}
   aria-describedby={describedBy === '' ? undefined : describedBy}
   aria-invalid={invalid ? 'true' : undefined}
   class={['flex items-center gap-2 has-disabled:opacity-50', className]}
