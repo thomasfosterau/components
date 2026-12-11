@@ -13,6 +13,9 @@
     initial?: string;
     withPanels?: boolean;
     currentHref?: string;
+    activateOnFocus?: boolean;
+    orientation?: 'horizontal' | 'vertical';
+    keepMounted?: boolean;
   }
 
   let {
@@ -21,6 +24,9 @@
     initial = '',
     withPanels = true,
     currentHref = '/tcp',
+    activateOnFocus,
+    orientation,
+    keepMounted,
   }: Props = $props();
 
   setComponentsContext({ isCurrent: (href) => href === currentHref });
@@ -32,7 +38,7 @@
 <p data-testid="value">{value}</p>
 
 {#if withPanels}
-  <Tabs {items} {mode} bind:value label="Results views">
+  <Tabs {items} {mode} {activateOnFocus} {orientation} {keepMounted} bind:value label="Results views">
     {#snippet panel(item)}
       <p data-testid={`panel-${item.value}`}>Panel for {item.label}</p>
     {/snippet}
