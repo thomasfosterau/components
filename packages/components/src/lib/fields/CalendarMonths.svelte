@@ -59,6 +59,8 @@ The header, month grids and day cells `Calendar` and `RangeCalendar` share; inte
     'data-today:ring-1 data-today:ring-primary data-today:ring-inset',
     '[&[data-selected]:not([data-range-middle])]:bg-primary [&[data-selected]:not([data-range-middle])]:text-primary-content',
     'data-range-middle:bg-primary/15 data-range-middle:rounded-none',
+    // A range's preview, from its start to the hovered or focused day.
+    'data-highlighted:bg-primary/10 data-highlighted:rounded-none',
     'data-outside-month:text-base-content/40',
     'data-unavailable:text-base-content/40 data-unavailable:line-through',
     'data-disabled:text-base-content/30 data-disabled:pointer-events-none',

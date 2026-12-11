@@ -11,6 +11,12 @@ An inline, always-visible month grid for picking a start–end date range, on bi
   `Calendar`'s header. bits-ui adds `data-range-start` / `-middle` / `-end`
   to the days, which is all the band styling reads.
 
+  Until the end is chosen, the days from the start to the hovered or
+  focused day show as a lighter band (`data-highlighted`), across every
+  month shown, while `value` keeps only the start. Escape then clears the
+  start, and goes no further (an enclosing dialog stays open); pressing the
+  start again picks that one day.
+
   The value is `{ start, end }` of `DateValue`s, either side `undefined`
   while the reader is still choosing.
 -->
@@ -47,12 +53,20 @@ An inline, always-visible month grid for picking a start–end date range, on bi
   const context = getComponentsContext();
   const shared = $derived(calendarRoot(props, context.locale()));
   const lengths = $derived(definedProps({ minDays, maxDays }));
+
+  const clearStart = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape' || value?.start === undefined || value.end !== undefined) return;
+    event.preventDefault();
+    event.stopPropagation();
+    value = { start: undefined, end: undefined };
+  };
 </script>
 
 <RangeCalendar.Root
   {...shared.root}
   {...lengths}
   {excludeDisabled}
+  onkeydown={clearStart}
   bind:placeholder={
     // Unset, bits-ui picks the value's month or today's.
     () => month as DateValue,
