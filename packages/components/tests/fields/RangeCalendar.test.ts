@@ -45,3 +45,42 @@ test('inside FormField the range calendar is labelled by the label', async () =>
 
   await expect.element(screen.getByRole('application')).toHaveAccessibleName('Sown on');
 });
+
+const dayIn = (container: HTMLElement, value: string): HTMLElement => {
+  const match = container.querySelector<HTMLElement>(
+    `[data-bits-day][data-value="${value}"]:not([data-outside-month])`,
+  );
+  if (match === null) throw new Error(`no day ${value}`);
+  return match;
+};
+
+test('until the end is chosen, the range previews to the hovered day across months', async () => {
+  const screen = await render(CalendarFixture, {
+    range: true,
+    locales: 'en-AU',
+    numberOfMonths: 2,
+  });
+
+  await userEvent.click(dayIn(screen.container, '2026-10-28'));
+  await userEvent.hover(dayIn(screen.container, '2026-11-03'));
+
+  await expect.element(dayIn(screen.container, '2026-10-30')).toHaveAttribute('data-highlighted');
+  await expect.element(dayIn(screen.container, '2026-11-01')).toHaveAttribute('data-highlighted');
+  await expect
+    .element(dayIn(screen.container, '2026-11-05'))
+    .not.toHaveAttribute('data-highlighted');
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('2026-10-28..');
+});
+
+test('Escape clears a start with no end; the start pressed again is a one-day range', async () => {
+  const screen = await render(CalendarFixture, { range: true, locales: 'en-AU' });
+
+  await userEvent.click(dayButton(screen.container, 5));
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('2026-10-05..');
+  await userEvent.keyboard('{Escape}');
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent(/^\.\.$/);
+
+  await userEvent.click(dayButton(screen.container, 7));
+  await userEvent.click(dayButton(screen.container, 7));
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('2026-10-07..2026-10-07');
+});
