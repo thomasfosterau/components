@@ -9,7 +9,7 @@ A draggable, resizable, non-modal panel floating over the page or a boundary ele
 -->
 <script lang="ts">
   import { ChevronUp, Maximize2, Minimize2, Minus, X } from '@lucide/svelte';
-  import { tick, untrack, type Snippet } from 'svelte';
+  import { onMount, tick, untrack, type Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import type { HTMLAttributes } from 'svelte/elements';
   import {
@@ -229,7 +229,7 @@ A draggable, resizable, non-modal panel floating over the page or a boundary ele
       announcement = text;
     }, 300);
   };
-  $effect(() => () => clearTimeout(announceTimer));
+  onMount(() => () => clearTimeout(announceTimer));
 
   const announceMove = (): void => announce(movedAnnouncement(placeOf(rect, bounds)));
   const announceResize = (): void => announce(resizedAnnouncement(rect));

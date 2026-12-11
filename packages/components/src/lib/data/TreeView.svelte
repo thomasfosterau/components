@@ -80,6 +80,7 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
 </script>
 
 <script lang="ts" generics="T">
+  import { onMount } from 'svelte';
   import { ChevronRight } from '@lucide/svelte';
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import { arrowKeys } from '../ui/list-navigation.ts';
@@ -298,7 +299,7 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
 
   const typeAhead = createTypeahead();
 
-  $effect(() => () => {
+  onMount(() => () => {
     for (const controller of controllers.values()) controller.abort();
     controllers.clear();
   });

@@ -23,6 +23,7 @@ One piece of inline guidance that shows only when its store allows and closes fo
   its bits-ui `Popover` instead, once there is a floating layer to hand it to.
 -->
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { soloTipStack, type TipStack } from './tip-stack.ts';
   import type { TipStore } from './tip-store.svelte.ts';
   import type { TipAction, TipConfig } from './types.ts';
@@ -56,9 +57,9 @@ One piece of inline guidance that shows only when its store allows and closes fo
 
   let visible = $state(false);
 
-  // The decision is made on mount, not during render: `markShown` writes, and a
-  // write inside a derivation would run again on every re-render.
-  $effect(() => {
+  // The decision is made once, on mount, not during render: `markShown` writes
+  // the state `shouldDisplay` reads, so a tracked read would decide again.
+  onMount(() => {
     if (!store.shouldDisplay(config.id)) return;
     visible = true;
     store.markShown(config.id);

@@ -18,7 +18,8 @@
  * @module
  */
 
-import { getContext, setContext } from 'svelte';
+import { getContext, setContext, untrack } from 'svelte';
+import { SvelteMap } from 'svelte/reactivity';
 import type { Citation, Footnote } from './citation.ts';
 
 const BIBLIOGRAPHY_KEY = Symbol('components/bibliography');
@@ -35,21 +36,25 @@ export interface BibliographyEntry {
  * style — and footnotes dedupe by their own key.
  */
 export class BibliographyManager {
-  #entries = $state(new Map<string, BibliographyEntry>()); // oxlint-disable-line svelte/prefer-svelte-reactivity -- mutated in place, so it isn't reactive today; moving to SvelteMap needs a look at the reads that write it.
-  #footnotes = $state(new Map<string, Footnote>()); // oxlint-disable-line svelte/prefer-svelte-reactivity -- mutated in place, so it isn't reactive today; moving to SvelteMap needs a look at the reads that write it.
-  #nextOrder = $state(1);
+  // Reactive maps, so a list already on screen grows when a source registers
+  // later. Registration writes them from effects, so it reads untracked.
+  #entries = new SvelteMap<string, BibliographyEntry>();
+  #footnotes = new SvelteMap<string, Footnote>();
+  #nextOrder = 1;
 
   /**
    * Register a source and return its bibliography number, assigning the next
    * one if this is its first appearance.
    */
   addCitation(citation: Citation): number {
-    const existing = this.#entries.get(citation.id);
-    if (existing !== undefined) return existing.order;
-    const order = this.#nextOrder;
-    this.#entries.set(citation.id, { citation, order });
-    this.#nextOrder = order + 1;
-    return order;
+    return untrack(() => {
+      const existing = this.#entries.get(citation.id);
+      if (existing !== undefined) return existing.order;
+      const order = this.#nextOrder;
+      this.#entries.set(citation.id, { citation, order });
+      this.#nextOrder = order + 1;
+      return order;
+    });
   }
 
   /** Every collected source, in citation order. */
@@ -59,7 +64,11 @@ export class BibliographyManager {
 
   /** Register a footnote under a caller-supplied key. */
   addFootnote(id: string, footnote: Footnote): void {
-    this.#footnotes.set(id, footnote);
+    untrack(() => {
+      const existing = this.#footnotes.get(id);
+      if (existing?.content === footnote.content && existing.symbol === footnote.symbol) return;
+      this.#footnotes.set(id, footnote);
+    });
   }
 
   /** Every collected footnote, in registration order. */
