@@ -3,6 +3,7 @@ import { expect, test } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import FormFieldFixture from './fixtures/FormFieldFixture.svelte';
 import FormFieldHelpFixture from './fixtures/FormFieldHelpFixture.svelte';
+import FormFieldNativeFixture from './fixtures/FormFieldNativeFixture.svelte';
 import FormFieldRoleFixture from './fixtures/FormFieldRoleFixture.svelte';
 import FormFieldStateFixture from './fixtures/FormFieldStateFixture.svelte';
 
@@ -186,4 +187,76 @@ test('showErrors="touched" holds errors back until the field is left or touched 
 
   await expect.element(screen.getByRole('alert')).toHaveTextContent('Enter a name.');
   await expect.element(input).toHaveAttribute('aria-invalid', 'true');
+});
+
+test('validate: nothing on a pristine field; leaving it empty shows the browser’s message', async () => {
+  const screen = await render(FormFieldNativeFixture);
+  const email = screen.getByRole('textbox', { name: /Email/ });
+
+  await expect.element(email).not.toHaveAttribute('aria-invalid', 'true');
+  expect(
+    screen
+      .getByRole('alert')
+      .elements()
+      .every((alert) => alert.textContent?.trim() === ''),
+  ).toBe(true);
+
+  await userEvent.click(email);
+  await userEvent.tab();
+  await expect.element(email).toHaveAttribute('aria-invalid', 'true');
+  const input = email.element();
+  const message = input instanceof HTMLInputElement ? input.validationMessage : '';
+  expect(message).not.toBe('');
+  await expect.element(email).toHaveAccessibleDescription(message);
+});
+
+test('validate: the message waits for leaving, and clears once the value is valid', async () => {
+  const screen = await render(FormFieldNativeFixture);
+  const email = screen.getByRole('textbox', { name: /Email/ });
+
+  await userEvent.type(email, 'rosa');
+  // Still typing: nothing announced yet.
+  await expect.element(email).not.toHaveAttribute('aria-invalid', 'true');
+  await userEvent.tab();
+  await expect.element(email).toHaveAttribute('aria-invalid', 'true');
+
+  await userEvent.click(email);
+  await userEvent.type(email, '@example.org');
+  await expect.element(email).not.toHaveAttribute('aria-invalid', 'true');
+  await expect.element(email).not.toHaveAccessibleDescription(/./);
+});
+
+test('validate: app errors win over the native message', async () => {
+  const screen = await render(FormFieldNativeFixture, { errors: ['Already taken'] });
+  const email = screen.getByRole('textbox', { name: /Email/ });
+
+  await userEvent.click(email);
+  await userEvent.tab();
+  await expect.element(email).toHaveAccessibleDescription('Already taken');
+});
+
+test('validate: a submit shows every failure and focuses the first invalid field, without submitting', async () => {
+  const screen = await render(FormFieldNativeFixture);
+
+  await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+  const email = screen.getByRole('textbox', { name: /Email/ });
+  await expect.element(email).toHaveFocus();
+  await expect.element(email).toHaveAttribute('aria-invalid', 'true');
+  await expect
+    .element(screen.getByRole('textbox', { name: /Phone/ }))
+    .toHaveAttribute('aria-invalid', 'true');
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Name' }))
+    .not.toHaveAttribute('aria-invalid', 'true');
+  await expect.element(screen.getByTestId('submitted')).toHaveTextContent('no');
+});
+
+test('without validate, native constraints add nothing', async () => {
+  const screen = await render(FormFieldNativeFixture, { validate: false });
+  const email = screen.getByRole('textbox', { name: /Email/ });
+
+  await userEvent.click(email);
+  await userEvent.tab();
+  await expect.element(email).not.toHaveAttribute('aria-invalid', 'true');
 });
