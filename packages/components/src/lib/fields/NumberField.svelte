@@ -12,14 +12,17 @@ An exact number the reader types or nudges, shown locale-formatted (units, perce
   small and pinned by `tests/fields/NumberField.test.ts`. It replaces the
   native `<input type="number">` for callers who need what that cannot do:
   locale formatting and parsing ("1.234,5" in `de-DE`), a `number` value
-  rather than a string, no accidental scroll-wheel changes (there is no wheel
-  handling at all), and stepper buttons that are labelled and styleable.
+  rather than a string, no accidental scroll-wheel changes (the wheel steps
+  only with `allowWheel`, and only while focused), and stepper buttons that
+  are labelled and styleable.
 
   Editing: while focused the input holds the text as typed. On blur or Enter
   it is parsed with the locale's separators (`number-format.ts`), clamped to
   `min` / `max`, rounded to the step's or the format's precision, written to
   `value`, re-formatted, and passed to `onCommit`. Unparseable text reverts
   to the last valid value; clearing the field commits `undefined`.
+  `onValueChange` hears every value on the way: each parseable keystroke and
+  each step, before it is clamped.
 
   ARIA contract (APG spinbutton): the input is `role="spinbutton"` with
   `aria-valuenow`, `aria-valuemin` / `aria-valuemax` when set, and
@@ -28,7 +31,8 @@ An exact number the reader types or nudges, shown locale-formatted (units, perce
   digits, else `decimal`) and the `FieldControl` wiring. The − / + are real
   buttons named by `decrementLabel` / `incrementLabel`, `aria-controls` the
   input, `tabindex="-1"` so the field stays one tab stop, and disabled at the
-  bounds. Keys: Arrow Up / Down ± `step`, Page Up / Down ± `largeStep`,
+  bounds. Keys: Arrow Up / Down ± `step` (± `smallStep` with Alt), Page
+  Up / Down ± `largeStep`,
   Home / End to `min` / `max` (when set), Enter commits.
 
   Press-and-hold on − / + auto-repeats: one step on press, then after
@@ -77,6 +81,16 @@ An exact number the reader types or nudges, shown locale-formatted (units, perce
      * @defaultValue `step * 10`
      */
     largeStep?: number | undefined;
+    /**
+     * Increment for Alt+Arrow Up / Down.
+     * @defaultValue `step / 10`
+     */
+    smallStep?: number | undefined;
+    /**
+     * Step with the mouse wheel while the input has focus.
+     * @defaultValue `false`
+     */
+    allowWheel?: boolean | undefined;
     /** How the value is displayed and parsed, e.g. `{ style: 'unit', unit: 'centimeter' }`, `{ style: 'percent' }`, `{ style: 'currency', currency: 'AUD' }`. */
     formatOptions?: Intl.NumberFormatOptions | undefined;
     /** BCP 47 locale(s) to format and parse in; falls back to the context's `locale()`. */
@@ -98,6 +112,8 @@ An exact number the reader types or nudges, shown locale-formatted (units, perce
     incrementLabel?: string | undefined;
     /** Called with the committed number on blur, Enter or a step — not on every keystroke. */
     onCommit?: ((value: number | undefined) => void) | undefined;
+    /** Called with the number as it is typed (each parseable keystroke, unclamped) and with each step. */
+    onValueChange?: ((value: number | undefined) => void) | undefined;
     /** Posts the raw number (not the formatted text) under this name, through a hidden input. */
     name?: string | undefined;
     /**
@@ -142,12 +158,15 @@ An exact number the reader types or nudges, shown locale-formatted (units, perce
     max,
     step = 1,
     largeStep,
+    smallStep,
+    allowWheel = false,
     formatOptions,
     locales = getComponentsContext().locale(),
     showStepper = true,
     decrementLabel = 'Decrease',
     incrementLabel = 'Increase',
     onCommit,
+    onValueChange,
     name,
     size = 'md',
     disabled = false,
@@ -158,6 +177,7 @@ An exact number the reader types or nudges, shown locale-formatted (units, perce
     class: className,
     onkeydown,
     onblur,
+    oninput,
     ...rest
   }: Props = $props();
 
@@ -166,7 +186,8 @@ An exact number the reader types or nudges, shown locale-formatted (units, perce
   const formatted = $derived(formatNumber(value, locales, formatOptions));
   /** The input's text: the formatted value, overwritten by typing until the next commit. */
   let text = $derived(formatted);
-  const precision = $derived(valuePrecision(step, locales, formatOptions));
+  const fineStep = $derived(smallStep ?? step / 10);
+  const precision = $derived(valuePrecision(Math.min(step, fineStep), locales, formatOptions));
   const atMin = $derived(value !== undefined && min !== undefined && value <= min);
   const atMax = $derived(value !== undefined && max !== undefined && value >= max);
 
@@ -177,6 +198,7 @@ An exact number the reader types or nudges, shown locale-formatted (units, perce
   function commit(next: number | undefined): void {
     value = next === undefined ? undefined : roundTo(clamp(next, min, max), precision);
     text = formatNumber(value, locales, formatOptions);
+    onValueChange?.(value);
     onCommit?.(value);
   }
 
@@ -190,20 +212,28 @@ An exact number the reader types or nudges, shown locale-formatted (units, perce
     commit(parsed);
   }
 
-  /** Move by `delta`; from empty, land on `min` (or 0) rather than stepping. */
-  function stepBy(delta: number): void {
-    commit(value === undefined ? (min ?? 0) : value + delta);
+  /** The value to step from: uncommitted typing when it parses, else `value`. */
+  function current(): number | undefined {
+    if (text === formatted) return value;
+    const parsed = parseNumber(text, locales, formatOptions);
+    return parsed === undefined || Number.isNaN(parsed) ? value : parsed;
   }
 
-  const keySteps: Record<string, () => number | undefined> = {
-    ArrowUp: () => step,
-    ArrowDown: () => -step,
+  /** Move by `delta`; from empty, land on `min` (or 0) rather than stepping. */
+  function stepBy(delta: number): void {
+    const from = current();
+    commit(from === undefined ? (min ?? 0) : from + delta);
+  }
+
+  const keySteps: Record<string, (fine: boolean) => number | undefined> = {
+    ArrowUp: (fine) => (fine ? fineStep : step),
+    ArrowDown: (fine) => -(fine ? fineStep : step),
     PageUp: () => largeStep ?? step * 10,
     PageDown: () => -(largeStep ?? step * 10),
   };
 
   function handleKeydown(event: KeyboardEvent): void {
-    const delta = keySteps[event.key]?.();
+    const delta = keySteps[event.key]?.(event.altKey);
     if (delta !== undefined) {
       event.preventDefault();
       stepBy(delta);
@@ -244,6 +274,23 @@ An exact number the reader types or nudges, shown locale-formatted (units, perce
     };
     stopRepeat();
     repeat = setTimeout(() => tick(REPEAT_START_MS), REPEAT_DELAY_MS - REPEAT_START_MS);
+  }
+
+  /** Typing: report each parseable value without committing it. */
+  function reportTyped(): void {
+    const parsed = parseNumber(text, locales, formatOptions);
+    if (parsed === undefined || !Number.isNaN(parsed)) onValueChange?.(parsed);
+  }
+
+  /** With `allowWheel`, the wheel steps a focused input; a non-passive listener so it can stop the page scrolling. */
+  function wheelSteps(node: HTMLInputElement): () => void {
+    const onWheel = (event: WheelEvent): void => {
+      if (!allowWheel || disabled || document.activeElement !== node || event.deltaY === 0) return;
+      event.preventDefault();
+      stepBy(event.deltaY < 0 ? step : -step);
+    };
+    node.addEventListener('wheel', onWheel, { passive: false });
+    return () => node.removeEventListener('wheel', onWheel);
   }
 
   /** A click that no pointer press preceded (`detail === 0`): assistive technology, step once. */
@@ -291,6 +338,11 @@ An exact number the reader types or nudges, shown locale-formatted (units, perce
     aria-describedby={describedBy === '' ? undefined : describedBy}
     aria-invalid={invalid ? 'true' : undefined}
     bind:value={text}
+    {@attach wheelSteps}
+    oninput={(event) => {
+      reportTyped();
+      oninput?.(event);
+    }}
     onkeydown={(event) => {
       handleKeydown(event);
       onkeydown?.(event);
