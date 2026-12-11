@@ -24,7 +24,7 @@
     captionHidden?: boolean;
     size?: Size | undefined;
     zebra?: boolean;
-    pinRows?: boolean;
+    pinRows?: boolean | 'page';
     class?: string | undefined;
     emptyMessage?: string | undefined;
     onSort?: ((sort: SortState | undefined) => void) | undefined;

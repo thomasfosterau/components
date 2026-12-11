@@ -162,6 +162,15 @@
   </div>
 </Story>
 
+<Story name="Header pinned to the page" asChild>
+  <!-- In browsers with single-axis scroll containers the header sticks to the
+       top of the page as it scrolls; elsewhere it scrolls away. -->
+  <div class="space-y-2">
+    <Table rows={[1, 2, 3].flatMap((round) => plants.map((plant) => ({ ...plant, id: `${plant.id}-${round}` })))} columns={plainColumns} {rowKey} caption="Pinned to the page" pinRows="page" />
+    <div class="h-[150vh]"></div>
+  </div>
+</Story>
+
 <Story name="Selectable rows" asChild>
   <div class="space-y-2">
     <Table

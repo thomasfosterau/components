@@ -512,3 +512,29 @@ test('no second step when the total fits on the page', async () => {
   await expect.element(screen.getByRole('status')).toHaveTextContent('3 selected');
   expect(screen.getByRole('button', { name: /Select all/ }).elements()).toHaveLength(0);
 });
+
+test("pinRows='page' scrolls the table only sideways, so its pinned header sticks to the page", async () => {
+  // daisyUI's `table-pin-rows` isn't loaded here; this stands in for its sticky header.
+  const sticky = document.createElement('style');
+  sticky.textContent = '.table-pin-rows thead { position: sticky; top: 0; }';
+  document.head.append(sticky);
+  const spacer = document.createElement('div');
+  spacer.style.height = '3000px';
+  const screen = await render(TableFixture, { caption: 'Plants', pinRows: 'page' });
+  document.body.append(spacer);
+
+  const table = screen.getByRole('table', { name: 'Plants' }).element();
+  const wrapper = instanceOf(table.parentElement, HTMLElement);
+  expect(getComputedStyle(wrapper)).toMatchObject({ overflowX: 'auto', overflowY: 'clip' });
+
+  const head = instanceOf(table.querySelector('thead'), HTMLElement);
+  window.scrollTo({
+    top: head.getBoundingClientRect().top + window.scrollY + 40,
+    behavior: 'instant',
+  });
+  await expect.poll(() => head.getBoundingClientRect().top).toBeCloseTo(0, 0);
+
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  spacer.remove();
+  sticky.remove();
+});
