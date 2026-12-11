@@ -93,11 +93,15 @@ A daisyUI `table` from column definitions and rows, with optional sortable heade
     /** Stripe alternate rows. */
     zebra?: boolean | undefined;
     /**
-     * Stick the header row while the body scrolls. Needs the scroll container
-     * to be the scrolling element, so give it a `max-h-*` through `class`
-     * when the page itself should not scroll.
+     * Stick the header row (and `foot`) while the body scrolls. `true` pins
+     * them inside the table's scroll container, so give it a `max-h-*`
+     * through `containerClass`. `'page'` pins them to the page instead, below
+     * a pinned `Navbar` (`--navbar-offset`), where the browser has
+     * single-axis scroll containers; elsewhere the header scrolls with the
+     * page as unpinned.
+     * @defaultValue `false`
      */
-    pinRows?: boolean | undefined;
+    pinRows?: boolean | 'page' | undefined;
     /** Which column is sorted, and which way. Bindable; `undefined` is unsorted. */
     sort?: SortState | undefined;
     /**
@@ -357,7 +361,7 @@ A daisyUI `table` from column definitions and rows, with optional sortable heade
   />
 {/if}
 
-<div class={['overflow-x-auto', containerClass]}>
+<div class={['overflow-x-auto', pinRows === 'page' && 'pin-page', containerClass]}>
   <table
     {...rest}
     class={[
@@ -389,3 +393,23 @@ A daisyUI `table` from column definitions and rows, with optional sortable heade
     {/if}
   </table>
 </div>
+
+<style>
+  /* A wrapper that scrolls only sideways leaves vertical scrolling to the
+     page, so the pinned header sticks to the page. `overflow: auto clip`
+     parses in older engines too, without the behaviour, hence the
+     named-feature test. */
+  @supports named-feature(single-axis-scroll-container) {
+    .pin-page {
+      overflow: auto clip;
+    }
+
+    .pin-page thead {
+      top: var(--navbar-offset, 0px);
+    }
+
+    .pin-page tfoot {
+      bottom: var(--bottom-nav-height, 0px);
+    }
+  }
+</style>
