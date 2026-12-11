@@ -107,6 +107,14 @@ Every member is optional in the object you pass — an omitted one falls back in
 
 **Translating `requiredLabel` once.** See [Fields and forms](fields.md#translating-requiredlabel-once) for the wrapper pattern that applies the same idea to a default an app always translates.
 
+**Following the OS text size.** These components size text and spacing in `rem`, so they grow with the root font size. On phones, browsers ignore the OS text-size setting unless the page opts in. Add the `text-scale` meta tag to the `<head>` in `app.html` so the root font size follows it. Browsers without support ignore the tag.
+
+```html
+<meta name="text-scale" content="scale" />
+```
+
+Don't also set `font-size` on `html` or scale it with `env(preferred-text-scale)`, which would apply the scale twice. Test your own layouts at 200% text: anything sized in `px` won't grow with the text.
+
 ## Entry points
 
 The root barrel carries the core families; heavier ones are separate `exports` entries so a consumer that never uses them never loads them. The list, one line each, is in the [package README](../packages/components/README.md#entry-points).

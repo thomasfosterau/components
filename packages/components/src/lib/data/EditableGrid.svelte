@@ -1203,12 +1203,12 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
 
 <!-- `virtual`: this is the scroller the window reads; its height and the
      table's zero row spacing are inline because the row arithmetic depends
-     on them. -->
+     on them. It then scrolls both ways, so `scroll-axis-lock: none` lets a
+     diagonal swipe pan diagonally instead of snapping to one axis. -->
 <div
   bind:this={viewport}
   class="overflow-x-auto"
-  style:max-height={virtual ? viewportHeight : undefined}
-  style:overflow-y={virtual ? 'auto' : undefined}
+  style={virtual ? `max-height: ${viewportHeight}; overflow-y: auto; scroll-axis-lock: none` : undefined}
 >
   <table
     {...rest}
