@@ -110,6 +110,41 @@ export function target(
   return undefined;
 }
 
+/** How {@link itemFor} moves through a list of elements. */
+export interface ItemNavigation<T extends Element> {
+  readonly orientation: ListOrientation;
+  readonly dir?: Direction | undefined;
+  /** @defaultValue `'none'` */
+  readonly loop?: Exclude<ListLoop, 'escape'> | undefined;
+  /** Whether focus can land on an item; omitted, every item can. */
+  readonly available?: ((item: T) => boolean) | undefined;
+}
+
+/**
+ * The item an unmodified navigation key on one of `items` moves focus to,
+ * or `undefined` when the key isn't one or the event didn't come from an item.
+ */
+export function itemFor<T extends Element>(
+  event: KeyboardEvent,
+  items: readonly T[],
+  { available, ...navigation }: ItemNavigation<T>,
+): T | undefined {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return undefined;
+  const index = items.findIndex((item) => item === event.target);
+  if (index < 0) return undefined;
+  const isAvailable = (at: number): boolean => {
+    const item = items[at];
+    return item !== undefined && (available?.(item) ?? true);
+  };
+  const next = target(event.key, {
+    ...navigation,
+    index,
+    count: items.length,
+    available: isAvailable,
+  });
+  return next === undefined ? undefined : items[next];
+}
+
 /**
  * A capture-phase keydown for a roving-focus root: an arrow with Alt, Ctrl,
  * Meta or Shift belongs to the browser or the app, so it is stopped before

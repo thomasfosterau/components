@@ -45,7 +45,7 @@ A stack of headed, collapsible sections, with single- or multi-open behaviour.
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import { setAccordionContext } from './accordion-context.ts';
-  import { target } from './list-navigation.ts';
+  import { itemFor } from './list-navigation.ts';
   import type { DisclosureVariant, HeadingLevel } from './tones.ts';
 
   type Props = Omit<HTMLAttributes<HTMLDivElement>, 'onchange'> & {
@@ -155,21 +155,15 @@ A stack of headed, collapsible sections, with single- or multi-open behaviour.
   function onkeydown(event: KeyboardEvent & { currentTarget: HTMLDivElement }): void {
     onKeydownProp?.(event);
     if (event.defaultPrevented) return;
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const list = triggers();
-    const index = list.indexOf(event.target as HTMLButtonElement);
-    if (index < 0) return;
-    const next = target(event.key, {
-      index,
-      count: list.length,
-      loop: 'wrap',
-      available: (at) => !list[at]?.disabled,
+    const next = itemFor(event, triggers(), {
       orientation,
       dir: readingDirection(components, root),
+      loop: 'wrap',
+      available: (trigger) => !trigger.disabled,
     });
     if (next === undefined) return;
     event.preventDefault();
-    if (next >= 0) list[next]?.focus();
+    next.focus();
   }
 
   const horizontal = $derived(orientation === 'horizontal');

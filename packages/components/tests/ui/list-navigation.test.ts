@@ -1,7 +1,7 @@
 /** The shared arrow-key arithmetic, tested without a component. */
 
 import { expect, test } from 'vite-plus/test';
-import { arrowKeys, step, target } from '../../src/lib/ui/list-navigation.ts';
+import { arrowKeys, itemFor, step, target } from '../../src/lib/ui/list-navigation.ts';
 
 test('arrowKeys names the keys for each orientation, swapping Left and Right in RTL', () => {
   expect(arrowKeys('vertical')).toEqual({ next: ['ArrowDown'], previous: ['ArrowUp'] });
@@ -50,4 +50,31 @@ test('target follows the orientation and direction, and Home/End skip unavailabl
   expect(target('Home', { ...list, orientation: 'vertical' })).toBe(1);
   expect(target('End', { ...list, orientation: 'vertical' })).toBe(3);
   expect(target('x', { ...list, orientation: 'both' })).toBeUndefined();
+});
+
+/** A keydown whose target is `on`, without dispatching it. */
+const press = (key: string, on: Element, init: KeyboardEventInit = {}): KeyboardEvent => {
+  const event = new KeyboardEvent('keydown', { key, ...init });
+  Object.defineProperty(event, 'target', { value: on });
+  return event;
+};
+
+test('itemFor finds the element a key moves to, and ignores modified keys and strangers', () => {
+  const items = ['a', 'b', 'c'].map((id) =>
+    Object.assign(document.createElement('button'), { id }),
+  );
+  items[1]!.disabled = true;
+  const options = {
+    orientation: 'vertical' as const,
+    available: (item: HTMLButtonElement) => !item.disabled,
+  };
+  expect(itemFor(press('ArrowDown', items[0]!), items, options)).toBe(items[2]);
+  expect(itemFor(press('ArrowDown', items[2]!), items, { ...options, loop: 'wrap' })).toBe(
+    items[0],
+  );
+  expect(
+    itemFor(press('ArrowDown', items[0]!, { shiftKey: true }), items, options),
+  ).toBeUndefined();
+  expect(itemFor(press('ArrowDown', document.body), items, options)).toBeUndefined();
+  expect(itemFor(press('a', items[0]!), items, options)).toBeUndefined();
 });
