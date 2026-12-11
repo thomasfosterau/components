@@ -2,6 +2,7 @@ import { userEvent } from 'vite-plus/test/browser';
 import { expect, test } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import RadioGroup from '../../src/lib/fields/RadioGroup.svelte';
+import RadioGroupDirFixture from './fixtures/RadioGroupDirFixture.svelte';
 
 const VISIBILITY = [
   { value: 'public', label: 'Anyone' },
@@ -9,7 +10,7 @@ const VISIBILITY = [
   { value: 'private', label: 'Only me' },
 ];
 
-test('the legend names the radiogroup, which bits-ui renders', async () => {
+test('the legend names the radiogroup', async () => {
   const screen = await render(RadioGroup, {
     legend: 'Who can see this garden',
     options: VISIBILITY,
@@ -160,4 +161,13 @@ test('aria-invalid sits on the radiogroup, not on each radio', async () => {
   await expect.element(screen.getByRole('radiogroup')).toHaveAttribute('aria-invalid', 'true');
   for (const radio of screen.getByRole('radio').elements())
     expect(radio.getAttribute('aria-invalid')).toBeNull();
+});
+
+test('in RTL, ← moves to the next radio and picks it', async () => {
+  const screen = await render(RadioGroupDirFixture, {});
+
+  await userEvent.click(screen.getByRole('radio', { name: 'Newest' }));
+  await userEvent.keyboard('{ArrowLeft}');
+  await expect.element(screen.getByRole('radio', { name: 'Oldest' })).toHaveFocus();
+  await expect.element(screen.getByRole('radio', { name: 'Oldest' })).toBeChecked();
 });

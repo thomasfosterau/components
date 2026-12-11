@@ -1,19 +1,20 @@
 <!-- @component
-One colour from a palette of named swatches, on bits-ui's `RadioGroup`: a tag's colour, a bed's map colour.
+One colour from a palette of named swatches, on native radios: a tag's colour, a bed's map colour.
 -->
 <!--
-  bits-ui supplies the radiogroup roles, the single tab stop, arrow-key
-  selection with wrap-around, and the hidden input under `name`. Each swatch
-  is named by its `label`, never its hex, so colour is never the only cue.
+  Each swatch is a native radio drawn with `appearance: none`, under a
+  `role="radiogroup"`; `radio-keys.ts` gives the single tab stop and
+  arrow-key selection with wrap-around, and `name` posts the value. Each
+  swatch is named by its `label`, never its hex, so colour is never the only
+  cue.
 
   The swatches are filled with the caller's colours through inline
   `background-color`: that is data, not theme. A value is used only when it
   is a colour (`safeCssColor`), so it can't add other declarations; anything
-  else leaves the swatch unfilled. bits-ui takes `style` as an object, as
-  `style:` directives don't reach a component. The chrome (rings, focus
-  outline) uses semantic tokens. The selected swatch's check is drawn in
-  `contrast-color()` of the swatch, black or white, and the swatch also gets a ring so the state survives a swatch close to
-  the background.
+  else leaves the swatch unfilled. The chrome (rings, focus outline) uses
+  semantic tokens. The selected swatch's check is drawn in `contrast-color()`
+  of the swatch, black or white, and the swatch also gets a ring so the state
+  survives a swatch close to the background.
 
   Named by `aria-labelledby={labelId}` inside a `FormField`; outside one,
   pass `label`, which becomes the group's `aria-label`.
@@ -30,10 +31,11 @@ One colour from a palette of named swatches, on bits-ui's `RadioGroup`: a tag's 
 
 <script lang="ts">
   import { Check } from '@lucide/svelte';
-  import { RadioGroup } from 'bits-ui';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import { safeCssColor } from './color.ts';
   import type { FieldSize } from './field-types.ts';
+  import { moveRadioFocus, radioTabStop } from './radio-keys.ts';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'dir'> {
     /** The preset colours, in order. */
@@ -45,7 +47,7 @@ One colour from a palette of named swatches, on bits-ui's `RadioGroup`: a tag's 
     value?: string | undefined;
     /** Fired when the reader picks a swatch. */
     onValueChange?: ((value: string) => void) | undefined;
-    /** Posts the value under this name (bits-ui's hidden input). */
+    /** Posts the value under this name. */
     name?: string | undefined;
     /**
      * Disables every swatch.
@@ -110,46 +112,79 @@ One colour from a palette of named swatches, on bits-ui's `RadioGroup`: a tag's 
     md: 'size-4',
     lg: 'size-5',
   };
+
+  const components = getComponentsContext();
+  let group = $state<HTMLDivElement>();
+  const tabStop = $derived(radioTabStop(swatches, value));
+
+  const pick = (next: string): void => {
+    if (next === value) return;
+    value = next;
+    onValueChange?.(next);
+  };
+
+  /** Each swatch with its fill (only when it is a colour), its check's ink and whether it is chosen. */
+  const rendered = $derived(
+    swatches.map((swatch) => {
+      const fill = safeCssColor(swatch.value);
+      const ink = fill === undefined ? undefined : `contrast-color(${fill})`;
+      const { value: own, label: swatchLabel } = swatch;
+      return { value: own, label: swatchLabel, fill, ink, checked: own === value, tabindex: own === tabStop ? 0 : -1 };
+    }),
+  );
+  const swatchClass = $derived([
+    'rounded-field cursor-pointer appearance-none border border-base-content/20',
+    'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary',
+    'checked:ring-2 checked:ring-base-content checked:ring-offset-2 checked:ring-offset-base-100',
+    'disabled:cursor-not-allowed disabled:opacity-50',
+    swatchSize[size],
+  ]);
+  const postsRequired = $derived(required && name !== undefined);
+
+  const onkeydown = (event: KeyboardEvent): void => {
+    const next = moveRadioFocus(event, group, readingDirection(components, group));
+    if (next !== undefined) pick(next.value);
+  };
 </script>
 
-<RadioGroup.Root
+<div
   {...rest}
-  bind:value
-  onValueChange={(next: string) => onValueChange?.(next)}
-  {...name === undefined ? {} : { name }}
-  {...id === undefined ? {} : { id }}
-  {required}
-  {disabled}
-  orientation="horizontal"
+  bind:this={group}
+  role="radiogroup"
+  id={id}
   aria-orientation="horizontal"
   aria-labelledby={labelId}
   aria-label={labelId === undefined ? label : undefined}
   aria-describedby={describedBy === '' ? undefined : describedBy}
   aria-invalid={invalid ? 'true' : undefined}
+  aria-required={required ? 'true' : undefined}
+  data-orientation="horizontal"
+  {onkeydown}
   class={['flex flex-wrap gap-2', className]}
 >
-  {#each swatches as swatch (swatch.value)}
-    {@const fill = safeCssColor(swatch.value)}
-    <RadioGroup.Item
-      value={swatch.value}
-      aria-label={swatch.label}
-      title={swatch.label}
-      style={fill === undefined
-        ? undefined
-        : { backgroundColor: fill, color: `contrast-color(${fill})` }}
-      class={[
-        'rounded-field grid cursor-pointer place-items-center border border-base-content/20',
-        'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary',
-        'data-[state=checked]:ring-2 data-[state=checked]:ring-base-content data-[state=checked]:ring-offset-2 data-[state=checked]:ring-offset-base-100',
-        'disabled:cursor-not-allowed disabled:opacity-50',
-        swatchSize[size],
-      ]}
-    >
-      {#snippet children({ checked })}
-        {#if checked}
-          <Check class={checkSize[size]} strokeWidth={3} aria-hidden="true" />
-        {/if}
-      {/snippet}
-    </RadioGroup.Item>
+  {#each rendered as swatch (swatch.value)}
+    <span class="relative grid place-items-center" style:color={swatch.ink}>
+      <input
+        type="radio"
+        {name}
+        value={swatch.value}
+        checked={swatch.checked}
+        {disabled}
+        required={postsRequired}
+        tabindex={swatch.tabindex}
+        aria-label={swatch.label}
+        title={swatch.label}
+        style:background-color={swatch.fill}
+        onchange={() => pick(swatch.value)}
+        class={swatchClass}
+      />
+      {#if swatch.checked}
+        <Check
+          class={['pointer-events-none absolute', checkSize[size]]}
+          strokeWidth={3}
+          aria-hidden="true"
+        />
+      {/if}
+    </span>
   {/each}
-</RadioGroup.Root>
+</div>

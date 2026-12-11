@@ -10,7 +10,7 @@
       docs: {
         description: {
           component:
-            'A score out of N as stars, on bits-ui’s `RatingGroup`: one Tab stop (`role="slider"`), arrows step, Home / End go to the ends, digits jump. `readonly` renders a static `role="img"` display instead.',
+            'A score out of N as stars: one Tab stop (`role="slider"`), arrows step, Home / End go to the ends, digits jump. `readonly` renders a static `role="img"` display instead.',
         },
       },
     },

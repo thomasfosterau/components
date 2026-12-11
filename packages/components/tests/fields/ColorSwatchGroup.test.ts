@@ -35,16 +35,18 @@ test('arrow keys check the next swatch, and the check is drawn in contrasting in
   });
 
   const moss = screen.getByRole('radio', { name: 'Moss green' });
-  await expect.element(moss).toHaveAttribute('aria-checked', 'true');
+  await expect.element(moss).toBeChecked();
   instanceOf(moss.element(), HTMLElement).focus();
   await userEvent.keyboard('{ArrowRight}');
 
   const sunflower = screen.getByRole('radio', { name: 'Sunflower' });
-  await expect.element(sunflower).toHaveAttribute('aria-checked', 'true');
+  await expect.element(sunflower).toBeChecked();
   await expect.element(sunflower).toHaveFocus();
   expect(onValueChange).toHaveBeenLastCalledWith('#ffeb3b');
-  expect(getComputedStyle(sunflower.element()).color).toBe('rgb(0, 0, 0)');
-  expect(getComputedStyle(moss.element()).color).toBe('rgb(255, 255, 255)');
+  const check = instanceOf(sunflower.element().parentElement, HTMLElement).querySelector('svg');
+  expect(getComputedStyle(instanceOf(check, SVGElement)).color).toBe('rgb(0, 0, 0)');
+  const mossInk = getComputedStyle(instanceOf(moss.element().parentElement, HTMLElement)).color;
+  expect(mossInk).toBe('rgb(255, 255, 255)');
 });
 
 test('inside a FormField it is named by the label, described by the hint, and posts its value', async () => {

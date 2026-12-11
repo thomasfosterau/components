@@ -1,30 +1,27 @@
 <!-- @component
-A score out of N as stars: an input on bits-ui's `RatingGroup` that binds a number (optionally in half steps) and posts under `name`, or, with `readonly`, a static display named "4.5 out of 5".
+A score out of N as stars: a slider that binds a number (optionally in half steps) and posts under `name`, or, with `readonly`, a static display named "4.5 out of 5".
 -->
 <!--
   Rating — one component, two branches.
 
-  Input (the default): bits-ui's `RatingGroup`. Its root is `role="slider"`
-  (bits-ui 2.20, `rating-group.svelte.js`) — one Tab stop, with the stars
-  `role="presentation"` — so there is no "radio button 4 of 5" with no
-  context. There is no APG rating pattern; bits-ui follows the slider one.
-  bits-ui supplies the role, `aria-valuenow` / `min` / `max`,
-  `aria-valuetext` (from `formatValue` here), `aria-readonly`,
-  `aria-disabled`, `aria-required`, the hidden input under `name`, the
-  arrow / Home / End / Page keys, digit keys (with `allowHalf`, "3" then
-  ".5" gives 3.5), and half-step pointer handling. This file adds the
-  accessible name, `aria-describedby` and `aria-invalid`.
+  Input (the default): a `role="slider"` root — one Tab stop, with the stars
+  hidden from the accessibility tree — so there is no "radio button 4 of 5"
+  with no context. There is no APG rating pattern; this follows the slider
+  one: `aria-valuenow` / `min` / `max`, `aria-valuetext` (from
+  `formatValue`), `aria-disabled`, a hidden input under
+  `name`, the arrow / Home / End / Page keys (`rating-keys.ts`; ← / → follow
+  `DirectionProvider`), digit keys (with `allowHalf`, "3" then ".5" gives
+  3.5), and half-step pointer handling.
 
   Naming: a `<label for>` cannot name a `div`, so inside a `FormField` the
   root takes `aria-labelledby={labelId}` (`FieldControl.labelId`) and
   `FormField` forwards a label click to it. Outside one, `label` becomes the
   root's `aria-label`.
 
-  Clearing: bits-ui clears the value to 0 when the first star is clicked
-  while the value already equals it (pointer only; no key clears below
-  `min`, which is 0). That is left as bits-ui ships it, not hand-patched.
+  Clearing: a press on the first star while the value already equals what
+  it would set clears the value to 0 (pointer only; Home also gives 0).
 
-  Read-only display (`readonly`): plain markup with no bits-ui root mounted —
+  Read-only display (`readonly`): plain markup with no slider —
   `role="img"` with `aria-label={formatValue(value, max)}`, every star
   `aria-hidden`, nothing focusable, nothing posted. It rounds to the nearest
   half star whatever `allowHalf` says, because a display usually shows an
@@ -34,14 +31,16 @@ A score out of N as stars: an input on bits-ui's `RatingGroup` that binds a numb
   `mask mask-star-2` halves (`mask-half-1` / `mask-half-2`, which flip in
   RTL), filled in the tone's background or left at `bg-base-content/20`.
   daisyUI's `rating` class itself is not used: its `.rating *` rules style
-  every descendant, which fights bits-ui's item wrappers.
+  every descendant, which fights the item wrappers.
 -->
 <script lang="ts">
-  import { RatingGroup } from 'bits-ui';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import { backgroundTone, type Size, type Tone } from '../ui/tones.ts';
   import { ratingSize } from './field-types.ts';
+  import RatingStar from './RatingStar.svelte';
+  import { ratingAtPointer, ratingKeyValue, typedRating } from './rating-keys.ts';
 
   /** How much of one star is filled. */
   type StarState = 'active' | 'partial' | 'inactive';
@@ -58,7 +57,7 @@ A score out of N as stars: an input on bits-ui's `RatingGroup` that binds a numb
      */
     max?: number | undefined;
     /**
-     * Allow half-star values (bits-ui `allowHalf`).
+     * Allow half-star values.
      * @defaultValue `false`
      */
     allowHalf?: boolean | undefined;
@@ -68,7 +67,7 @@ A score out of N as stars: an input on bits-ui's `RatingGroup` that binds a numb
      */
     readonly?: boolean | undefined;
     /**
-     * Preview the hovered value before it is chosen (bits-ui `hoverPreview`).
+     * Preview the hovered value before it is chosen.
      * @defaultValue `true`
      */
     hoverPreview?: boolean | undefined;
@@ -116,7 +115,7 @@ A score out of N as stars: an input on bits-ui's `RatingGroup` that binds a numb
      */
     invalid?: boolean | undefined;
     /**
-     * `FieldControl`: sets `aria-required` and the hidden input's `required`.
+     * `FieldControl`: the hidden input's `required`. ARIA gives a slider no required state.
      * @defaultValue `false`
      */
     required?: boolean | undefined;
@@ -147,39 +146,97 @@ A score out of N as stars: an input on bits-ui's `RatingGroup` that binds a numb
   const uid = $props.id();
   const id = $derived(idProp ?? uid);
   const fill = $derived(backgroundTone[tone]);
-  // bits-ui types `name` as a bare optional, so it is omitted rather than passed as `undefined`.
-  const nameProp = $derived(name === undefined ? {} : { name });
+  const components = getComponentsContext();
+  let root = $state<HTMLDivElement>();
+  /** The pointer's preview value, shown in place of `value` while it hovers. */
+  let hovered = $state<number | undefined>();
+  /** Digits typed so far, for "3" then ".5"; cleared after a second. */
+  let typed = '';
+  let typedTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const statesFor = (shown: number, halves: boolean): readonly StarState[] =>
+    Array.from({ length: max }, (_, index): StarState => {
+      if (shown >= index + 1) return 'active';
+      return halves && shown >= index + 0.5 ? 'partial' : 'inactive';
+    });
+  const inputStates = $derived(statesFor(hovered ?? value, allowHalf));
+
+  const set = (next: number): void => {
+    if (disabled) return;
+    value = Math.min(max, Math.max(0, next));
+  };
+
+  const remember = (sequence: string): void => {
+    typed = sequence;
+    clearTimeout(typedTimer);
+    typedTimer = sequence === '' ? undefined : setTimeout(() => (typed = ''), 1000);
+  };
+
+  const onkeydown = (event: KeyboardEvent): void => {
+    if (disabled || event.altKey || event.ctrlKey || event.metaKey) return;
+    const dir = readingDirection(components, root);
+    const next = ratingKeyValue(event.key, { value, max, allowHalf, dir });
+    if (next !== undefined) {
+      event.preventDefault();
+      remember('');
+      hovered = undefined;
+      set(next);
+      return;
+    }
+    const entry = typedRating(typed, event.key, { max, allowHalf });
+    if (entry === undefined) return;
+    event.preventDefault();
+    if (entry.value !== undefined) set(entry.value);
+    remember(entry.sequence);
+  };
+
+  /** The value a pointer event over star `index` points at. */
+  const pointed = (index: number, event: MouseEvent & { currentTarget: HTMLElement }): number => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const across = rect.width === 0 ? 1 : (event.clientX - rect.left) / rect.width;
+    const position = readingDirection(components, root) === 'rtl' ? 1 - across : across;
+    return ratingAtPointer(index, position, allowHalf);
+  };
+
+  const pick = (index: number, event: MouseEvent & { currentTarget: HTMLElement }): void => {
+    if (disabled) return;
+    const next = pointed(index, event);
+    // A press on the first star at the current value clears it.
+    set(index === 0 && next === value ? 0 : next);
+    root?.focus();
+  };
+
+  const preview = (index: number, event: PointerEvent & { currentTarget: HTMLElement }): void => {
+    if (disabled || !hoverPreview || event.pointerType === 'touch') return;
+    hovered = pointed(index, event);
+  };
+
+  /** The slider root's attributes. */
+  const sliderProps = $derived({
+    id,
+    'aria-valuenow': value,
+    'aria-valuemin': 0,
+    'aria-valuemax': max,
+    'aria-valuetext': formatValue(value, max),
+    'aria-orientation': 'horizontal',
+    'aria-disabled': disabled ? 'true' : undefined,
+    'aria-label': labelId === undefined ? label : undefined,
+    'aria-labelledby': labelId,
+    'aria-describedby': describedBy === '' ? undefined : describedBy,
+    'aria-invalid': invalid ? 'true' : undefined,
+    'data-disabled': disabled ? '' : undefined,
+    class: [
+      'inline-flex rounded-field align-middle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[disabled]:opacity-50',
+      invalid && 'outline-2 outline-offset-2 outline-error',
+      ratingSize[size],
+      className,
+    ],
+  } as const);
+  const itemCursor = $derived(disabled ? 'cursor-not-allowed' : 'cursor-pointer');
 
   /** The display's stars: the value rounded to the nearest half. */
-  const displayStates = $derived.by((): readonly StarState[] => {
-    const shown = Math.round(value * 2) / 2;
-    return Array.from({ length: max }, (_, index): StarState => {
-      if (shown >= index + 1) return 'active';
-      return shown >= index + 0.5 ? 'partial' : 'inactive';
-    });
-  });
+  const displayStates = $derived(statesFor(Math.round(value * 2) / 2, true));
 </script>
-
-{#snippet star(state: StarState)}
-  <span aria-hidden="true" class="flex">
-    {#if item}
-      {@render item({ state })}
-    {:else}
-      <span
-        class={[
-          'mask mask-star-2 mask-half-1 h-[calc(var(--size))] w-[calc(var(--size)*0.5)]',
-          state === 'inactive' ? 'bg-base-content/20' : fill,
-        ]}
-      ></span>
-      <span
-        class={[
-          'mask mask-star-2 mask-half-2 h-[calc(var(--size))] w-[calc(var(--size)*0.5)]',
-          state === 'active' ? fill : 'bg-base-content/20',
-        ]}
-      ></span>
-    {/if}
-  </span>
-{/snippet}
 
 {#if readonly}
   <div
@@ -190,43 +247,36 @@ A score out of N as stars: an input on bits-ui's `RatingGroup` that binds a numb
     class={['inline-flex align-middle', ratingSize[size], className]}
   >
     {#each displayStates as state, index (index)}
-      {@render star(state)}
+      <RatingStar {state} {fill} {item} />
     {/each}
   </div>
 {:else}
-  <RatingGroup.Root
+  <div
     {...rest}
-    bind:value
-    {id}
-    {max}
-    {allowHalf}
-    {hoverPreview}
-    {...nameProp}
-    {disabled}
-    {required}
-    aria-valuetext={formatValue}
-    aria-label={labelId === undefined ? label : undefined}
-    aria-labelledby={labelId}
-    aria-describedby={describedBy === '' ? undefined : describedBy}
-    aria-invalid={invalid ? 'true' : undefined}
-    class={[
-      'inline-flex rounded-field align-middle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[disabled]:opacity-50',
-      invalid && 'outline-2 outline-offset-2 outline-error',
-      ratingSize[size],
-      className,
-    ]}
+    {...sliderProps}
+    bind:this={root}
+    role="slider"
+    tabindex={disabled ? -1 : 0}
+    {onkeydown}
+    onpointerleave={() => (hovered = undefined)}
   >
-    {#snippet children({ items })}
-      {#each items as entry (entry.index)}
-        <RatingGroup.Item
-          index={entry.index}
-          class="cursor-pointer data-[disabled]:cursor-not-allowed"
-        >
-          {#snippet children({ state })}
-            {@render star(state)}
-          {/snippet}
-        </RatingGroup.Item>
-      {/each}
-    {/snippet}
-  </RatingGroup.Root>
+    {#each inputStates as state, index (index)}
+      <!-- The slider owns the keys; a star is only a pointer target. -->
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <span
+        role="presentation"
+        data-rating-item=""
+        data-value={index + 1}
+        data-state={state}
+        onclick={(event) => pick(index, event)}
+        onpointermove={(event) => preview(index, event)}
+        class={itemCursor}
+      >
+        <RatingStar {state} {fill} {item} />
+      </span>
+    {/each}
+    {#if name !== undefined}
+      <input type="hidden" {name} {value} {disabled} {required} />
+    {/if}
+  </div>
 {/if}

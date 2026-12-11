@@ -9,7 +9,7 @@
       docs: {
         description: {
           component:
-            'One choice from a short list, on bits-ui’s `RadioGroup`: the group is a single tab stop and the arrow keys move within it. It is the one field group not built on `Fieldset` — a `role="radiogroup"` cannot be named by a `<legend>`, so it renders its question and points `aria-labelledby` at it.',
+            'One choice from a short list, on native radios: the group is a single tab stop and the arrow keys move within it. It is the one field group not built on `Fieldset` — a `role="radiogroup"` cannot be named by a `<legend>`, so it renders its question and points `aria-labelledby` at it.',
         },
       },
     },
