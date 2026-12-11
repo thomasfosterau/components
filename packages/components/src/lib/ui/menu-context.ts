@@ -8,7 +8,7 @@
  * `<MenuItem>` either way. The mode is never a prop: it is which menu
  * encloses the item, so a caller can never get the two out of step.
  *
- * `DropdownMenu` and `ContextMenu` are the only components that import
+ * `DropdownMenu`, `ContextMenu` and `Menubar` are the only components that import
  * bits-ui's menus, and they lend the item parts to their descendants through
  * context, so a navigation-only `Menu` never loads the menu runtime.
  *

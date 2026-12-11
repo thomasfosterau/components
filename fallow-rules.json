@@ -38,7 +38,7 @@
         "packages/components/src/lib/ui/MenuSub.svelte",
         "packages/components/src/lib/ui/menu-parts/menu-parts.ts"
       ],
-      "message": "Navigation-only menus must not reach bits-ui's menus (~30 KB gzip on every page). The bits-ui parts live in ui/menu-parts/*.svelte, are imported only by ui/DropdownMenu.svelte and ui/ContextMenu.svelte (through menu-parts/parts.ts), and reach the Menu* children through context."
+      "message": "Navigation-only menus must not reach bits-ui's menus (~30 KB gzip on every page). The bits-ui parts live in ui/menu-parts/*.svelte, are imported only by ui/DropdownMenu.svelte, ui/ContextMenu.svelte and ui/Menubar.svelte (through menu-parts/parts.ts), and reach the Menu* children through context."
     },
     {
       "id": "context-menu-own-entry",
@@ -47,6 +47,19 @@
       "files": ["packages/components/src/lib/**"],
       "exclude": ["packages/components/src/lib/ui/context-menu.ts"],
       "message": "ContextMenu is reached only through its own @thomasfosterau/components/context-menu entry (ui/context-menu.ts), so the root barrel never loads it."
+    },
+    {
+      "id": "menubar-own-entry",
+      "kind": "banned-import",
+      "specifiers": [
+        "./Menubar.svelte",
+        "./MenubarMenu.svelte",
+        "../ui/Menubar.svelte",
+        "../ui/MenubarMenu.svelte"
+      ],
+      "files": ["packages/components/src/lib/**"],
+      "exclude": ["packages/components/src/lib/ui/menubar.ts"],
+      "message": "Menubar is reached only through its own @thomasfosterau/components/menubar entry (ui/menubar.ts), so the root barrel never loads it."
     },
     {
       "id": "charts-independent",

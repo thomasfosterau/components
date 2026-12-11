@@ -7,13 +7,13 @@
  * bits-ui menus need bits-ui's `Item` / `Separator` / `CheckboxItem` / … — and
  * a static import of them would put the menu runtime (about 30 KB gzip) on
  * every page that renders a plain navigation list. So the parts travel
- * down as context, set by `DropdownMenu` and `ContextMenu`, the only modules
+ * down as context, set by `DropdownMenu`, `ContextMenu` and `Menubar`, the only modules
  * that import them. A child outside such a menu never sees them and never
  * loads them.
  *
- * bits-ui's dropdown and context menus share these components (both re-export
+ * bits-ui's dropdown, context and menubar menus share these components (all re-export
  * `bits/menu`'s `Item`, `Separator`, `CheckboxItem`, `RadioGroup`,
- * `RadioItem` and `Sub*`), so one set of parts serves both.
+ * `RadioItem` and `Sub*`), so one set of parts serves all three.
  *
  * Internal: not re-exported from the `ui` barrel.
  *
@@ -126,7 +126,7 @@ export interface MenuParts {
 
 const MENU_PARTS_KEY = Symbol('@thomasfosterau/components:menu-parts');
 
-/** Lend the menu parts to every descendant. Called by `DropdownMenu` and `ContextMenu`. */
+/** Lend the menu parts to every descendant. Called by `DropdownMenu`, `ContextMenu` and `Menubar`. */
 export function setMenuParts(parts: MenuParts): void {
   setContext<MenuParts>(MENU_PARTS_KEY, parts);
 }
