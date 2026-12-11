@@ -50,3 +50,14 @@
     </Popover>
   </div>
 </Story>
+
+<Story name="Opens on hover" asChild>
+  <div class="p-10">
+    <Popover title="Soil pH" openOnHover openDelay={300} modal={false}>
+      {#snippet trigger({ props })}
+        <Button {...props} variant="outline">pH 6.4</Button>
+      {/snippet}
+      <p class="text-sm">Slightly acid: right for tomatoes. Press the button to keep this open.</p>
+    </Popover>
+  </div>
+</Story>

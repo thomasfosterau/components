@@ -2,6 +2,7 @@ import { userEvent } from 'vite-plus/test/browser';
 import { expect, test } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import PopoverFixture from './fixtures/PopoverFixture.svelte';
+import { instanceOf } from '../dom.ts';
 
 test('the trigger announces the panel it opens', async () => {
   const screen = await render(PopoverFixture, {
@@ -58,4 +59,56 @@ test('Escape closes it and returns focus to the trigger', async () => {
 
   expect(screen.getByRole('dialog').elements()).toHaveLength(0);
   await expect.element(trigger).toHaveFocus();
+});
+
+test('modal decides whether focus can leave the panel', async () => {
+  for (const [modal, staysInside] of [
+    [false, false],
+    ['trap-focus', true],
+  ] as const) {
+    const screen = await render(PopoverFixture, {
+      title: 'Filters',
+      triggerLabel: 'Filters',
+      modal,
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
+    await expect.element(screen.getByRole('dialog')).toBeInTheDocument();
+
+    const outside = instanceOf(
+      screen.getByRole('button', { name: 'Outside' }).element(),
+      HTMLElement,
+    );
+    outside.focus();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(document.activeElement === outside).toBe(!staysInside);
+    await screen.unmount();
+  }
+});
+
+test('modal true also stops the page scrolling', async () => {
+  const screen = await render(PopoverFixture, {
+    title: 'Filters',
+    triggerLabel: 'Filters',
+    modal: true,
+  });
+  await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
+  await expect.element(screen.getByRole('dialog')).toBeInTheDocument();
+
+  await expect.poll(() => getComputedStyle(document.body).overflow).toBe('hidden');
+});
+
+test('openOnHover opens on hover without taking focus', async () => {
+  const screen = await render(PopoverFixture, {
+    title: 'Filters',
+    triggerLabel: 'Filters',
+    openOnHover: true,
+    openDelay: 0,
+  });
+
+  await userEvent.hover(screen.getByRole('button', { name: 'Filters' }));
+
+  const dialog = screen.getByRole('dialog', { name: 'Filters' });
+  await expect.element(dialog).toBeInTheDocument();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(dialog.element().contains(document.activeElement)).toBe(false);
 });
