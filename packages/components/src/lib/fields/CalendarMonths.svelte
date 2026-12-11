@@ -14,7 +14,7 @@ The header, month grids and day cells `Calendar` and `RangeCalendar` share; inte
   in the `application`'s name, which bits-ui updates as the reader pages. An unavailable day is struck through as well as
   `aria-disabled`: colour is never the only signal.
 -->
-<script lang="ts">
+<script lang="ts" generics="D = DateValue">
   import { DateFormatter, getLocalTimeZone, type DateValue } from '@internationalized/date';
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
   import type { Calendar, DatePicker, DateRangePicker, RangeCalendar } from 'bits-ui';
@@ -28,7 +28,7 @@ The header, month grids and day cells `Calendar` and `RangeCalendar` share; inte
 
   /** What the `day` snippet receives for one cell. */
   interface DayState {
-    readonly date: DateValue;
+    readonly date: D;
     readonly selected: boolean;
     readonly unavailable: boolean;
   }
@@ -44,9 +44,14 @@ The header, month grids and day cells `Calendar` and `RangeCalendar` share; inte
     nextLabel: string;
     /** Extra decoration inside a day cell. */
     day?: Snippet<[DayState]> | undefined;
+    /** The day as the `day` snippet receives it, in the caller's kind. */
+    dayDate?: ((date: DateValue) => D) | undefined;
   }
 
-  let { parts, months, weekdays, locale, previousLabel, nextLabel, day }: Props = $props();
+  let { parts, months, weekdays, locale, previousLabel, nextLabel, day, dayDate }: Props = $props();
+
+  // Without `dayDate`, `D` is its default, `DateValue`.
+  const asDay = (date: DateValue): D => (dayDate === undefined ? (date as D) : dayDate(date));
 
   const P = $derived(parts as typeof Calendar);
   const monthName = $derived(new DateFormatter(locale, { month: 'long', year: 'numeric' }));
@@ -104,7 +109,7 @@ The header, month grids and day cells `Calendar` and `RangeCalendar` share; inte
                 {#snippet children({ selected, unavailable })}
                   <P.Day class={dayClass}>
                     {date.day}
-                    {#if day}{@render day({ date, selected, unavailable })}{/if}
+                    {#if day}{@render day({ date: asDay(date), selected, unavailable })}{/if}
                   </P.Day>
                 {/snippet}
               </P.Cell>

@@ -18,7 +18,7 @@ The control an editing `DataGrid` cell shows in edit mode; internal, not exporte
 <script lang="ts" generics="T">
   import type { DateValue } from '@internationalized/date';
   import { CalendarDate, CalendarDateTime, ZonedDateTime } from '@internationalized/date';
-  import DateField from '../fields/DateField.svelte';
+  import DateSegmentField from '../fields/DateSegmentField.svelte';
   import NumberField from '../fields/NumberField.svelte';
   import Select from '../fields/Select.svelte';
   import TextInput from '../fields/TextInput.svelte';
@@ -69,7 +69,7 @@ The control an editing `DataGrid` cell shows in edit mode; internal, not exporte
     bind:value={() => text(value), (next) => (value = next)}
   />
 {:else if kind === 'date'}
-  <DateField
+  <DateSegmentField
     {...control}
     size="sm"
     {locales}

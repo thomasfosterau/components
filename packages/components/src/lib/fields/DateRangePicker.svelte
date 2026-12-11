@@ -14,11 +14,11 @@ Two segmented date fields, a start and an end, with a range-calendar popover, on
   The dash between them is `aria-hidden`. The trigger and dialog are
   `PickerPopover`'s.
 -->
-<script lang="ts">
-  import type { DateValue } from '@internationalized/date';
+<script lang="ts" generics="T extends DateInput">
   import { DateRangePicker } from 'bits-ui';
   import { getComponentsContext } from '../context.svelte.ts';
   import { definedProps } from './calendar-props.ts';
+  import { createDateBridge, originOf, toOptionalDateValue, type DateInput } from './date-value.ts';
   import { inputSize } from './field-types.ts';
   import PickerPopover from './PickerPopover.svelte';
   import SegmentGroup from './SegmentGroup.svelte';
@@ -26,17 +26,17 @@ Two segmented date fields, a start and an end, with a range-calendar popover, on
 
   /** A start–end span; either end `undefined` while incomplete. */
   interface DateRangeValue {
-    start: DateValue | undefined;
-    end: DateValue | undefined;
+    start: T | undefined;
+    end: T | undefined;
   }
 
-  interface Props extends Omit<SegmentedFieldProps, 'name'>, PickerProps {
-    /** The span. Bindable. */
+  interface Props extends Omit<SegmentedFieldProps, 'name'>, PickerProps<T> {
+    /** The span. Bindable, each end in the kind passed in. */
     value?: DateRangeValue | undefined;
     /** Earliest valid date. */
-    minValue?: DateValue | undefined;
+    minValue?: DateInput | undefined;
     /** Latest valid date. */
-    maxValue?: DateValue | undefined;
+    maxValue?: DateInput | undefined;
     /** Shortest span in days. */
     minDays?: number | undefined;
     /** Longest span in days. */
@@ -65,6 +65,7 @@ Two segmented date fields, a start and an end, with a range-calendar popover, on
   let {
     value = $bindable(),
     open = $bindable(false),
+    valueType = 'datetime',
     minValue,
     maxValue,
     minDays,
@@ -78,19 +79,28 @@ Two segmented date fields, a start and an end, with a range-calendar popover, on
   }: Props = $props();
 
   const context = getComponentsContext();
-  const picker = $derived(pickerField(shared, context.locale()));
+  const origin = $derived(originOf(value?.start ?? value?.end, valueType));
+  const picker = $derived(pickerField(shared, context.locale(), origin));
+  const startBridge = createDateBridge<T>();
+  const endBridge = createDateBridge<T>();
   const group = $derived(picker.group);
   const { class: className, ...attributes } = $derived(group.attributes);
 </script>
 
 <DateRangePicker.Root
   bind:value={
-    () => value ?? { start: undefined, end: undefined },
-    (next) => (value = { start: next.start, end: next.end })
+    () => ({ start: startBridge.read(value?.start, false), end: endBridge.read(value?.end, false) }),
+    (next) =>
+      (value = { start: startBridge.write(next.start, origin), end: endBridge.write(next.end, origin) })
   }
   bind:open
   {...picker.root}
-  {...definedProps({ minValue, maxValue, minDays, maxDays })}
+  {...definedProps({
+    minValue: toOptionalDateValue(minValue),
+    maxValue: toOptionalDateValue(maxValue),
+    minDays,
+    maxDays,
+  })}
   {closeOnRangeSelect}
 >
   {#snippet child({ props })}

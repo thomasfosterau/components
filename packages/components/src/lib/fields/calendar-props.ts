@@ -7,6 +7,14 @@
 
 import type { DateValue } from '@internationalized/date';
 import type { Snippet } from 'svelte';
+import {
+  dayPredicate,
+  inKindOf,
+  toOptionalDateValue,
+  type DateInput,
+  type DateKind,
+  type DateOrigin,
+} from './date-value.ts';
 import type { HTMLAttributes } from 'svelte/elements';
 
 /** bits-ui's calendars take ONE locale string; ours takes `Intl`'s list. The first entry wins. */
@@ -42,23 +50,30 @@ export function definedProps<T extends Record<string, unknown>>(
  * (bits-ui takes one locale; the first entry is used) and the `FieldControl`
  * members.
  */
-export interface CalendarBaseProps extends Omit<
+export interface CalendarBaseProps<T extends DateInput = DateInput> extends Omit<
   HTMLAttributes<HTMLDivElement>,
   'placeholder' | 'children' | 'id'
 > {
   /**
    * A date in the month to show (bits-ui's `placeholder`); omitted, the
-   * selected date's month, else today's. Bindable: it follows paging.
+   * selected date's month, else today's. Bindable: it follows paging, in
+   * the value's kind.
    */
-  month?: DateValue | undefined;
+  month?: T | undefined;
+  /**
+   * The kind the value, `month` and the day callbacks take when the value
+   * starts empty: Effect's `DateTime`, a `Date`, an ISO string or a `DateValue`.
+   * @defaultValue `'datetime'`
+   */
+  valueType?: DateKind | undefined;
   /** Earliest selectable date. */
-  minValue?: DateValue | undefined;
+  minValue?: DateInput | undefined;
   /** Latest selectable date. */
-  maxValue?: DateValue | undefined;
+  maxValue?: DateInput | undefined;
   /** Days that cannot be chosen at all; rendered disabled. */
-  isDateDisabled?: ((date: DateValue) => boolean) | undefined;
+  isDateDisabled?: ((date: T) => boolean) | undefined;
   /** Days shown but marked unavailable — booked, frost, closed. */
-  isDateUnavailable?: ((date: DateValue) => boolean) | undefined;
+  isDateUnavailable?: ((date: T) => boolean) | undefined;
   /**
    * Months shown side by side.
    * @defaultValue `1`
@@ -99,7 +114,7 @@ export interface CalendarBaseProps extends Omit<
    */
   readonly?: boolean | undefined;
   /** Extra decoration in a day cell (a dot for "something planted"). */
-  day?: Snippet<[{ date: DateValue; selected: boolean; unavailable: boolean }]> | undefined;
+  day?: Snippet<[{ date: T; selected: boolean; unavailable: boolean }]> | undefined;
   /** `FieldControl`: the root's `id`. */
   id?: string | undefined;
   /** `FieldControl`: the visible label's id; the calendar is `aria-labelledby` it. */
@@ -119,11 +134,12 @@ export interface CalendarBaseProps extends Omit<
 }
 
 /** What `calendarRoot` hands `CalendarMonths`. */
-export interface CalendarMonthsOptions {
+export interface CalendarMonthsOptions<T extends DateInput> {
   readonly locale: string;
   readonly previousLabel: string;
   readonly nextLabel: string;
-  readonly day: CalendarBaseProps['day'];
+  readonly day: CalendarBaseProps<T>['day'];
+  readonly dayDate: (date: DateValue) => T;
 }
 
 /**
@@ -132,10 +148,11 @@ export interface CalendarMonthsOptions {
  * members mapped onto ARIA, and every other attribute passed through. One
  * function, so `Calendar` and `RangeCalendar` cannot disagree about a default.
  */
-export function calendarRoot(
-  props: Omit<CalendarBaseProps, 'month'>,
+export function calendarRoot<T extends DateInput>(
+  props: Omit<CalendarBaseProps<T>, 'month' | 'valueType'>,
   contextLocale: string | readonly string[] | undefined,
-): { readonly root: Record<string, unknown>; readonly months: CalendarMonthsOptions } {
+  origin: DateOrigin,
+): { readonly root: Record<string, unknown>; readonly months: CalendarMonthsOptions<T> } {
   const {
     minValue,
     maxValue,
@@ -160,10 +177,18 @@ export function calendarRoot(
     ...rest
   } = props;
   const locale = firstLocale(locales) ?? 'en';
+  const toCallerKind = inKindOf<T>(origin);
   return {
     root: {
       ...rest,
-      ...definedProps({ id, minValue, maxValue, isDateDisabled, isDateUnavailable, weekStartsOn }),
+      ...definedProps({
+        id,
+        minValue: toOptionalDateValue(minValue),
+        maxValue: toOptionalDateValue(maxValue),
+        isDateDisabled: dayPredicate(isDateDisabled, toCallerKind),
+        isDateUnavailable: dayPredicate(isDateUnavailable, toCallerKind),
+        weekStartsOn,
+      }),
       numberOfMonths,
       weekdayFormat: 'short',
       fixedWeeks,
@@ -180,6 +205,12 @@ export function calendarRoot(
         className,
       ],
     },
-    months: { locale, previousLabel, nextLabel, day },
+    months: {
+      locale,
+      previousLabel,
+      nextLabel,
+      day,
+      dayDate: toCallerKind,
+    },
   };
 }

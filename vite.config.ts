@@ -28,6 +28,10 @@ const effectFiles = [
   // packages/components: the `/toaster-service` entry and its test.
   'packages/components/src/lib/feedback/toaster-service.ts',
   'packages/components/tests/feedback/toaster-service.test.ts',
+  // packages/components: the `/dates` entry's conversion edge and its tests.
+  'packages/components/src/lib/fields/date-value.ts',
+  'packages/components/tests/fields/date-value.test.ts',
+  'packages/components/tests/fields/DateKinds.test.ts',
 ];
 
 // eslint-plugin-svelte's `recommended` rules. oxlint lints only the `<script>`
@@ -251,6 +255,20 @@ export default defineConfig({
         files: ['packages/components/src/lib/forms/EntityForm.svelte'],
         rules: {
           'effect/prefer-option-over-null': 'off',
+        },
+      },
+      // `date-value.ts` is the date components' edge: its types are their
+      // props (`T | undefined`), and turning a caller's `Date` into a
+      // `DateValue` and back is its job. The tests build those `Date`s.
+      {
+        files: [
+          'packages/components/src/lib/fields/date-value.ts',
+          'packages/components/tests/fields/date-value.test.ts',
+          'packages/components/tests/fields/DateKinds.test.ts',
+        ],
+        rules: {
+          'effect/prefer-option-over-null': 'off',
+          'effect/use-clock-service': 'off',
         },
       },
       // A module augmentation of `effect/Schema` must restate its names.
