@@ -83,3 +83,16 @@ test('labels="current": hidden labels stay the names, and show as a tooltip on f
     )
     .toBeGreaterThan(0);
 });
+
+test('Down and Up move between the destinations; Tab still visits each', async () => {
+  const screen = await render(NavigationRailFixture, {});
+  const links = screen.getByRole('navigation', { name: 'Primary' }).getByRole('link').elements();
+
+  links[0]?.focus();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(links[1]!).toHaveFocus();
+  await userEvent.keyboard('{ArrowUp}');
+  await expect.element(links[0]!).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(links[1]!).toHaveFocus();
+});

@@ -27,12 +27,14 @@ The medium-width primary navigation: a narrow column of icon-over-label destinat
   `VisuallyHidden`; the icon and the visual badge are `aria-hidden`. The
   current destination (the context's `isCurrent`) is `aria-current="page"`,
   and selection is never colour alone: it also takes `currentIcon` (a filled
-  variant) and the indicator pill. Every link is at least 48×48.
+  variant) and the indicator pill. Every link is at least 48×48. Down / Up
+  move between the links, stopping at either end; Tab still visits each.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { navigationArrows } from '../ui/navigation-keys.ts';
   import Tooltip from '../ui/Tooltip.svelte';
   import VisuallyHidden from '../ui/VisuallyHidden.svelte';
   import type { NavDestination } from './nav-destination.ts';
@@ -138,7 +140,7 @@ The medium-width primary navigation: a narrow column of icon-over-label destinat
 >
   {#if header}<div class="flex flex-col items-center">{@render header()}</div>{/if}
   <nav aria-label={label} class="w-full flex-1">
-    <ul class="flex w-full flex-col items-center gap-3">
+    <ul class="flex w-full flex-col items-center gap-3" {@attach navigationArrows('vertical')}>
       {#each items as { destination, href, current } (destination.href)}
         <li class="w-full px-1">
           {#if labels === 'current' && !current}

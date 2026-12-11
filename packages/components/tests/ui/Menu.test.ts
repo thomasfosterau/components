@@ -37,3 +37,32 @@ test('a Menu is reachable with Tab alone — no widget, no roving focus', async 
   await userEvent.tab();
   await expect.element(screen.getByRole('link', { name: 'Taxa' })).toHaveFocus();
 });
+
+test('the arrows move between links, skip a disabled one and stop at the ends', async () => {
+  const screen = await render(MenuNavFixture, { extraHref: '/extra' });
+  const gardens = screen.getByRole('link', { name: 'Gardens' });
+
+  await userEvent.tab();
+  await expect.element(gardens).toHaveFocus();
+  await userEvent.keyboard('{ArrowUp}');
+  await expect.element(gardens).toHaveFocus();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(screen.getByRole('link', { name: 'Taxa' })).toHaveFocus();
+  await userEvent.keyboard('{ArrowDown}');
+  const extra = screen.getByRole('link', { name: 'Extra' });
+  await expect.element(extra).toHaveFocus();
+
+  // At the end the arrow is left to the page, so it can still scroll.
+  const last = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
+  extra.element().dispatchEvent(last);
+  expect(last.defaultPrevented).toBe(false);
+  await expect.element(extra).toHaveFocus();
+});
+
+test('an arrow with a modifier is left alone', async () => {
+  const screen = await render(MenuNavFixture, {});
+
+  await userEvent.tab();
+  await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}');
+  await expect.element(screen.getByRole('link', { name: 'Gardens' })).toHaveFocus();
+});
