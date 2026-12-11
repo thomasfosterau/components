@@ -30,6 +30,7 @@ A `Switch` that subscribes this browser to Web Push, or unsubscribes it, through
   announced when it appears.
 -->
 <script lang="ts">
+  import { onMount } from 'svelte';
   import Switch from './Switch.svelte';
 
   /** Why `enable` did not subscribe this browser. */
@@ -111,7 +112,7 @@ A `Switch` that subscribes this browser to Web Push, or unsubscribes it, through
   // Aborted on unmount, so a request in flight when the reader navigates away
   // is cancelled rather than resolving into a destroyed component.
   const controller = new AbortController();
-  $effect(() => () => controller.abort());
+  onMount(() => () => controller.abort());
 
   /** The current subscription, read once. */
   const readInitial = async (): Promise<void> => {

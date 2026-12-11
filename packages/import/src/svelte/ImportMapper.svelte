@@ -37,7 +37,7 @@ A data import as a guided flow: pick a file, check how it is read, match its col
     type ImportTarget,
     type SourceRead,
   } from '@thomasfosterau/components-import';
-  import { tick, type ComponentProps } from 'svelte';
+  import { onMount, tick, type ComponentProps } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import ImportFieldMap from './ImportFieldMap.svelte';
   import ImportReadOptions from './ImportReadOptions.svelte';
@@ -215,7 +215,7 @@ A data import as a guided flow: pick a file, check how it is read, match its col
     showErrors = false;
   });
 
-  $effect(() => () => controller?.abort());
+  onMount(() => () => controller?.abort());
 
   /**
    * Reads the whole file again with the chosen reader options, keeping the

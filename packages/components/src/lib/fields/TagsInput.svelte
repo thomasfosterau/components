@@ -45,7 +45,7 @@ An open-ended list of short strings the reader types — tags, aliases, keywords
 <script lang="ts">
   import { X } from '@lucide/svelte';
   import { Combobox } from 'bits-ui';
-  import { tick, type Snippet } from 'svelte';
+  import { onMount, tick, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import { arrowKeys } from '../ui/list-navigation.ts';
@@ -190,7 +190,7 @@ An open-ended list of short strings the reader types — tags, aliases, keywords
     () => onSearch,
     () => debounceMs,
   );
-  $effect(() => () => searcher.dispose());
+  onMount(() => () => searcher.dispose());
 
   const suggesting = $derived(suggestions !== undefined || onSearch !== undefined);
   const full = $derived(max !== undefined && values.length >= max);

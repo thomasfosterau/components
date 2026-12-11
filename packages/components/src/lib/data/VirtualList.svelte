@@ -58,7 +58,7 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
     trade-off of virtualising, stated in the README.
 -->
 <script lang="ts" generics="T">
-  import { tick, untrack, type Snippet } from 'svelte';
+  import { onMount, tick, untrack, type Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import type { HTMLAttributes } from 'svelte/elements';
   import { feedStep, leaveFeed } from './feed.ts';
@@ -241,7 +241,7 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
     };
   }
 
-  $effect(() => () => sizeObserver?.disconnect());
+  onMount(() => () => sizeObserver?.disconnect());
 
   // `onEndReached`: armed again whenever the window leaves the end or the
   // list grows, so it fires once per approach rather than per scroll event.

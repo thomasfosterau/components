@@ -104,7 +104,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
 -->
 <script lang="ts" generics="T">
   import { CircleAlert } from '@lucide/svelte';
-  import { flushSync, tick, untrack, type Snippet } from 'svelte';
+  import { onMount, flushSync, tick, untrack, type Snippet } from 'svelte';
   import type { HTMLTableAttributes } from 'svelte/elements';
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
@@ -344,7 +344,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     });
   });
 
-  $effect(() => () => {
+  onMount(() => () => {
     for (const controller of controllers.values()) controller.abort();
   });
 

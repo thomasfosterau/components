@@ -44,6 +44,7 @@ The notification region, plus the context that lets any descendant push a toast 
   once per toast; destroying the region settles what is left as `'dismissed'`.
 -->
 <script lang="ts">
+  import { onMount } from 'svelte';
   import type { Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import { alertTone } from '../ui/tones.ts';
@@ -328,7 +329,7 @@ The notification region, plus the context that lets any descendant push a toast 
     region.focus();
   };
 
-  $effect(() => () => {
+  onMount(() => () => {
     aborter.abort();
     for (const id of resolvers.keys()) end(id, 'dismissed');
     for (const clock of clocks.values()) if (clock.timer !== undefined) clearTimeout(clock.timer);

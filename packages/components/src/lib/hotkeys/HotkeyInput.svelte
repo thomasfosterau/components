@@ -212,7 +212,7 @@ A field that records a keyboard shortcut: focus it and press the keys. It reject
     resume = undefined;
   };
 
-  $effect(() => () => resume?.());
+  onMount(() => () => resume?.());
 </script>
 
 {#snippet clearIcon()}<X class="size-4" />{/snippet}

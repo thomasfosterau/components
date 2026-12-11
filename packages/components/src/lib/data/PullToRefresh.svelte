@@ -8,7 +8,7 @@ Pull-to-refresh around a scrolling list, with a Refresh button and an optional h
   touch, for screen-reader users who can't pull.
 -->
 <script lang="ts">
-  import { untrack, type Snippet } from 'svelte';
+  import { onMount, untrack, type Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import type { HTMLAttributes } from 'svelte/elements';
   import { MediaQuery } from 'svelte/reactivity';
@@ -124,7 +124,7 @@ Pull-to-refresh around a scrolling list, with a Refresh button and an optional h
     if (refreshing && controller === undefined) untrack(() => void refresh());
   });
 
-  $effect(() => () => controller?.abort());
+  onMount(() => () => controller?.abort());
 
   const registry = tryGetHotkeyRegistry();
   $effect(() => {

@@ -14,7 +14,7 @@ A text field where a trigger character (`@`, `#`, `:`) opens suggestions at the 
   the whole value. The popup is placed at the caret by a mirror measurement.
 -->
 <script lang="ts">
-  import { tick, type Snippet } from 'svelte';
+  import { onMount, tick, type Snippet } from 'svelte';
   import type { HTMLTextareaAttributes } from 'svelte/elements';
   import VisuallyHidden from '../ui/VisuallyHidden.svelte';
   import { caretPosition, type CaretPosition } from './caret-position.ts';
@@ -142,7 +142,7 @@ A text field where a trigger character (`@`, `#`, `:`) opens suggestions at the 
       status = message;
     }, 250);
   };
-  $effect(() => () => {
+  onMount(() => () => {
     clearTimeout(statusTimer);
     searching?.abort();
   });

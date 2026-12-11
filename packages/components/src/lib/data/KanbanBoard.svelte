@@ -21,7 +21,7 @@ A board of columns holding cards that move within and between columns by draggin
 -->
 <script lang="ts" generics="C">
   import { EllipsisVertical, GripVertical } from '@lucide/svelte';
-  import { tick, type Snippet } from 'svelte';
+  import { onMount, tick, type Snippet } from 'svelte';
   import { flip } from 'svelte/animate';
   import type { HTMLAttributes } from 'svelte/elements';
   import { prefersReducedMotion } from 'svelte/motion';
@@ -478,7 +478,7 @@ A board of columns holding cards that move within and between columns by draggin
     cancel();
   };
 
-  $effect(() => () => {
+  onMount(() => () => {
     endPress();
     pending?.abort();
   });

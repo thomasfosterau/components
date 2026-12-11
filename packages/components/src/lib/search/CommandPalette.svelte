@@ -42,7 +42,7 @@ The ⌘K / Ctrl+K command palette: bits-ui’s `Command` inside this library’s
 <script lang="ts">
   import { Command } from 'bits-ui';
   import type { Snippet } from 'svelte';
-  import { untrack } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { getComponentsContext } from '../context.svelte.ts';
   import Dialog from '../feedback/Dialog.svelte';
   import HotkeyBadge from '../hotkeys/HotkeyBadge.svelte';
@@ -275,7 +275,7 @@ The ⌘K / Ctrl+K command palette: bits-ui’s `Command` inside this library’s
     untrack(() => emit(text));
   });
 
-  $effect(() => () => cancel());
+  onMount(() => () => cancel());
 
   const isEmpty = $derived(trimmedQuery.length > 0 && !pending && sections.length === 0);
 

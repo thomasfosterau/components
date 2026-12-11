@@ -15,6 +15,7 @@
  * @module
  */
 
+import { SvelteMap } from 'svelte/reactivity';
 import type { TipConfig, TipState, TipStatus } from './types.ts';
 
 const DEFAULT_PREFIX = 'tips:';
@@ -136,6 +137,9 @@ const frequencyAllows = (config: TipConfig, state: TipState): boolean => {
   return since >= (INTERVALS[frequency] ?? 0);
 };
 
+/** A tip as never seen. */
+const fresh = (id: string): TipState => ({ id, status: 'pending', displayCount: 0 });
+
 /**
  * Build a tip store over the given storage.
  *
@@ -147,12 +151,16 @@ export const createTipStore = (options: TipStoreOptions = {}): TipStore => {
   const storage = options.storage ?? browserTipStorage();
   const prefix = options.prefix ?? DEFAULT_PREFIX;
   const configs = new Map<string, TipConfig>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- a plain cache, read on demand rather than rendered.
-  const states = $state(new Map<string, TipState>()); // oxlint-disable-line svelte/prefer-svelte-reactivity -- mutated in place, so it isn't reactive today; moving to SvelteMap needs a look at the reads that write it.
+  // What this session wrote, reactive so a template reading a tip's state
+  // follows `dismiss`, `complete` and `resetAll`. Reads never write it (a
+  // template's read may not change state); what storage held is cached apart.
+  const states = new SvelteMap<string, TipState>();
+  const loaded = new Map<string, TipState>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- a cache of storage, read on demand; `states` carries the reactivity.
 
-  const read = (id: string): TipState => {
-    const live = states.get(id);
-    if (live !== undefined) return live;
-    let stored: TipState = { id, status: 'pending', displayCount: 0 };
+  const read = (id: string): TipState => states.get(id) ?? loaded.get(id) ?? load(id);
+
+  const load = (id: string): TipState => {
+    let stored = fresh(id);
     try {
       const raw = storage.getItem(`${prefix}${id}`);
       // Trusted only for its shape: it is this app's own write, and a corrupt
@@ -164,7 +172,7 @@ export const createTipStore = (options: TipStoreOptions = {}): TipStore => {
     } catch {
       /* unreadable or malformed — treat the tip as unseen */
     }
-    states.set(id, stored);
+    loaded.set(id, stored);
     return stored;
   };
 
@@ -217,8 +225,11 @@ export const createTipStore = (options: TipStoreOptions = {}): TipStore => {
     },
 
     resetAll: () => {
-      for (const id of [...states.keys(), ...configs.keys()]) {
-        states.delete(id);
+      const ids = [...states.keys(), ...loaded.keys(), ...configs.keys()];
+      for (const id of ids.filter((each, index) => ids.indexOf(each) === index)) {
+        // Written rather than deleted, so a reader that saw the old state re-runs.
+        states.set(id, fresh(id));
+        loaded.delete(id);
         try {
           storage.removeItem(`${prefix}${id}`);
         } catch {

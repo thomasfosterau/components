@@ -84,6 +84,7 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
   and takes `required` itself.
 -->
 <script lang="ts" generics="T">
+  import { onMount } from 'svelte';
   import { Combobox } from 'bits-ui';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
@@ -329,7 +330,7 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
     errorMessage ?? (createFailed ? createErrorLabel : undefined) ?? searchError,
   );
 
-  $effect(() => () => {
+  onMount(() => () => {
     searcher.dispose();
     createController?.abort();
   });
