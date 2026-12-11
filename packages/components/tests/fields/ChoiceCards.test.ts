@@ -51,9 +51,9 @@ test('the check badge shows on the chosen card even with the marker hidden', asy
 
   const pro = screen.getByRole('radio', { name: 'Pro' }).element();
   const free = screen.getByRole('radio', { name: 'Free' }).element();
-  expect(pro.querySelector('.badge')).not.toBeNull();
-  expect(free.querySelector('.badge')).toBeNull();
-  expect(pro.querySelector('.rounded-full')).toBeNull();
+  expect(pro.closest('label')?.querySelector('.badge')).not.toBeNull();
+  expect(free.closest('label')?.querySelector('.badge')).toBeNull();
+  expect(pro.classList.contains('sr-only')).toBe(true);
 });
 
 test('a checkbox card is named by its title, and clicking the tile toggles it', async () => {
@@ -95,6 +95,13 @@ test('cards post their values with the form', async () => {
   const data = onSubmitted.mock.calls[0]?.[0];
   expect(data?.get('plan')).toBe('pro');
   expect(data?.getAll('beds')).toEqual(['pots']);
+});
+
+test('a plain radio card raises no focusable-content warning', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  await render(RadioGroup, { legend: 'Plan', variant: 'cards', options: PLANS });
+  expect(warn).not.toHaveBeenCalled();
+  warn.mockRestore();
 });
 
 test('a focusable element inside a radio card warns in development', async () => {

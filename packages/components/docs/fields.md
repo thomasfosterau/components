@@ -84,7 +84,7 @@ Which multi-choice control: `CheckboxGroup` when every option fits on screen (ab
 
 `RadioGroup` and `CheckboxGroup` take `variant="cards"` to lay their options out as a grid of selectable tiles, for a short list where each option needs a sentence: plans, bed types, delivery speeds. Give each option a `description`; it becomes the card's accessible description, and the title its name. `columns` (`1` to `4`, default `3`, or `'auto'`) sets the widest step of a responsive grid, and `indicator` puts the radio or checkbox at the `'start'` or `'end'` (default), or hides it (`'hidden'`; a checked card still shows a check badge, so the state is never colour alone).
 
-A radio card is a bits-ui radio button, so the group keeps its one tab stop and arrow keys; a checkbox card is a `<label>` around a native checkbox, so the whole tile toggles it and it posts like any other box. A `card` snippet (`(option, { checked, disabled })`) replaces the title and description, but nothing in it may be focusable: a card is already a control, and in development `RadioGroup` warns when one holds a link or button.
+A radio card is a `<label>` around a native radio, so the group keeps its one tab stop and arrow keys; a checkbox card is a `<label>` around a native checkbox, so the whole tile toggles it and it posts like any other box. A `card` snippet (`(option, { checked, disabled })`) replaces the title and description, but nothing in it may be focusable: a card is already a control, and in development `RadioGroup` warns when one holds a link or button.
 
 ```svelte
 <RadioGroup legend="Plan" name="plan" variant="cards" options={plans} bind:value={plan} />

@@ -19,6 +19,7 @@ test('server-renders a colour as the fill, and drops a value that adds a declara
   });
 
   const styles = [...body.matchAll(/style="([^"]*)"/g)].map((match) => match[1]);
-  expect(styles).toContain('background-color: #3a7d44; color: contrast-color(#3a7d44);');
+  expect(styles).toContain('background-color: #3a7d44;');
+  expect(styles).toContain('color: contrast-color(#3a7d44);');
   expect(styles.some((style) => style?.includes('background-image'))).toBe(false);
 });

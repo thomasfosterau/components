@@ -1,45 +1,45 @@
 <!-- @component
-One choice from a short, known list, on bits-ui’s `RadioGroup`.
+One choice from a short, known list, on native radios.
 -->
 <!--
-  RadioGroup — one choice from a short, known list, on bits-ui's `RadioGroup`.
+  Ra<!--
+  RadioGroup — one choice from a short, known list, on native
+  `<input type="radio">`s.
 
-  bits-ui owns what is genuinely hard here: the roving tabindex (the group is
-  ONE tab stop, and the arrow keys move within it), wrap-around, and the
-  `aria-checked` bookkeeping. Hand-rolled radio groups get the tab stop wrong
-  almost every time.
+  The group is ONE tab stop (a roving tabindex on the chosen radio, or the
+  first enabled one), and the arrow keys move within it and wrap, in both
+  orientations as native radios do, following `DirectionProvider` for ← / →.
+  The arrows are handled here rather than left to the browser so a read-only
+  option can take focus without being picked, and so the group behaves the
+  same without a `name` (unnamed native radios are each their own group).
+  Enter never picks, as with any native radio.
 
-  ARIA contract: bits-ui renders `role="radiogroup"` around `role="radio"`
-  buttons, and this adds `aria-orientation` beside the `data-orientation`
-  bits-ui sets, so the arrow keys a reader is told to use match the ones that
-  work. A `role` element cannot be named by a `<legend>` — the legend names
-  the `<fieldset>`, which is a different node — so the group renders its
-  question as a heading-ish `<span>` and points `aria-labelledby` at it. That
-  is why this is the one field group NOT built on `Fieldset`, and the hint and
-  errors hang off the radiogroup element itself through `aria-describedby`.
-  It is a whole frame (question, hint, errors), not a control a `FormField`
-  wraps, so it keeps its own `legend` rather than taking a `FieldControl`'s
-  `labelId`: inside a `FormField` it would render two labels.
+  ARIA contract: a `role="radiogroup"` around native radios, with
+  `aria-orientation`. A `role` element cannot be named by a `<legend>` — the
+  legend names the `<fieldset>`, which is a different node — so the group
+  renders its question as a heading-ish `<span>` and points `aria-labelledby`
+  at it. That is why this is the one field group NOT built on `Fieldset`, and
+  the hint and errors hang off the radiogroup element itself through
+  `aria-describedby`. It is a whole frame (question, hint, errors), not a
+  control a `FormField` wraps, so it keeps its own `legend` rather than
+  taking a `FieldControl`'s `labelId`: inside a `FormField` it would render
+  two labels. `readOnly` sets `aria-readonly` on the group; a press on a
+  read-only radio is cancelled, so the browser keeps the previous choice.
 
-  The marker is drawn rather than delegated to daisyUI's `.radio`, because
-  that class styles an `<input type="radio">` through `:checked` and bits-ui's
-  radio is a `<button>`. It is two spans of semantic tokens; `checked` comes
-  from bits-ui's own snippet prop, so the visual and the accessibility tree
-  cannot disagree.
-
-  `variant="cards"` lays the options out as a grid of tiles: each tile is
-  still one bits-ui radio, named by its title (`aria-labelledby`) and
+  `variant="cards"` lays the options out as a grid of tiles: each tile is a
+  `<label>` around its radio, named by its title (`aria-labelledby`) and
   described by its description, and its checked state is a border, a ring
-  and a check badge, never colour alone. A tile is a button, so nothing
+  and a check badge, never colour alone. A tile is a label, so nothing
   focusable may go inside one; in development the group warns if it does.
 -->
 <script lang="ts">
-  import { RadioGroup } from 'bits-ui';
   import { DEV } from 'esm-env';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import ChoiceCardContent from './ChoiceCardContent.svelte';
   import FieldErrors from './FieldErrors.svelte';
+  import { moveRadioFocus, radioTabStop } from './radio-keys.ts';
   import {
     choiceCardClass,
     choiceColumns,
@@ -67,7 +67,7 @@ One choice from a short, known list, on bits-ui’s `RadioGroup`.
      * @defaultValue `'vertical'`
      */
     orientation?: 'vertical' | 'horizontal' | undefined;
-    /** Posted field name — bits-ui renders the hidden input when it is set. */
+    /** Posted field name, shared by every radio. */
     name?: string | undefined;
     /** Guidance rendered under the legend. */
     hint?: string | undefined;
@@ -148,18 +148,26 @@ One choice from a short, known list, on bits-ui’s `RadioGroup`.
     return ['flex gap-3', orientation === 'horizontal' ? 'flex-row flex-wrap' : 'flex-col'];
   });
 
-  /** Enter never picks, as with a native radio; cancelling it first stops bits-ui's own click. */
-  const cancelEnter = (event: KeyboardEvent): void => {
-    if (event.key === 'Enter') event.preventDefault();
-  };
-
   const readOnlyValues = $derived(
     new Set(entries.filter((option) => option.readOnly === true).map((option) => option.value)),
   );
+  const canPick = (option: FieldOption): boolean => !readOnly && !readOnlyValues.has(option.value);
 
-  /** A read-only option can't be picked by click, Space or selection following focus. */
-  const pick = (next: string): void => {
-    if (!readOnlyValues.has(next)) value = next;
+  const tabStop = $derived(radioTabStop(entries, value));
+
+  const components = getComponentsContext();
+
+  /** The arrows move focus and pick, except onto a read-only option. */
+  const onkeydown = (event: KeyboardEvent): void => {
+    const next = moveRadioFocus(event, root, readingDirection(components, root ?? undefined));
+    if (next === undefined) return;
+    const option = entries.find((entry) => entry.value === next.value);
+    if (option !== undefined && canPick(option)) value = option.value;
+  };
+
+  /** A press on a read-only radio is cancelled, so the browser keeps the previous choice. */
+  const guard = (event: MouseEvent, option: FieldOption): void => {
+    if (!canPick(option)) event.preventDefault();
   };
 
   const FOCUSABLE =
@@ -168,53 +176,58 @@ One choice from a short, known list, on bits-ui’s `RadioGroup`.
   let root: HTMLElement | null = $state(null);
 
   $effect(() => {
-    if (!DEV || !cards || root?.querySelector(`[data-choice-card] :is(${FOCUSABLE})`) == null) return;
+    if (!DEV || !cards || root?.querySelector(`[data-choice-card] :is(${FOCUSABLE}):not([type="radio"])`) == null) return;
     // A tile is a radio button, and interactive elements cannot nest: the
     // inner control would be unreachable by keyboard and confuse a screen reader.
     console.warn('[RadioGroup] A card holds a focusable element. Nothing inside a choice card may be interactive.');
   });
 </script>
 
-{#snippet marker(checked: boolean)}
-  <span
-    aria-hidden="true"
-    class={[
-      'grid size-4 shrink-0 place-items-center rounded-full border-2',
-      checked ? 'border-primary' : 'border-base-content/40',
-    ]}
-  >
-    {#if checked}<span class="bg-primary size-2 rounded-full"></span>{/if}
-  </span>
+{#snippet radio(option: FieldOption, extra: Record<string, unknown>)}
+  <input
+    {...extra}
+    type="radio"
+    {name}
+    value={option.value}
+    checked={value === option.value}
+    disabled={disabled || option.disabled === true}
+    required={required && name !== undefined}
+    tabindex={option.value === tabStop ? 0 : -1}
+    onclick={(event) => guard(event, option)}
+    onchange={() => (value = option.value)}
+  />
 {/snippet}
 
 {#snippet cardItem(option: FieldOption, index: number)}
   {@const titleId = `${uid}-card-${index}`}
   {@const descriptionId = `${uid}-card-${index}-description`}
-  <RadioGroup.Item
-    onkeydown={cancelEnter}
-    value={option.value}
-    disabled={option.disabled === true}
+  {@const off = disabled || option.disabled === true}
+  {@const checked = value === option.value}
+  {#snippet marker()}
+    {@render radio(option, {
+      'aria-labelledby': titleId,
+      'aria-describedby': option.description === undefined ? undefined : descriptionId,
+      class: ['radio radio-primary radio-xs shrink-0', indicator === 'hidden' && 'sr-only'],
+    })}
+  {/snippet}
+  <label
     data-choice-card=""
-    aria-labelledby={titleId}
-    aria-describedby={option.description === undefined ? undefined : descriptionId}
     class={[
       choiceCardClass,
-      'data-[state=checked]:border-primary data-[state=checked]:ring-primary focus-visible:outline-primary focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:ring-1',
+      'has-[:checked]:border-primary has-[:checked]:ring-primary has-[:focus-visible]:outline-primary has-[:checked]:ring-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2',
+      off && 'cursor-not-allowed opacity-50',
     ]}
   >
-    {#snippet children({ checked })}
-      {#snippet radio()}{@render marker(checked)}{/snippet}
-      <ChoiceCardContent
-        {option}
-        state={{ checked, disabled: disabled || option.disabled === true }}
-        {titleId}
-        {descriptionId}
-        {card}
-        indicator={indicator === 'hidden' ? undefined : radio}
-        indicatorAtEnd={indicator === 'end'}
-      />
-    {/snippet}
-  </RadioGroup.Item>
+    <ChoiceCardContent
+      {option}
+      state={{ checked, disabled: off }}
+      {titleId}
+      {descriptionId}
+      {card}
+      indicator={marker}
+      indicatorAtEnd={indicator === 'end'}
+    />
+  </label>
 {/snippet}
 
 <div {...rest} class={['fieldset', className]}>
@@ -225,38 +238,38 @@ One choice from a short, known list, on bits-ui’s `RadioGroup`.
       <span class="sr-only">{requiredLabel}</span>
     {/if}
   </span>
-  <RadioGroup.Root
-    bind:value={() => value, pick}
-    {orientation}
-    {...name === undefined ? {} : { name }}
-    {required}
-    {disabled}
-    readonly={readOnly}
+  <!-- Focus lives on the radios; the group only hears their arrow keys. -->
+  <!-- svelte-ignore a11y_interactive_supports_focus -->
+  <div
+    bind:this={root}
+    role="radiogroup"
     aria-labelledby={legendId}
     aria-orientation={orientation}
     aria-describedby={describedBy === '' ? undefined : describedBy}
     aria-invalid={invalid ? 'true' : undefined}
+    aria-required={required ? 'true' : undefined}
+    aria-readonly={readOnly ? 'true' : undefined}
+    data-orientation={orientation}
+    {onkeydown}
     class={layout}
-    bind:ref={root}
   >
     {#each entries as option, index (option.value)}
       {#if cards}
         {@render cardItem(option, index)}
       {:else}
-        <RadioGroup.Item
-          onkeydown={cancelEnter}
-          value={option.value}
-          disabled={option.disabled === true}
-          class="rounded-field focus-visible:outline-primary flex cursor-pointer items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+        {@const off = disabled || option.disabled === true}
+        <label
+          class={[
+            'rounded-field flex cursor-pointer items-center gap-3 text-left',
+            off && 'cursor-not-allowed opacity-50',
+          ]}
         >
-          {#snippet children({ checked })}
-            {@render marker(checked)}
-            <span>{option.label}</span>
-          {/snippet}
-        </RadioGroup.Item>
+          {@render radio(option, { class: 'radio radio-primary radio-xs' })}
+          <span>{option.label}</span>
+        </label>
       {/if}
     {/each}
-  </RadioGroup.Root>
+  </div>
   {#if hint !== undefined}
     <p class="fieldset-label" id={hintId}>{hint}</p>
   {/if}

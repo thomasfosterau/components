@@ -10,7 +10,7 @@
       docs: {
         description: {
           component:
-            'One colour from a palette, on bits-ui’s `RadioGroup`: one Tab stop, arrows move and select. Each swatch is named by its label, and the check is drawn in whichever of black or white contrasts more.',
+            'One colour from a palette, on native radios: one Tab stop, arrows move and select. Each swatch is named by its label, and the check is drawn in whichever of black or white contrasts more.',
         },
       },
     },

@@ -33,9 +33,7 @@ test('arrow keys pick a swatch, and closing commits once', async () => {
   await expect.element(group).toBeVisible();
   focus(page.getByRole('radio', { name: 'Leaf green' }));
   await userEvent.keyboard('{ArrowRight}');
-  await expect
-    .element(page.getByRole('radio', { name: 'Sunflower' }))
-    .toHaveAttribute('aria-checked', 'true');
+  await expect.element(page.getByRole('radio', { name: 'Sunflower' })).toBeChecked();
   await expect.element(page.getByTestId('bound')).toHaveTextContent('#ffeb3b');
   expect(onCommit).not.toHaveBeenCalled();
 

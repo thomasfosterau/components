@@ -5,9 +5,9 @@ import Rating from '../../src/lib/fields/Rating.svelte';
 import RatingFormFixture from './fixtures/RatingFormFixture.svelte';
 import { instanceOf } from '../dom.ts';
 
-/** The bits-ui item wrappers, in order; each is one star. */
+/** The item wrappers, in order; each is one star. */
 function stars(root: HTMLElement): HTMLElement[] {
-  return Array.from(root.querySelectorAll<HTMLElement>('[data-rating-group-item]'));
+  return Array.from(root.querySelectorAll<HTMLElement>('[data-rating-item]'));
 }
 
 test('inside FormField it is a slider named by the label, reporting its value', async () => {
@@ -122,4 +122,22 @@ test('disabled blocks keys and clicks and posts nothing', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Save' }));
   const data = onSubmitted.mock.calls[0]?.[0];
   expect(data?.has('score')).toBe(false);
+});
+
+test('typing a digit sets that many stars; with allowHalf, "3" then ".5" gives 3.5', async () => {
+  const screen = await render(Rating, { label: 'Score', value: 1, allowHalf: true });
+  const slider = screen.getByRole('slider');
+  instanceOf(slider.element(), HTMLElement).focus();
+  await userEvent.keyboard('4');
+  await expect.element(slider).toHaveAttribute('aria-valuenow', '4');
+  await userEvent.keyboard('3.5');
+  await expect.element(slider).toHaveAttribute('aria-valuenow', '3.5');
+});
+
+test('a press on the first star at its own value clears the rating', async () => {
+  const screen = await render(Rating, { label: 'Score', value: 1 });
+  const slider = screen.getByRole('slider');
+  const first = stars(instanceOf(slider.element(), HTMLElement))[0];
+  instanceOf(first, HTMLElement).click();
+  await expect.element(slider).toHaveAttribute('aria-valuenow', '0');
 });
