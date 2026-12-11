@@ -7,6 +7,11 @@ A button inside a `Toolbar`: one of its roving-focus controls, wearing the libra
   one implementation. `iconOnly` hides the text visually; it stays the
   accessible name (never `title`). As a `Toolbar` overflow item it takes the
   attributes `item` is given by spread (`toolbar-stop.ts`).
+
+  A disabled toolbar button stays in the arrow-key order by default
+  (`aria-disabled`, clicks cancelled), so a reader moving along the toolbar
+  finds it and hears that it is unavailable, as the APG toolbar advises.
+  `focusableWhenDisabled={false}` takes it out, as bits-ui does.
 -->
 <script lang="ts">
   import { Toolbar } from 'bits-ui';
@@ -29,6 +34,11 @@ A button inside a `Toolbar`: one of its roving-focus controls, wearing the libra
     iconOnly?: boolean | undefined;
     /** The button text; its accessible name. */
     children: Snippet<[]>;
+    /**
+     * Keep a disabled button in the toolbar's arrow-key order, as `aria-disabled`.
+     * @defaultValue `true`
+     */
+    focusableWhenDisabled?: boolean | undefined;
   }
 
   let {
@@ -39,6 +49,7 @@ A button inside a `Toolbar`: one of its roving-focus controls, wearing the libra
     iconOnly = false,
     children,
     disabled,
+    focusableWhenDisabled = true,
     class: className,
     ...rest
   }: Props = $props();
@@ -46,7 +57,7 @@ A button inside a `Toolbar`: one of its roving-focus controls, wearing the libra
   const stop = getToolbarStop();
 </script>
 
-<Toolbar.Button {...disabled == null ? {} : { disabled }}>
+<Toolbar.Button {...disabled == null || focusableWhenDisabled ? {} : { disabled }}>
   {#snippet child({ props })}
     <Button
       {...rest}
@@ -56,6 +67,8 @@ A button inside a `Toolbar`: one of its roving-focus controls, wearing the libra
       {variant}
       {size}
       {icon}
+      disabled={disabled ?? false}
+      {focusableWhenDisabled}
       class={[iconOnly && 'btn-square', className]}
     >
       {#if iconOnly}<span class="sr-only">{@render children()}</span>{:else}{@render children()}{/if}
