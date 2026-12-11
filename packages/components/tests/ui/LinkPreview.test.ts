@@ -2,6 +2,7 @@ import { userEvent } from 'vite-plus/test/browser';
 import { expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import LinkPreviewFixture from './fixtures/LinkPreviewFixture.svelte';
+import LinkPreviewWrapFixture from './fixtures/LinkPreviewWrapFixture.svelte';
 
 const card = (): Element | undefined =>
   [...document.querySelectorAll('[data-link-preview-content]')].find((element) =>
@@ -36,6 +37,31 @@ test('keyboard focus opens the card; Escape closes it and the link keeps focus',
   await userEvent.keyboard('{Escape}');
   await expect.poll(card).toBeUndefined();
   await expect.element(link).toHaveFocus();
+});
+
+test('Escape closes the card at once, even with the pointer resting on it', async () => {
+  const screen = await render(LinkPreviewFixture);
+  screen.getByRole('button', { name: 'Before' }).element().focus();
+
+  const before = screen.getByRole('button', { name: 'Before' }).element();
+  await userEvent.tab();
+  await expect.poll(card).toBeDefined();
+  const { left, top, width, height } = card()!.getBoundingClientRect();
+  await userEvent.keyboard('{Escape}');
+  await expect.poll(card).toBeUndefined();
+
+  // Park the pointer where the card will appear, without touching the link.
+  const pad = document.createElement('div');
+  pad.style.cssText = `position: fixed; left: ${left + width / 2}px; top: ${top + height / 2}px; width: 4px; height: 4px`;
+  document.body.append(pad);
+  await userEvent.hover(pad);
+  pad.remove();
+
+  before.focus();
+  await userEvent.tab();
+  await expect.poll(card).toBeDefined();
+  await userEvent.keyboard('{Escape}');
+  await expect.poll(card).toBeUndefined();
 });
 
 test('the card is not in the Tab order', async () => {
@@ -89,4 +115,22 @@ test('closing before load settles aborts its signal', async () => {
   await screen.rerender({ open: false });
 
   await expect.poll(() => signals[0]?.aborted).toBe(true);
+});
+
+test('a wrapped link places the card against the line the pointer rested on', async () => {
+  const screen = await render(LinkPreviewWrapFixture);
+  const link = screen.getByRole('link');
+  const lines = [...link.element().getClientRects()];
+  expect(lines.length).toBeGreaterThan(2);
+  const first = lines[0]!;
+  const box = link.element().getBoundingClientRect();
+
+  await userEvent.hover(link, {
+    position: { x: first.left - box.left + 4, y: first.top - box.top + 4 },
+  });
+  const content = screen.getByText('A scrambling wild rose.');
+  await expect.element(content).toBeVisible();
+  await expect
+    .poll(() => card()?.getBoundingClientRect().top ?? 0)
+    .toBeLessThan(lines[1]!.bottom + 1);
 });
