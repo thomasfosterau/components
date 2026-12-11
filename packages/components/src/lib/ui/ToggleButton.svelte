@@ -1,5 +1,5 @@
 <!-- @component
-A button that stays pressed (`aria-pressed`), on bits-ui `Toggle`.
+A button that stays pressed (`aria-pressed`).
 -->
 <!--
   ToggleButton — "Bold", "Show frost dates", "Mute", "Favourite": a button
@@ -7,7 +7,8 @@ A button that stays pressed (`aria-pressed`), on bits-ui `Toggle`.
   setting that takes effect, `role="switch"`), not a `Checkbox` (a form
   value).
 
-  ARIA contract: bits-ui's `aria-pressed`, and Space / Enter both toggle.
+  ARIA contract: a native `<button aria-pressed>`, so Space / Enter both
+  toggle.
   The accessible name never changes with state: "Mute" stays "Mute" when
   pressed, because the state is `aria-pressed`'s job. An icon-only button
   must have a `label` (the types enforce it), read as visually hidden text;
@@ -17,7 +18,6 @@ A button that stays pressed (`aria-pressed`), on bits-ui `Toggle`.
   change.
 -->
 <script lang="ts">
-  import { Toggle } from 'bits-ui';
   import type { Snippet } from 'svelte';
   import type { HTMLButtonAttributes } from 'svelte/elements';
   import { toggleClasses } from './toggle-classes.ts';
@@ -93,36 +93,45 @@ A button that stays pressed (`aria-pressed`), on bits-ui `Toggle`.
     children,
     disabled,
     class: className,
+    onclick,
     ...rest
   }: Props = $props();
+
+  type ClickEvent = MouseEvent & { currentTarget: EventTarget & HTMLButtonElement };
+
+  /** The tooltip's and the caller's click handlers run first; a cancelled click doesn't toggle. */
+  function press(event: ClickEvent, extra: Record<string, unknown>): void {
+    const tip = extra['onclick'];
+    if (typeof tip === 'function') tip(event);
+    onclick?.(event);
+    if (event.defaultPrevented) return;
+    pressed = !pressed;
+    onPressedChange?.(pressed);
+  }
 </script>
 
 {#snippet button(extra: Record<string, unknown>)}
-  <Toggle.Root
+  <button
     {...extra}
-    bind:pressed
-    {...onPressedChange === undefined ? {} : { onPressedChange }}
-    {...disabled == null ? {} : { disabled }}
+    {...rest}
+    type="button"
+    {disabled}
+    aria-pressed={pressed}
+    data-state={pressed ? 'on' : 'off'}
+    data-disabled={disabled ? '' : undefined}
+    onclick={(event) => press(event, extra)}
+    class={[
+      'btn',
+      buttonSize[size],
+      buttonShape[shape],
+      toggleClasses(pressed, tone, variant),
+      iconOnly && 'btn-square',
+      className,
+    ]}
   >
-    {#snippet child({ props, pressed: on })}
-      <button
-        {...rest}
-        {...props}
-        type="button"
-        class={[
-          'btn',
-          buttonSize[size],
-          buttonShape[shape],
-          toggleClasses(on, tone, variant),
-          iconOnly && 'btn-square',
-          className,
-        ]}
-      >
-        {#if on && pressedIcon}{@render pressedIcon()}{:else if icon}{@render icon()}{/if}
-        {#if iconOnly}<span class="sr-only">{label}</span>{:else}{@render children?.()}{/if}
-      </button>
-    {/snippet}
-  </Toggle.Root>
+    {#if pressed && pressedIcon}{@render pressedIcon()}{:else if icon}{@render icon()}{/if}
+    {#if iconOnly}<span class="sr-only">{label}</span>{:else}{@render children?.()}{/if}
+  </button>
 {/snippet}
 
 {#if tooltip && label !== undefined}

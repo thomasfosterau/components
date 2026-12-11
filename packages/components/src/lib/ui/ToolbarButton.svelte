@@ -2,23 +2,23 @@
 A button inside a `Toolbar`: one of its roving-focus controls, wearing the library's `Button`.
 -->
 <!--
-  ToolbarButton — rendered through bits-ui `Toolbar.Button`'s `child`
-  snippet onto `Button`, so the button look and the `loading` contract stay
-  one implementation. `iconOnly` hides the text visually; it stays the
-  accessible name (never `title`). As a `Toolbar` overflow item it takes the
-  attributes `item` is given by spread (`toolbar-stop.ts`).
+  ToolbarButton — the library's `Button`, marked as a toolbar item, so the
+  button look and the `loading` contract stay one implementation.
+  `iconOnly` hides the text visually; it stays the accessible name (never
+  `title`). As a `Toolbar` overflow item it takes the attributes `item` is
+  given by spread.
 
   A disabled toolbar button stays in the arrow-key order by default
   (`aria-disabled`, clicks cancelled), so a reader moving along the toolbar
   finds it and hears that it is unavailable, as the APG toolbar advises.
-  `focusableWhenDisabled={false}` takes it out, as bits-ui does.
+  `focusableWhenDisabled={false}` takes it out. A disabled `Toolbar`
+  disables it too.
 -->
 <script lang="ts">
-  import { Toolbar } from 'bits-ui';
   import type { Snippet } from 'svelte';
   import type { HTMLButtonAttributes } from 'svelte/elements';
   import Button from './Button.svelte';
-  import { getToolbarStop, overflowControl } from './toolbar-stop.ts';
+  import { toolbarDisabled } from './toolbar-context.ts';
   import type { ButtonVariant, Size, Tone } from './tones.ts';
 
   interface Props extends Omit<HTMLButtonAttributes, 'type' | 'children'> {
@@ -54,24 +54,19 @@ A button inside a `Toolbar`: one of its roving-focus controls, wearing the libra
     ...rest
   }: Props = $props();
 
-  const stop = getToolbarStop();
+  const inDisabledToolbar = toolbarDisabled();
 </script>
 
-<Toolbar.Button {...disabled == null || focusableWhenDisabled ? {} : { disabled }}>
-  {#snippet child({ props })}
-    <Button
-      {...rest}
-      {...props}
-      {...overflowControl(stop, rest, props)}
-      {tone}
-      {variant}
-      {size}
-      {icon}
-      disabled={disabled ?? false}
-      {focusableWhenDisabled}
-      class={[iconOnly && 'btn-square', className]}
-    >
-      {#if iconOnly}<span class="sr-only">{@render children()}</span>{:else}{@render children()}{/if}
-    </Button>
-  {/snippet}
-</Toolbar.Button>
+<Button
+  {...rest}
+  data-roving-item
+  {tone}
+  {variant}
+  {size}
+  {icon}
+  disabled={(disabled ?? false) || inDisabledToolbar()}
+  {focusableWhenDisabled}
+  class={[iconOnly && 'btn-square', className]}
+>
+  {#if iconOnly}<span class="sr-only">{@render children()}</span>{:else}{@render children()}{/if}
+</Button>

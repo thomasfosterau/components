@@ -1,22 +1,20 @@
 <!-- @component
-A set of toggle buttons answering one question, exclusively or independently, on bits-ui `ToggleGroup`.
+A set of toggle buttons answering one question, exclusively or independently.
 -->
 <!--
   ToggleGroup — a segmented control (`type="single"`: Grid | List | Map,
   Day | Week | Month) or a set of independent toggles (`type="multiple"`:
   B / I / U, "Show: Annuals Perennials Bulbs"), as daisyUI `btn`s in a
-  `join`. One Tab stop, arrow keys between items (bits-ui's roving focus).
+  `join`. One Tab stop, arrow keys between items (`roving-focus.ts`).
 
   ARIA contract:
   - `type="multiple"`: a `role="group"` of buttons with `aria-pressed`;
     arrows move focus, Space / Enter toggles.
-  - `type="single"`: bits-ui makes the items `role="radio"` with
-    `aria-checked` but keeps its root a `group`; radios belong in a
-    `radiogroup`, so the root's role is overridden. As in an APG radio
-    group, arrows move focus AND select (bits-ui only moves focus, so the
-    root completes the move), and Tab into the group lands on the checked
-    item, not the first. With `required`, pressing the checked item does
-    nothing, so one item always stays selected.
+  - `type="single"`: a `radiogroup` of `role="radio"` buttons with
+    `aria-checked`. As in an APG radio group, arrows move focus AND
+    select, and Tab into the group lands on the checked item, not the
+    first. With `required`, pressing the checked item does nothing, so one
+    item always stays selected.
   - Named by `label` (`aria-label`) or, inside a `FormField`, by the label
     element (`labelId` → `aria-labelledby`); `describedBy` and `invalid` as
     every field control. An item's name never changes with state; an
@@ -24,17 +22,19 @@ A set of toggle buttons answering one question, exclusively or independently, on
     `tooltip` opts in to showing it on hover and focus.
   - An arrow with Alt, Ctrl, Meta or Shift does nothing, and the arrows
     across the orientation do nothing either.
+  - A disabled item, or every item of a disabled group, is natively
+    `disabled`, so the arrows skip it.
   - With `name`, the selection posts with a form: one hidden input per
-    selected value (bits-ui's group has no hidden inputs of its own).
+    selected value.
 -->
 <script lang="ts" generics="V extends string">
   import { Check } from '@lucide/svelte';
-  import { ToggleGroup } from 'bits-ui';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
-  import { toggleClasses, toggleSetters, type ToggleGroupItem } from './toggle-classes.ts';
+  import { selectedValues, toggleClasses, toggleItemAttributes, toggleSetters, type ToggleGroupItem } from './toggle-classes.ts';
   import { buttonSize, type ButtonVariant, type Size, type Tone } from './tones.ts';
-  import { ignoreModifiedArrows } from './list-navigation.ts';
+  import { getComponentsContext } from '../context.svelte.ts';
+  import { rovingFocus } from './roving-focus.ts';
   import Tooltip from './Tooltip.svelte';
 
   type Props = Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'children'> & {
@@ -121,109 +121,95 @@ A set of toggle buttons answering one question, exclusively or independently, on
     ...rest
   }: Props = $props();
 
-  const selected = $derived<readonly string[]>(
-    value === undefined || value === '' ? [] : typeof value === 'string' ? [value] : value,
-  );
+  const selected = $derived(selectedValues(value));
 
   const setters = toggleSetters<V>(
     () => ({ items, required, type, onValueChange }),
     (next) => (value = next),
   );
 
-  const MOVE_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End']);
+  const context = getComponentsContext();
 
-  /** Single mode: once bits-ui has moved focus, select what it moved to. */
-  function selectFollowsFocus(event: KeyboardEvent): void {
-    if (type !== 'single' || !MOVE_KEYS.has(event.key)) return;
-    const focused = document.activeElement;
-    if (!(focused instanceof HTMLElement)) return;
-    const next = focused.dataset['value'];
-    if (next !== undefined && next !== value && !focused.hasAttribute('data-disabled')) setters.single(next);
+  /** The root's role, name, description and state. */
+  const rootAttributes = $derived({
+    role: type === 'single' ? 'radiogroup' : 'group',
+    'aria-label': labelId === undefined ? label : undefined,
+    'aria-labelledby': labelId,
+    'aria-describedby': describedBy === '' ? undefined : describedBy,
+    'aria-invalid': invalid ? 'true' : undefined,
+    'aria-required': type === 'single' && required ? 'true' : undefined,
+    'aria-orientation': orientation,
+    'data-orientation': orientation,
+    'data-disabled': disabled ? '' : undefined,
+  } as const);
+
+  const itemShape = (entry: ToggleGroupItem<V>): string | false =>
+    block ? 'flex-1' : entry.iconOnly === true && 'btn-square';
+
+  /** Single mode: an arrow key selects what it moves to. */
+  function selectFollowsFocus(item: HTMLElement): void {
+    const next = item.dataset['value'];
+    if (type === 'single' && next !== undefined && next !== value) setters.single(next);
   }
 
-  /** Single mode: Tab into the group lands on the checked item. */
-  function focusChecked(event: FocusEvent): void {
-    const root = event.currentTarget;
-    if (type !== 'single' || !(root instanceof HTMLElement)) return;
-    if (event.relatedTarget instanceof Node && root.contains(event.relatedTarget)) return;
-    const checked = root.querySelector<HTMLElement>('[aria-checked="true"]');
-    if (checked !== null && checked !== event.target) checked.focus();
+  function onItemClick(event: MouseEvent, entry: ToggleGroupItem<V>, extra: Record<string, unknown>): void {
+    const tip = extra['onclick'];
+    if (typeof tip === 'function') tip(event);
+    setters.press(selected, entry.value);
   }
 </script>
 
-{#snippet root({ props }: { props: Record<string, unknown> })}
-  <div
-    {...props}
-    {...rest}
-    role={type === 'single' ? 'radiogroup' : 'group'}
-    aria-label={labelId === undefined ? label : undefined}
-    aria-labelledby={labelId}
-    aria-describedby={describedBy === '' ? undefined : describedBy}
-    aria-invalid={invalid ? 'true' : undefined}
-    aria-required={type === 'single' && required ? 'true' : undefined}
-    aria-orientation={orientation}
-    onkeydowncapture={ignoreModifiedArrows}
-    onkeydown={selectFollowsFocus}
-    onfocusin={focusChecked}
-    class={['join', orientation === 'vertical' && 'join-vertical', block && 'flex w-full', className]}
-  >
-    {#each items as entry (entry.value)}
-      {#if tooltip && entry.iconOnly}
-        <Tooltip text={entry.label}>
-          {#snippet children({ props: tip })}{@render itemButton(entry, tip)}{/snippet}
-        </Tooltip>
-      {:else}
-        {@render itemButton(entry, {})}
-      {/if}
-    {/each}
-  </div>
-{/snippet}
+<div
+  {...rest}
+  {...rootAttributes}
+  {@attach rovingFocus({
+    orientation,
+    loop,
+    context,
+    preferChecked: type === 'single',
+    onMove: selectFollowsFocus,
+  })}
+  class={['join', orientation === 'vertical' && 'join-vertical', block && 'flex w-full', className]}
+>
+  {#each items as entry (entry.value)}
+    {#if tooltip && entry.iconOnly}
+      <Tooltip text={entry.label}>
+        {#snippet children({ props: tip })}{@render itemButton(entry, tip)}{/snippet}
+      </Tooltip>
+    {:else}
+      {@render itemButton(entry, {})}
+    {/if}
+  {/each}
+</div>
 
 {#snippet itemButton(entry: ToggleGroupItem<V>, extra: Record<string, unknown>)}
-  <ToggleGroup.Item {...extra} value={entry.value} disabled={entry.disabled ?? false}>
-    {#snippet child({ props, pressed })}
-      <button
-        {...props}
-        type="button"
-        class={[
-          'btn join-item',
-          buttonSize[size],
-          toggleClasses(pressed, tone, variant),
-          block && 'flex-1',
-          entry.iconOnly && !block && 'btn-square',
-        ]}
-      >
-        {#if itemBody}
-          {@render itemBody(entry, { pressed })}
-        {:else}
-          {#if showCheck && pressed}<Check class="size-4" aria-hidden="true" />{/if}
-          {@render entry.icon?.()}
-          {#if entry.iconOnly}<span class="sr-only">{entry.label}</span>{:else}{entry.label}{/if}
-        {/if}
-      </button>
-    {/snippet}
-  </ToggleGroup.Item>
+  {@const pressed = selected.includes(entry.value)}
+  {@const off = disabled || entry.disabled === true}
+  <button
+    {...extra}
+    data-roving-item
+    type="button"
+    {...toggleItemAttributes(type, pressed, entry.value, off)}
+    data-orientation={orientation}
+    disabled={off}
+    onclick={(event) => onItemClick(event, entry, extra)}
+    class={[
+      'btn join-item',
+      buttonSize[size],
+      toggleClasses(pressed, tone, variant),
+      itemShape(entry),
+    ]}
+  >
+    {#if itemBody}
+      {@render itemBody(entry, { pressed })}
+    {:else}
+      {#if showCheck && pressed}<Check class="size-4" aria-hidden="true" />{/if}
+      {@render entry.icon?.()}
+      {#if entry.iconOnly}<span class="sr-only">{entry.label}</span>{:else}{entry.label}{/if}
+    {/if}
+  </button>
 {/snippet}
 
-{#if type === 'single'}
-  <ToggleGroup.Root
-    type="single"
-    bind:value={() => (typeof value === 'string' ? value : ''), setters.single}
-    {orientation}
-    {loop}
-    {disabled}
-    child={root}
-  />
-{:else}
-  <ToggleGroup.Root
-    type="multiple"
-    bind:value={() => [...selected], setters.multiple}
-    {orientation}
-    {loop}
-    {disabled}
-    child={root}
-  />
-{/if}
 {#if name !== undefined}
   {#each selected as selectedValue (selectedValue)}
     <input type="hidden" {name} value={selectedValue} />

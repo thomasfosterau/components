@@ -1,5 +1,5 @@
 /**
- * `ToggleButton` — `aria-pressed` on bits-ui `Toggle`; the name is constant
+ * `ToggleButton` — a native `aria-pressed` button; the name is constant
  * across states; pressed is more than a colour change.
  */
 

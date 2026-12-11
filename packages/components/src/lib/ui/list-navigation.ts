@@ -144,13 +144,3 @@ export function itemFor<T extends Element>(
   });
   return next === undefined ? undefined : items[next];
 }
-
-/**
- * A capture-phase keydown for a roving-focus root: an arrow with Alt, Ctrl,
- * Meta or Shift belongs to the browser or the app, so it is stopped before
- * bits-ui's item handler moves focus.
- */
-export function ignoreModifiedArrows(event: KeyboardEvent): void {
-  const modified = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
-  if (modified && event.key.startsWith('Arrow')) event.stopPropagation();
-}

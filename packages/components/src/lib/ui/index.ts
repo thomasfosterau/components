@@ -79,6 +79,7 @@ export { default as ToggleButton } from './ToggleButton.svelte';
 export { default as ToggleGroup } from './ToggleGroup.svelte';
 export { default as Toolbar } from './Toolbar.svelte';
 export { default as ToolbarButton } from './ToolbarButton.svelte';
+export { default as ToolbarInput } from './ToolbarInput.svelte';
 export { default as ToolbarLink } from './ToolbarLink.svelte';
 export { default as ToolbarSeparator } from './ToolbarSeparator.svelte';
 export { default as ToolbarToggleGroup } from './ToolbarToggleGroup.svelte';

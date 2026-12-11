@@ -2,22 +2,24 @@
 A set of toggles inside a `Toolbar` (Bold / Italic, alignment), sharing the toolbar's single Tab stop.
 -->
 <!--
-  ToolbarToggleGroup — `ToggleGroup`'s props and look, built on bits-ui
-  `Toolbar.Group` / `Toolbar.GroupItem` rather than a nested
-  `ToggleGroup`: a nested group keeps its own roving focus, which the
-  toolbar knows nothing about, and the toolbar's one Tab stop breaks. Here
-  the items are toolbar controls, so ← / → run across the whole toolbar.
+  ToolbarToggleGroup — `ToggleGroup`'s props and look, but its items are
+  the toolbar's own items rather than a nested `ToggleGroup`'s: a nested
+  group keeps its own roving focus, and the toolbar's one Tab stop breaks.
+  Here ← / → run across the whole toolbar.
 
   `type="multiple"`: a `role="group"` of `aria-pressed` buttons.
   `type="single"`: the items are `radio`s, so the group is overridden to a
   `radiogroup`; as in the APG toolbar example, the arrows only move focus
   across the toolbar and Space / Enter selects. With `required`, pressing
   the selected item does nothing.
+
+  A disabled item, a disabled group or a disabled toolbar keeps its items in
+  the arrow-key order as `aria-disabled`, and pressing them does nothing.
 -->
 <script lang="ts" generics="V extends string">
-  import { Toolbar } from 'bits-ui';
-  import { toggleClasses, toggleSetters, type ToggleGroupItem } from './toggle-classes.ts';
+  import { selectedValues, toggleClasses, toggleItemAttributes, toggleSetters, type ToggleGroupItem } from './toggle-classes.ts';
   import { buttonSize, type ButtonVariant, type Size, type Tone } from './tones.ts';
+  import { toolbarDisabled } from './toolbar-context.ts';
 
   type Props = {
     items: readonly ToggleGroupItem<V>[];
@@ -29,6 +31,7 @@ A set of toggles inside a `Toolbar` (Bold / Italic, alignment), sharing the tool
     variant?: ButtonVariant | undefined;
     /** @defaultValue `'sm'` */
     size?: Size | undefined;
+    /** Disable every item; they stay in the toolbar's arrow-key order, as `aria-disabled`. */
     disabled?: boolean | undefined;
     class?: string | undefined;
   } & (
@@ -67,44 +70,45 @@ A set of toggles inside a `Toolbar` (Bold / Italic, alignment), sharing the tool
     () => ({ items, required, type, onValueChange }),
     (next) => (value = next),
   );
+  const inDisabledToolbar = toolbarDisabled();
+
+  const selected = $derived(selectedValues(value));
+
+  const isOff = (entry: ToggleGroupItem<V>): boolean =>
+    disabled || inDisabledToolbar() || entry.disabled === true;
+
+  /** Press `entry`: single mode selects it (or clears it, unless `required`), multiple mode flips it. */
+  function press(entry: ToggleGroupItem<V>): void {
+    if (isOff(entry)) return;
+    setters.press(selected, entry.value);
+  }
 </script>
 
-{#snippet group({ props }: { props: Record<string, unknown> })}
-  <div
-    {...props}
-    role={type === 'single' ? 'radiogroup' : 'group'}
-    aria-label={label}
-    class={['inline-flex items-center gap-0.5', className]}
-  >
-    {#each items as entry (entry.value)}
-      <Toolbar.GroupItem value={entry.value} disabled={entry.disabled ?? false}>
-        {#snippet child({ props: itemProps, pressed })}
-          <button
-            {...itemProps}
-            type="button"
-            class={['btn', buttonSize[size], toggleClasses(pressed, tone, variant), entry.iconOnly && 'btn-square']}
-          >
-            {@render entry.icon?.()}
-            {#if entry.iconOnly}<span class="sr-only">{entry.label}</span>{:else}{entry.label}{/if}
-          </button>
-        {/snippet}
-      </Toolbar.GroupItem>
-    {/each}
-  </div>
-{/snippet}
-
-{#if type === 'single'}
-  <Toolbar.Group
-    type="single"
-    bind:value={() => (typeof value === 'string' ? value : ''), setters.single}
-    {disabled}
-    child={group}
-  />
-{:else}
-  <Toolbar.Group
-    type="multiple"
-    bind:value={() => [...(Array.isArray(value) ? value : [])], setters.multiple}
-    {disabled}
-    child={group}
-  />
-{/if}
+<div
+  role={type === 'single' ? 'radiogroup' : 'group'}
+  aria-label={label}
+  data-disabled={disabled ? '' : undefined}
+  class={['inline-flex items-center gap-0.5', className]}
+>
+  {#each items as entry (entry.value)}
+    {@const pressed = selected.includes(entry.value)}
+    {@const off = isOff(entry)}
+    <button
+      type="button"
+      data-roving-item
+      {...toggleItemAttributes(type, pressed, entry.value, off)}
+      aria-disabled={off ? 'true' : undefined}
+      onclick={() => press(entry)}
+      class={[
+        'btn',
+        buttonSize[size],
+        toggleClasses(pressed, tone, variant),
+        entry.iconOnly === true && 'btn-square',
+        off && 'btn-disabled pointer-events-auto cursor-not-allowed',
+      ]}
+    >
+      {@render entry.icon?.()}
+      {#if entry.iconOnly}<span class="sr-only">{entry.label}</span>{:else}{entry.label}{/if}
+    </button>
+  {/each}
+</div>
