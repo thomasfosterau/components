@@ -23,6 +23,18 @@ A native `<details>` wearing daisyUI’s `collapse`.
   children are presentational, so a heading inside it drops out of the
   heading tree. For a stack of headed sections, or a bindable "which one is
   open", use `Accordion`.
+
+  Decision: stay on `<details>`, with no bits-ui `Collapsible` beside it.
+  What a button-and-panel collapsible adds, and how `<details>` stands:
+  - Animation: daisyUI's `collapse` transitions `::details-content`
+    (Baseline) under `prefers-reduced-motion: no-preference`. Animating to
+    `auto` needs `interpolate-size`, so other browsers open without it.
+  - Find in page opens the panel, and `bind:open` follows (the `toggle`
+    event), but the caller isn't told that find in page was the reason.
+  - A panel that is open only above a breakpoint sets `open` from script,
+    as `TableOfContents`' `collapseBelow` does.
+  - The trigger is always the `<summary>`. A heading's own button is
+    `Accordion`'s job.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
