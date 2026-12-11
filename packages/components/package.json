@@ -95,6 +95,11 @@
       "svelte": "./dist/ui/context-menu.js",
       "default": "./dist/ui/context-menu.js"
     },
+    "./menubar": {
+      "types": "./dist/ui/menubar.d.ts",
+      "svelte": "./dist/ui/menubar.js",
+      "default": "./dist/ui/menubar.js"
+    },
     "./theme.css": "./dist/theme.css"
   },
   "dependencies": {

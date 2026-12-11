@@ -1,7 +1,7 @@
 /**
- * The one set of bits-ui menu parts, for `DropdownMenu` and `ContextMenu` to
+ * The one set of bits-ui menu parts, for `DropdownMenu`, `ContextMenu` and `Menubar` to
  * lend their children. Importing this module is what reaches bits-ui's menu
- * runtime, so only those two components import it.
+ * runtime, so only those three components import it.
  *
  * Internal: not re-exported from the `ui` barrel.
  *
