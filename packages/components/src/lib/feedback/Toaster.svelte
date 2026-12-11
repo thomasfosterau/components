@@ -57,6 +57,7 @@ The notification region, plus the context that lets any descendant push a toast 
     type ToastOutcome,
     type ToasterApi,
   } from './toaster.ts';
+  import type { ToasterRelay } from './toaster-relay.ts';
 
   interface Props {
     /**
@@ -96,6 +97,11 @@ The notification region, plus the context that lets any descendant push a toast 
      * @defaultValue the error's `message`, or `'Something went wrong.'`
      */
     formatActionError?: ((error: unknown) => string) | undefined;
+    /**
+     * A toaster from `createToaster()` that code outside components posts to.
+     * Its toasts show in this region, those posted before it mounted first.
+     */
+    relay?: ToasterRelay | undefined;
     /** Extra classes on the region. */
     class?: string | undefined;
     /** The application. Rendered above the region. */
@@ -111,6 +117,7 @@ The notification region, plus the context that lets any descendant push a toast 
     actionHint = (label) => `${label} available`,
     formatActionError = (error) =>
       error instanceof Error && error.message !== '' ? error.message : 'Something went wrong.',
+    relay,
     class: className,
     children,
   }: Props = $props();
@@ -295,6 +302,8 @@ The notification region, plus the context that lets any descendant push a toast 
   };
 
   setToaster(api);
+
+  onMount(() => relay?.connect(api));
 
   const onVisibility = (): void => {
     pageHidden = document.visibilityState === 'hidden';

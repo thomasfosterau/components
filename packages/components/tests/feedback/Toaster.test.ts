@@ -19,6 +19,7 @@ import { afterEach, expect, test, vi } from 'vite-plus/test';
 import { flushSync } from 'svelte';
 import { userEvent } from 'vite-plus/test/browser';
 import { render } from 'vitest-browser-svelte';
+import { createToaster } from '../../src/lib/feedback/toaster-relay.ts';
 import ToasterFixture from './fixtures/ToasterFixture.svelte';
 
 afterEach(() => {
@@ -356,4 +357,19 @@ test('F6 does nothing while the region is empty', async () => {
   await userEvent.click(elsewhere);
   await userEvent.keyboard('{F6}');
   await expect.element(elsewhere).toHaveFocus();
+});
+
+test('a relay shows toasts posted before the Toaster mounted, then later ones', async () => {
+  const relay = createToaster();
+  relay.add({ title: 'Synced offline changes' });
+  const screen = await render(ToasterFixture, { durationMs: 0, relay });
+  const region = screen.getByRole('region', { name: 'Notifications' });
+
+  await expect.element(region).toHaveTextContent('Synced offline changes');
+  const id = relay.add({ title: 'Connection lost', tone: 'error' });
+  await expect.element(region).toHaveTextContent('Connection lost');
+
+  relay.dismiss(id);
+  await expect.element(region).not.toHaveTextContent('Connection lost');
+  await expect(relay.result(id)).resolves.toBe('dismissed');
 });
