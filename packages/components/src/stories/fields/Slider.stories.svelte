@@ -10,7 +10,7 @@
       docs: {
         description: {
           component:
-            'A number, or a `[low, high]` range, from a bounded, stepped scale, on bits-ui’s `Slider`. Arrow keys step, Page Up / Page Down jump a tenth of the scale, Home / End go to the ends; in range mode the thumbs cannot cross.',
+            'A number, or a `[low, high]` range, from a bounded, stepped scale. Arrow keys step, Page Up / Page Down jump a tenth of the scale, Home / End go to the ends; in range mode the thumbs cannot cross.',
         },
       },
     },

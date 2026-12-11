@@ -1,20 +1,19 @@
 <!-- @component
-Two images (or any two snippets) stacked under a divider that reveals one over the other, for before/after views. The divider is a bits-ui `Slider` thumb, so it is keyboard-operable and announces its position.
+Two images (or any two snippets) stacked under a divider that reveals one over the other, for before/after views. The divider is a slider thumb, so it is keyboard-operable and announces its position.
 -->
 <!--
   daisyUI's `diff` is not used: its divider is a CSS `resize` handle with no
   accessible value. The layers, the slider overlay and the clip are inline
   styles, not utilities: the clip follows a continuous value, and the layout
   must hold without the stylesheet (the browser tests load none).
-  bits-ui 2.20 handles arrows, Home and End; Page Up / Page Down are added
-  here, as `fields/Slider` does.
+  The divider runs on `fields/SliderBase`, as `Slider` does: arrows, Home,
+  End, Page Up / Page Down, and a press anywhere on the frame.
 -->
 <script lang="ts">
-  import { Slider } from 'bits-ui';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
-  import { pageStep } from '../fields/slider-keys.ts';
+  import SliderBase from '../fields/SliderBase.svelte';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'dir'> {
     /** The image on the leading side, revealed as the divider moves toward the trailing edge. */
@@ -72,7 +71,6 @@ Two images (or any two snippets) stacked under a divider that reveals one over t
   const context = getComponentsContext();
   const dir = $derived(dirProp ?? readingDirection(context));
 
-  const scale = { min: 0, max: 100, step: 1 };
   const position = $derived(Math.min(100, Math.max(0, value)));
 
   /** Hides the trailing part of the leading layer: its right side in LTR, its left in RTL. */
@@ -85,19 +83,6 @@ Two images (or any two snippets) stacked under a divider that reveals one over t
   function commit(next: number): void {
     onCommit?.(next);
   }
-
-  function onThumbKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'PageUp' && event.key !== 'PageDown') return;
-    event.preventDefault();
-    const next = Math.min(
-      100,
-      Math.max(0, pageStep(position, event.key === 'PageUp' ? 1 : -1, { ...scale, step })),
-    );
-    if (next === position) return;
-    value = next;
-    commit(next);
-  }
-
 </script>
 
 <div
@@ -116,38 +101,33 @@ Two images (or any two snippets) stacked under a divider that reveals one over t
   {#if afterLabel !== undefined}
     <span class="badge badge-neutral pointer-events-none absolute end-2 top-2">{afterLabel}</span>
   {/if}
-  <Slider.Root
-    type="single"
-    bind:value={
-      () => position,
-      (next: number) => {
-        value = next;
-      }
-    }
-    onValueCommit={commit}
+  <SliderBase
+    values={[position]}
+    onValues={([next = position]) => (value = next)}
+    onCommit={([next = position]) => commit(next)}
     min={0}
     max={100}
     {step}
     {dir}
     orientation="horizontal"
-    thumbPositioning="exact"
     class="cursor-ew-resize touch-none select-none"
     style="position: absolute; inset: 0;"
   >
-    <Slider.Thumb
-      index={0}
-      aria-label={sliderLabel}
-      aria-valuetext={valueText(position)}
-      onkeydown={onThumbKeydown}
-      class="group flex w-10 items-center justify-center outline-none"
-      style="top: 0; bottom: 0; height: 100%;"
-    >
-      <span aria-hidden="true" class="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-base-100 shadow"></span>
+    {#snippet thumb({ props })}
       <span
-        aria-hidden="true"
-        class="btn btn-circle btn-sm pointer-events-none relative group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-primary"
-        >⇔</span
+        {...props}
+        aria-label={sliderLabel}
+        aria-valuetext={valueText(position)}
+        class="group flex w-10 items-center justify-center outline-none"
+        style="{props['style']} top: 0; bottom: 0; height: 100%;"
       >
-    </Slider.Thumb>
-  </Slider.Root>
+        <span aria-hidden="true" class="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-base-100 shadow"></span>
+        <span
+          aria-hidden="true"
+          class="btn btn-circle btn-sm pointer-events-none relative group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-primary"
+          >⇔</span
+        >
+      </span>
+    {/snippet}
+  </SliderBase>
 </div>
