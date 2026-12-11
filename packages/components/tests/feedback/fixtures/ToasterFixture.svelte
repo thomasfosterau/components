@@ -3,6 +3,7 @@
 <script lang="ts">
   import Toaster from '../../../src/lib/feedback/Toaster.svelte';
   import type { ToastPosition } from '../../../src/lib/feedback/sizes.ts';
+  import type { ToasterRelay } from '../../../src/lib/feedback/toaster-relay.ts';
   import ToasterPusher from './ToasterPusher.svelte';
 
   interface Props {
@@ -16,6 +17,7 @@
     toastDurationMs?: number | undefined;
     onAction?: ((signal: AbortSignal) => void | Promise<void>) | undefined;
     work?: (() => Promise<number>) | undefined;
+    relay?: ToasterRelay | undefined;
   }
 
   let {
@@ -29,10 +31,11 @@
     toastDurationMs,
     onAction,
     work,
+    relay,
   }: Props = $props();
 </script>
 
-<Toaster {position} {regionLabel} {dismissLabel} {durationMs} {actionDurationMs} {actionHint} {formatActionError}>
+<Toaster {position} {regionLabel} {dismissLabel} {durationMs} {actionDurationMs} {actionHint} {formatActionError} {relay}>
   <ToasterPusher durationMs={toastDurationMs} {onAction} {work} />
   <button type="button">Elsewhere</button>
 </Toaster>

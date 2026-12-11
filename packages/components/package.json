@@ -80,6 +80,11 @@
       "svelte": "./dist/forms/entity-form.js",
       "default": "./dist/forms/entity-form.js"
     },
+    "./toaster-service": {
+      "types": "./dist/feedback/toaster-service.d.ts",
+      "svelte": "./dist/feedback/toaster-service.js",
+      "default": "./dist/feedback/toaster-service.js"
+    },
     "./calendar": {
       "types": "./dist/calendar/index.d.ts",
       "svelte": "./dist/calendar/index.js",
@@ -109,6 +114,7 @@
     "esm-env": "catalog:"
   },
   "devDependencies": {
+    "@effect/vitest": "catalog:",
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-svelte-csf": "catalog:",
     "@storybook/sveltekit": "catalog:",
