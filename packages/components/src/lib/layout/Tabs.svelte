@@ -22,6 +22,13 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
 
   `scrollButtons` wraps the panels tablist in `TabsScroller`.
 
+  Panels mode: `activateOnFocus` (default) selects a tab as the arrows reach
+  it; off, the arrows only move focus and Enter or Space selects, for panels
+  that are slow to render. `orientation="vertical"` stacks the tabs beside
+  the panel and moves the arrows to ↑ / ↓; a scrolling strip is always
+  horizontal. A hidden panel stays mounted (`hidden`), so its state
+  survives; `keepMounted={false}` renders only the selected one.
+
   ARIA contract: panels mode is bits-ui's, unmodified — `aria-selected` on the
   tabs, `aria-controls` to the panel, arrows and Home/End moving selection.
   Links mode is `<nav aria-label>` + `aria-current="page"`. A disabled item in
@@ -95,6 +102,26 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
      * @defaultValue `'Scroll tabs right'`
      */
     scrollRightLabel?: string | undefined;
+    /**
+     * In `panels` mode, select a tab when the arrow keys reach it. Off, they only move focus, and Enter or Space selects.
+     * @defaultValue `true`
+     */
+    activateOnFocus?: boolean | undefined;
+    /**
+     * In `panels` mode, lay the tabs out in a column beside the panel, moved with ↑ / ↓. Ignored with `scrollButtons`.
+     * @defaultValue `'horizontal'`
+     */
+    orientation?: 'horizontal' | 'vertical' | undefined;
+    /**
+     * In `panels` mode, the arrow keys wrap from the last tab to the first.
+     * @defaultValue `true`
+     */
+    loop?: boolean | undefined;
+    /**
+     * In `panels` mode, keep every panel's content rendered while hidden, so its state survives. Off, only the selected panel renders.
+     * @defaultValue `true`
+     */
+    keepMounted?: boolean | undefined;
     /** Extra classes, merged last. */
     class?: string | undefined;
   }
@@ -112,12 +139,23 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
     scrollButtons = false,
     scrollLeftLabel = 'Scroll tabs left',
     scrollRightLabel = 'Scroll tabs right',
+    activateOnFocus = true,
+    orientation = 'horizontal',
+    loop = true,
+    keepMounted = true,
     class: className,
   }: Props = $props();
 
   const context = getComponentsContext();
 
   const stripClasses = $derived(['tabs', tabsVariant[variant], tabsSize[size]]);
+  const panelsOrientation = $derived(scrollButtons ? 'horizontal' : orientation);
+  const vertical = $derived(panelsOrientation === 'vertical');
+  const rootClasses = $derived([vertical && 'flex items-start gap-4', className]);
+  const listClasses = $derived([...stripClasses, vertical && 'flex-col']);
+  const panelClass = $derived(vertical ? 'flex-1' : 'py-4');
+  const activationMode = $derived(activateOnFocus ? 'automatic' : 'manual');
+  const rendersPanel = (item: TabItem): boolean => keepMounted || item.value === selected;
 
   // A tab widget with nothing selected shows nothing, so panels need a
   // selection from the start; the first ENABLED item, since a disabled one
@@ -159,6 +197,10 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
   {/if}
 {/snippet}
 
+{#snippet panelBody(render: Snippet<[TabItem]>, item: TabItem)}
+  {#if rendersPanel(item)}{@render render(item)}{/if}
+{/snippet}
+
 {#snippet overflowTab(entry: (typeof overflowEntries)[number], _index: number, attributes: OverflowItemAttributes)}
   {@render linkTab(entry.item, attributes)}
 {/snippet}
@@ -195,7 +237,13 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
 {:else}
   <!-- A function binding rather than `bind:value`: the value this renders at
        is the DEFAULTED one, while what a write puts back is the caller's. -->
-  <BitsTabs.Root bind:value={() => selected, (next) => (value = next)} class={className}>
+  <BitsTabs.Root
+    bind:value={() => selected, (next) => (value = next)}
+    orientation={panelsOrientation}
+    {activationMode}
+    {loop}
+    class={rootClasses}
+  >
     {#if scrollButtons}
       <TabsScroller
         class={stripClasses}
@@ -208,13 +256,15 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
         {@render triggers('flex-shrink: 0;')}
       </TabsScroller>
     {:else}
-      <BitsTabs.List class={stripClasses} aria-label={label}>
+      <BitsTabs.List class={listClasses} aria-label={label}>
         {@render triggers(undefined)}
       </BitsTabs.List>
     {/if}
     {#if panel}
       {#each items as item (item.value)}
-        <BitsTabs.Content value={item.value} class="py-4">{@render panel(item)}</BitsTabs.Content>
+        <BitsTabs.Content value={item.value} class={panelClass}>
+          {@render panelBody(panel, item)}
+        </BitsTabs.Content>
       {/each}
     {/if}
   </BitsTabs.Root>

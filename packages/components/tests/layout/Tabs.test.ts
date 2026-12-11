@@ -270,3 +270,43 @@ test('scroll buttons: under RTL the left button scrolls left, toward the later t
   await expect.poll(() => scroller().scrollLeft).toBeLessThan(0);
   await expect.element(right).toBeEnabled();
 });
+
+test('panels: with activateOnFocus off, the arrows move focus and Enter selects', async () => {
+  const screen = await render(TabsFixture, { items, activateOnFocus: false });
+
+  const first = screen.getByRole('tab', { name: 'First preferences' });
+  const second = screen.getByRole('tab', { name: 'Two-candidate preferred' });
+  first.element().focus();
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.element(second).toHaveFocus();
+  await expect.element(second).toHaveAttribute('aria-selected', 'false');
+
+  await userEvent.keyboard('{Enter}');
+  await expect.element(second).toHaveAttribute('aria-selected', 'true');
+  await expect.element(screen.getByTestId('value')).toHaveTextContent('tcp');
+});
+
+test('panels: a vertical strip moves with ↑ / ↓, not →', async () => {
+  const screen = await render(TabsFixture, { items, orientation: 'vertical' });
+
+  await expect.element(screen.getByRole('tablist')).toHaveAttribute('aria-orientation', 'vertical');
+  const first = screen.getByRole('tab', { name: 'First preferences' });
+  const second = screen.getByRole('tab', { name: 'Two-candidate preferred' });
+  first.element().focus();
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.element(first).toHaveFocus();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(second).toHaveFocus();
+});
+
+test('panels: hidden panels keep their content unless keepMounted is off', async () => {
+  const kept = await render(TabsFixture, { items });
+  expect(kept.getByTestId('panel-tcp').elements()).toHaveLength(1);
+  await kept.unmount();
+
+  const screen = await render(TabsFixture, { items, keepMounted: false });
+  expect(screen.getByTestId('panel-tcp').elements()).toHaveLength(0);
+  await userEvent.click(screen.getByRole('tab', { name: 'Two-candidate preferred' }));
+  await expect.element(screen.getByTestId('panel-tcp')).toBeVisible();
+  expect(screen.getByTestId('panel-fp').elements()).toHaveLength(0);
+});

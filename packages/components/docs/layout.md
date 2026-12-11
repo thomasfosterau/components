@@ -53,6 +53,8 @@ Without `AppShell`, `Sidebar` and `BottomNav` take the same list as `destination
 
 `onNavigate` infers the direction (browser Back, or a link to the current screen's `backHref`, is a pop; anything else a push); pass a second argument (`'push' | 'pop' | 'replace'`) to override it. The slides are in `theme.css` and stand down under `prefers-reduced-motion`; without the View Transitions API navigation is instant and focus behaves the same.
 
+**Tabs over panels.** By default a tab is selected as the arrow keys reach it. Set `activateOnFocus={false}` when a panel is slow to render: the arrows then only move focus, and Enter or Space selects. `orientation="vertical"` puts the tabs in a column beside the panel, moved with ↑ / ↓. Hidden panels stay mounted, so a half-filled form in one survives a switch; `keepMounted={false}` renders only the selected panel.
+
 `layout` also exports `types.ts` (`Crumb`, `TabItem`, `FilterOption`, `TabsMode`, `TabsVariant`, `tabsVariant`, `tabsSize`) and `nav-destination.ts` (`NavDestination`, `NavBreakpoints`, `MediumAt`, `ExpandedAt`).
 
 ```svelte
