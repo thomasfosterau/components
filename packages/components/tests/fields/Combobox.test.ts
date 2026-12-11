@@ -478,3 +478,56 @@ test('onCreate works with an asynchronous search too', async () => {
 
   await expect.element(screen.getByTestId('selected')).toHaveTextContent('new-rubus idaeus');
 });
+
+const PLACES: readonly Taxon[] = [
+  { id: 'ecole', name: 'École normale' },
+  { id: 'rose', name: 'Rosé garden' },
+  { id: 'primrose', name: 'Primrose path' },
+];
+
+test('the default filter ignores case and accents', async () => {
+  const screen = await render(ComboboxFormFixture, { items: PLACES });
+
+  await userEvent.fill(screen.getByRole('combobox', { name: 'Taxon' }), 'ecole');
+  await expect.element(screen.getByRole('option', { name: 'École normale' })).toBeVisible();
+  expect(screen.getByRole('option').elements()).toHaveLength(1);
+});
+
+test('filter="wordStart" matches only at the start of a word', async () => {
+  const screen = await render(ComboboxFormFixture, { items: PLACES, filter: 'wordStart' });
+
+  await userEvent.fill(screen.getByRole('combobox', { name: 'Taxon' }), 'rose');
+  await expect.element(screen.getByRole('option', { name: 'Rosé garden' })).toBeVisible();
+  expect(screen.getByRole('option').elements()).toHaveLength(1);
+});
+
+test('Escape on a closed combobox clears the text and the selection', async () => {
+  const screen = await render(ComboboxFormFixture, { items: TAXA });
+
+  const input = screen.getByRole('combobox', { name: 'Taxon' });
+  await userEvent.fill(input, 'rugosa');
+  await userEvent.keyboard('{Enter}');
+  await expect.element(screen.getByTestId('selected')).toHaveTextContent('rosa-rugosa');
+  await expect.element(input).toHaveAttribute('aria-expanded', 'false');
+
+  await userEvent.keyboard('{Escape}');
+
+  await expect.element(input).toHaveValue('');
+  await expect.element(screen.getByTestId('selected')).toHaveTextContent('none');
+});
+
+test('required blocks the form until an item is chosen, not merely typed', async () => {
+  const onSubmitted = vi.fn<(data: FormData) => void>();
+  const screen = await render(ComboboxFormFixture, { items: TAXA, required: true, onSubmitted });
+
+  const input = screen.getByRole('combobox', { name: 'Taxon' });
+  await userEvent.fill(input, 'zzzz');
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+  expect(onSubmitted).not.toHaveBeenCalled();
+  await expect.element(input).toHaveFocus();
+
+  await userEvent.fill(input, 'canina');
+  await userEvent.keyboard('{Enter}');
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+  expect(onSubmitted.mock.calls[0]?.[0]?.get('taxonId')).toBe('rosa-canina');
+});

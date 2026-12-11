@@ -1,5 +1,6 @@
 <script lang="ts">
   import Combobox from '../../../src/lib/fields/Combobox.svelte';
+  import type { TextFilter, TextFilterMode } from '../../../src/lib/fields/text-filter.ts';
 
   export interface Taxon {
     readonly id: string;
@@ -27,6 +28,8 @@
     testId?: string | undefined;
     onCreate?: ((query: string, signal: AbortSignal) => Promise<Taxon>) | undefined;
     createErrorLabel?: string | undefined;
+    filter?: TextFilterMode | TextFilter | undefined;
+    required?: boolean | undefined;
   }
 
   let {
@@ -48,6 +51,8 @@
     testId,
     onCreate,
     createErrorLabel,
+    filter,
+    required,
   }: Props = $props();
 </script>
 
@@ -76,6 +81,8 @@
     {pendingLabel}
     {onCreate}
     {createErrorLabel}
+    {filter}
+    {required}
     bind:value
     getId={(taxon) => taxon.id}
     getLabel={(taxon) => taxon.name}

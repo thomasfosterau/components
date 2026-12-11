@@ -77,3 +77,4 @@ export { signatureToPng, type SignatureValue } from './signature.ts';
 export type { ImageCropOptions } from './ImageInput.svelte';
 
 export type { WheelColumnDef, WheelOption, WheelValue } from './wheel.ts';
+export * from './text-filter.ts';
