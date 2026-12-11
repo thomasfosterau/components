@@ -64,5 +64,8 @@
     <Badge colourToken="--demo-sun">Full sun</Badge>
     <Badge colourToken="--demo-shade">Deep shade</Badge>
     <Badge colourToken="--demo-undeclared">Unclassified</Badge>
+    <Badge colourToken="--demo-sun" variant="solid">Full sun</Badge>
+    <Badge colourToken="--demo-shade" variant="solid">Deep shade</Badge>
+    <Badge colourToken="--demo-sun" variant="outline">Full sun</Badge>
   </div>
 </Story>

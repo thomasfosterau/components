@@ -8,10 +8,12 @@ The daisyUI `badge`: a short inline label for a status, a count or a category.
   Two colour paths. A semantic `tone` picks the badge's daisyUI colour, which
   is what a status ("Draft", "Overdue") wants. A `colourToken` instead names a
   custom property the consuming app's theme declares, which is what a
-  subject-coloured label (a party, a rank, a project) wants: the badge then
-  tints its border and a translucent fill from that one variable and keeps
-  `base-content` text, so it stays legible on either theme whatever the hue.
-  `colourToken` wins over `tone` — a subject's colour is not a tone.
+  subject-coloured label (a party, a rank, a project) wants: every colour the
+  badge draws comes from that one variable. `variant` still applies: `soft`
+  (the default), `outline`, `dash` and `ghost` keep `base-content` text, and
+  `solid` fills the badge and writes its text in `contrast-color()` of the
+  fill, so each stays legible on either theme whatever the hue. `colourToken`
+  wins over `tone` — a subject's colour is not a tone.
   `tone="none"` is daisyUI's bare `badge`: no colour class, so it draws in
   `base-content` and its outline in `currentColor`, legible on either theme
   (a neutral outline draws in `--color-neutral`, which a dark theme puts
@@ -28,6 +30,7 @@ The daisyUI `badge`: a short inline label for a status, a count or a category.
   import { BADGE_COLOUR_PROPERTY, colourTokenStyle } from './colour-token.ts';
   import {
     badgeSize,
+    badgeTokenVariant,
     badgeTone,
     badgeVariant,
     type BadgeVariant,
@@ -53,7 +56,7 @@ The daisyUI `badge`: a short inline label for a status, a count or a category.
     size?: Size | undefined;
     /**
      * A CSS custom-property name the app's theme declares (`--party-alp`).
-     * Overrides `tone` and `variant`; falls back to the theme's neutral
+     * Overrides `tone`; falls back to the theme's neutral
      * colour when the token is undeclared.
      */
     colourToken?: string | undefined;
@@ -80,11 +83,7 @@ The daisyUI `badge`: a short inline label for a status, a count or a category.
           badgeSize[size],
           className,
         ]
-      : [
-          'badge border-(--badge-colour) bg-(--badge-colour)/15 text-base-content',
-          badgeSize[size],
-          className,
-        ],
+      : ['badge', badgeTokenVariant[variant], badgeSize[size], className],
   );
 </script>
 

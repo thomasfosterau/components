@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'vite-plus/test';
 import {
-  contrastingInk,
   formatColor,
   hsvToRgb,
   parseColor,
@@ -90,22 +89,6 @@ describe('HSV', () => {
       v: 0.5,
       alpha: 1,
     });
-  });
-});
-
-describe('contrastingInk', () => {
-  test.each([
-    ['#ffffff', '#000000'],
-    ['#ffeb3b', '#000000'],
-    ['#000000', '#ffffff'],
-    [leaf, '#ffffff'],
-    ['oklch(30% 0.1 260)', '#ffffff'],
-  ])('on %s is %s', (css, ink) => {
-    expect(contrastingInk(css)).toBe(ink);
-  });
-
-  test('is undefined for a colour it cannot parse', () => {
-    expect(contrastingInk('currentColor')).toBeUndefined();
   });
 });
 
