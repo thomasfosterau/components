@@ -21,6 +21,7 @@
     onEndReached?: () => void;
     onApi?: (api: VirtualListApi) => void;
     surround?: boolean;
+    followEnd?: boolean;
   }
 
   let {
@@ -34,6 +35,7 @@
     onEndReached,
     onApi,
     surround = false,
+    followEnd = false,
   }: Props = $props();
 
   // Measured rows vary between 20 and 80 px so a fixed estimate is wrong for most.
@@ -59,6 +61,7 @@
   {total}
   {label}
   {onEndReached}
+  {followEnd}
   estimateSize={40}
   bind:api
   data-testid="scroller"
