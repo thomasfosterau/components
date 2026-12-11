@@ -20,6 +20,12 @@ A small floating panel anchored to a trigger, on bits-ui’s `Popover`.
 
   Both snippets take the caller's own element: `trigger` receives the props
   to spread, so an existing `Button` keeps its own markup.
+
+  `modal` picks how much of the page it holds: `false` lets Tab leave the
+  panel, `'trap-focus'` (the default) keeps Tab inside it, and `true` also
+  stops the page scrolling. `openOnHover` opens it after `openDelay` on
+  pointer hover. A panel opened that way takes no focus and traps none until
+  it is pressed or the trigger is clicked; keyboard users open it as usual.
 -->
 <script lang="ts">
   import { X } from '@lucide/svelte';
@@ -46,6 +52,53 @@ A small floating panel anchored to a trigger, on bits-ui’s `Popover`.
      * @defaultValue `8`
      */
     sideOffset?: number | undefined;
+    /**
+     * Offset in pixels along the trigger, from the `align` edge.
+     * @defaultValue `0`
+     */
+    alignOffset?: number | undefined;
+    /**
+     * Flip and shift the panel to keep it within the viewport.
+     * @defaultValue `true`
+     */
+    avoidCollisions?: boolean | undefined;
+    /**
+     * Space in pixels kept between the panel and the viewport edges.
+     * @defaultValue `8`
+     */
+    collisionPadding?: number | Partial<Record<'top' | 'right' | 'bottom' | 'left', number>> | undefined;
+    /**
+     * Keep the panel in view while the trigger scrolls away: `'partial'` until the trigger is gone, `'always'` regardless.
+     * @defaultValue `'partial'`
+     */
+    sticky?: 'partial' | 'always' | undefined;
+    /**
+     * Hide the panel when the trigger is scrolled out of view.
+     * @defaultValue `false`
+     */
+    hideWhenDetached?: boolean | undefined;
+    /** Anchor the panel to this element (or selector) instead of the trigger. */
+    anchor?: HTMLElement | string | undefined;
+    /**
+     * `false`: Tab can leave the panel. `'trap-focus'`: Tab stays inside it. `true`: Tab stays inside and the page doesn't scroll.
+     * @defaultValue `'trap-focus'`
+     */
+    modal?: boolean | 'trap-focus' | undefined;
+    /**
+     * Open on pointer hover as well as on press. A hover-opened panel takes no focus.
+     * @defaultValue `false`
+     */
+    openOnHover?: boolean | undefined;
+    /**
+     * Milliseconds of hover before it opens, with `openOnHover`.
+     * @defaultValue `700`
+     */
+    openDelay?: number | undefined;
+    /**
+     * Milliseconds after the pointer leaves before a hover-opened panel closes.
+     * @defaultValue `300`
+     */
+    closeDelay?: number | undefined;
     /** Heading for the panel; becomes its accessible name. */
     title?: string | undefined;
     /**
@@ -66,6 +119,16 @@ A small floating panel anchored to a trigger, on bits-ui’s `Popover`.
     side = 'bottom',
     align = 'center',
     sideOffset = 8,
+    alignOffset = 0,
+    avoidCollisions = true,
+    collisionPadding = 8,
+    sticky = 'partial',
+    hideWhenDetached = false,
+    anchor,
+    modal = 'trap-focus',
+    openOnHover = false,
+    openDelay = 700,
+    closeDelay = 300,
     title,
     closeLabel = 'Close',
     class: className,
@@ -77,7 +140,7 @@ A small floating panel anchored to a trigger, on bits-ui’s `Popover`.
 </script>
 
 <Popover.Root bind:open>
-  <Popover.Trigger>
+  <Popover.Trigger {openOnHover} {openDelay} {closeDelay}>
     {#snippet child({ props })}
       {@render trigger({ props })}
     {/snippet}
@@ -87,6 +150,14 @@ A small floating panel anchored to a trigger, on bits-ui’s `Popover`.
       {side}
       {align}
       {sideOffset}
+      {alignOffset}
+      {avoidCollisions}
+      {collisionPadding}
+      {sticky}
+      {hideWhenDetached}
+      customAnchor={anchor ?? null}
+      trapFocus={modal !== false}
+      preventScroll={modal === true}
       role="dialog"
       aria-labelledby={title === undefined ? undefined : titleId}
       class={['card card-border bg-base-100 rounded-box z-50 w-72 p-4 shadow-md', className]}
