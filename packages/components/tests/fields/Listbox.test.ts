@@ -73,6 +73,24 @@ test('multiple: arrows move without selecting, and Space toggles', async () => {
   expect(selectedNames()).toEqual([]);
 });
 
+test('Space mid-query types a space; after a pause it toggles again', async () => {
+  const screen = await render(ListboxFixture, { multiple: true });
+
+  await userEvent.tab();
+  await userEvent.keyboard('Raised b');
+  expect(selectedNames()).toEqual([]);
+  await expect
+    .element(screen.getByRole('listbox', { name: 'Template' }))
+    .toHaveAttribute(
+      'aria-activedescendant',
+      screen.getByRole('option', { name: 'Raised bed' }).element().id,
+    );
+
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  await userEvent.keyboard(' ');
+  expect(selectedNames()).toEqual(['Raised bed']);
+});
+
 test('multiple: Shift+arrows extend the selection, skipping a disabled option', async () => {
   const screen = await render(ListboxFixture, { multiple: true });
 

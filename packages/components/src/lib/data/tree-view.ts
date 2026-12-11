@@ -12,6 +12,8 @@
  * @module
  */
 
+import { typeaheadMatch } from '../fields/typeahead.ts';
+
 /**
  * One node of a `TreeView`. `children` absent means a leaf; `[]` on a tree
  * given `loadChildren` means a parent whose children are not loaded yet.
@@ -143,31 +145,19 @@ export function siblingParentIds<T>(
 }
 
 /**
- * Typeahead: the first visible node after `index` (wrapping) whose label
- * starts with `query`, case-insensitively; -1 when none does.
- *
- * A query of one character repeated ("rrr") matches that single character,
- * so pressing the same key again cycles through every node starting with it,
- * as the APG pattern recommends.
+ * Typeahead: the visible node `query` moves to from `index`, wrapping,
+ * matched case-insensitively against the start of each label; -1 when none
+ * does. One letter, or one letter repeated, cycles through the nodes
+ * starting with it, unless a label starts with the repeated letters
+ * themselves (see `typeaheadMatch`).
  */
 export function typeaheadTreeIndex<T>(
   visible: readonly VisibleTreeNode<T>[],
   index: number,
   query: string,
 ): number {
-  const lowered = query.toLocaleLowerCase();
-  if (lowered === '' || visible.length === 0) return -1;
-  const first = lowered.charAt(0);
-  const repeated = lowered === first.repeat(lowered.length);
-  const needle = repeated ? first : lowered;
-  // A fresh multi-character query may still match the node it started from
-  // ("m" focused Malus, "ma" keeps it); a repeated key always moves on.
-  const start = repeated ? index + 1 : index;
-  for (let offset = 0; offset < visible.length; offset += 1) {
-    const at = (((start + offset) % visible.length) + visible.length) % visible.length;
-    if (visible[at]?.node.label.toLocaleLowerCase().startsWith(needle) === true) return at;
-  }
-  return -1;
+  const labels = visible.map((entry) => entry.node.label);
+  return typeaheadMatch(query, labels, () => true, index) ?? -1;
 }
 
 /** Whether a tree's nodes can be selected, and how many at once. */
