@@ -6,7 +6,9 @@ A labelled navigation list: a `<nav>` landmark around a daisyUI `menu` of `MenuI
   links, where the current page marks itself with `aria-current="page"`.
   Links, list, landmark — no widget, no roving focus, no Escape. Everything
   stays reachable with nothing but Tab, which is the correct behaviour for
-  navigation and the wrong behaviour for a menu.
+  navigation and the wrong behaviour for a menu. The arrow keys move between
+  the links as a shortcut (Down / Up, or Right / Left in a `menu-horizontal`
+  list, swapped in RTL), stopping at either end; see `navigationArrows`.
 
   An application menu behind a trigger is `DropdownMenu`, which takes the
   same `MenuItem`s. The two are separate components so this one imports
@@ -15,6 +17,7 @@ A labelled navigation list: a `<nav>` landmark around a daisyUI `menu` of `MenuI
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { navigationArrows } from './navigation-keys.ts';
 
   interface Props {
     /** Accessible name of the navigation landmark. */
@@ -29,7 +32,7 @@ A labelled navigation list: a `<nav>` landmark around a daisyUI `menu` of `MenuI
 </script>
 
 <nav aria-label={label}>
-  <ul class={['menu w-full gap-1 p-0', className]}>
+  <ul class={['menu w-full gap-1 p-0', className]} {@attach navigationArrows()}>
     {@render children()}
   </ul>
 </nav>

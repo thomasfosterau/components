@@ -108,6 +108,7 @@ export {
   type PopupSide,
   type PositionedOptions,
 } from './positioned.ts';
+export { navigationArrows } from './navigation-keys.ts';
 export * from './menu-context.ts';
 export * from './slug.ts';
 export * from './truncate.ts';

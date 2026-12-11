@@ -15,6 +15,8 @@ Structure only, never copy: every component takes the app's content as snippets 
 </BottomNav>
 ```
 
+**Arrow keys in navigation lists.** `Menu` and `NavigationRail` add arrow keys to their links: Down / Up in a column, and Right / Left in a row (a `menu-horizontal` `Menu`), swapped in RTL. Focus stops at either end and skips `aria-disabled` and hidden links, and Tab still visits every link, so this is a shortcut rather than roving focus. An arrow with a modifier, or one the app already handled, is left alone. At an end the arrow keeps its default, so it still scrolls the page. Use the `navigationArrows(orientation?)` attachment on any other list of links. Without an `orientation`, it reads the list's layout.
+
 **One set of destinations, three widths.** Declare the app's top-level destinations once, as `NavDestination`s (`href`, `label`, `icon`, `currentIcon?`, `badge?`, `compact?`), and give them to `AppShell`: a bottom bar on a phone, a `NavigationRail` on a tablet or a narrow window, a `Sidebar` on a desktop. `compact: false` keeps a destination out of the bar, which holds five at most. The tiers are switched by CSS, so server-rendered markup is right at every width, with one "Primary" landmark:
 
 ```svelte
