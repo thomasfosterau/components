@@ -168,3 +168,13 @@ test('an event whose href is not a safe URL is a button that calls onEventSelect
   await screen.getByRole('button', { name: 'Evil' }).click();
   expect(onEventSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'evil' }));
 });
+
+test('with no view given, a calendar narrower than 640px opens on the agenda, whatever the viewport', async () => {
+  const narrow = await render(EventCalendarFixture, { props: { events, style: 'width: 400px' } });
+  await expect.element(narrow.getByRole('grid')).not.toBeInTheDocument();
+  await expect.element(narrow.getByRole('heading', { name: /23 October/ })).toBeVisible();
+  await narrow.unmount();
+
+  const wide = await render(EventCalendarFixture, { props: { events, style: 'width: 800px' } });
+  await expect.element(wide.getByRole('grid', { name: 'October 2026' })).toBeVisible();
+});
