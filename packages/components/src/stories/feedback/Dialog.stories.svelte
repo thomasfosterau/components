@@ -57,3 +57,15 @@
     <p class="text-sm">Every page that referenced it has been updated.</p>
   </Dialog>
 </Story>
+
+<Story name="Non-modal" asChild>
+  <div class="flex gap-2">
+    <Dialog title="Planting notes" modal={false} description="Click elsewhere on the page and it closes.">
+      {#snippet trigger({ props })}
+        <Button {...props}>Open notes</Button>
+      {/snippet}
+      <p class="text-sm">Sow after the last frost.</p>
+    </Dialog>
+    <Button variant="outline">Something else on the page</Button>
+  </div>
+</Story>

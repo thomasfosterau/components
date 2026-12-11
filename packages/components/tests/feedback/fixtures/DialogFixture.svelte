@@ -12,6 +12,8 @@
     withDescription?: boolean;
     closeLabel?: string | undefined;
     onCloseRequest?: CloseRequest | undefined;
+    modal?: boolean | 'trap-focus' | undefined;
+    closeOnOutsidePress?: boolean | undefined;
   }
 
   let {
@@ -20,14 +22,19 @@
     withDescription = true,
     closeLabel,
     onCloseRequest,
+    modal,
+    closeOnOutsidePress,
   }: Props = $props();
+
+  let outsidePresses = $state(0);
 
   const description = $derived(withDescription ? 'It keeps its history.' : undefined);
 </script>
 
 <p data-testid="open-state">{open ? 'open' : 'closed'}</p>
+<button type="button" onclick={() => outsidePresses++}>Outside ({outsidePresses})</button>
 
-<Dialog bind:open {title} {description} {closeLabel} {onCloseRequest}>
+<Dialog bind:open {title} {description} {closeLabel} {onCloseRequest} {modal} {closeOnOutsidePress}>
   {#snippet trigger({ props })}
     <Button {...props}>Move plant</Button>
   {/snippet}

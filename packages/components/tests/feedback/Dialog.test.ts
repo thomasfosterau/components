@@ -167,3 +167,59 @@ test('Escape closes only the top dialog, and a refusal there does not close the 
   await userEvent.keyboard('{Escape}');
   await expect.element(screen.getByTestId('state')).toHaveTextContent(/^outer\s*$/u);
 });
+
+test('closeOnOutsidePress={false}: a press outside leaves it open and is not a request', async () => {
+  const onCloseRequest = vi.fn<(reason: CloseReason) => boolean>(() => true);
+  const screen = await render(DialogFixture, { onCloseRequest, closeOnOutsidePress: false });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Move plant' }));
+  await pressOutside();
+
+  await expect.element(screen.getByTestId('open-state')).toHaveTextContent('open');
+  expect(onCloseRequest).not.toHaveBeenCalled();
+});
+
+test('modal="trap-focus": focus stays inside, but the page behind takes presses', async () => {
+  const screen = await render(DialogFixture, { modal: 'trap-focus' });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Move plant' }));
+  const dialog = screen.getByRole('dialog', { name: 'Move this plant?' });
+  await expect.element(dialog).not.toHaveAttribute('aria-modal');
+
+  for (let step = 0; step < 6; step++) {
+    await userEvent.keyboard('{Tab}');
+    expect(dialog.element().contains(document.activeElement)).toBe(true);
+  }
+
+  await userEvent.click(screen.getByRole('button', { name: /^Outside/u }));
+  await expect.element(screen.getByRole('button', { name: 'Outside (1)' })).toBeInTheDocument();
+  await expect.element(screen.getByTestId('open-state')).toHaveTextContent('open');
+});
+
+test('modal={false}: focus leaving for another element asks to close it', async () => {
+  const onCloseRequest = vi.fn<(reason: CloseReason) => boolean>(() => true);
+  const screen = await render(DialogFixture, { modal: false, onCloseRequest });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Move plant' }));
+  await expect.element(screen.getByRole('dialog')).not.toHaveAttribute('aria-modal');
+  await userEvent.click(screen.getByRole('textbox', { name: 'Note' }));
+  expect(onCloseRequest).not.toHaveBeenCalled();
+
+  await userEvent.click(screen.getByRole('button', { name: /^Outside/u }));
+
+  expect(onCloseRequest).toHaveBeenCalledWith('focus-out');
+  await expect.element(screen.getByTestId('open-state')).toHaveTextContent('closed');
+});
+
+test('a nested dialog marks itself, and the one below it, for styling', async () => {
+  const screen = await render(NestedDialogFixture, {});
+
+  await userEvent.click(screen.getByRole('button', { name: 'Open outer' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Open inner' }));
+
+  const outer = screen.getByRole('dialog', { name: 'Outer' });
+  const inner = screen.getByRole('dialog', { name: 'Inner' });
+  await expect.element(outer).toHaveAttribute('data-nested-open');
+  await expect.element(inner).toHaveAttribute('data-nested');
+  await expect.element(outer).not.toHaveAttribute('data-nested');
+});

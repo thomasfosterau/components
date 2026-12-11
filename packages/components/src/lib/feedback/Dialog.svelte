@@ -22,6 +22,19 @@ A modal on bits-ui’s `Dialog`, wearing daisyUI’s `modal-box`.
   own markup and its own accessible name; `actions` receives `close`, so the
   action row's buttons can dismiss without reaching for the bindable `open`.
 
+  `modal` picks how much of the page the dialog takes over. `true` (the
+  default) is the full modal above. `'trap-focus'` keeps focus inside but
+  leaves the page scrollable and clickable behind it, with no overlay and no
+  `aria-modal`. `false` is a non-modal dialog: focus moves freely, and
+  focus leaving it for another element asks to close it (reason
+  `'focus-out'`). Escape closes it in every mode. `closeOnOutsidePress`
+  turns off closing on a press outside a modal one.
+
+  Nested dialogs are bits-ui's: a dialog opened from inside another is its
+  child, so Escape and outside presses reach only the top one. The outer
+  panel carries `data-nested-open` and `--bits-dialog-nested-count`, the
+  inner `data-nested`, for styling the stack.
+
   The modal itself is `DialogFrame`, shared with `Drawer`: this file only
   chooses the centred `modal-box`.
 -->
@@ -73,8 +86,20 @@ A modal on bits-ui’s `Dialog`, wearing daisyUI’s `modal-box`.
      */
     alert?: boolean | undefined;
     /**
-     * Asked with the reason before Escape, a press outside or the close
-     * button closes it; return `false` to keep it open (unsaved changes).
+     * `true`: a full modal. `'trap-focus'`: focus stays inside, but the page
+     * behind can still be scrolled and clicked. `false`: non-modal, and
+     * focus moving out asks to close it.
+     * @defaultValue `true`
+     */
+    modal?: boolean | 'trap-focus' | undefined;
+    /**
+     * A press outside a modal dialog asks to close it.
+     * @defaultValue `true`
+     */
+    closeOnOutsidePress?: boolean | undefined;
+    /**
+     * Asked with the reason before Escape, a press outside, the close
+     * button or focus leaving a non-modal dialog closes it; return `false` to keep it open (unsaved changes).
      */
     onCloseRequest?: CloseRequest | undefined;
     /** The dialog body, under the title and description. */
@@ -93,6 +118,8 @@ A modal on bits-ui’s `Dialog`, wearing daisyUI’s `modal-box`.
     initialFocus,
     finalFocus,
     alert = false,
+    modal = true,
+    closeOnOutsidePress = true,
     onCloseRequest,
     children,
   }: Props = $props();
@@ -109,6 +136,9 @@ A modal on bits-ui’s `Dialog`, wearing daisyUI’s `modal-box`.
   {initialFocus}
   {finalFocus}
   {alert}
+  {modal}
+  {closeOnOutsidePress}
+  closeOnFocusOut={modal === false}
   {onCloseRequest}
   {children}
   layout="modal"
