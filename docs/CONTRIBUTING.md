@@ -75,3 +75,5 @@ Dependabot ([dependabot.yml](../.github/dependabot.yml)) opens every update week
 ## Changesets
 
 Every change to a published package's behaviour, or to doc comments that reach its `.d.ts`, needs a changeset: `pnpm changeset`, committed with the change. Tooling, CI and docs-only changes need none. Never version or publish by hand: the Release workflow opens a "chore: version packages" PR and the owner merges it ([PUBLISHING.md](PUBLISHING.md)).
+
+All packages version together: .changeset/config.json puts every @thomasfosterau/* package in one fixed group, so each release gives them all the same version. A package marked private is left out until it is made public, then joins at the group's version.
