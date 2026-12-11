@@ -152,7 +152,7 @@ test('a content detent fits the content', async () => {
 
   // Two 40px rows, the body's padding and the header: far below the 92dvh cap.
   expect(height()).toBeLessThan(844 * 0.5);
-  expect(sheet().element().style.maxHeight).toBe('92dvh');
+  expect(sheet().element().style.maxHeight).toBe('calc(92dvh - var(--keyboard-inset, 0px))');
 });
 
 test('dragging the grabber below half the lowest detent closes a dismissible sheet', async () => {

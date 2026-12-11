@@ -25,6 +25,7 @@
   let peekOpen = $state(true);
   let fitOpen = $state(false);
   let pinnedOpen = $state(false);
+  let noteOpen = $state(false);
 </script>
 
 {#snippet bedList()}
@@ -94,5 +95,22 @@
   <Button onclick={() => (pinnedOpen = true)}>Show the sheet</Button>
   <BottomSheet bind:open={pinnedOpen} title="Planting plan" dismissible={false} detents={[0.4, 0.92]}>
     <p>Dragging below the lowest detent snaps back; the close button still closes it.</p>
+  </BottomSheet>
+</Story>
+
+<Story name="Above the keyboard" asChild>
+  <Button onclick={() => (noteOpen = true)}>Add a note</Button>
+  <BottomSheet bind:open={noteOpen} title="Note for bed 4" detents={['content']}>
+    <label class="floating-label">
+      <span>Note</span>
+      <input class="input w-full" placeholder="Note" />
+    </label>
+    <p class="text-base-content/70 mt-2 text-sm">
+      On a phone, the sheet rises with the software keyboard instead of sitting under it.
+    </p>
+    {#snippet actions({ close })}
+      <Button variant="ghost" onclick={close}>Cancel</Button>
+      <Button tone="primary" onclick={close}>Save</Button>
+    {/snippet}
   </BottomSheet>
 </Story>

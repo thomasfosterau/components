@@ -33,6 +33,7 @@ A sticky bar that appears as soon as a form is dirty, offering Save and Discard,
   import type { HTMLAttributes } from 'svelte/elements';
   import ConfirmDialog from '../feedback/ConfirmDialog.svelte';
   import Button from '../ui/Button.svelte';
+  import { keyboardInset } from '../ui/keyboard-inset.ts';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
     /** Show the bar when true. */
@@ -113,7 +114,7 @@ A sticky bar that appears as soon as a form is dirty, offering Save and Discard,
 
   const positionClasses: Record<NonNullable<Props['position']>, string> = {
     top: 'top-0 border-b',
-    bottom: 'bottom-0 border-t',
+    bottom: 'bottom-[var(--keyboard-inset,0px)] border-t',
   };
 
   const messageId = $props.id();
@@ -172,6 +173,7 @@ A sticky bar that appears as soon as a form is dirty, offering Save and Discard,
     {...rest}
     role="region"
     aria-labelledby={messageId}
+    {@attach keyboardInset()}
     class={[
       'bg-base-200 border-base-300 sticky z-30 flex flex-wrap items-center justify-between gap-3 px-4 py-3',
       positionClasses[position],
