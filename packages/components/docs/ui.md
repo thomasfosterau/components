@@ -24,6 +24,8 @@ Buttons, badges and surfaces — the family every other family builds on: `Alert
 
 **A toolbar that might not fit.** `Toolbar` and `ButtonGroup` take their controls as `items` (`Overflow` entries) and an `item` snippet instead of `children`, and with `overflow` move what doesn't fit into a trailing "More" menu. In a `Toolbar` each item is a `ToolbarButton` or `ToolbarLink` spreading the snippet's third argument; "More" is the last arrow-key stop, a hidden control leaves the arrow-key order, and the toolbar stays one Tab stop, which passes to a visible control when its holder moves into the menu. An overflowing toolbar or group is horizontal.
 
+**A field in a toolbar is a `ToolbarInput`.** "Find", a page number, a zoom level: it joins the toolbar's arrow-key order, keeps ← / → for its caret until the caret reaches the end they point to, keeps Home and End, and selects its text when an arrow key lands on it. Disabled controls, a disabled `ToolbarToggleGroup` and a `Toolbar` with `disabled` stay in the arrow-key order as `aria-disabled`, so a reader moving along the toolbar still finds them. The toolbar takes its arrow keys before its controls do, so a `DropdownMenu` whose trigger is a `ToolbarButton` leaves ↑ / ↓ to a vertical toolbar and opens with Enter or Space.
+
 ```svelte
 <Toolbar label="Bed actions" items={actions} overflow>
   {#snippet item(action, _index, attributes)}

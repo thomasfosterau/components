@@ -5,6 +5,7 @@
   import ButtonGroup from '../../lib/ui/ButtonGroup.svelte';
   import Toolbar from '../../lib/ui/Toolbar.svelte';
   import ToolbarButton from '../../lib/ui/ToolbarButton.svelte';
+  import ToolbarInput from '../../lib/ui/ToolbarInput.svelte';
   import ToolbarLink from '../../lib/ui/ToolbarLink.svelte';
   import ToolbarSeparator from '../../lib/ui/ToolbarSeparator.svelte';
   import ToolbarToggleGroup from '../../lib/ui/ToolbarToggleGroup.svelte';
@@ -85,6 +86,16 @@
       ]}
       class="flex-col"
     />
+  </Toolbar>
+</Story>
+
+<Story name="Find bar with a field" asChild>
+  <Toolbar label="Find">
+    <ToolbarInput label="Find" placeholder="Find in bed notes" />
+    <ToolbarButton>Previous</ToolbarButton>
+    <ToolbarButton>Next</ToolbarButton>
+    <ToolbarSeparator />
+    <ToolbarButton disabled>Replace</ToolbarButton>
   </Toolbar>
 </Story>
 
