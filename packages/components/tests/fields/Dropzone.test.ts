@@ -142,3 +142,62 @@ test('a single-file zone replaces its file on the next drop', async () => {
   dropOn(screen.getByTestId('zone').element(), [makeFile('two.pdf', 'application/pdf')]);
   await expect.element(screen.getByTestId('bound')).toHaveTextContent(/^two\.pdf$/);
 });
+
+test('a single-file zone refuses a drop of several files outright and keeps its file', async () => {
+  const onSelect = vi.fn<(accepted: readonly File[], rejected: readonly FileRejection[]) => void>();
+  const screen = await render(DropzoneFixture, { multiple: false, onSelect });
+  const zone = screen.getByTestId('zone').element();
+
+  dropOn(zone, [makeFile('one.pdf', 'application/pdf')]);
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('one.pdf');
+  dropOn(zone, [makeFile('two.pdf', 'application/pdf'), makeFile('three.png', 'image/png')]);
+
+  await expect.element(screen.getByRole('alert')).toHaveTextContent('Choose at most 1 files.');
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent(/^one\.pdf$/);
+  expect(onSelect).toHaveBeenLastCalledWith(
+    [],
+    expect.arrayContaining([expect.objectContaining({ reason: 'too-many' })]),
+  );
+  expect(onSelect.mock.lastCall?.[1]).toHaveLength(2);
+});
+
+test('a mixed batch keeps what passes and reports both in one call', async () => {
+  const onSelect = vi.fn<(accepted: readonly File[], rejected: readonly FileRejection[]) => void>();
+  const screen = await render(DropzoneFixture, { accept: ['image/*', '.pdf'], onSelect });
+
+  dropOn(screen.getByTestId('zone').element(), [
+    makeFile('bed.png', 'image/png'),
+    makeFile('notes.txt', 'text/plain'),
+  ]);
+
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent(/^bed\.png$/);
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent('notes.txt is not an accepted file type.');
+  expect(onSelect).toHaveBeenCalledOnce();
+  expect(screen.container.querySelector('input[type="file"]')?.getAttribute('accept')).toBe(
+    'image/*,.pdf',
+  );
+});
+
+test('an empty drop changes and reports nothing, even on a single-file zone', async () => {
+  const onSelect = vi.fn<(accepted: readonly File[], rejected: readonly FileRejection[]) => void>();
+  const screen = await render(DropzoneFixture, { multiple: false, onSelect });
+  const zone = screen.getByTestId('zone').element();
+
+  dropOn(zone, [makeFile('one.pdf', 'application/pdf')]);
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('one.pdf');
+  dropOn(zone, []);
+
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('one.pdf');
+  expect(onSelect).toHaveBeenCalledOnce();
+});
+
+test('inside a disabled fieldset a drop is refused', async () => {
+  const screen = await render(DropzoneFixture, { fieldsetDisabled: true });
+
+  dropOn(screen.getByTestId('zone').element(), [makeFile('plan.pdf', 'application/pdf')]);
+
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent(/^$/);
+});

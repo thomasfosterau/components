@@ -5,7 +5,9 @@
 
   interface Props {
     files?: File[] | undefined;
-    accept?: string | undefined;
+    accept?: string | readonly string[] | undefined;
+    /** Wrap the form's field in a `<fieldset disabled>`. */
+    fieldsetDisabled?: boolean | undefined;
     maxBytes?: number | undefined;
     maxFiles?: number | undefined;
     multiple?: boolean | undefined;
@@ -22,6 +24,7 @@
     multiple,
     onSelect,
     onSubmitted,
+    fieldsetDisabled = false,
   }: Props = $props();
 </script>
 
@@ -31,6 +34,7 @@
     onSubmitted?.(new FormData(event.currentTarget));
   }}
 >
+  <fieldset disabled={fieldsetDisabled}>
   <FormField label="Attachments" hint="Photos or PDFs.">
     {#snippet children(control)}
       <Dropzone
@@ -47,6 +51,7 @@
       />
     {/snippet}
   </FormField>
+  </fieldset>
   <button type="submit">Save</button>
 </form>
 <p data-testid="bound">{files.map((entry) => entry.name).join('|')}</p>
