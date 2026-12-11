@@ -83,3 +83,52 @@ test('errors mark the trigger invalid', async () => {
     .element(screen.getByRole('combobox', { name: 'Growing conditions' }))
     .toHaveAttribute('aria-invalid', 'true');
 });
+
+test('grouped options sit in groups named by their headings', async () => {
+  const screen = await render(MultiSelectFixture, {
+    options: [
+      { value: 'sun', label: 'Full sun', group: 'Light' },
+      { value: 'shade', label: 'Part shade', group: 'Light' },
+      { value: 'drained', label: 'Well-drained', group: 'Soil' },
+    ],
+  });
+
+  await userEvent.click(screen.getByRole('combobox', { name: 'Growing conditions' }));
+  const soil = screen.getByRole('group', { name: 'Soil' });
+  await expect.element(soil).toBeVisible();
+  await expect.element(soil.getByRole('option', { name: 'Well-drained' })).toBeVisible();
+  expect(screen.getByRole('group', { name: 'Light' }).getByRole('option').elements()).toHaveLength(
+    2,
+  );
+});
+
+test('a read-only select opens but its selection cannot change', async () => {
+  const screen = await render(MultiSelectFixture, { values: ['Moist'], readonly: true });
+
+  const trigger = screen.getByRole('combobox', { name: 'Growing conditions' });
+  await expect.element(trigger).toHaveAttribute('aria-readonly', 'true');
+  await userEvent.click(trigger);
+  await userEvent.click(screen.getByRole('option', { name: 'Full sun' }));
+  await userEvent.click(screen.getByRole('option', { name: 'Moist' }));
+
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('Moist');
+  await expect
+    .element(screen.getByRole('option', { name: 'Moist' }))
+    .toHaveAttribute('aria-selected', 'true');
+});
+
+test('a required select stops the form submitting until something is chosen', async () => {
+  const onSubmitted = vi.fn<(data: FormData) => void>();
+  const screen = await render(MultiSelectFixture, { required: true, onSubmitted });
+
+  const trigger = screen.getByRole('combobox', { name: /Growing conditions/ });
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+  expect(onSubmitted).not.toHaveBeenCalled();
+  await expect.element(trigger).toHaveFocus();
+
+  await userEvent.click(trigger);
+  await userEvent.click(screen.getByRole('option', { name: 'Moist' }));
+  await userEvent.keyboard('{Escape}');
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+  expect(onSubmitted.mock.calls[0]?.[0]?.getAll('conditions')).toEqual(['Moist']);
+});

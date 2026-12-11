@@ -29,6 +29,13 @@ Several choices from a known list in a compact trigger that summarises them, on 
   The summary is plain text, not removable badges: focusable children inside
   a button-like trigger are an accessibility trap.
 
+  Options with a `group` sit in a bits-ui `Select.Group` (`role="group"`)
+  named by its heading. `readonly` keeps the list browsable but ignores
+  every toggle, and sets `aria-readonly`; the values still post. `required`
+  renders a visually hidden, empty-while-nothing-is-chosen input carrying
+  the constraint, so a wrapping form won't submit with no value; when the
+  browser reports it, focus moves on to the trigger.
+
   `values` is always kept in `options` order, whatever order the reader
   clicked in, so the summary is stable. `name` posts one hidden input per
   value, in option order (and nothing at all while none is selected).
@@ -39,6 +46,7 @@ Several choices from a known list in a compact trigger that summarises them, on 
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import {
+    groupFieldOptions,
     selectSize,
     toFieldOptions,
     type FieldOption,
@@ -79,6 +87,11 @@ Several choices from a known list in a compact trigger that summarises them, on 
      */
     portal?: boolean | undefined;
     /**
+     * The list opens and can be browsed, but the selection can't change.
+     * @defaultValue `false`
+     */
+    readonly?: boolean | undefined;
+    /**
      * Disables the trigger.
      * @defaultValue `false`
      */
@@ -107,7 +120,8 @@ Several choices from a known list in a compact trigger that summarises them, on 
      */
     invalid?: boolean | undefined;
     /**
-     * `FieldControl`: sets `aria-required` on the trigger.
+     * `FieldControl`: sets `aria-required` on the trigger, and stops a
+     * wrapping form submitting while nothing is selected.
      * @defaultValue `false`
      */
     required?: boolean | undefined;
@@ -122,6 +136,7 @@ Several choices from a known list in a compact trigger that summarises them, on 
     formatOverflow = (hidden: number) => `+${hidden}`,
     option,
     portal = true,
+    readonly = false,
     disabled = false,
     size = 'md',
     id,
@@ -136,6 +151,7 @@ Several choices from a known list in a compact trigger that summarises them, on 
   const uid = $props.id();
   const triggerId = $derived(id ?? uid);
   const entries = $derived(toFieldOptions(options));
+  const groups = $derived(groupFieldOptions(entries));
   const items = $derived(entries.map((entry) => ({ ...entry, disabled: entry.disabled === true })));
   const selectedEntries = $derived(entries.filter((entry) => values.includes(entry.value)));
   const selectedLabels = $derived(selectedEntries.map((entry) => entry.label));
@@ -149,10 +165,19 @@ Several choices from a known list in a compact trigger that summarises them, on 
   );
 
   const triggerText = $derived(selectedLabels.length === 0 ? placeholder : summary);
-  const ariaDescribedBy = $derived(describedBy === '' ? undefined : describedBy);
+  const triggerAria = $derived({
+    'aria-describedby': describedBy === '' ? undefined : describedBy,
+    'aria-invalid': invalid ? ('true' as const) : undefined,
+    'aria-required': required ? ('true' as const) : undefined,
+    'aria-readonly': readonly ? ('true' as const) : undefined,
+  });
+  /** The hidden inputs `name` posts: one per selected value, none without a `name`. */
+  const posted = $derived(name === undefined ? [] : selectedEntries);
+  const constrained = $derived(required && !disabled);
 
   /** Keep `values` in option order, whatever order they were clicked in. */
   function setValues(next: string[]): void {
+    if (readonly) return;
     values = entries.map((entry) => entry.value).filter((value) => next.includes(value));
   }
 </script>
@@ -166,7 +191,21 @@ Several choices from a known list in a compact trigger that summarises them, on 
   {/if}
 {/snippet}
 
-<div {...rest} class={['w-full', className]}>
+{#snippet optionItems(list: readonly FieldOption[])}
+  {#each list as entry (entry.value)}
+    <Select.Item
+      value={entry.value}
+      label={entry.label}
+      disabled={entry.disabled === true}
+      aria-disabled={entry.disabled === true ? 'true' : undefined}
+      class="rounded-field data-highlighted:bg-base-200 data-disabled:opacity-50 flex cursor-pointer items-center gap-2 px-3 py-2"
+    >
+      {#snippet children({ selected })}{@render optionBody(entry, selected)}{/snippet}
+    </Select.Item>
+  {/each}
+{/snippet}
+
+<div {...rest} class={['relative w-full', className]}>
   <Select.Root
     type="multiple"
     bind:value={() => values, setValues}
@@ -176,9 +215,7 @@ Several choices from a known list in a compact trigger that summarises them, on 
   >
     <Select.Trigger
       id={triggerId}
-      aria-describedby={ariaDescribedBy}
-      aria-invalid={invalid ? 'true' : undefined}
-      aria-required={required ? 'true' : undefined}
+      {...triggerAria}
       class={['select w-full text-start', selectSize[size], invalid && 'select-error']}
     >
       <span class={['truncate', selectedLabels.length === 0 && 'text-base-content/60']}>
@@ -191,24 +228,32 @@ Several choices from a known list in a compact trigger that summarises them, on 
         class="menu bg-base-100 rounded-box border-base-300 z-50 max-h-72 w-(--bits-select-anchor-width) min-w-48 overflow-auto border p-2 shadow-lg"
       >
         <Select.Viewport>
-          {#each entries as entry (entry.value)}
-            <Select.Item
-              value={entry.value}
-              label={entry.label}
-              disabled={entry.disabled === true}
-              aria-disabled={entry.disabled === true ? 'true' : undefined}
-              class="rounded-field data-highlighted:bg-base-200 data-disabled:opacity-50 flex cursor-pointer items-center gap-2 px-3 py-2"
-            >
-              {#snippet children({ selected })}{@render optionBody(entry, selected)}{/snippet}
-            </Select.Item>
+          {#each groups as group, index (index)}
+            {#if group.label === undefined}
+              {@render optionItems(group.options)}
+            {:else}
+              <Select.Group class={[index > 0 && 'border-base-300 mt-1 border-t pt-1']}>
+                <Select.GroupHeading class="menu-title px-3 py-1">{group.label}</Select.GroupHeading>
+                {@render optionItems(group.options)}
+              </Select.Group>
+            {/if}
           {/each}
         </Select.Viewport>
       </Select.Content>
     </Select.Portal>
   </Select.Root>
-  {#if name !== undefined}
-    {#each selectedEntries as entry (entry.value)}
-      <input type="hidden" {name} value={entry.value} {disabled} />
-    {/each}
+  {#if constrained}
+    <!-- Carries the constraint for form validation; the trigger is what a reader reaches. -->
+    <input
+      tabindex="-1"
+      aria-hidden="true"
+      required
+      value={values.length === 0 ? '' : values.join(',')}
+      onfocus={() => document.getElementById(triggerId)?.focus()}
+      class="pointer-events-none absolute bottom-0 left-1/2 size-px opacity-0"
+    />
   {/if}
+  {#each posted as entry (entry.value)}
+    <input type="hidden" {name} value={entry.value} {disabled} />
+  {/each}
 </div>
