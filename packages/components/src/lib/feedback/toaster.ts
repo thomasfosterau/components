@@ -70,6 +70,29 @@ export interface ToasterApi {
    * rejects for an id this `Toaster` never issued.
    */
   result(id: number): Promise<ToastOutcome>;
+  /**
+   * Change a toast that is still showing: its text, tone or action. With
+   * `durationMs`, its timer restarts at that length (`0` makes it sticky).
+   * Returns `false` when the toast has already gone.
+   */
+  update(id: number, changes: Partial<NewToast>, durationMs?: number): boolean;
+  /**
+   * A toast that follows some work: `loading` shows, sticky, until `work`
+   * settles, then becomes `success` (given the value) or `error` (given the
+   * reason) on the usual timer. Returns the toast's id; the work's own
+   * outcome stays with the caller's promise.
+   */
+  promise<T>(work: Promise<T>, toasts: ToastPromiseStates<T>): number;
+}
+
+/** The three faces of `ToasterApi.promise`'s toast. */
+export interface ToastPromiseStates<T> {
+  /** Shown while the work runs; it never times out. */
+  readonly loading: NewToast;
+  /** What it becomes when the work resolves. Its tone defaults to `'success'`. */
+  readonly success: NewToast | ((value: T) => NewToast);
+  /** What it becomes when the work rejects. Its tone defaults to `'error'`. */
+  readonly error: NewToast | ((reason: unknown) => NewToast);
 }
 
 const TOASTER_KEY = Symbol('@thomasfosterau/components:toaster');

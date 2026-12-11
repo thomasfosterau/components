@@ -4,9 +4,10 @@
   interface Props {
     durationMs?: number | undefined;
     onAction?: ((signal: AbortSignal) => void | Promise<void>) | undefined;
+    work?: (() => Promise<number>) | undefined;
   }
 
-  let { durationMs, onAction = () => {} }: Props = $props();
+  let { durationMs, onAction = () => {}, work = () => Promise.resolve(3) }: Props = $props();
 
   const toaster = getToaster();
   let lastId = $state<number | undefined>(undefined);
@@ -61,4 +62,28 @@
   }}
 >
   Dismiss the last toast
+</button>
+
+<button
+  type="button"
+  onclick={() => {
+    if (lastId !== undefined) toaster.update(lastId, { title: 'Bed renamed', tone: 'warning' });
+  }}
+>
+  Update the last toast
+</button>
+
+<button
+  type="button"
+  onclick={() => {
+    void track(
+      toaster.promise(work(), {
+        loading: { title: 'Saving the plan' },
+        success: (beds) => ({ title: `Saved ${beds} beds` }),
+        error: (reason) => ({ title: 'Could not save', description: String(reason) }),
+      }),
+    );
+  }}
+>
+  Save with a promise
 </button>

@@ -295,3 +295,65 @@ test('an explicit duration still wins for an action toast', async () => {
 
   expect(screen.getByText('Bed 1 deleted').elements()).toHaveLength(1);
 });
+
+test('update changes a showing toast in place, and reports a gone one', async () => {
+  const screen = await render(ToasterFixture, { durationMs: 0 });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Push a toast' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Update the last toast' }));
+
+  await expect.element(screen.getByText('Bed renamed')).toBeInTheDocument();
+  expect(screen.getByText('Bed 1 saved').elements()).toHaveLength(0);
+  // Fields not changed are kept.
+  await expect.element(screen.getByText('Every plant in it moved with it.')).toBeInTheDocument();
+  expect(screen.getByLabelText('Notifications').element().children).toHaveLength(1);
+});
+
+test('promise shows a sticky loading toast, then the outcome', async () => {
+  let finish: ((beds: number) => void) | undefined;
+  const work = () =>
+    new Promise<number>((resolve) => {
+      finish = resolve;
+    });
+  const screen = await render(ToasterFixture, { durationMs: 0, work });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Save with a promise' }));
+  await expect.element(screen.getByText('Saving the plan')).toBeInTheDocument();
+
+  finish?.(4);
+  await expect.element(screen.getByText('Saved 4 beds')).toBeInTheDocument();
+  expect(screen.getByText('Saving the plan').elements()).toHaveLength(0);
+});
+
+test('promise turns into the error toast when the work rejects', async () => {
+  const screen = await render(ToasterFixture, {
+    durationMs: 0,
+    work: () => Promise.reject(new Error('offline')),
+  });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Save with a promise' }));
+  await expect.element(screen.getByText('Could not save')).toBeInTheDocument();
+  await expect.element(screen.getByText('Error: offline')).toBeInTheDocument();
+});
+
+test('F6 moves focus into the region and back', async () => {
+  const screen = await render(ToasterFixture, { durationMs: 0 });
+
+  const push = screen.getByRole('button', { name: 'Push a toast' });
+  await userEvent.click(push);
+  await userEvent.keyboard('{F6}');
+  await expect.element(screen.getByRole('region', { name: 'Notifications' })).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(screen.getByRole('button', { name: 'Dismiss' })).toHaveFocus();
+
+  await userEvent.keyboard('{F6}');
+  await expect.element(push).toHaveFocus();
+});
+
+test('F6 does nothing while the region is empty', async () => {
+  const screen = await render(ToasterFixture, { durationMs: 0 });
+  const elsewhere = screen.getByRole('button', { name: 'Elsewhere' });
+  await userEvent.click(elsewhere);
+  await userEvent.keyboard('{F6}');
+  await expect.element(elsewhere).toHaveFocus();
+});

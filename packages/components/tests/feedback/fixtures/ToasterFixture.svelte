@@ -15,6 +15,7 @@
     formatActionError?: ((error: unknown) => string) | undefined;
     toastDurationMs?: number | undefined;
     onAction?: ((signal: AbortSignal) => void | Promise<void>) | undefined;
+    work?: (() => Promise<number>) | undefined;
   }
 
   let {
@@ -27,9 +28,11 @@
     formatActionError,
     toastDurationMs,
     onAction,
+    work,
   }: Props = $props();
 </script>
 
 <Toaster {position} {regionLabel} {dismissLabel} {durationMs} {actionDurationMs} {actionHint} {formatActionError}>
-  <ToasterPusher durationMs={toastDurationMs} {onAction} />
+  <ToasterPusher durationMs={toastDurationMs} {onAction} {work} />
+  <button type="button">Elsewhere</button>
 </Toaster>
