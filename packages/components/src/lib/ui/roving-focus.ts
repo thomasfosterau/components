@@ -22,8 +22,8 @@ export interface RovingFocus {
   readonly loop: boolean;
   /** Resolves the reading direction, with the root's computed `direction` as the fallback. */
   readonly context: ComponentsContext;
-  /** The Tab stop is the item with `aria-checked="true"` when there is one (an APG radio group). */
-  readonly preferChecked?: boolean | undefined;
+  /** The Tab stop is the checked or selected item (`aria-checked` or `aria-selected`) when there is one, as in an APG radio group or tab list. */
+  readonly preferSelected?: boolean | undefined;
   /** Called after a key moves focus onto `item`. */
   readonly onMove?: ((item: HTMLElement) => void) | undefined;
 }
@@ -43,14 +43,17 @@ function usable(item: HTMLElement): boolean {
   return item.checkVisibility();
 }
 
+const isSelected = (item: HTMLElement): boolean =>
+  item.getAttribute('aria-checked') === 'true' || item.getAttribute('aria-selected') === 'true';
+
 /** The one item that is a Tab stop: the checked one, else the last focused, else the first usable. */
 function stopOf(
   root: HTMLElement,
   items: readonly HTMLElement[],
-  preferChecked: boolean,
+  preferSelected: boolean,
 ): HTMLElement | undefined {
-  const checked = preferChecked
-    ? items.find((item) => item.getAttribute('aria-checked') === 'true' && usable(item))
+  const checked = preferSelected
+    ? items.find((item) => isSelected(item) && usable(item))
     : undefined;
   if (checked !== undefined) return checked;
   const last = lastFocused.get(root);
@@ -81,12 +84,12 @@ const MODIFIERS = ['altKey', 'ctrlKey', 'metaKey', 'shiftKey'] as const;
  */
 export function rovingFocus(options: RovingFocus): Attachment<HTMLElement> {
   return (root) => {
-    const { orientation, loop, context, preferChecked = false, onMove } = options;
+    const { orientation, loop, context, preferSelected = false, onMove } = options;
     root.setAttribute(ROVING_ROOT, '');
 
     const sync = (): void => {
       const items = itemsOf(root);
-      const stop = stopOf(root, items, preferChecked);
+      const stop = stopOf(root, items, preferSelected);
       for (const item of items) {
         const index = item === stop ? 0 : -1;
         if (item.tabIndex !== index || !item.hasAttribute('tabindex')) item.tabIndex = index;
@@ -138,6 +141,7 @@ export function rovingFocus(options: RovingFocus): Attachment<HTMLElement> {
       attributeFilter: [
         'disabled',
         'aria-checked',
+        'aria-selected',
         'data-overflow-hidden',
         'style',
         'hidden',

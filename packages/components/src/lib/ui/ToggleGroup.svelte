@@ -166,7 +166,7 @@ A set of toggle buttons answering one question, exclusively or independently.
     orientation,
     loop,
     context,
-    preferChecked: type === 'single',
+    preferSelected: type === 'single',
     onMove: selectFollowsFocus,
   })}
   class={['join', orientation === 'vertical' && 'join-vertical', block && 'flex w-full', className]}
