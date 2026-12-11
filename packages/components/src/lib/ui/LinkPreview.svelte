@@ -188,6 +188,13 @@ A card of supplementary detail shown while a link is hovered or keyboard-focused
   });
 
   $effect(() => () => controller?.abort());
+
+  // bits-ui closes on Escape after `closeDelay`, and a pointer resting on the
+  // card cancels that; Escape must dismiss at once (WCAG 1.4.13).
+  const dismiss = (event: KeyboardEvent): void => {
+    event.preventDefault();
+    open = false;
+  };
 </script>
 
 <LinkPreview.Root bind:open {openDelay} {closeDelay} ignoreNonKeyboardFocus>
@@ -202,6 +209,7 @@ A card of supplementary detail shown while a link is hovered or keyboard-focused
       {align}
       {sideOffset}
       customAnchor={anchor}
+      onEscapeKeydown={dismiss}
       class={['card card-border bg-base-100 rounded-box z-50 w-80 p-4 shadow-md', className]}
     >
       {#if phase === 'loading'}

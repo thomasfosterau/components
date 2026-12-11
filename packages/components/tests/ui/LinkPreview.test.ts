@@ -39,6 +39,31 @@ test('keyboard focus opens the card; Escape closes it and the link keeps focus',
   await expect.element(link).toHaveFocus();
 });
 
+test('Escape closes the card at once, even with the pointer resting on it', async () => {
+  const screen = await render(LinkPreviewFixture);
+  screen.getByRole('button', { name: 'Before' }).element().focus();
+
+  const before = screen.getByRole('button', { name: 'Before' }).element();
+  await userEvent.tab();
+  await expect.poll(card).toBeDefined();
+  const { left, top, width, height } = card()!.getBoundingClientRect();
+  await userEvent.keyboard('{Escape}');
+  await expect.poll(card).toBeUndefined();
+
+  // Park the pointer where the card will appear, without touching the link.
+  const pad = document.createElement('div');
+  pad.style.cssText = `position: fixed; left: ${left + width / 2}px; top: ${top + height / 2}px; width: 4px; height: 4px`;
+  document.body.append(pad);
+  await userEvent.hover(pad);
+  pad.remove();
+
+  before.focus();
+  await userEvent.tab();
+  await expect.poll(card).toBeDefined();
+  await userEvent.keyboard('{Escape}');
+  await expect.poll(card).toBeUndefined();
+});
+
 test('the card is not in the Tab order', async () => {
   const screen = await render(LinkPreviewFixture);
   screen.getByRole('button', { name: 'Before' }).element().focus();
