@@ -2,6 +2,8 @@ import { expect, test } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import FieldsetFixture from './fixtures/FieldsetFixture.svelte';
 import FieldsetRoleFixture from './fixtures/FieldsetRoleFixture.svelte';
+import FieldsetSectionFixture from './fixtures/FieldsetSectionFixture.svelte';
+import { instanceOf } from '../dom.ts';
 
 test('the legend names the group', async () => {
   const screen = await render(FieldsetFixture, { legend: 'Growing conditions' });
@@ -52,4 +54,21 @@ test('the legend carries the id it hands its children as `labelId`', async () =>
   await expect
     .element(screen.getByRole('radiogroup', { name: 'Watering' }))
     .toHaveAttribute('aria-labelledby', legend?.id ?? '');
+});
+
+test('disabled reaches every field inside, nested fieldsets included, and leaves them out of a post', async () => {
+  const screen = await render(FieldsetSectionFixture, { disabled: true });
+
+  const company = screen.getByRole('textbox', { name: 'Company' });
+  await expect.element(company).toBeDisabled();
+  await expect.element(screen.getByRole('checkbox', { name: 'Express' })).toBeDisabled();
+  const form = instanceOf(company.element(), HTMLInputElement).form;
+  expect([...new FormData(form ?? undefined).keys()]).toEqual([]);
+});
+
+test('each field in a section keeps its own label', async () => {
+  const screen = await render(FieldsetSectionFixture, {});
+
+  await expect.element(screen.getByRole('textbox', { name: 'Company' })).toBeEnabled();
+  await expect.element(screen.getByRole('group', { name: 'Delivery' })).toBeInTheDocument();
 });
