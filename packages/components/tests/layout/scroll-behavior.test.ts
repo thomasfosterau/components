@@ -3,19 +3,14 @@
  * elevation and scroll padding, a hide-on-scroll bar that comes back on
  * focus and stays put under reduced motion, and a collapsing title that
  * keeps one heading in the tree without shifting layout, on a CSS view
- * timeline where the browser has one and a scroll handler where it does not.
+ * timeline.
  */
 
 import { afterEach, expect, test, vi } from 'vite-plus/test';
 import { cdp } from 'vite-plus/test/browser';
 import type { CDPSession } from 'vite-plus/test/browser-playwright';
 import { render } from 'vitest-browser-svelte';
-import {
-  barFrame,
-  collapseProgress,
-  nextHidden,
-  scrollTimelines,
-} from '../../src/lib/layout/scroll-behavior.ts';
+import { barFrame, nextHidden } from '../../src/lib/layout/scroll-behavior.ts';
 import ScrollChromeFixture from './fixtures/ScrollChromeFixture.svelte';
 
 /** `cdp()` is typed without the Playwright provider's `send`, which this suite runs on. */
@@ -52,24 +47,12 @@ const scrollTo = async (top: number): Promise<void> => {
 
 const compactBar = (): HTMLElement | null => document.querySelector('[data-collapsed-title]');
 
-/** The compact bar's opacity and visibility as drawn, whichever path set them. */
+/** The compact bar's opacity and visibility as drawn. */
 const drawn = (): { opacity: number; visibility: string } => {
   const bar = compactBar();
   if (bar === null) return { opacity: Number.NaN, visibility: '' };
   const style = getComputedStyle(bar);
   return { opacity: Number(style.opacity), visibility: style.visibility };
-};
-
-/** The opacity the scroll handler wrote, under whatever an animation draws. */
-const inline = (): number => Number(compactBar()?.style.opacity);
-
-/** Run a test without scroll-driven animations, on the scroll handler. */
-const withoutTimelines = (): void => {
-  const supports = CSS.supports.bind(CSS);
-  vi.spyOn(CSS, 'supports').mockImplementation((condition: string, value?: string) => {
-    if (condition.includes('animation-timeline')) return false;
-    return value === undefined ? supports(condition) : supports(condition, value);
-  });
 };
 
 /** A scroll offset that puts `fraction` of the h1 past `line` px from the top. */
@@ -85,27 +68,17 @@ test('nextHidden hides scrolling down, shows scrolling up and near the top', () 
   expect(nextHidden(true, 40, 100, 64)).toBe(false);
 });
 
-test('collapseProgress runs 0 to 1 as the title passes the line, snapping under reduced motion', () => {
-  expect(collapseProgress(100, 40, 0)).toBe(0);
-  expect(collapseProgress(-10, 40, 0)).toBe(0.25);
-  expect(collapseProgress(-60, 40, 0)).toBe(1);
-  expect(collapseProgress(-10, 40, 0, true)).toBe(0);
-  expect(collapseProgress(-30, 40, 0, true)).toBe(1);
-});
-
-test('barFrame spans a scroll container, below its navbar offset', () => {
+test('barFrame spans a scroll container, or the viewport', () => {
   const container = document.createElement('div');
   container.style.cssText =
     'position: absolute; top: 40px; left: 30px; width: 200px; height: 100px;';
-  container.style.setProperty('--navbar-offset', '12px');
   document.body.append(container);
-  expect(barFrame(container)).toEqual({ top: 40, left: 30, width: 200, offset: 12 });
+  expect(barFrame(container)).toEqual({ top: 40, left: 30, width: 200 });
   container.remove();
   expect(barFrame(undefined)).toEqual({
     top: 0,
     left: 0,
     width: document.documentElement.clientWidth,
-    offset: 0,
   });
 });
 
@@ -203,15 +176,14 @@ test('a collapsing header shows an aria-hidden compact title, keeping one h1', a
 });
 
 test('the view timeline fades part way, and snaps at halfway under reduced motion', async () => {
-  expect(scrollTimelines()).toBe(true);
   await render(ScrollChromeFixture, { header: 'collapse' });
 
   await scrollTo(partWay(0.3));
   await expect.poll(() => drawn().opacity).toBeGreaterThan(0.1);
   expect(drawn().opacity).toBeLessThan(0.5);
   expect(drawn().visibility).toBe('visible');
-  // The scroll handler never ran: the animation is drawing over the inline 0.
-  expect(compactBar()?.style.opacity).toBe('0');
+  // Nothing writes the bar's style from script: the animation draws it.
+  expect(compactBar()?.style.opacity).toBe('');
 
   await reduceMotion();
   await scrollTo(partWay(0.4));
@@ -231,24 +203,6 @@ test('the view timeline starts below a pinned bar', async () => {
   await expect.poll(() => drawn().opacity).toBeGreaterThan(0.1);
   expect(drawn().opacity).toBeLessThan(0.5);
   expect(compactBar()?.getBoundingClientRect().top).toBeCloseTo(line, 0);
-});
-
-// The `@supports` rules still apply in this Chromium, so this reads the
-// inline opacity the scroll handler writes rather than the drawn one.
-test('without scroll timelines, the scroll handler fades part way and snaps under reduced motion', async () => {
-  withoutTimelines();
-  await render(ScrollChromeFixture, { header: 'collapse' });
-
-  await scrollTo(partWay(0.3));
-  await expect.poll(inline).toBeGreaterThan(0.1);
-  expect(inline()).toBeLessThan(0.5);
-
-  await scrollTo(0);
-  await reduceMotion();
-  await scrollTo(partWay(0.3));
-  await expect.poll(inline).toBe(0);
-  await scrollTo(partWay(0.6));
-  await expect.poll(inline).toBe(1);
 });
 
 test('scrolling a collapsing header under a pinned bar shifts no layout', async () => {

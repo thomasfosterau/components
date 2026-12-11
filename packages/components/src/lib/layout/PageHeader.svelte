@@ -29,22 +29,15 @@ The block at the top of a page: its heading, supporting facts and actions.
   compact bar with the title fades in. That bar is fixed, so nothing below
   moves, and it is a visual duplicate (`aria-hidden`): the heading stays the
   one heading, in the tree at every scroll position. Under reduced motion
-  the bar switches at halfway rather than fading. Where the browser has
-  scroll-driven animations, a CSS view timeline on the heading drives the
-  fade off the main thread; elsewhere a scroll handler does.
+  the bar switches at halfway rather than fading. A CSS view timeline on the
+  heading drives the fade, with no scroll handler; a browser without
+  scroll-driven animations never shows the bar.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import type { HeadingLevel } from '../ui/tones.ts';
-  import {
-    barFrame,
-    collapseProgress,
-    reducedMotion,
-    scrollTimelines,
-    watchScroll,
-    type PageHeaderScrollBehavior,
-  } from './scroll-behavior.ts';
+  import { barFrame, type PageHeaderScrollBehavior } from './scroll-behavior.ts';
 
   // `children` is dropped from the native attributes as well as `title`: the
   // DOM typings declare it required, and here it is one of the optional
@@ -109,26 +102,15 @@ The block at the top of a page: its heading, supporting facts and actions.
   const compactTitle = $derived(collapsedTitle ?? (typeof title === 'string' ? title : undefined));
   const collapses = $derived(scrollBehavior === 'collapse' && compactTitle !== undefined);
 
-  let heading: HTMLElement | undefined = $state();
-  let progress = $state(0);
-  /** Where the compact bar sits: across the top of the scroller, below `--navbar-offset`. */
-  let frame = $state({ top: 0, left: 0, width: 0, offset: 0 });
-  /** Whether a CSS view timeline drives the fade, leaving `progress` unused. */
-  let timeline = false;
+  /** Where the compact bar sits: across the top of the scroller (and below `--navbar-offset`). */
+  let frame = $state({ top: 0, left: 0, width: 0 });
 
   const measure = (): void => {
-    const bar = barFrame(scrollContainer);
-    frame = bar;
-    if (timeline || heading === undefined) return;
-    const large = heading.getBoundingClientRect();
-    progress = collapseProgress(large.top, large.height, bar.top + bar.offset, reducedMotion());
+    frame = barFrame(scrollContainer);
   };
 
   $effect(() => {
-    if (!collapses) return;
-    timeline = scrollTimelines();
-    if (!timeline) return watchScroll(scrollContainer, measure);
-    measure();
+    if (collapses) measure();
   });
 
   // The page title's scale is the page's, not the outline's — an `<h2>` used
@@ -143,13 +125,11 @@ The block at the top of a page: its heading, supporting facts and actions.
     <div
       aria-hidden="true"
       data-collapsed-title
-      class="page-title-bar bg-base-100/95 border-base-300 pointer-events-none z-30 truncate border-b px-4 py-2 text-center font-semibold backdrop-blur transition-opacity duration-150 motion-reduce:transition-none"
+      class="page-title-bar bg-base-100/95 border-base-300 pointer-events-none z-30 truncate border-b px-4 py-2 text-center font-semibold backdrop-blur"
       style:position="fixed"
       style:top="calc({frame.top}px + var(--navbar-offset, 0px))"
       style:left="{frame.left}px"
       style:width="{frame.width}px"
-      style:opacity={progress}
-      style:visibility={progress === 0 ? 'hidden' : 'visible'}
     >
       {compactTitle}
     </div>
@@ -170,7 +150,6 @@ The block at the top of a page: its heading, supporting facts and actions.
       <div class="min-w-0 flex-1 space-y-1">
         <svelte:element
           this={`h${headingLevel}`}
-          bind:this={heading}
           class={[titleClasses, collapses && 'page-title-heading']}
         >
           {#if typeof title === 'string'}
@@ -206,8 +185,13 @@ The block at the top of a page: its heading, supporting facts and actions.
 
 <style>
   /* The fade runs on a view timeline: 0 as the heading's top reaches the line
-     under any stuck Navbar, 1 once its bottom has passed it. The inline
-     opacity and visibility, left at 0, are what the animation overrides. */
+     under any stuck Navbar, 1 once its bottom has passed it. Without
+     scroll-driven animations the bar stays hidden. */
+  .page-title-bar {
+    opacity: 0;
+    visibility: hidden;
+  }
+
   @supports (animation-timeline: view()) and (timeline-scope: --a) {
     .page-title-scope {
       timeline-scope: --page-title;

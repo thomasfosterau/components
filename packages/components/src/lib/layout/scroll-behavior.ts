@@ -1,7 +1,7 @@
 /**
  * The scroll arithmetic behind `Navbar`'s and `PageHeader`'s scroll
  * behaviours: a once-per-frame scroll reader, when a hide-on-scroll bar
- * hides, and how far a large title has collapsed.
+ * hides, and where a collapsed title bar goes.
  *
  * @module
  */
@@ -57,50 +57,18 @@ export const nextHidden = (
 };
 
 /**
- * How far a large title has collapsed, 0 to 1: how much of it, `titleTop`
- * to `titleTop + titleHeight` in viewport px, has passed above `line`. Under
- * reduced motion it snaps to 0 or 1 at the halfway point.
- */
-export const collapseProgress = (
-  titleTop: number,
-  titleHeight: number,
-  line: number,
-  reduced = false,
-): number => {
-  const progress = Math.min(Math.max((line - titleTop) / Math.max(titleHeight, 1), 0), 1);
-  if (!reduced) return progress;
-  return progress >= 0.5 ? 1 : 0;
-};
-
-/**
  * Where a collapsed title bar goes, in viewport px: across the top of
- * `container` (or the viewport), and the stuck `Navbar`'s `--navbar-offset`
- * it sits below.
+ * `container`, or of the viewport.
  */
 export const barFrame = (
   container: HTMLElement | undefined,
-): {
-  readonly top: number;
-  readonly left: number;
-  readonly width: number;
-  readonly offset: number;
-} => {
-  const scroller = container ?? document.documentElement;
-  const offset =
-    Number.parseFloat(getComputedStyle(scroller).getPropertyValue('--navbar-offset')) || 0;
+): { readonly top: number; readonly left: number; readonly width: number } => {
   if (container === undefined) {
-    return { top: 0, left: 0, width: document.documentElement.clientWidth, offset };
+    return { top: 0, left: 0, width: document.documentElement.clientWidth };
   }
   const box = container.getBoundingClientRect();
-  return { top: box.top, left: box.left, width: box.width, offset };
+  return { top: box.top, left: box.left, width: box.width };
 };
-
-/**
- * Whether the browser can drive a collapsing title with a CSS view timeline,
- * so no scroll handler is needed.
- */
-export const scrollTimelines = (): boolean =>
-  globalThis.CSS?.supports('(animation-timeline: view()) and (timeline-scope: --a)') ?? false;
 
 /** Whether the reader asked for reduced motion; read when needed, not cached. */
 export const reducedMotion = (): boolean =>
