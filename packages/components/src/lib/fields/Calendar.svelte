@@ -8,10 +8,10 @@ An inline, always-visible month grid for picking a date, on bits-ui's `Calendar`
   control) stays the default for a single date on a form; this is for when
   the reader benefits from seeing the month.
 
-  The value is a `DateValue` from `@internationalized/date`, bits-ui's own
-  type: lossless, and it carries its calendar system. Convert at the edge with
-  `parseDate('2026-10-23')` and `value.toString()`, both re-exported from the
-  `./dates` entry.
+  The value is Effect's `DateTime` (midnight UTC, or a zoned value's own
+  calendar day), a `Date` (its local day), an ISO string (`'2026-10-23'`)
+  or bits-ui's `DateValue`, and a change comes back in the kind passed in.
+  `valueType` names the kind for a value that starts empty.
 
   ARIA contract (APG date-picker grid), from bits-ui: a `role="application"`
   wrapper named by `calendarLabel` and the visible month, one `role="grid"`
@@ -26,40 +26,44 @@ An inline, always-visible month grid for picking a date, on bits-ui's `Calendar`
   does not take `aria-invalid`, so the error text reaches it through
   `describedBy`.
 -->
-<script lang="ts">
+<script lang="ts" generics="T extends DateInput">
   import type { DateValue } from '@internationalized/date';
   import { Calendar } from 'bits-ui';
   import { getComponentsContext } from '../context.svelte.ts';
   import CalendarMonths from './CalendarMonths.svelte';
   import { calendarRoot, type CalendarBaseProps } from './calendar-props.ts';
+  import { createDateBridge, originOf, type DateInput } from './date-value.ts';
 
-  interface Props extends CalendarBaseProps {
-    /** The selected date; `undefined` when none. Bindable. */
-    value?: DateValue | undefined;
+  interface Props extends CalendarBaseProps<T> {
+    /** The selected date; `undefined` when none. Bindable, in the kind passed in. */
+    value?: T | undefined;
   }
 
-  let { value = $bindable(), month = $bindable(), ...props }: Props = $props();
+  let { value = $bindable(), month = $bindable(), valueType = 'datetime', ...props }: Props = $props();
 
   const context = getComponentsContext();
-  const shared = $derived(calendarRoot(props, context.locale()));
+  const origin = $derived(originOf(value ?? month, valueType));
+  const shared = $derived(calendarRoot(props, context.locale(), origin));
+  const valueBridge = createDateBridge<T>();
+  const monthBridge = createDateBridge<T>();
 </script>
 
 <Calendar.Root
   {...shared.root}
   type="single"
   bind:placeholder={
-    // Unset, bits-ui picks the value's month or today's.
-    () => month as DateValue,
+    // Unset, bits-ui picks the value's month or today's. bits-ui declares
+    // `placeholder` and `value` without `| undefined` but reads an unset one
+    // as `undefined` at runtime; the bindings pass it through.
+    () => monthBridge.read(month, false) as DateValue,
     (next: DateValue) => {
-      month = next;
+      month = monthBridge.write(next, origin);
     }
   }
   bind:value={
-    // bits-ui declares `value?: DateValue` (no `| undefined`) but reads an
-    // unset value as `undefined` at runtime; the binding passes it through.
-    () => value as DateValue,
+    () => valueBridge.read(value, false) as DateValue,
     (next: DateValue | undefined) => {
-      value = next;
+      value = valueBridge.write(next, origin);
     }
   }
 >

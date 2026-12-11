@@ -17,22 +17,27 @@ A segmented date field with a button that opens a calendar popover, on bits-ui `
   named by `calendarLabel`; the grid as `Calendar`. Picking a day closes the
   popover and returns focus to the trigger.
 -->
-<script lang="ts">
+<script lang="ts" generics="T extends DateInput">
   import type { DateValue } from '@internationalized/date';
   import { DatePicker } from 'bits-ui';
   import { getComponentsContext } from '../context.svelte.ts';
   import { definedProps } from './calendar-props.ts';
+  import { createDateBridge, originOf, toOptionalDateValue, type DateInput } from './date-value.ts';
   import PickerPopover from './PickerPopover.svelte';
   import SegmentGroup from './SegmentGroup.svelte';
   import { pickerField, type PickerProps, type SegmentedFieldProps } from './segmented-field.ts';
 
-  interface Props extends SegmentedFieldProps, PickerProps {
-    /** The date; `undefined` while empty or incomplete. Bindable. */
-    value?: DateValue | undefined;
+  interface Props extends SegmentedFieldProps, PickerProps<T> {
+    /**
+     * The date; `undefined` while empty or incomplete. Bindable, and given
+     * back in the kind passed in: Effect's `DateTime`, a `Date`, an ISO string
+     * or a `DateValue`.
+     */
+    value?: T | undefined;
     /** Earliest valid date. */
-    minValue?: DateValue | undefined;
+    minValue?: DateInput | undefined;
     /** Latest valid date. */
-    maxValue?: DateValue | undefined;
+    maxValue?: DateInput | undefined;
     /**
      * The smallest segment shown.
      * @defaultValue `'day'`
@@ -48,6 +53,7 @@ A segmented date field with a button that opens a calendar popover, on bits-ui `
   let {
     value = $bindable(),
     open = $bindable(false),
+    valueType = 'datetime',
     minValue,
     maxValue,
     granularity = 'day',
@@ -56,15 +62,23 @@ A segmented date field with a button that opens a calendar popover, on bits-ui `
   }: Props = $props();
 
   const context = getComponentsContext();
-  const picker = $derived(pickerField(shared, context.locale()));
-
+  const origin = $derived(originOf(value, valueType));
+  const picker = $derived(pickerField(shared, context.locale(), origin));
+  const withTime = $derived(granularity !== 'day');
+  const bridge = createDateBridge<T>();
 </script>
 
 <DatePicker.Root
-  bind:value={() => value as DateValue, (next) => (value = next)}
+  bind:value={
+    () => bridge.read(value, withTime) as DateValue,
+    (next: DateValue | undefined) => (value = bridge.write(next, origin))
+  }
   bind:open
   {...picker.root}
-  {...definedProps({ minValue, maxValue })}
+  {...definedProps({
+    minValue: toOptionalDateValue(minValue, withTime),
+    maxValue: toOptionalDateValue(maxValue, withTime),
+  })}
   {granularity}
   {closeOnDateSelect}
 >

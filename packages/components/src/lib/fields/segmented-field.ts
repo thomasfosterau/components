@@ -6,9 +6,16 @@
  * @module
  */
 
-import type { CalendarDateTime, DateValue, Time, ZonedDateTime } from '@internationalized/date';
+import type { CalendarDateTime, Time, ZonedDateTime } from '@internationalized/date';
 import type { HTMLAttributes } from 'svelte/elements';
 import { definedProps, firstLocale } from './calendar-props.ts';
+import {
+  dayPredicate,
+  inKindOf,
+  type DateInput,
+  type DateKind,
+  type DateOrigin,
+} from './date-value.ts';
 import type { FieldSize } from './field-types.ts';
 
 /** A time of day, alone or on a date: what a `TimeField` holds. */
@@ -106,13 +113,19 @@ export function segmentedField(
 }
 
 /** The props `DatePicker` and `DateRangePicker` add to the segmented field: the calendar popover's. */
-export interface PickerProps {
+export interface PickerProps<T extends DateInput = DateInput> {
   /** Whether the calendar popover is open. Bindable. */
   open?: boolean | undefined;
+  /**
+   * The kind the value and the day callbacks take when the value starts
+   * empty: Effect's `DateTime`, a `Date`, an ISO string or a `DateValue`.
+   * @defaultValue `'datetime'`
+   */
+  valueType?: DateKind | undefined;
   /** Days that cannot be chosen at all; rendered disabled. */
-  isDateDisabled?: ((date: DateValue) => boolean) | undefined;
+  isDateDisabled?: ((date: T) => boolean) | undefined;
   /** Days shown but marked unavailable: booked, frost, closed. */
-  isDateUnavailable?: ((date: DateValue) => boolean) | undefined;
+  isDateUnavailable?: ((date: T) => boolean) | undefined;
   /** 0 = Sunday … 6 = Saturday; omitted, the locale's own week start. */
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | undefined;
   /**
@@ -161,9 +174,10 @@ export interface PickerField {
  * applied. One function, so `DatePicker` and `DateRangePicker` cannot
  * disagree about a default.
  */
-export function pickerField(
-  props: SegmentedFieldProps & Omit<PickerProps, 'open'>,
+export function pickerField<T extends DateInput>(
+  props: SegmentedFieldProps & Omit<PickerProps<T>, 'open' | 'valueType'>,
   contextLocale: string | readonly string[] | undefined,
+  origin: DateOrigin,
 ): PickerField {
   const {
     isDateDisabled,
@@ -180,7 +194,11 @@ export function pickerField(
   return {
     root: {
       ...field.root,
-      ...definedProps({ isDateDisabled, isDateUnavailable, weekStartsOn }),
+      ...definedProps({
+        isDateDisabled: dayPredicate(isDateDisabled, inKindOf<T>(origin)),
+        isDateUnavailable: dayPredicate(isDateUnavailable, inKindOf<T>(origin)),
+        weekStartsOn,
+      }),
       numberOfMonths,
       calendarLabel,
       weekdayFormat: 'short',

@@ -20,16 +20,17 @@ An inline, always-visible month grid for picking a start–end date range, on bi
   The value is `{ start, end }` of `DateValue`s, either side `undefined`
   while the reader is still choosing.
 -->
-<script lang="ts">
+<script lang="ts" generics="T extends DateInput">
   import type { DateValue } from '@internationalized/date';
   import { RangeCalendar } from 'bits-ui';
   import { getComponentsContext } from '../context.svelte.ts';
   import CalendarMonths from './CalendarMonths.svelte';
   import { calendarRoot, definedProps, type CalendarBaseProps } from './calendar-props.ts';
+  import { createDateBridge, originOf, type DateInput } from './date-value.ts';
 
-  interface Props extends CalendarBaseProps {
-    /** `{ start, end }`; either side `undefined` while choosing. Bindable. */
-    value?: { start: DateValue | undefined; end: DateValue | undefined } | undefined;
+  interface Props extends CalendarBaseProps<T> {
+    /** `{ start, end }`; either side `undefined` while choosing. Bindable, in the kind passed in. */
+    value?: { start: T | undefined; end: T | undefined } | undefined;
     /** Shortest allowed range, in days. */
     minDays?: number | undefined;
     /** Longest allowed range, in days. */
@@ -44,6 +45,7 @@ An inline, always-visible month grid for picking a start–end date range, on bi
   let {
     value = $bindable(),
     month = $bindable(),
+    valueType = 'datetime',
     minDays,
     maxDays,
     excludeDisabled = false,
@@ -51,8 +53,12 @@ An inline, always-visible month grid for picking a start–end date range, on bi
   }: Props = $props();
 
   const context = getComponentsContext();
-  const shared = $derived(calendarRoot(props, context.locale()));
+  const origin = $derived(originOf(value?.start ?? value?.end ?? month, valueType));
+  const shared = $derived(calendarRoot(props, context.locale(), origin));
   const lengths = $derived(definedProps({ minDays, maxDays }));
+  const startBridge = createDateBridge<T>();
+  const endBridge = createDateBridge<T>();
+  const monthBridge = createDateBridge<T>();
 
   const clearStart = (event: KeyboardEvent): void => {
     if (event.key !== 'Escape' || value?.start === undefined || value.end !== undefined) return;
@@ -69,15 +75,15 @@ An inline, always-visible month grid for picking a start–end date range, on bi
   onkeydown={clearStart}
   bind:placeholder={
     // Unset, bits-ui picks the value's month or today's.
-    () => month as DateValue,
+    () => monthBridge.read(month, false) as DateValue,
     (next: DateValue) => {
-      month = next;
+      month = monthBridge.write(next, origin);
     }
   }
   bind:value={
-    () => value ?? { start: undefined, end: undefined },
+    () => ({ start: startBridge.read(value?.start, false), end: endBridge.read(value?.end, false) }),
     (next) => {
-      value = next;
+      value = { start: startBridge.write(next.start, origin), end: endBridge.write(next.end, origin) };
     }
   }
 >

@@ -17,21 +17,27 @@ Segmented day / month / year entry on bits-ui `DateField`, in the locale's order
   errors, `aria-invalid` when in error. With `name`, bits-ui posts the ISO
   value (`2026-10-14`) through a hidden input.
 -->
-<script lang="ts">
-  import type { DateValue } from '@internationalized/date';
-  import { DateField } from 'bits-ui';
-  import { getComponentsContext } from '../context.svelte.ts';
-  import { definedProps } from './calendar-props.ts';
-  import SegmentGroup from './SegmentGroup.svelte';
-  import { segmentedField, type SegmentedFieldProps } from './segmented-field.ts';
+<script lang="ts" generics="T extends DateInput">
+  import { createDateBridge, originOf, toOptionalDateValue, type DateInput, type DateKind } from './date-value.ts';
+  import DateSegmentField from './DateSegmentField.svelte';
+  import type { SegmentedFieldProps } from './segmented-field.ts';
 
   interface Props extends SegmentedFieldProps {
-    /** The date; `undefined` while empty or incomplete. Bindable. */
-    value?: DateValue | undefined;
+    /**
+     * The date; `undefined` while empty or incomplete. Bindable, and given
+     * back in the kind passed in: Effect's `DateTime`, a `Date`, an ISO string
+     * or a `DateValue`.
+     */
+    value?: T | undefined;
+    /**
+     * The kind `value` takes when it starts empty.
+     * @defaultValue `'datetime'`
+     */
+    valueType?: DateKind | undefined;
     /** Earliest valid date. */
-    minValue?: DateValue | undefined;
+    minValue?: DateInput | undefined;
     /** Latest valid date. */
-    maxValue?: DateValue | undefined;
+    maxValue?: DateInput | undefined;
     /**
      * The smallest segment shown.
      * @defaultValue `'day'`
@@ -41,21 +47,22 @@ Segmented day / month / year entry on bits-ui `DateField`, in the locale's order
 
   let {
     value = $bindable(),
+    valueType = 'datetime',
     minValue,
     maxValue,
     granularity = 'day',
     ...shared
   }: Props = $props();
 
-  const context = getComponentsContext();
-  const field = $derived(segmentedField(shared, context.locale()));
+  const bridge = createDateBridge<T>();
+  const withTime = $derived(granularity !== 'day');
+  const origin = $derived(originOf(value, valueType));
 </script>
 
-<DateField.Root
-  bind:value={() => value as DateValue, (next) => (value = next)}
-  {...field.root}
-  {...definedProps({ minValue, maxValue })}
+<DateSegmentField
+  {...shared}
   {granularity}
->
-  <SegmentGroup parts={DateField} group={field.group} />
-</DateField.Root>
+  minValue={toOptionalDateValue(minValue, withTime)}
+  maxValue={toOptionalDateValue(maxValue, withTime)}
+  bind:value={() => bridge.read(value, withTime), (next) => (value = bridge.write(next, origin))}
+/>

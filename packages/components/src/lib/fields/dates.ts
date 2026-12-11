@@ -28,5 +28,6 @@ export { default as TimeField } from './TimeField.svelte';
 export { default as TimeWheel } from './TimeWheel.svelte';
 export { defaultWheelDateLabels, type WheelDateLabels } from './wheel-dates.ts';
 export type { CalendarBaseProps } from './calendar-props.ts';
+export type { DateInput, DateKind } from './date-value.ts';
 export type { PickerProps, SegmentedFieldProps, TimeValue } from './segmented-field.ts';
 export { CalendarDate, parseDate, parseTime, Time, type DateValue } from '@internationalized/date';
