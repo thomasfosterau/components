@@ -96,3 +96,34 @@ test('searchable: a closed panel is hidden="until-found"; off, it is plain hidde
   const closed = plain.container.querySelector('[data-accordion-content]');
   expect(closed?.getAttribute('hidden')).not.toBe('until-found');
 });
+
+test('a closed panel stays mounted, hidden, so its contents keep their state', async () => {
+  const screen = await render(AccordionFixture, { searchable: false });
+
+  const button = screen.getByRole('button', { name: 'Spring', exact: true });
+  await userEvent.click(button);
+  await userEvent.click(button);
+  const panel = screen.getByText('Sow broad beans.');
+  await expect.element(panel).toBeInTheDocument();
+  await expect.element(panel).not.toBeVisible();
+});
+
+test('horizontal: ← / → move between headers, ↓ does not', async () => {
+  const screen = await render(AccordionFixture, { orientation: 'horizontal' });
+
+  const spring = screen.getByRole('button', { name: 'Spring', exact: true });
+  instanceOf(spring.element(), HTMLButtonElement).focus();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(spring).toHaveFocus();
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.element(screen.getByRole('button', { name: 'Summer', exact: true })).toHaveFocus();
+});
+
+test('each panel publishes its measured size for animation', async () => {
+  const screen = await render(AccordionFixture, { initial: 'spring' });
+
+  const panel = screen.getByRole('region', { name: 'Spring' }).element();
+  expect(panel.getAttribute('style')).toContain(
+    '--accordion-panel-height: var(--bits-accordion-content-height)',
+  );
+});
