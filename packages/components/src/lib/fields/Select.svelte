@@ -28,11 +28,14 @@ A native `<select>` in daisyUI styling over a list of options, with an optional 
   show the option's `label`. An option is named by its text, and
   `aria-hidden` doesn't remove text from it, so the content's only text
   should be the label: draw anything else as an image or an empty box.
+
+  Options with a `group` are listed under an `<optgroup>` of that label.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { HTMLSelectAttributes } from 'svelte/elements';
   import {
+    groupFieldOptions,
     selectSize,
     toFieldOptions,
     type FieldOption,
@@ -96,20 +99,11 @@ A native `<select>` in daisyUI styling over a list of options, with an optional 
     ...rest
   }: Props = $props();
 
-  const entries = $derived(toFieldOptions(options));
+  const groups = $derived(groupFieldOptions(toFieldOptions(options)));
 </script>
 
-<select
-  {...rest}
-  bind:value
-  aria-invalid={invalid ? 'true' : undefined}
-  aria-describedby={describedBy === '' ? undefined : describedBy}
-  class={['select w-full', selectSize[size], invalid && 'select-error', className]}
->
-  {#if placeholder !== undefined}
-    <option value="" disabled={!clearable}>{placeholder}</option>
-  {/if}
-  {#each entries as option (option.value)}
+{#snippet optionList(list: readonly FieldOption[])}
+  {#each list as option (option.value)}
     <option
       value={option.value}
       disabled={option.disabled === true}
@@ -121,5 +115,24 @@ A native `<select>` in daisyUI styling over a list of options, with an optional 
         {option.label}
       {/if}
     </option>
+  {/each}
+{/snippet}
+
+<select
+  {...rest}
+  bind:value
+  aria-invalid={invalid ? 'true' : undefined}
+  aria-describedby={describedBy === '' ? undefined : describedBy}
+  class={['select w-full', selectSize[size], invalid && 'select-error', className]}
+>
+  {#if placeholder !== undefined}
+    <option value="" disabled={!clearable}>{placeholder}</option>
+  {/if}
+  {#each groups as group, index (index)}
+    {#if group.label === undefined}
+      {@render optionList(group.options)}
+    {:else}
+      <optgroup label={group.label}>{@render optionList(group.options)}</optgroup>
+    {/if}
   {/each}
 </select>

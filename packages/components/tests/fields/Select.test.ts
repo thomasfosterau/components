@@ -105,3 +105,20 @@ test('option content renders inside each option, which keeps its label as its na
   await userEvent.selectOptions(select, 'family');
   await expect.element(select).toHaveValue('family');
 });
+
+test('grouped options are listed under an optgroup of that label', async () => {
+  const screen = await render(Select, {
+    'aria-label': 'Rank',
+    options: [
+      { value: 'family', label: 'Family', group: 'Major' },
+      { value: 'genus', label: 'Genus', group: 'Major' },
+      { value: 'cultivar', label: 'Cultivar' },
+    ],
+  });
+
+  const groups = [
+    ...screen.getByRole('combobox', { name: 'Rank' }).element().querySelectorAll('optgroup'),
+  ];
+  expect(groups.map((group) => group.label)).toEqual(['Major']);
+  expect(groups[0]?.querySelectorAll('option')).toHaveLength(2);
+});
