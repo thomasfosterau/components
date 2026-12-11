@@ -10,6 +10,9 @@
     locales?: string | undefined;
     formatOptions?: Intl.NumberFormatOptions | undefined;
     onCommit?: ((value: number | undefined) => void) | undefined;
+    onValueChange?: ((value: number | undefined) => void) | undefined;
+    smallStep?: number | undefined;
+    allowWheel?: boolean | undefined;
     /** Called when the wrapping form submits, with what it would post. */
     onSubmitted?: ((data: FormData) => void) | undefined;
   }
@@ -22,6 +25,9 @@
     locales,
     formatOptions,
     onCommit,
+    onValueChange,
+    smallStep,
+    allowWheel,
     onSubmitted,
   }: Props = $props();
 </script>
@@ -43,6 +49,9 @@
         {locales}
         {formatOptions}
         {onCommit}
+        {onValueChange}
+        {smallStep}
+        {allowWheel}
         bind:value
       />
     {/snippet}

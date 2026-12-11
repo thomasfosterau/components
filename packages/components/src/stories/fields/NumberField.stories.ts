@@ -62,3 +62,16 @@ export const Bounds: Story = {
 export const Invalid: Story = {
   args: { 'aria-label': 'Plant count', value: 0, invalid: true },
 };
+
+export const FineStepsAndWheel: Story = {
+  name: 'Small step and wheel',
+  args: {
+    'aria-label': 'Soil pH',
+    value: 6.5,
+    step: 0.5,
+    smallStep: 0.1,
+    min: 0,
+    max: 14,
+    allowWheel: true,
+  },
+};

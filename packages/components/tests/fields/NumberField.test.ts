@@ -165,3 +165,49 @@ test('holding Increase for a second steps more than once', async () => {
   await new Promise((resolve) => setTimeout(resolve, 300));
   expect(valueNow()).toBe(after);
 });
+
+test('Alt+Arrow takes the small step, a tenth of step by default', async () => {
+  const screen = await render(NumberFieldFixture, { value: 3, locales: 'en-AU' });
+
+  const field = screen.getByRole('spinbutton', { name: 'Bed width' });
+  await userEvent.click(field);
+  await userEvent.keyboard('{Alt>}{ArrowUp}{/Alt}');
+  await expect.element(field).toHaveAttribute('aria-valuenow', '3.1');
+  await userEvent.keyboard('{Alt>}{ArrowDown}{ArrowDown}{/Alt}');
+  await expect.element(field).toHaveAttribute('aria-valuenow', '2.9');
+});
+
+test('onValueChange hears each typed value; onCommit waits for blur', async () => {
+  const onValueChange = vi.fn<(value: number | undefined) => void>();
+  const onCommit = vi.fn<(value: number | undefined) => void>();
+  const screen = await render(NumberFieldFixture, { locales: 'en-AU', onValueChange, onCommit });
+
+  const field = screen.getByRole('spinbutton', { name: 'Bed width' });
+  await userEvent.click(field);
+  await userEvent.keyboard('12');
+  expect(onValueChange).toHaveBeenLastCalledWith(12);
+  expect(onCommit).not.toHaveBeenCalled();
+
+  await userEvent.keyboard('{ArrowUp}');
+  expect(onValueChange).toHaveBeenLastCalledWith(13);
+});
+
+test('the wheel steps only with allowWheel and only while focused', async () => {
+  for (const allowWheel of [false, true]) {
+    const screen = await render(NumberFieldFixture, { value: 5, locales: 'en-AU', allowWheel });
+    const field = screen.getByRole('spinbutton', { name: 'Bed width' });
+    const element = field.element();
+
+    element.dispatchEvent(
+      new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true }),
+    );
+    await expect.element(field).toHaveAttribute('aria-valuenow', '5');
+
+    await userEvent.click(field);
+    element.dispatchEvent(
+      new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true }),
+    );
+    await expect.element(field).toHaveAttribute('aria-valuenow', allowWheel ? '6' : '5');
+    await screen.unmount();
+  }
+});
