@@ -20,10 +20,25 @@ A native `<select>` in daisyUI styling over a list of options, with an optional 
   optional field whose value has to be clearable back to `''` on edit; the
   form then submits the empty string. It applies only with a `placeholder`,
   so the blank choice always has a visible name.
+
+  Where the browser has customizable select, daisyUI's `select` switches to
+  `appearance: base-select`, so the open list is a themed picker rather than
+  the platform's; elsewhere it is the native list. `option` adds rich
+  content to each option for those browsers (an icon, a swatch): the others
+  show the option's `label`. An option is named by its text, and
+  `aria-hidden` doesn't remove text from it, so the content's only text
+  should be the label: draw anything else as an image or an empty box.
 -->
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import type { HTMLSelectAttributes } from 'svelte/elements';
-  import { selectSize, toFieldOptions, type FieldOptionInput, type FieldSize } from './field-types.ts';
+  import {
+    selectSize,
+    toFieldOptions,
+    type FieldOption,
+    type FieldOptionInput,
+    type FieldSize,
+  } from './field-types.ts';
 
   interface Props extends Omit<HTMLSelectAttributes, 'value' | 'size'> {
     /** Full options, or bare strings when value and label are the same. */
@@ -59,6 +74,12 @@ A native `<select>` in daisyUI styling over a list of options, with an optional 
      * here so a spread `FieldControl` does not leak it as an attribute.
      */
     labelId?: string | undefined;
+    /**
+     * Each option's content where the browser has customizable select; the
+     * others show its `label`. Its text is the option's name, so keep it to
+     * the label and draw anything else without text (an icon, a swatch).
+     */
+    option?: Snippet<[FieldOption]> | undefined;
   }
 
   let {
@@ -70,6 +91,7 @@ A native `<select>` in daisyUI styling over a list of options, with an optional 
     invalid = false,
     describedBy = '',
     labelId: _labelId,
+    option: optionContent,
     class: className,
     ...rest
   }: Props = $props();
@@ -88,6 +110,16 @@ A native `<select>` in daisyUI styling over a list of options, with an optional 
     <option value="" disabled={!clearable}>{placeholder}</option>
   {/if}
   {#each entries as option (option.value)}
-    <option value={option.value} disabled={option.disabled === true}>{option.label}</option>
+    <option
+      value={option.value}
+      disabled={option.disabled === true}
+      label={optionContent === undefined ? undefined : option.label}
+    >
+      {#if optionContent}
+        {@render optionContent(option)}
+      {:else}
+        {option.label}
+      {/if}
+    </option>
   {/each}
 </select>

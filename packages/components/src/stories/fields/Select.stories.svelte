@@ -65,3 +65,29 @@
     </FormField>
   </div>
 </Story>
+
+<Story name="Rich options" asChild>
+  <!-- Rich content shows where the browser has customizable select; elsewhere each option shows its label. -->
+  <div class="max-w-sm" style="--bed-north: var(--color-success); --bed-south: var(--color-warning); --bed-glass: var(--color-info)">
+    <FormField label="Bed">
+      {#snippet children(control)}
+        <Select
+          {...control}
+          options={[
+            { value: 'north', label: 'North' },
+            { value: 'south', label: 'South' },
+            { value: 'glass', label: 'Glasshouse' },
+          ]}
+          value="south"
+        >
+          {#snippet option(entry)}
+            <span class="flex items-center gap-2">
+              <span class="inline-block size-3 rounded-full" style:background-color="var(--bed-{entry.value})"></span>
+              {entry.label}
+            </span>
+          {/snippet}
+        </Select>
+      {/snippet}
+    </FormField>
+  </div>
+</Story>
