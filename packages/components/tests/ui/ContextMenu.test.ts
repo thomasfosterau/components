@@ -127,3 +127,108 @@ test('disabled opens no menu', async () => {
 
   expect(screen.getByRole('menu').elements()).toHaveLength(0);
 });
+
+/** A touch pointer event on `target` at its top-left corner plus `dx`/`dy`. */
+function touch(target: Element, type: string, { id = 1, dx = 0, dy = 0 } = {}): void {
+  const rect = target.getBoundingClientRect();
+  target.dispatchEvent(
+    new PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      pointerId: id,
+      pointerType: 'touch',
+      isPrimary: id === 1,
+      clientX: rect.left + 5 + dx,
+      clientY: rect.top + 5 + dy,
+    }),
+  );
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+test('a touch held still for 500 ms opens the menu; a small wobble does not cancel it', async () => {
+  const screen = await render(ContextMenuFixture, {});
+  const region = screen.getByText('Rosa canina').element();
+
+  touch(region, 'pointerdown');
+  touch(region, 'pointermove', { dx: 6, dy: 3 });
+  await wait(300);
+  expect(screen.getByRole('menu').elements()).toHaveLength(0);
+  await wait(300);
+  await expect.element(screen.getByRole('menu', { name: MENU })).toBeInTheDocument();
+});
+
+test('a long press is cancelled by moving past 10 px, a second finger, or lifting first', async () => {
+  const screen = await render(ContextMenuFixture, {});
+  const region = screen.getByText('Rosa canina').element();
+
+  touch(region, 'pointerdown');
+  touch(region, 'pointermove', { dx: 15 });
+  await wait(600);
+  expect(screen.getByRole('menu').elements()).toHaveLength(0);
+
+  touch(region, 'pointerdown');
+  touch(region, 'pointerdown', { id: 2 });
+  await wait(600);
+  expect(screen.getByRole('menu').elements()).toHaveLength(0);
+
+  touch(region, 'pointerdown');
+  await wait(200);
+  touch(region, 'pointerup');
+  await wait(400);
+  expect(screen.getByRole('menu').elements()).toHaveLength(0);
+});
+
+test('just after a long press opens it, a press outside does not close it', async () => {
+  const screen = await render(ContextMenuFixture, {});
+  const region = screen.getByText('Rosa canina').element();
+
+  touch(region, 'pointerdown');
+  await expect.element(screen.getByRole('menu', { name: MENU })).toBeInTheDocument();
+  touch(region, 'pointerup');
+  for (const type of ['pointerdown', 'pointerup', 'click']) {
+    document.body.dispatchEvent(
+      new PointerEvent(type, { bubbles: true, cancelable: true, clientX: 1, clientY: 1 }),
+    );
+  }
+  await wait(50);
+  await expect.element(screen.getByRole('menu', { name: MENU })).toBeInTheDocument();
+});
+
+test('a right-button release over an item picks it, but not at the point the menu opened', async () => {
+  const onRename = vi.fn<() => void>();
+  const screen = await render(ContextMenuFixture, { onRename });
+  const region = screen.getByText('Rosa canina').element();
+  const rect = region.getBoundingClientRect();
+  const at = { clientX: rect.left + 5, clientY: rect.top + 5 };
+
+  region.dispatchEvent(
+    new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, ...at }),
+  );
+  const rename = screen.getByRole('menuitem', { name: 'Rename' });
+  await expect.element(rename).toBeInTheDocument();
+  const up = (point: { clientX: number; clientY: number }) =>
+    rename.element().dispatchEvent(
+      new PointerEvent('pointerup', {
+        bubbles: true,
+        cancelable: true,
+        pointerType: 'mouse',
+        button: 2,
+        ...point,
+      }),
+    );
+
+  up(at);
+  await wait(50);
+  expect(onRename).not.toHaveBeenCalled();
+
+  // Reopen and release elsewhere, over the item.
+  await userEvent.keyboard('{Escape}');
+  region.dispatchEvent(
+    new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, ...at }),
+  );
+  await expect.element(rename).toBeInTheDocument();
+  const box = rename.element().getBoundingClientRect();
+  up({ clientX: box.left + 20, clientY: box.top + box.height / 2 });
+  await expect.poll(() => onRename.mock.calls.length).toBe(1);
+});

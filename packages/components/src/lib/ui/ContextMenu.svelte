@@ -25,6 +25,14 @@ A menu that opens at the pointer on a right-click (or long-press) of a region, o
   are handled here rather than left to the browser, so they open the menu at
   the region's corner the same way everywhere.
 
+  Long press on touch and pen is handled here too, rather than by
+  bits-ui's (700 ms, cancelled by any movement): 500 ms held within 10 px.
+  A second finger or lifting first cancels it, and for 500 ms after it
+  opens the menu a press outside is ignored, so the lifting finger can't
+  close it. With the mouse, releasing the right button over an item picks
+  it (bits-ui's release-to-pick), except at the very point the menu opened,
+  so a right-click whose menu lands under the pointer picks nothing.
+
   ARIA contract: the content is `role="menu"` named by `label`; the daisyUI
   `menu` `<ul>` and its `<li>`s are `role="none"`, exactly as in
   `DropdownMenu`, so `role="menu"` owns its items. `disabled` lets the
@@ -74,6 +82,13 @@ A menu that opens at the pointer on a right-click (or long-press) of a region, o
   // Shift+F10 and the Menu key: open at the region's bottom-left corner by
   // dispatching the `contextmenu` event bits-ui's trigger listens for.
   // `preventDefault` stops the browser from generating its own as well.
+  /** Open bits-ui's menu at a point, through the `contextmenu` event its trigger listens for. */
+  function openAt(region: HTMLElement, x: number, y: number): void {
+    region.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x, clientY: y }),
+    );
+  }
+
   const openFromKeyboard = (event: KeyboardEvent): void => {
     if (disabled) return;
     const isMenuKey = event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10');
@@ -82,25 +97,102 @@ A menu that opens at the pointer on a right-click (or long-press) of a region, o
     const region = event.currentTarget;
     if (!(region instanceof HTMLElement)) return;
     const rect = region.getBoundingClientRect();
-    region.dispatchEvent(
-      new MouseEvent('contextmenu', {
-        bubbles: true,
-        cancelable: true,
-        clientX: rect.left,
-        clientY: rect.bottom,
-      }),
-    );
+    openAt(region, rect.left, rect.bottom);
   };
+
+  const LONG_PRESS_MS = 500;
+  const LONG_PRESS_SLOP = 10;
+  const RELEASE_SLOP = 4;
+
+  let press: { id: number; x: number; y: number; timer: ReturnType<typeof setTimeout> } | undefined;
+  /** When a long press last opened the menu. */
+  let longPressedAt = -Infinity;
+  /** Where a right-click opened the menu, until the next press inside it. */
+  let origin: { x: number; y: number } | undefined;
+
+  function cancelPress(): void {
+    if (press !== undefined) clearTimeout(press.timer);
+    press = undefined;
+  }
+
+  type Handler<E extends Event> = ((event: E) => void) | undefined;
+
+  const mouse = (event: PointerEvent): boolean => event.pointerType === 'mouse';
+
+  /** bits-ui's trigger props, with touch and pen long presses taken over. */
+  function triggerProps(props: Record<string, unknown>): Record<string, unknown> {
+    const bits = {
+      contextmenu: props['oncontextmenu'] as Handler<MouseEvent>,
+      down: props['onpointerdown'] as Handler<PointerEvent>,
+      move: props['onpointermove'] as Handler<PointerEvent>,
+      up: props['onpointerup'] as Handler<PointerEvent>,
+      cancel: props['onpointercancel'] as Handler<PointerEvent>,
+    };
+    return {
+      ...props,
+      oncontextmenu: (event: MouseEvent) => {
+        cancelPress();
+        origin = event.button === 2 ? { x: event.clientX, y: event.clientY } : undefined;
+        bits.contextmenu?.(event);
+      },
+      onpointerdown: (event: PointerEvent) => {
+        if (mouse(event)) return bits.down?.(event);
+        if (disabled) return;
+        // A second finger means a gesture, not a long press.
+        if (press !== undefined) return cancelPress();
+        const region = event.currentTarget;
+        if (!(region instanceof HTMLElement)) return;
+        const { pointerId: id, clientX: x, clientY: y } = event;
+        const timer = setTimeout(() => {
+          press = undefined;
+          longPressedAt = performance.now();
+          openAt(region, x, y);
+        }, LONG_PRESS_MS);
+        press = { id, x, y, timer };
+      },
+      onpointermove: (event: PointerEvent) => {
+        if (mouse(event)) return bits.move?.(event);
+        if (press?.id !== event.pointerId) return;
+        if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > LONG_PRESS_SLOP) cancelPress();
+      },
+      onpointerup: (event: PointerEvent) => (mouse(event) ? bits.up?.(event) : cancelPress()),
+      onpointercancel: (event: PointerEvent) => (mouse(event) ? bits.cancel?.(event) : cancelPress()),
+    };
+  }
+
+  /** The finger that long-pressed is still coming up: don't let it close the menu. */
+  function onInteractOutside(event: Event): void {
+    if (performance.now() - longPressedAt < LONG_PRESS_MS) event.preventDefault();
+  }
+
+  /** A right-button release where the menu opened picks nothing. */
+  function onpointerupcapture(event: PointerEvent): void {
+    const at = origin;
+    origin = undefined;
+    if (at !== undefined && Math.hypot(event.clientX - at.x, event.clientY - at.y) < RELEASE_SLOP) {
+      event.preventDefault();
+    }
+  }
+
+  function onpointerdowncapture(): void {
+    origin = undefined;
+  }
 </script>
 
 <ContextMenu.Root bind:open dir={readingDirection(context)}>
   <ContextMenu.Trigger {disabled} tabindex={0} onkeydown={openFromKeyboard}>
     {#snippet child({ props })}
-      {@render trigger({ props })}
+      {@render trigger({ props: triggerProps(props) })}
     {/snippet}
   </ContextMenu.Trigger>
   <ContextMenu.Portal>
-    <ContextMenu.Content aria-label={label} class="z-50">
+    <ContextMenu.Content
+      aria-label={label}
+      class="z-50"
+      {onInteractOutside}
+      {onpointerupcapture}
+      {onpointerdowncapture}
+    >
       <ul role="none" class={['menu bg-base-100 rounded-box w-56 p-2 shadow-md', className]}>
         {@render children()}
       </ul>
