@@ -27,9 +27,15 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
     move it one place, Home / End to either end, and Escape cancels and
     restores the original order. Focus stays on the handle as its row moves
     (moving a focused node blurs it, so the handle is re-focused). Focus
-    leaving a held handle cancels the move. Pick-up and drop go through the
+    leaving the list's handles cancels the move; moving to another row's
+    handle does not, and activating that handle drops the held row at that
+    row's place, so a touch screen-reader user can double-tap one handle,
+    swipe to another and double-tap it. Pick-up and drop go through the
     button's `click` with `detail === 0` — what a keypress and a screen
     reader's activation both produce — and a pointer's click is ignored.
+  - Styling hooks while a row is held: `data-moving` on the list, the row
+    and its handle, and `data-drop-position="before" | "after"` on the row
+    the held one would land next to (none while it is still in its place).
   - The move menu (`moveMenu`) needs no mode at all, for switch and voice
     users: a `DropdownMenu` per row, its trigger named by `moveMenuLabel`,
     with Move up / Move down / Move to top / Move to bottom, the ones that
@@ -181,6 +187,18 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
   let held = $state.raw<{ key: Key; via: 'keyboard' | 'pointer'; origin: number } | undefined>();
   let message = $state('');
   const view = $derived(draft ?? items);
+  /** The row the held one would land next to, and on which side of it. */
+  const landing = $derived.by((): { key: Key; position: 'before' | 'after' } | undefined => {
+    if (held === undefined || draft === undefined) return undefined;
+    const at = indexIn(draft, held.key);
+    const neighbour = at > held.origin ? draft[at - 1] : at < held.origin ? draft[at + 1] : undefined;
+    if (neighbour === undefined) return undefined;
+    return { key: key(neighbour), position: at > held.origin ? 'after' : 'before' };
+  });
+  /** A boolean data attribute: present (`''`) or absent. */
+  const flag = (on: boolean): '' | undefined => (on ? '' : undefined);
+  const dropPosition = (k: Key): 'before' | 'after' | undefined =>
+    landing?.key === k ? landing.position : undefined;
 
   let list: HTMLUListElement | undefined = $state();
   const rows = new Map<Key, HTMLElement>();
@@ -288,7 +306,13 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
     // A pointer's click (detail ≥ 1) ends a press or a drag, not a pick-up.
     if (disabled || event.detail !== 0) return;
     if (held === undefined) pickUp(k, 'keyboard');
-    else if (held.key === k && held.via === 'keyboard') drop();
+    else if (held.via !== 'keyboard' || draft === undefined) return;
+    else if (held.key === k) drop();
+    else {
+      // Another row's handle: land the held row at that row's place.
+      shift(indexIn(draft, k));
+      drop();
+    }
   };
 
   const onHandleKeydown = (event: KeyboardEvent, k: Key): void => {
@@ -310,8 +334,11 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
     event.preventDefault();
   };
 
-  const onHandleBlur = (k: Key): void => {
-    if (!relocating && held?.key === k && held.via === 'keyboard') cancel();
+  /** Focus leaving the list's handles cancels a keyboard move; moving to another handle does not. */
+  const onHandleBlur = (event: FocusEvent): void => {
+    if (relocating || held?.via !== 'keyboard') return;
+    const next = event.relatedTarget;
+    if (!(next instanceof HTMLElement && [...handles.values()].includes(next))) cancel();
   };
 
   // ── Pointer ───────────────────────────────────────────────────────────
@@ -455,10 +482,11 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
     {disabled}
     aria-describedby={instructionsId}
     aria-pressed={dragging ? 'true' : 'false'}
+    data-moving={flag(dragging)}
     class={['touch-none', dragging && held?.via === 'pointer' ? 'cursor-grabbing' : 'cursor-grab']}
     onclick={(event: MouseEvent) => onHandleClick(event, k)}
     onkeydown={(event: KeyboardEvent) => onHandleKeydown(event, k)}
-    onblur={() => onHandleBlur(k)}
+    onblur={onHandleBlur}
     onpointerdown={(event: PointerEvent) => onPointerDown(event, k)}
   />
 {/snippet}
@@ -488,6 +516,7 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
   {...rest}
   id={id ?? uid}
   role="list"
+  data-moving={flag(held !== undefined)}
   bind:this={list}
   class={[
     'relative',
@@ -501,6 +530,8 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
     {@const dragging = held?.key === k}
     <li
       {@attach register(rows, k)}
+      data-moving={flag(dragging)}
+      data-drop-position={dropPosition(k)}
       animate:flip={{ duration: prefersReducedMotion.current ? 0 : 150 }}
       class={[
         'rounded-box flex items-center gap-1',
