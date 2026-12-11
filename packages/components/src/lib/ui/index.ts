@@ -99,6 +99,15 @@ export {
   type KeyboardSample,
   type KeyboardState,
 } from './keyboard-inset.ts';
+export {
+  positioned,
+  positionArea,
+  positionFallbacks,
+  sideOf,
+  type PopupAlign,
+  type PopupSide,
+  type PositionedOptions,
+} from './positioned.ts';
 export * from './menu-context.ts';
 export * from './slug.ts';
 export * from './truncate.ts';
