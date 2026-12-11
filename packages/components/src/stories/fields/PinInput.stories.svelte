@@ -25,6 +25,16 @@
   </FormField>
 </Story>
 
+<Story name="Auto-submit" asChild>
+  <form onsubmit={(event) => event.preventDefault()}>
+    <FormField label="Sign-in code" hint="The form submits once all six digits are in.">
+      {#snippet children(control)}
+        <PinInput {...control} name="code" autoSubmit />
+      {/snippet}
+    </FormField>
+  </form>
+</Story>
+
 <Story name="Alphanumeric" asChild>
   <FormField label="Invite code">
     {#snippet children(control)}

@@ -105,3 +105,37 @@ test('name posts the full code from a wrapping form', async () => {
   const data = onSubmitted.mock.calls[0]?.[0];
   expect(data?.get('code')).toBe('654321');
 });
+
+test('onReject hears a typed or pasted character the charset refuses', async () => {
+  const onReject = vi.fn<(text: string) => void>();
+  const screen = await render(PinInputFormFixture, { onReject });
+
+  const input = screen.getByLabelText('Sign-in code');
+  await userEvent.click(input);
+  await userEvent.keyboard('1a');
+  expect(onReject).toHaveBeenLastCalledWith('a');
+
+  const data = new DataTransfer();
+  data.setData('text/plain', '12 3x5');
+  input
+    .element()
+    .dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+    );
+  expect(onReject).toHaveBeenLastCalledWith('123x5');
+  expect(onReject).toHaveBeenCalledTimes(2);
+  await expect.element(input).toHaveValue('1');
+});
+
+test('autoSubmit submits the form with the full code once it is complete', async () => {
+  const onSubmitted = vi.fn<(data: FormData) => void>();
+  const screen = await render(PinInputFormFixture, { onSubmitted, autoSubmit: true });
+
+  await userEvent.click(screen.getByLabelText('Sign-in code'));
+  await userEvent.keyboard('12345');
+  expect(onSubmitted).not.toHaveBeenCalled();
+  await userEvent.keyboard('6');
+
+  await vi.waitFor(() => expect(onSubmitted).toHaveBeenCalledOnce());
+  expect(onSubmitted.mock.calls[0]?.[0].get('code')).toBe('123456');
+});
