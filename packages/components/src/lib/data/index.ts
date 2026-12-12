@@ -48,6 +48,7 @@ export { default as TreeList } from './TreeList.svelte';
 export { default as TreeListItem } from './TreeListItem.svelte';
 export { default as TreeView } from './TreeView.svelte';
 export { default as VirtualList } from './VirtualList.svelte';
+export { default as VirtualTable } from './VirtualTable.svelte';
 
 export * from './description-context.ts';
 export * from './diff.ts';
