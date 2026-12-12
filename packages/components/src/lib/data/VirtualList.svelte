@@ -20,7 +20,11 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
   and a screen reader's browse mode still reach all of them.
 
   Layout: rows are in normal flow between spacers, never absolutely
-  positioned, so DOM order is reading order. Fixed rows (`measure` off) are
+  positioned, so DOM order is reading order. Make the list element a CSS grid
+  through `listClass` and items lay out in lanes: the lane count is read
+  from the computed `grid-template-columns` (so `repeat(auto-fill, …)`
+  works, and changes with the width), the window counts rows of lanes, and
+  the spacers span every column and give back the grid's row gap. Fixed rows (`measure` off) are
   given `estimateSize` as their height; measured rows are observed with a
   ResizeObserver (border box — give rows padding, not vertical margin).
 
@@ -68,8 +72,10 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
   import { feedStep, leaveFeed } from './feed.ts';
   import {
     VirtualWindow,
+    gridLanes,
     indexAt,
     offsetAt,
+    type GridLanes,
     type VirtualAlign,
     type VirtualKey,
     type VirtualListApi,
@@ -127,6 +133,12 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
      * @defaultValue `false`
      */
     followEnd?: boolean | undefined;
+    /**
+     * Classes on the list element itself. Make it a CSS grid
+     * (`grid grid-cols-3 gap-2`) to lay items out in lanes: the lane count
+     * and the row gap are read from its computed style.
+     */
+    listClass?: string | undefined;
     /** Bindable handle: `scrollToIndex(index, { align, focus })`, `scrollToKey(key, options)`. */
     api?: VirtualListApi | undefined;
   }
@@ -145,6 +157,7 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
     semantics = 'list',
     label,
     followEnd = false,
+    listClass,
     api = $bindable(),
     class: className,
     ...rest
@@ -167,10 +180,17 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
   const rowRole = $derived(semantics === 'feed' ? undefined : 'listitem');
   const rowHeight = $derived(measure ? undefined : `${estimateSize}px`);
 
+  /** Items side by side, read from the list's CSS grid, and the gap between lines. */
+  let grid = $state<GridLanes>({ lanes: 1, gap: 0 });
+  /** The window counts lines: one item each, or one row of a grid's lanes. */
+  const lineCount = $derived(Math.ceil(items.length / grid.lanes));
+  const lineOf = (index: number): number => Math.floor(index / grid.lanes);
+  const lineKey = (line: number): VirtualKey => keys[line * grid.lanes] ?? line;
+
   const view = new VirtualWindow({
-    count: () => items.length,
-    keyAt: (index) => keys[index] ?? index,
-    estimateSize: () => estimateSize,
+    count: () => lineCount,
+    keyAt: lineKey,
+    estimateSize: () => estimateSize + grid.gap,
     overscan: () => overscan,
     measure: () => measure,
   });
@@ -178,11 +198,14 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
   /** The window, any pinned row outside it, and spacers for every gap, in index order. */
   const parts = $derived.by((): readonly Part[] => {
     const pinned = pinnedKey === undefined ? undefined : indexByKey.get(pinnedKey);
-    return view.parts(pinned).flatMap((part, position): Part[] => {
-      if (part.kind === 'spacer') return [{ kind: 'spacer', id: `s${position}`, size: part.size }];
-      const item = items[part.index];
-      if (item === undefined) return [];
-      return [{ kind: 'row', id: `r${String(keys[part.index])}`, item, index: part.index }];
+    const { lanes, gap } = grid;
+    return view.parts(pinned === undefined ? undefined : lineOf(pinned)).flatMap((part, position): Part[] => {
+      // A grid puts its gap after a spacer too, so the spacer gives it back.
+      if (part.kind === 'spacer') return [{ kind: 'spacer', id: `s${position}`, size: Math.max(0, part.size - gap) }];
+      return items.slice(part.index * lanes, (part.index + 1) * lanes).map((item, lane) => {
+        const index = part.index * lanes + lane;
+        return { kind: 'row', id: `r${String(keys[index])}`, item, index };
+      });
     });
   });
 
@@ -192,6 +215,8 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
   /** Read the viewport's position relative to the list into the window. */
   function update(): void {
     if (list === undefined) return;
+    const read = gridLanes(getComputedStyle(list));
+    if (read.lanes !== grid.lanes || read.gap !== grid.gap) grid = read;
     const listTop = list.getBoundingClientRect().top;
     if (scroller === 'window') {
       view.viewportSize = window.innerHeight;
@@ -204,12 +229,12 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
   }
 
   function noteAnchor(): void {
-    const index = indexAt(view.offsets, view.scrollOffset);
-    const rowKey = keys[index];
+    const line = indexAt(view.offsets, view.scrollOffset);
+    const rowKey = keys[line * grid.lanes];
     anchor =
       rowKey === undefined
         ? undefined
-        : { key: rowKey, within: view.scrollOffset - view.offsetOf(index) };
+        : { key: rowKey, within: view.scrollOffset - view.offsetOf(line) };
   }
 
   // Rows inserted above the anchor, or resized above it, move it down the
@@ -219,7 +244,7 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
     const offsets = view.offsets;
     const index = anchor === undefined ? undefined : present.get(anchor.key);
     if (anchor === undefined || index === undefined) return;
-    const shift = offsetAt(offsets, index) + anchor.within - untrack(() => view.scrollOffset);
+    const shift = offsetAt(offsets, lineOf(index)) + anchor.within - untrack(() => view.scrollOffset);
     if (Math.abs(shift) < 0.5) return;
     untrack(() => {
       scrollBy(shift);
@@ -265,7 +290,7 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
         // callback is the "ResizeObserver loop" error error monitors report.
         requestAnimationFrame(() => {
           for (const { key: observedKey, size } of sizes) {
-            if (observedKey !== undefined) view.setSize(observedKey, size);
+            if (observedKey !== undefined) view.setSize(observedKey, size + grid.gap);
           }
         });
       });
@@ -283,7 +308,7 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
   let endCount = 0;
   $effect(() => {
     const count = items.length;
-    const nearEnd = view.viewportSize > 0 && count > 0 && view.range.end >= count;
+    const nearEnd = view.viewportSize > 0 && count > 0 && view.range.end >= lineCount;
     if (count !== endCount) {
       endCount = count;
       endArmed = true;
@@ -340,7 +365,7 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
   async function scrollToIndex(index: number, options?: VirtualScrollOptions): Promise<void> {
     if (items.length === 0) return;
     const target = Math.min(Math.max(Math.trunc(index), 0), items.length - 1);
-    await settle(target, options?.align ?? 'auto', 6);
+    await settle(lineOf(target), options?.align ?? 'auto', 6);
     await tick();
     if (options?.focus === true) rowElement(target)?.focus({ preventScroll: true });
   }
@@ -411,6 +436,7 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
 >
   <div
     bind:this={list}
+    class={listClass}
     style:overflow-anchor="none"
     role={semantics}
     aria-label={label}
@@ -421,7 +447,7 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
   >
     {#each parts as part (part.id)}
       {#if part.kind === 'spacer'}
-        <div aria-hidden="true" style:height="{part.size}px"></div>
+        <div aria-hidden="true" style:height="{part.size}px" style:grid-column="1 / -1"></div>
       {:else}
         <svelte:element
           this={rowTag}
@@ -432,7 +458,7 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
           tabindex="-1"
           style:height={rowHeight}
           style:box-sizing="border-box"
-          {@attach measure ? measured(keys[part.index] ?? part.index) : undefined}
+          {@attach measure ? measured(lineKey(lineOf(part.index))) : undefined}
         >
           {@render row(part.item, { index: part.index })}
         </svelte:element>

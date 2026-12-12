@@ -7,6 +7,7 @@
 import { expect, test } from 'vite-plus/test';
 import {
   alignedOffset,
+  gridLanes,
   indexAt,
   rowOffsets,
   visibleRange,
@@ -138,4 +139,29 @@ test('window parts: the range between spacers, plus a pinned row outside it, in 
       undefined,
     ),
   ).toEqual([]);
+});
+
+const style = (display: string, gridTemplateColumns = 'none', rowGap = 'normal') => ({
+  display,
+  gridTemplateColumns,
+  rowGap,
+});
+
+test('gridLanes: one lane with no gap outside a grid', () => {
+  expect(gridLanes(style('block', '', '12px'))).toEqual({ lanes: 1, gap: 0 });
+});
+
+test('gridLanes: counts the computed column tracks and reads the row gap', () => {
+  expect(gridLanes(style('grid', '200px 200px 200px', '10px'))).toEqual({ lanes: 3, gap: 10 });
+  expect(gridLanes(style('inline-grid', '150.5px 150.5px', 'normal'))).toEqual({
+    lanes: 2,
+    gap: 0,
+  });
+});
+
+test('gridLanes: line names are not tracks', () => {
+  expect(gridLanes(style('grid', '[full-start] 100px [a b] 100px [full-end]', '4px'))).toEqual({
+    lanes: 2,
+    gap: 4,
+  });
 });

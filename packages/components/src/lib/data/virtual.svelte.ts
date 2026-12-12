@@ -179,6 +179,29 @@ export function windowParts(
   return out;
 }
 
+/** How many items a list sets side by side, and the gap between its lines, in px. */
+export interface GridLanes {
+  readonly lanes: number;
+  readonly gap: number;
+}
+
+/**
+ * A list's lanes, read from its computed style: a CSS grid has one lane per
+ * column track (the computed `grid-template-columns` lists them in px,
+ * however they were written), and its `row-gap` between lines. Anything
+ * else is one lane with no gap.
+ */
+export function gridLanes(
+  style: Pick<CSSStyleDeclaration, 'display' | 'gridTemplateColumns' | 'rowGap'>,
+): GridLanes {
+  if (!style.display.endsWith('grid')) return { lanes: 1, gap: 0 };
+  // Line names (`[full-start]`) are not tracks.
+  const tracks = style.gridTemplateColumns.replaceAll(/\[[^\]]*\]/g, ' ').trim();
+  const lanes = tracks === '' || tracks === 'none' ? 1 : tracks.split(/\s+/).length;
+  const gap = Number.parseFloat(style.rowGap);
+  return { lanes, gap: Number.isFinite(gap) ? gap : 0 };
+}
+
 /** Getters, so the component's current props are read at call time. */
 export interface VirtualWindowOptions {
   readonly count: () => number;

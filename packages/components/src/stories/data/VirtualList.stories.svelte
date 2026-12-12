@@ -66,6 +66,25 @@
   />
 </Story>
 
+{#snippet tile(taxon: Taxon)}
+  <div class="bg-base-200 rounded-box h-full p-3">
+    <a class="link text-sm font-medium" href="/taxa/{taxon.id}">{taxon.name}</a>
+  </div>
+{/snippet}
+
+<Story name="Lanes from a CSS grid" asChild>
+  <!-- Resize the canvas: auto-fill changes the lane count, and the window follows. -->
+  <VirtualList
+    items={taxa}
+    key={(taxon) => taxon.id}
+    row={tile}
+    estimateSize={72}
+    label="Taxa"
+    listClass="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-2 p-2"
+    class="border-base-300 h-96 rounded-box border"
+  />
+</Story>
+
 <Story name="Measured rows" asChild>
   <VirtualList
     items={taxa}
