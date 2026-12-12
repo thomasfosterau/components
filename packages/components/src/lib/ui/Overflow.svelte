@@ -64,6 +64,7 @@ A row that shows as many items as fit and moves the rest, lowest priority first,
 
 <script lang="ts" generics="T extends OverflowEntry">
   import { tick, type Snippet } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
   import type { HTMLAttributes } from 'svelte/elements';
   import MenuItem from './MenuItem.svelte';
   import { hiddenIndexes, triggerSlot, type CollapseFrom } from './overflow.ts';
@@ -180,10 +181,10 @@ A row that shows as many items as fit and moves the rest, lowest priority first,
     ready = true;
   }
 
-  $effect(() => {
-    if (row === undefined) return;
+  /** Refit whenever the row resizes, and once the web fonts have loaded. */
+  const watchRow: Attachment<HTMLElement> = (node) => {
     const observer = new ResizeObserver(() => fit());
-    observer.observe(row);
+    observer.observe(node);
     let live = true;
     const refit = async (): Promise<void> => {
       await document.fonts?.ready;
@@ -198,7 +199,7 @@ A row that shows as many items as fit and moves the rest, lowest priority first,
       live = false;
       observer.disconnect();
     };
-  });
+  };
 
   // New items: measure them once they are in the DOM.
   $effect(() => {
@@ -262,6 +263,7 @@ A row that shows as many items as fit and moves the rest, lowest priority first,
 <svelte:element
   this={element}
   bind:this={row}
+  {@attach watchRow}
   {...rest}
   class={['items-center', className]}
   style:display="flex"
