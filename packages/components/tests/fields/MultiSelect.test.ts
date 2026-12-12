@@ -168,3 +168,50 @@ test('type="single" with required blocks the form until a pick', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Save' }));
   expect(onSubmitted).toHaveBeenCalledOnce();
 });
+
+test('type="single": typing on the closed trigger selects the next match without opening', async () => {
+  const screen = await render(MultiSelectFixture, { type: 'single' });
+  const trigger = screen.getByRole('combobox', { name: 'Growing conditions' });
+
+  instanceOf(trigger.element(), HTMLElement).focus();
+  await userEvent.keyboard('m');
+
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('Moist');
+  await expect.element(trigger).toHaveTextContent('Moist');
+  expect(screen.getByRole('listbox').elements()).toHaveLength(0);
+});
+
+test('type="single" read-only: typing on the closed trigger changes nothing', async () => {
+  const screen = await render(MultiSelectFixture, {
+    type: 'single',
+    value: 'Moist',
+    readonly: true,
+  });
+  const trigger = screen.getByRole('combobox', { name: 'Growing conditions' });
+
+  instanceOf(trigger.element(), HTMLElement).focus();
+  await userEvent.keyboard('f');
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('Moist');
+});
+
+test('a long list shows a scroll arrow at whichever end has more options', async () => {
+  const options = Array.from({ length: 40 }, (_, index) => `Bed ${index + 1}`);
+  const screen = await render(MultiSelectFixture, { options });
+  await userEvent.click(screen.getByRole('combobox', { name: 'Growing conditions' }));
+  await expect.element(screen.getByRole('option', { name: 'Bed 1', exact: true })).toBeVisible();
+
+  const listbox = screen.getByRole('listbox').element();
+  const arrow = (end: 'up' | 'down') => listbox.querySelector(`[data-select-scroll-${end}-button]`);
+  await expect.poll(() => arrow('down')).not.toBeNull();
+  expect(arrow('up')).toBeNull();
+  expect(arrow('down')).toHaveAttribute('aria-hidden', 'true');
+
+  const viewport = instanceOf(listbox.querySelector('[data-select-viewport]'), HTMLElement);
+  viewport.scrollTop = viewport.scrollHeight;
+  viewport.dispatchEvent(new Event('scroll'));
+
+  await expect.poll(() => arrow('up')).not.toBeNull();
+  await expect.poll(() => arrow('down')).toBeNull();
+});
