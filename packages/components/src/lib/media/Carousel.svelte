@@ -32,6 +32,7 @@ An APG carousel: a named, scroll-snapped strip of slides with Previous / Next bu
   import { ChevronLeft, ChevronRight, Pause, Play } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { MediaQuery } from 'svelte/reactivity';
   import IconButtonCore from '../ui/IconButtonCore.svelte';
   import { carouselAlign, type CarouselAlign } from '../ui/tones.ts';
 
@@ -114,25 +115,16 @@ An APG carousel: a named, scroll-snapped strip of slides with Previous / Next bu
   /** The slide a button asked for, while its scroll is still in flight. */
   let pending: number | undefined;
 
-  let reducedMotion = $state(false);
-  /** The reader's (or the default's) choice; only the rotation control sets it back on. */
-  let playing = $state(false);
+  // Reduced until the client says otherwise, so the server never starts rotation.
+  const motionQuery = new MediaQuery('(prefers-reduced-motion: reduce)', true);
+  const reducedMotion = $derived(motionQuery.current);
+  /** The reader's (or the default's) choice; turning reduced motion on stops it, and only the rotation control starts it again. */
+  let playing = $derived(autoplay !== undefined && !reducedMotion);
   let hovered = $state(false);
 
   const last = $derived(Math.max(items.length - 1, 0));
   const current = $derived(Math.min(Math.max(index, 0), last));
   const rotating = $derived(autoplay !== undefined && playing && !hovered && items.length > 1);
-
-  $effect(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    reducedMotion = query.matches;
-    playing = autoplay !== undefined && !query.matches;
-    const update = (event: MediaQueryListEvent): void => {
-      reducedMotion = event.matches;
-    };
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  });
 
   /** Scroll the strip, not the page, so the slide at `target` is in view. */
   const reveal = (target: number): void => {
