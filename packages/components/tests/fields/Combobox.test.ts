@@ -621,3 +621,55 @@ test('multiple: posts one value per id, and required blocks until one is picked'
     'rubus-fruticosus',
   ]);
 });
+
+/** What the browser's autofill does: write the posted input's value and fire `input`. */
+function autofill(text: string): HTMLInputElement {
+  const posted = instanceOf(
+    document.querySelector('input[autocomplete="country-name"]'),
+    HTMLInputElement,
+  );
+  posted.value = text;
+  posted.dispatchEvent(new Event('input', { bubbles: true }));
+  return posted;
+}
+
+test('autofill on the posted input selects the item it names, by label or by id', async () => {
+  const onSubmitted = vi.fn<(data: FormData) => void>();
+  const onSelect = vi.fn<(taxon: Taxon) => void>();
+  const screen = await render(ComboboxFormFixture, {
+    items: TAXA,
+    required: true,
+    autocomplete: 'country-name',
+    onSubmitted,
+    onSelect,
+  });
+  const input = screen.getByRole('combobox', { name: 'Taxon' });
+  await expect.element(input).toHaveAttribute('autocomplete', 'off');
+
+  autofill('rosa rugosa');
+  await expect.element(screen.getByTestId('selected')).toHaveTextContent('rosa-rugosa');
+  await expect.element(input).toHaveValue('Rosa rugosa');
+  expect(onSelect).toHaveBeenCalledWith(TAXA[1]);
+
+  autofill('rubus-fruticosus');
+  await expect.element(screen.getByTestId('selected')).toHaveTextContent('rubus-fruticosus');
+
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+  expect(onSubmitted.mock.calls[0]?.[0]?.get('taxonId')).toBe('rubus-fruticosus');
+});
+
+test('autofill that names no item is undone, so required still blocks', async () => {
+  const onSubmitted = vi.fn<(data: FormData) => void>();
+  const screen = await render(ComboboxFormFixture, {
+    items: TAXA,
+    required: true,
+    autocomplete: 'country-name',
+    onSubmitted,
+  });
+
+  const posted = autofill('Quercus robur');
+  expect(posted.value).toBe('');
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+  expect(onSubmitted).not.toHaveBeenCalled();
+  await expect.element(screen.getByTestId('selected')).toHaveTextContent('none');
+});

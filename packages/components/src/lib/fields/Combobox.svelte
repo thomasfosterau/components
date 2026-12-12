@@ -95,6 +95,12 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
   typed text that picked nothing doesn't count. Focus sent to it moves on to
   the visible input. In query mode the visible input is the posted control
   and takes `required` itself.
+
+  **Autofill.** The visible input is `autocomplete="off"`: what the reader
+  types is a search. `autocomplete` puts a token on the posted id input
+  instead, so the browser's autofill can fill the field; the filled text is
+  matched against each static item's id, then its label, and selects that
+  item. Text that names no item is undone.
 -->
 <script lang="ts" generics="T">
   import { onMount, tick } from 'svelte';
@@ -214,6 +220,13 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
     invalid?: boolean | undefined;
     /** `FieldControl`: the field must be filled. */
     required?: boolean | undefined;
+    /**
+     * An autofill token (`country-name`, `address-level1`) for the posted id
+     * input, so the browser's autofill can choose an item: what it fills is
+     * matched against each item's id, then its label, ignoring case and
+     * accents. Static `items`, single selection, with `name` or `required`.
+     */
+    autocomplete?: AutoFill | undefined;
     /** Disables the input. */
     disabled?: boolean | undefined;
     /**
@@ -290,6 +303,7 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
     labelId: _labelId,
     invalid = false,
     required = false,
+    autocomplete,
     disabled = false,
     size = 'md',
     class: className,
@@ -466,6 +480,26 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
 
   const focusChip = (index: number): void => {
     (removeButtons[index] ?? input)?.focus();
+  };
+
+  /** The browser autofilled the posted input: choose the item it names, or undo it. */
+  const autofilled = (event: Event & { currentTarget: HTMLInputElement }): void => {
+    const filled = foldText(event.currentTarget.value.trim(), context.locale());
+    const entry = multiple
+      ? undefined
+      : (items ?? []).find(
+          (candidate) =>
+            foldText(getId(candidate), context.locale()) === filled ||
+            foldText(getLabel(candidate), context.locale()) === filled,
+        );
+    if (entry === undefined) {
+      event.currentTarget.value = constraint?.value ?? '';
+      return;
+    }
+    value = getId(entry);
+    query = getLabel(entry);
+    if (input !== null) input.value = query;
+    onSelect?.(entry);
   };
 
   const choose = (next: string): void => {
@@ -688,6 +722,8 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
       name={constraint.name}
       value={constraint.value}
       required={required && !disabled ? true : undefined}
+      autocomplete={multiple ? undefined : autocomplete}
+      oninput={autofilled}
       tabindex="-1"
       aria-hidden="true"
       onfocus={() => input?.focus()}
