@@ -144,6 +144,7 @@ A card of supplementary detail shown while a link is hovered or keyboard-focused
         move?.(event);
       },
       onfocus: (event: FocusEvent) => {
+        rearm();
         if (!open) line = 0;
         focus?.(event);
       },
@@ -194,10 +195,24 @@ A card of supplementary detail shown while a link is hovered or keyboard-focused
   const dismiss = (event: KeyboardEvent): void => {
     event.preventDefault();
     open = false;
+    dismissed = true;
+  };
+
+  // A card that opened under a resting pointer can get its pointerenter a
+  // frame later, after an Escape, and bits-ui reopens on it. Once dismissed,
+  // it stays shut until the pointer really moves or the link takes focus again.
+  let dismissed = false;
+  const setOpen = (next: boolean): void => {
+    if (!next || !dismissed) open = next;
+  };
+  const rearm = (): void => {
+    dismissed = false;
   };
 </script>
 
-<LinkPreview.Root bind:open {openDelay} {closeDelay} ignoreNonKeyboardFocus>
+<svelte:document onpointermove={rearm} />
+
+<LinkPreview.Root bind:open={() => open, setOpen} {openDelay} {closeDelay} ignoreNonKeyboardFocus>
   <LinkPreview.Trigger>
     {#snippet child({ props })}
       {@render trigger({ props: linkProps(props) })}
