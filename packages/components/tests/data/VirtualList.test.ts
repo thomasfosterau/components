@@ -9,6 +9,7 @@ import { expect, test, vi } from 'vite-plus/test';
 import { userEvent } from 'vite-plus/test/browser';
 import { render } from 'vitest-browser-svelte';
 import type { VirtualListApi } from '../../src/lib/data/virtual.svelte.ts';
+import VirtualGridFixture from './fixtures/VirtualGridFixture.svelte';
 import VirtualListFixture from './fixtures/VirtualListFixture.svelte';
 
 const frame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()));
@@ -337,4 +338,61 @@ test('measured rows above the viewport changing size leave the rows in view wher
 
   await expect.poll(() => rowTop(scroller, 30)).toBe(0);
   expect(scroller.scrollTop).toBeGreaterThan(30 * 40);
+});
+
+test('a CSS grid on the list lays items out in lanes, windowed by row', async () => {
+  const screen = await render(VirtualGridFixture);
+  const scroller = scrollerOf(screen);
+  await expect.element(screen.getByRole('list', { name: 'Specimens' })).toBeInTheDocument();
+
+  // 1,000 rows of three, each 40 px plus a 10 px gap, less the last gap.
+  expect(scroller.scrollHeight).toBe(1000 * 50 - 10);
+  const first = screen.getByRole('listitem').elements();
+  expect(first.length).toBeLessThan(60);
+  expect(first.length % 3).toBe(0);
+  const [a, b, c, d] = first.map((element) => element.getBoundingClientRect());
+  expect(a?.top).toBe(b?.top);
+  expect(b?.top).toBe(c?.top);
+  expect((d?.top ?? 0) - (a?.top ?? 0)).toBe(50);
+
+  // Row 500 (items 1501–1503) sits at 500 × 50.
+  await scrollTo(scroller, 500 * 50);
+  await expect.poll(() => positions(screen, 'listitem')).toContain(1501);
+  const row = screen
+    .getByRole('listitem')
+    .elements()
+    .filter((element) =>
+      ['1501', '1502', '1503'].includes(element.getAttribute('aria-posinset') ?? ''),
+    );
+  expect(row).toHaveLength(3);
+  for (const element of row) {
+    expect(element.getBoundingClientRect().top - scroller.getBoundingClientRect().top).toBeCloseTo(
+      0,
+      0,
+    );
+  }
+});
+
+test('in lanes, scrollToIndex brings the row holding that item to the top', async () => {
+  let api: VirtualListApi | undefined;
+  const screen = await render(VirtualGridFixture, {
+    measure: true,
+    onApi: (handle) => {
+      api = handle;
+    },
+  });
+  await expect.poll(() => api).toBeDefined();
+  const scroller = scrollerOf(screen);
+
+  await api?.scrollToIndex(2000, { align: 'start' });
+
+  // Item 2001 is in row 666 (items 1999–2001), measured at 60 px plus the gap.
+  await expect.poll(() => positions(screen, 'listitem')).toContain(2001);
+  const item = screen
+    .getByRole('listitem')
+    .elements()
+    .find((element) => element.getAttribute('aria-posinset') === '2001');
+  expect(
+    (item?.getBoundingClientRect().top ?? 0) - scroller.getBoundingClientRect().top,
+  ).toBeCloseTo(0, 0);
 });
