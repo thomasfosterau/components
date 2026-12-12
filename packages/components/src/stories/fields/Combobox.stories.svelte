@@ -55,6 +55,7 @@
       setTimeout(() => resolve({ id: name.toLowerCase().replace(/\s+/g, '-'), name, rank: 'new' }), 600);
     });
   let staticValue = $state<string | undefined>('rosa-canina');
+  let manyValues = $state<string[]>([]);
   let asyncValue = $state<string | undefined>();
   let searchQuery = $state('rosa');
   let picked = $state<string | undefined>();
@@ -73,6 +74,23 @@
       bind:value={staticValue}
     />
     <p class="text-base-content/70 mt-3 text-sm">Selected: {staticValue ?? 'nothing'}</p>
+  </div>
+</Story>
+
+<Story name="Several, as chips" asChild>
+  <div class="max-w-sm">
+    <Combobox
+      label="Taxa"
+      placeholder="Add a taxon"
+      items={TAXA}
+      multiple
+      getId={taxonId}
+      getLabel={taxonLabel}
+      getBadge={taxonBadge}
+      name="taxonIds"
+      bind:values={manyValues}
+    />
+    <p class="text-base-content/70 mt-3 text-sm">Selected: {manyValues.join(', ') || 'nothing'}</p>
   </div>
 </Story>
 

@@ -30,6 +30,8 @@
     createErrorLabel?: string | undefined;
     filter?: TextFilterMode | TextFilter | undefined;
     required?: boolean | undefined;
+    multiple?: boolean | undefined;
+    values?: string[] | undefined;
   }
 
   let {
@@ -53,6 +55,8 @@
     createErrorLabel,
     filter,
     required,
+    multiple,
+    values = $bindable([]),
   }: Props = $props();
 </script>
 
@@ -83,11 +87,13 @@
     {createErrorLabel}
     {filter}
     {required}
+    {multiple}
     bind:value
+    bind:values
     getId={(taxon) => taxon.id}
     getLabel={(taxon) => taxon.name}
     getBadge={(taxon) => taxon.rank}
   />
   <button type="submit">Search</button>
 </form>
-<p data-testid="selected">{value ?? 'none'}</p>
+<p data-testid="selected">{multiple ? values.join(',') : (value ?? 'none')}</p>
