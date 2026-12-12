@@ -37,6 +37,7 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
 </script>
 
 <script lang="ts">
+  import type { Attachment } from 'svelte/attachments';
   import type { HTMLAttributes } from 'svelte/elements';
   import type { MapCamera, MapStyle } from './types.ts';
 
@@ -85,16 +86,13 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
     ...rest
   }: Props = $props();
 
-  let container = $state<HTMLDivElement>();
   let showHint = $state(true);
   /** Set when the optional peer is absent, so the reader is told rather than shown a blank box. */
   let failed = $state(false);
 
-  $effect(() => {
-    const target = container;
-    if (target === undefined) return;
-
-    // The teardown has to survive the await: `$effect`'s returned function runs
+  /** Load Mapbox GL and draw the map into the node. */
+  const mountMap: Attachment<HTMLDivElement> = (target) => {
+    // The teardown has to survive the await: the returned function runs
     // whether or not the import has resolved, so it closes over a mutable slot
     // rather than the map itself.
     let dispose = noop;
@@ -159,7 +157,7 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
       cancelled = true;
       dispose();
     };
-  });
+  };
 </script>
 
 {#if failed}
@@ -167,7 +165,7 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
 {:else}
   <div
     {...rest}
-    bind:this={container}
+    {@attach mountMap}
     itemscope
     itemtype="https://schema.org/Map"
     role="application"

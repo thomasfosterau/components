@@ -255,9 +255,10 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
   /** The reader was at the end when they last scrolled (or never scrolled). */
   let atEnd = true;
 
-  $effect(() => {
+  /** Re-read the window as the scroller scrolls or anything resizes. */
+  const track: Attachment<HTMLElement> = () => {
     const target = scroller === 'window' ? window : viewport;
-    if (target === undefined || list === undefined) return;
+    if (target === undefined) return;
     update();
     const onChange = (): void => update();
     const onScroll = (): void => {
@@ -273,7 +274,7 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
       window.removeEventListener('resize', onChange);
       resize.disconnect();
     };
-  });
+  };
 
   // One observer for every measured row; each row's key rides on its node.
   let sizeObserver: ResizeObserver | undefined;
@@ -436,6 +437,7 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
 >
   <div
     bind:this={list}
+    {@attach track}
     class={listClass}
     style:overflow-anchor="none"
     role={semantics}
