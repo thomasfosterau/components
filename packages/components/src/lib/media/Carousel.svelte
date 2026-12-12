@@ -31,6 +31,7 @@ An APG carousel: a named, scroll-snapped strip of slides with Previous / Next bu
 <script lang="ts" generics="T">
   import { ChevronLeft, ChevronRight, Pause, Play } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
   import type { HTMLAttributes } from 'svelte/elements';
   import { MediaQuery } from 'svelte/reactivity';
   import IconButtonCore from '../ui/IconButtonCore.svelte';
@@ -153,9 +154,8 @@ An APG carousel: a named, scroll-snapped strip of slides with Previous / Next bu
     if (current !== observed) reveal(current);
   });
 
-  $effect(() => {
-    if (scroller === undefined) return;
-    const root = scroller;
+  /** Follow the slide in view as the reader scrolls the strip. */
+  const followStrip: Attachment<HTMLDivElement> = (root) => {
     const observer = new IntersectionObserver(
       () => {
         // The entries only say that something moved: a batch can arrive late
@@ -179,7 +179,7 @@ An APG carousel: a named, scroll-snapped strip of slides with Previous / Next bu
       observer.disconnect();
       root.removeEventListener('scrollend', settle);
     };
-  });
+  };
 
   $effect(() => {
     if (!rotating || autoplay === undefined) return;
@@ -260,6 +260,7 @@ An APG carousel: a named, scroll-snapped strip of slides with Previous / Next bu
 {#snippet strip()}
   <div
     bind:this={scroller}
+    {@attach followStrip}
     id={slidesId}
     class={['carousel rounded-box w-full', carouselAlign[align]]}
     aria-live={rotating ? 'off' : 'polite'}
