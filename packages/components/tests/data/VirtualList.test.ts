@@ -296,3 +296,45 @@ test('removing the focused row hands focus to the row that takes its place', asy
   await expect.poll(() => document.activeElement?.textContent?.trim()).toBe('Observation 4');
   expect(document.activeElement?.closest('[role="list"]')).not.toBeNull();
 });
+
+/** How far row `id`'s top sits below the scroller's top, in px. */
+function rowTop(scroller: HTMLElement, id: number): number | undefined {
+  const link = scroller.querySelector(`a[href="/observations/${id}"]`);
+  const row = link?.closest('[data-index]');
+  if (row === null || row === undefined) return undefined;
+  return row.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+}
+
+const span = (from: number, to: number, height = 40) =>
+  Array.from({ length: to - from }, (_, offset) => ({ id: from + offset, height }));
+
+test('rows loaded above the viewport leave the rows in view where they were', async () => {
+  const screen = await render(VirtualListFixture, { items: span(100, 200) });
+  const scroller = scrollerOf(screen);
+  await scrollTo(scroller, 10 * 40 + 15);
+  await expect.poll(() => rowTop(scroller, 110)).toBe(-15);
+
+  await screen.rerender({ items: span(50, 200) });
+
+  await expect.poll(() => scroller.scrollTop).toBe(60 * 40 + 15);
+  expect(rowTop(scroller, 110)).toBe(-15);
+  expect(screen.getByRole('listitem').elements()[0]).toHaveAttribute('aria-setsize', '150');
+});
+
+test('measured rows above the viewport changing size leave the rows in view where they were', async () => {
+  const screen = await render(VirtualListFixture, { items: span(0, 100), measure: true });
+  const scroller = scrollerOf(screen);
+  await scrollTo(scroller, 30 * 40);
+  await expect.poll(() => rowTop(scroller, 30)).toBe(0);
+
+  // Every row above row 30 that is still mounted grows to 70 px.
+  await screen.rerender({
+    items: [...span(0, 30, 70), ...span(30, 100)],
+  });
+  await frame();
+  await frame();
+  await frame();
+
+  await expect.poll(() => rowTop(scroller, 30)).toBe(0);
+  expect(scroller.scrollTop).toBeGreaterThan(30 * 40);
+});
