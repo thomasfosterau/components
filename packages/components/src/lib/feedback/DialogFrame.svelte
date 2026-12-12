@@ -126,9 +126,17 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
   $effect(() => {
     if (blocking) modalSince = performance.now();
   });
-  /** A press that began while the dialog was not modal never closes it; nor does a refused one. */
+  /**
+   * Presses that are not a reader dismissing the dialog: one on a toast
+   * (toasts stay usable over an open dialog), or one that began while the
+   * dialog was not modal.
+   */
+  const notOutside = (event: PointerEvent): boolean =>
+    (event.target instanceof Element && event.target.closest('[data-toaster]') !== null) ||
+    event.timeStamp < modalSince;
+  /** Those presses never close the dialog; nor does a refused one. */
   const onInteractOutside = (event: PointerEvent): void => {
-    if (event.timeStamp < modalSince || onCloseRequest?.('outside-press') === false) event.preventDefault();
+    if (notOutside(event) || onCloseRequest?.('outside-press') === false) event.preventDefault();
   };
 
   /** An IME uses Escape to cancel composition, so that Escape isn't a request. */

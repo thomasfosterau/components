@@ -62,6 +62,8 @@ Apps built on Effect can post as a service instead: `@thomasfosterau/components/
 
 **Reaching the toasts.** Focus never moves into the `Toaster` by itself, so F6 moves it there while any toast shows, and F6 again returns it to where it was. Tab then reaches each toast's buttons.
 
+**Over a dialog.** A modal `Dialog`, `Drawer` or `BottomSheet` turns off pointer events on the page and closes on a press outside it. The toast region keeps pointer events on, and a press on a toast doesn't count as outside, so a toast's action (Undo, say) can be pressed while a dialog is open, and the dialog stays open. The dialog's focus trap still holds the keyboard, so F6 reaches the toasts once it closes.
+
 ```svelte
 <script lang="ts">
   // Anywhere below a Toaster.
