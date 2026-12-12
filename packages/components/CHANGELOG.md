@@ -1,5 +1,35 @@
 # @thomasfosterau/components
 
+## 0.10.0
+
+### Minor Changes
+
+- c144765: `Combobox` takes `autocomplete`, an autofill token for its posted id input: the browser's autofill can now choose an item, matched by id or label (ignoring case and accents). Text that names no item is undone, so `required` still blocks the form.
+- 5575722: `Combobox` takes `multiple`: picks bind to `values` and show as removable chips, with Backspace and arrow keys between the input and the chips, polite add and remove announcements, one posted value per id, and `required` meaning at least one pick.
+- a3b2638: `Calendar`, `RangeCalendar`, `DateField`, `DatePicker` and `DateRangePicker` take Effect's `DateTime`, a `Date` or an ISO string as well as a `DateValue`, and give a changed value back in the kind passed in. `minValue`, `maxValue` and `month` take any of them; `isDateDisabled`, `isDateUnavailable` and the `day` snippet receive the value's kind. A value that starts empty comes back as a `DateTime`, or as the `valueType` you set (`'iso'`, `'date'`, `'datevalue'`): an app binding an empty `DateValue` today should set `valueType="datevalue"`. `effect`, an optional peer, is now required by the `@thomasfosterau/components/dates` entry; the root barrel (including `DataGrid`'s date editor) doesn't need it.
+- f092fd7: `Drawer` closes on a swipe toward its edge (touch only), asking `onCloseRequest` with the new reason `'swipe'` first. `swipeable={false}` turns it off; `data-swipe-ignore` keeps a touch inside from swiping.
+- 0dd3c74: `fieldState(field)` in `/entity-form` turns an effect-forms `FieldHandle` into `FormField` props: visible errors, touched, filled and required.
+- bfeb7b8: `MultiSelect` shows bits-ui's scroll arrows at the top and bottom of a list taller than its space, and caps the list at the space available below or above the trigger as well as 18rem. Typing on a closed `type="single"` trigger selecting the next match is now documented and tested.
+- 3101a72: `MultiSelect` takes `type="single"`: one value bound through `value`, closing on a pick, for a custom single select whose options need more than text.
+- 76712a6: New `ScrollRegion`: a natively scrolling box that becomes a named, focusable `region` only while its content overflows, and marks which edges hide content (`data-overflow-*` attributes and `--scroll-area-overflow-*` pixel distances for edge fades).
+- 85584df: `VirtualList` keeps the rows in view where they are when rows are inserted above them (loading earlier messages in a chat) or measured rows above them change size, in every browser. The browser's own scroll anchoring is turned off inside the list so the two don't both correct.
+- 1ff4727: `VirtualList` lays items out in lanes when its list element is a CSS grid: give it one through the new `listClass` (`grid grid-cols-3 gap-2`). The lane count and row gap are read from the computed style, so `repeat(auto-fill, …)` works and follows the width; the window counts rows of lanes, and `scrollToIndex` brings the row holding the item into view.
+- 0abde45: New `VirtualTable`: a long read-only `<table>` that mounts only the rows in view, with a sticky header, `aria-rowcount` for the whole table and each row's `aria-rowindex`.
+
+### Patch Changes
+
+- 7c1846b: `Carousel` reads `prefers-reduced-motion` through `MediaQuery`, and follows the slide in view from an attachment, instead of effects. Turning reduced motion on while a carousel rotates now stops it.
+- 5891860: Date components: arrow keys keep focus in a `Calendar` or `RangeCalendar` that starts without a value (a regression from taking `DateTime`). A whole date pasted into a `DateField` or `DatePicker` segment (ISO or the locale's numeric order) sets the value. An Escape that ends IME composition no longer closes the `DatePicker` calendar.
+- 73d5fde: `DateField` puts the last date back when focus leaves with only some segments emptied, instead of leaving a half date that holds no value; emptying every segment still clears it. `FormField` no longer marks a field touched when its control moves focus into a popup before naming it with `aria-controls`, as `DatePicker` does when its calendar opens.
+- f93cd7e: `PageHeader`, `FloatingActionButton`, `ListDetailLayout` and `Overflow` set up their measuring and scroll listeners in attachments instead of effects. No change in behaviour.
+- d781d96: `SupportingPane` follows its breakpoint through Svelte's `MediaQuery`, and `BottomNav`, `Avatar` and auto-growing `Textarea` measure their elements in attachments, in place of `$effect`s. Behaviour is unchanged.
+- f6c266b: `VirtualList` follows its scroller, and `DynamicMap` loads its map, from attachments instead of effects. No change in behaviour.
+- 35a657d: Fewer `$effect`s: Toaster hears page visibility through `<svelte:document>`; ExpandableText, TagsInput, PasswordInput, FloatingPanel and Video wire their element through attachments; cleanup-only and run-once effects in LinkPreview, Dropzone, NavigationProgress, DashboardGrid, SortableList, ImageCropper and AudioPlayer move to `onMount`. No behaviour changes.
+- b959abf: A `virtual` `DataGrid` follows its viewport's scroll and size from an attachment instead of an effect. No change in behaviour.
+- 1eeef8b: `LinkPreview` stays closed after Escape when the card had opened under a resting pointer, instead of reopening on that pointer's late hover. It opens again once the pointer moves or the link takes focus.
+- 6cd1dd8: `Menubar` no longer lets a pointer resting over another trigger switch away from a menu the keyboard just opened; hovering switches menus again once the pointer moves.
+- b4ec1f4: Toasts stay pressable while a modal `Dialog`, `Drawer` or `BottomSheet` is open, and pressing one no longer closes the dialog.
+
 ## 0.9.0
 
 ### Minor Changes
