@@ -531,3 +531,93 @@ test('required blocks the form until an item is chosen, not merely typed', async
   await userEvent.click(screen.getByRole('button', { name: 'Search' }));
   expect(onSubmitted.mock.calls[0]?.[0]?.get('taxonId')).toBe('rosa-canina');
 });
+
+test('multiple: picking adds a chip, clears the text and drops the item from the list', async () => {
+  const screen = await render(ComboboxFormFixture, { items: TAXA, multiple: true });
+
+  const input = screen.getByRole('combobox', { name: 'Taxon' });
+  await userEvent.fill(input, 'rosa');
+  await userEvent.keyboard('{Enter}');
+
+  await expect.element(screen.getByTestId('selected')).toHaveTextContent('rosa-canina');
+  await expect.element(screen.getByRole('listitem')).toHaveTextContent('Rosa canina');
+  await expect
+    .element(screen.getByRole('button', { name: 'Remove Rosa canina' }))
+    .toBeInTheDocument();
+  await expect.element(input).toHaveValue('');
+  await expect.element(screen.getByRole('status')).toHaveTextContent('Rosa canina added');
+
+  await userEvent.fill(input, 'rosa');
+  await expect.element(screen.getByRole('option', { name: /Rosa rugosa/ })).toBeInTheDocument();
+  expect(screen.getByRole('option').elements()).toHaveLength(1);
+  await userEvent.keyboard('{Enter}');
+  await expect.element(screen.getByTestId('selected')).toHaveTextContent('rosa-canina,rosa-rugosa');
+});
+
+test('multiple: Backspace in an empty input reaches the last chip, and again removes it', async () => {
+  const screen = await render(ComboboxFormFixture, {
+    items: TAXA,
+    multiple: true,
+    values: ['rosa-canina', 'rubus-fruticosus'],
+  });
+
+  const input = screen.getByRole('combobox', { name: 'Taxon' });
+  await userEvent.click(input);
+  await userEvent.keyboard('{Escape}{Backspace}');
+  await expect
+    .element(screen.getByRole('button', { name: 'Remove Rubus fruticosus' }))
+    .toHaveFocus();
+
+  await userEvent.keyboard('{Backspace}');
+  await expect.element(screen.getByTestId('selected')).toHaveTextContent('rosa-canina');
+  await expect.element(screen.getByRole('button', { name: 'Remove Rosa canina' })).toHaveFocus();
+  await expect.element(screen.getByRole('status')).toHaveTextContent('Rubus fruticosus removed');
+});
+
+test('multiple: arrows move between chips, and Right past the last returns to the input', async () => {
+  const screen = await render(ComboboxFormFixture, {
+    items: TAXA,
+    multiple: true,
+    values: ['rosa-canina', 'rubus-fruticosus'],
+  });
+
+  const input = screen.getByRole('combobox', { name: 'Taxon' });
+  await userEvent.click(input);
+  await userEvent.keyboard('{Escape}{ArrowLeft}');
+  await expect
+    .element(screen.getByRole('button', { name: 'Remove Rubus fruticosus' }))
+    .toHaveFocus();
+  await userEvent.keyboard('{ArrowLeft}');
+  await expect.element(screen.getByRole('button', { name: 'Remove Rosa canina' })).toHaveFocus();
+  await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+  await expect.element(input).toHaveFocus();
+});
+
+test('multiple: posts one value per id, and required blocks until one is picked', async () => {
+  const onSubmitted = vi.fn<(data: FormData) => void>();
+  const screen = await render(ComboboxFormFixture, {
+    items: TAXA,
+    multiple: true,
+    required: true,
+    onSubmitted,
+  });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+  expect(onSubmitted).not.toHaveBeenCalled();
+
+  const input = screen.getByRole('combobox', { name: 'Taxon' });
+  await userEvent.fill(input, 'rosa');
+  await userEvent.keyboard('{Enter}');
+  await userEvent.fill(input, 'rubus');
+  await userEvent.keyboard('{Enter}');
+  await expect
+    .element(screen.getByTestId('selected'))
+    .toHaveTextContent('rosa-canina,rubus-fruticosus');
+
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+  expect(onSubmitted).toHaveBeenCalledOnce();
+  expect(onSubmitted.mock.calls[0]?.[0].getAll('taxonId')).toEqual([
+    'rosa-canina',
+    'rubus-fruticosus',
+  ]);
+});

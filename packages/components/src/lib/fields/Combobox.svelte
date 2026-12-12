@@ -76,6 +76,19 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
   **Escape** closes an open list; on a closed one it clears the text and the
   selection, as a native search field does.
 
+  **Multiple.** `multiple` binds `values` (ids) instead of `value`. Each
+  chosen item is a chip in a `role="list"` before the input, with a remove
+  button named by `removeLabel(label)`, and leaves the list of options.
+  Choosing clears the text so the reader can type the next one. Backspace in
+  an empty input, or the arrow towards the chips with the caret at the start,
+  moves to the last chip's remove button; on one, Left and Right move between
+  chips (Right past the last returns to the input, both swapped in RTL) and
+  Delete or Backspace removes it. Focus lands on the chip that took its
+  place, else the one before, else the input. Adds and removes are announced
+  through `addedMessage` / `removedMessage`. Escape on a closed list clears
+  only the text. `name` posts one hidden input per id; `postedValue` is
+  ignored.
+
   **Required.** In id mode the posted id rides on a visually hidden text
   input (not `type="hidden"`, which the browser never validates) that carries
   `required`, so a wrapping form won't submit until an item is chosen;
@@ -84,21 +97,46 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
   and takes `required` itself.
 -->
 <script lang="ts" generics="T">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
+  import { SvelteMap } from 'svelte/reactivity';
   import { Combobox } from 'bits-ui';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
-  import { getComponentsContext } from '../context.svelte.ts';
+  import { getComponentsContext, readingDirection } from '../context.svelte.ts';
+  import { arrowKeys } from '../ui/list-navigation.ts';
   import { inputSize, type FieldSize } from './field-types.ts';
   import { createTextFilter, foldText, type TextFilter, type TextFilterMode } from './text-filter.ts';
   import { LatestSearch } from './latest-search.svelte.ts';
+  import ChipBox from './ChipBox.svelte';
 
   /** Keys of the root `<div>`'s attributes that this component claims for itself. */
   type OwnKeys = 'id' | 'class' | 'children';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, OwnKeys> {
-    /** The selected item's id. */
+    /** The selected item's id. Bindable. Unused with `multiple`. */
     value?: string | undefined;
+    /** Pick several items, shown as removable chips, bound through `values`. */
+    multiple?: boolean | undefined;
+    /**
+     * The chosen items' ids, in the order they were picked, with `multiple`. Bindable.
+     * @defaultValue `[]`
+     */
+    values?: string[] | undefined;
+    /**
+     * A chip's remove button name, from the item's label.
+     * @defaultValue `` (label) => `Remove ${label}` ``
+     */
+    removeLabel?: ((label: string) => string) | undefined;
+    /**
+     * Announced when `multiple` adds an item.
+     * @defaultValue `` (label) => `${label} added` ``
+     */
+    addedMessage?: ((label: string) => string) | undefined;
+    /**
+     * Announced when `multiple` removes an item.
+     * @defaultValue `` (label) => `${label} removed` ``
+     */
+    removedMessage?: ((label: string) => string) | undefined;
     /** A static list, filtered here by label. Ignored when `onSearch` is set. */
     items?: readonly T[] | undefined;
     /**
@@ -225,6 +263,11 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
 
   let {
     value = $bindable(),
+    multiple = false,
+    values = $bindable([]),
+    removeLabel = (text) => `Remove ${text}`,
+    addedMessage = (text) => `${text} added`,
+    removedMessage = (text) => `${text} removed`,
     items,
     filter = 'contains',
     onSearch,
@@ -297,12 +340,24 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
   let createController: AbortController | undefined;
 
   /** Static mode filters locally; async mode shows whatever last settled. */
-  const visible = $derived.by(() => {
+  const listed = $derived.by(() => {
     if (onSearch !== undefined) return results;
     const all = [...(items ?? []), ...created];
     if (query.trim() === '') return all;
     return all.filter((entry) => matches(getLabel(entry), query));
   });
+  /** With `multiple`, a chosen item leaves the list: its chip stands for it. */
+  const visible = $derived(multiple ? listed.filter((entry) => !values.includes(getId(entry))) : listed);
+
+  /** Chosen items by id, so a chip keeps its label after the search that found it moves on. */
+  const picked = new SvelteMap<string, T>();
+  const labelOf = (entryId: string): string => {
+    const known = picked.get(entryId) ?? [...(items ?? []), ...created].find((entry) => getId(entry) === entryId);
+    return known === undefined ? entryId : getLabel(known);
+  };
+  const chips = $derived(values.map((entryId) => ({ key: entryId, label: labelOf(entryId) })));
+  let announcement = $state('');
+  let removeButtons: (HTMLButtonElement | null)[] = $state([]);
 
   const trimmedQuery = $derived(query.trim());
   const canCreate = $derived(
@@ -324,7 +379,23 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
   /** Seeds bits-ui's input text once, at mount. */
   const initialText = $derived(selectedLabel ?? initialQuery);
 
-  const postsQuery = $derived(postedValue === 'query');
+  const postsQuery = $derived(!multiple && postedValue === 'query');
+
+  /** With `multiple`, one hidden input per id carries `name`. */
+  const postedIds = $derived(multiple && name !== undefined ? values : []);
+  /**
+   * The visually hidden input that posts the id (single) and carries
+   * `required`; none in query mode, where the visible input does both.
+   */
+  const constraint = $derived.by(() => {
+    if (postsQuery || !((!multiple && name !== undefined) || (required && !disabled))) return undefined;
+    return multiple ? { name: undefined, value: values.join(' ') } : { name, value: value ?? '' };
+  });
+
+  /** With `multiple` the input is bare: the chip box around it wears the daisyUI `input`. */
+  const inputClasses = $derived(
+    multiple ? ['min-w-24 grow', inputClass] : ['input w-full', inputSize[size], invalid && 'input-error', inputClass],
+  );
 
   const visibleError = $derived(
     errorMessage ?? (createFailed ? createErrorLabel : undefined) ?? searchError,
@@ -348,6 +419,10 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
       const entry = await onCreate(text, controller.signal);
       if (controller.signal.aborted) return;
       created = [...created, entry];
+      if (multiple) {
+        add(entry);
+        return;
+      }
       value = getId(entry);
       query = getLabel(entry);
       if (input !== null) input.value = query;
@@ -359,9 +434,48 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
     }
   };
 
+  const clearText = (): void => {
+    query = '';
+    if (input !== null) input.value = '';
+    navigated = false;
+    searcher.clear();
+    onQueryChange?.('');
+  };
+
+  const add = (entry: T): void => {
+    const entryId = getId(entry);
+    if (values.includes(entryId)) return;
+    picked.set(entryId, entry);
+    values = [...values, entryId];
+    announcement = addedMessage(getLabel(entry));
+    onSelect?.(entry);
+    // bits-ui writes the chosen label into the input after a pick returns.
+    void tick().then(clearText);
+  };
+
+  const remove = async (index: number): Promise<void> => {
+    const removed = values[index];
+    if (removed === undefined) return;
+    const removedLabel = labelOf(removed);
+    values = values.filter((_, at) => at !== index);
+    picked.delete(removed);
+    announcement = removedMessage(removedLabel);
+    await tick();
+    (removeButtons[index] ?? removeButtons[index - 1] ?? input)?.focus();
+  };
+
+  const focusChip = (index: number): void => {
+    (removeButtons[index] ?? input)?.focus();
+  };
+
   const choose = (next: string): void => {
     if (next === CREATE_VALUE) {
       void create(trimmedQuery);
+      return;
+    }
+    if (multiple) {
+      const entry = visible.find((candidate) => getId(candidate) === next);
+      if (entry !== undefined) add(entry);
       return;
     }
     value = next === '' ? undefined : next;
@@ -393,17 +507,44 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
 
   /** Escape on a closed list empties the field, as a native search input does. */
   const clear = (): void => {
-    query = '';
-    if (input !== null) input.value = '';
-    navigated = false;
-    searcher.clear();
-    onQueryChange?.('');
-    choose('');
+    clearText();
+    if (!multiple) choose('');
+  };
+
+  /** Left and Right swap in RTL, where the chips run right to left. */
+  const chipKeys = $derived(arrowKeys('horizontal', readingDirection(context)));
+
+  /** Backspace in an empty input, or the arrow towards the chips at its start, moves into the chips. */
+  const reachesChips = (event: KeyboardEvent): boolean => {
+    if (!multiple || values.length === 0) return false;
+    if (event.key === 'Backspace') return query === '';
+    const target = event.currentTarget as HTMLInputElement;
+    return chipKeys.previous.includes(event.key) && target.selectionStart === 0 && target.selectionEnd === 0;
+  };
+
+  const removeKeys = new Set(['Delete', 'Backspace']);
+
+  const chipKeydown = (event: KeyboardEvent, index: number): void => {
+    if (removeKeys.has(event.key)) {
+      event.preventDefault();
+      void remove(index);
+    } else if (chipKeys.previous.includes(event.key)) {
+      event.preventDefault();
+      focusChip(Math.max(0, index - 1));
+    } else if (chipKeys.next.includes(event.key)) {
+      event.preventDefault();
+      focusChip(index + 1);
+    }
   };
 
   const keydown = (event: KeyboardEvent): void => {
-    if (event.key === 'Escape' && !open && (query !== '' || value !== undefined)) {
+    if (event.key === 'Escape' && !open && (query !== '' || (!multiple && value !== undefined))) {
       clear();
+      return;
+    }
+    if (reachesChips(event)) {
+      event.preventDefault();
+      focusChip(values.length - 1);
       return;
     }
     if (navigationKeys.has(event.key)) {
@@ -421,6 +562,25 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
     open = false;
   };
 </script>
+
+{#snippet comboInput()}
+  <Combobox.Input
+    bind:ref={input}
+    id={inputId}
+    {...initialText === undefined ? {} : { defaultValue: initialText }}
+    {...postsQuery && name !== undefined ? { name } : {}}
+    required={postsQuery && required ? true : undefined}
+    {placeholder}
+    autocomplete="off"
+    aria-describedby={describedBy === '' ? undefined : describedBy}
+    aria-invalid={invalid ? 'true' : undefined}
+    aria-required={multiple && required ? 'true' : undefined}
+    aria-busy={creating ? 'true' : undefined}
+    oninput={typed}
+    onkeydown={keydown}
+    class={inputClasses}
+  />
+{/snippet}
 
 {#snippet createOption()}
   <Combobox.Item
@@ -446,21 +606,22 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
     {disabled}
     {required}
   >
-    <Combobox.Input
-      bind:ref={input}
-      id={inputId}
-      {...initialText === undefined ? {} : { defaultValue: initialText }}
-      {...postsQuery && name !== undefined ? { name } : {}}
-      required={postsQuery && required ? true : undefined}
-      {placeholder}
-      autocomplete="off"
-      aria-describedby={describedBy === '' ? undefined : describedBy}
-      aria-invalid={invalid ? 'true' : undefined}
-      aria-busy={creating ? 'true' : undefined}
-      oninput={typed}
-      onkeydown={keydown}
-      class={['input w-full', inputSize[size], invalid && 'input-error', inputClass]}
-    />
+    {#if multiple}
+      <ChipBox
+        {chips}
+        {removeLabel}
+        bind:buttons={removeButtons}
+        onRemove={(index) => void remove(index)}
+        onChipKeydown={chipKeydown}
+        {disabled}
+        {invalid}
+        {size}
+      >
+        {@render comboInput()}
+      </ChipBox>
+    {:else}
+      {@render comboInput()}
+    {/if}
 
     <Combobox.Portal disabled={!portal}>
       <Combobox.Content
@@ -519,10 +680,13 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
     and nothing else about the widget should depend on it. In query mode the
     visible input above carries `name` instead.
   -->
-  {#if !postsQuery && (name !== undefined || (required && !disabled))}
+  {#each postedIds as postedId (postedId)}
+    <input type="hidden" {name} value={postedId} {disabled} />
+  {/each}
+  {#if constraint !== undefined}
     <input
-      {name}
-      value={value ?? ''}
+      name={constraint.name}
+      value={constraint.value}
       required={required && !disabled ? true : undefined}
       tabindex="-1"
       aria-hidden="true"
@@ -531,7 +695,7 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
     />
   {/if}
 
-  <p class="sr-only" role="status">{creating ? creatingLabel : ''}</p>
+  <p class="sr-only" role="status">{creating ? creatingLabel : announcement}</p>
 
   {#if visibleError !== undefined}
     <p class="text-error pt-1 text-sm" role="alert">{visibleError}</p>
