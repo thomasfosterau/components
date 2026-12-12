@@ -50,13 +50,34 @@
     const date = parsePastedDate(event.clipboardData?.getData('text') ?? '', locale);
     if (date === undefined) return;
     event.preventDefault();
-    value = date;
+    setValue(date);
   };
-  const group = $derived({ ...field.group, attributes: { ...field.group.attributes, onpaste } });
+
+  /** The last complete date, which a half-typed one reverts to when focus leaves. */
+  let committed: DateValue | undefined;
+  const setValue = (next: DateValue | undefined): void => {
+    if (value !== undefined) committed = value;
+    value = next;
+  };
+
+  // Leaving with some segments typed but not all would otherwise leave the
+  // field showing a half date and holding none: put the last date back.
+  // Every segment emptied is a deliberate clear, and stays clear.
+  const onfocusout = (event: FocusEvent): void => {
+    const own = field.group.attributes['onfocusout'];
+    if (typeof own === 'function') own(event);
+    const root = event.currentTarget;
+    if (!(root instanceof HTMLElement) || root.contains(event.relatedTarget as Node | null)) return;
+    if (value !== undefined || committed === undefined) return;
+    const segments = [...root.querySelectorAll('[role="spinbutton"]:not([data-segment="dayPeriod"])')];
+    // bits-ui marks an empty segment with this valuetext, whatever the locale.
+    if (segments.some((segment) => segment.getAttribute('aria-valuetext') !== 'Empty')) value = committed;
+  };
+  const group = $derived({ ...field.group, attributes: { ...field.group.attributes, onpaste, onfocusout } });
 </script>
 
 <DateField.Root
-  bind:value={() => value as DateValue, (next) => (value = next)}
+  bind:value={() => value as DateValue, setValue}
   {...field.root}
   {...definedProps({ minValue, maxValue })}
   {granularity}
