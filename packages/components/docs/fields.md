@@ -23,7 +23,7 @@ Every primitive accepts it by spread — `<TextInput {...control} bind:value />`
 | `RadioGroup` | one | all, one row each | about seven or fewer, where seeing every option matters |
 | `CheckboxGroup` | several | all, one row and one tab stop each | about seven or fewer |
 | `Select` | one | behind the native popup | a known list of any length; no script, the platform picker |
-| `MultiSelect` | several | behind a popover, summarised in the trigger | a longer known list in a compact space |
+| `MultiSelect` | several, or one with `type="single"` | behind a popover, summarised in the trigger | a longer known list in a compact space; `type="single"` for one choice whose options need more than text |
 | `TreeSelect` | one or several | a searchable tree behind a popover | a hierarchy (garden → bed), with whole branches chosen at once |
 | `Combobox` | one | filtered as you type | a long or fetched list (`onSearch`) |
 | `Autocomplete` | free text | suggestions as you type | text where a suggestion only saves typing; the text is the value |
@@ -90,6 +90,8 @@ A segmented `DateField` or `DatePicker` takes a whole date pasted into any segme
 Which multi-choice control: `CheckboxGroup` when every option fits on screen (about seven or fewer), `MultiSelect` for a longer list, `Select` for a single native choice, `TreeSelect` when the options are a hierarchy.
 
 **Groups, read-only and required.** An option's `group` lists it under that heading: an `<optgroup>` in `Select`, a named `role="group"` in `MultiSelect`. Neighbouring options with the same `group` share a heading, so keep a group's options together. `MultiSelect`'s `readonly` lets the reader open and browse the list but not change it, and its values still post. A `required` `MultiSelect` stops a wrapping form submitting while nothing is chosen, as a native control would, and focus lands on its trigger.
+
+**One rich choice.** `MultiSelect` with `type="single"` binds `value` instead of `values` and closes on a pick: a custom single select whose `option` snippet can show an icon or a description in every browser. Prefer the native `Select` when text is enough.
 
 **`TreeSelect`.** Takes `TreeView`'s `TreeNode`s (a node's `id` is its value) and opens a `TreeView` in a popover, with a filter box (`searchable`) that keeps matches and their ancestors and announces the count. Single choice binds `value`; Space selects, Enter or a click picks and closes, and `leavesOnly` makes parents expand-only (they render disabled). `multiple` binds `values` and makes the tree a checkbox tree (`aria-checked`, `'mixed'` for a partly checked parent): checking a node checks every enabled leaf under it. What a fully checked subtree reports is `strategy`: `'parent'` (the topmost node, default), `'leaf'` (its leaves) or `'all'` (both). The trigger is a select-only `combobox` with `aria-haspopup="tree"` that summarises the choice (`maxShown`); a separate Clear button empties it; `name` posts one hidden input per value. `TreeView` gains the same checkbox mode for its own use: `checked(node)` and `onCheck(node)`.
 

@@ -132,3 +132,39 @@ test('a required select stops the form submitting until something is chosen', as
   await userEvent.click(screen.getByRole('button', { name: 'Save' }));
   expect(onSubmitted.mock.calls[0]?.[0]?.getAll('conditions')).toEqual(['Moist']);
 });
+
+test('type="single" picks one value, closes on the pick, and posts it', async () => {
+  const onSubmitted = vi.fn<(data: FormData) => void>();
+  const screen = await render(MultiSelectFixture, { type: 'single', onSubmitted });
+
+  const trigger = screen.getByRole('combobox', { name: 'Growing conditions' });
+  await userEvent.click(trigger);
+  await expect
+    .element(screen.getByRole('listbox'))
+    .not.toHaveAttribute('aria-multiselectable', 'true');
+  await userEvent.click(screen.getByRole('option', { name: 'Part shade' }));
+
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('Part shade');
+  await expect.element(trigger).toHaveTextContent('Part shade');
+  await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
+
+  await userEvent.click(trigger);
+  await userEvent.click(screen.getByRole('option', { name: 'Moist' }));
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('Moist');
+
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+  expect(onSubmitted.mock.calls[0]?.[0].getAll('conditions')).toEqual(['Moist']);
+});
+
+test('type="single" with required blocks the form until a pick', async () => {
+  const onSubmitted = vi.fn<(data: FormData) => void>();
+  const screen = await render(MultiSelectFixture, { type: 'single', required: true, onSubmitted });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+  expect(onSubmitted).not.toHaveBeenCalled();
+
+  await userEvent.click(screen.getByRole('combobox', { name: /Growing conditions/ }));
+  await userEvent.click(screen.getByRole('option', { name: 'Full sun' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+  expect(onSubmitted).toHaveBeenCalledOnce();
+});

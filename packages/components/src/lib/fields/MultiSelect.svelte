@@ -1,5 +1,5 @@
 <!-- @component
-Several choices from a known list in a compact trigger that summarises them, on bits-ui's `Select` (`type="multiple"`).
+Several choices (or one, with `type="single"`) from a known list in a compact trigger that summarises them, on bits-ui's `Select`.
 -->
 <!--
   MultiSelect — any number of options from a medium-sized known list: the
@@ -36,6 +36,11 @@ Several choices from a known list in a compact trigger that summarises them, on 
   the constraint, so a wrapping form won't submit with no value; when the
   browser reports it, focus moves on to the trigger.
 
+  `type="single"` makes it a custom single-value select bound through
+  `value`: for options that need more than text (an icon, a description,
+  through `option`) where the native `Select` can't render them. Choosing
+  closes the list, and `name` posts the one value.
+
   `values` is always kept in `options` order, whatever order the reader
   clicked in, so the summary is stable. `name` posts one hidden input per
   value, in option order (and nothing at all while none is selected).
@@ -57,6 +62,13 @@ Several choices from a known list in a compact trigger that summarises them, on 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'id'> {
     /** The options; bare strings are both value and label. */
     options: readonly FieldOptionInput[];
+    /**
+     * `'single'` picks one value, bound through `value`, and closes on a pick.
+     * @defaultValue `'multiple'`
+     */
+    type?: 'multiple' | 'single' | undefined;
+    /** The selected value with `type="single"`. Bindable. */
+    value?: string | undefined;
     /**
      * The selected values, in option order. Bindable.
      * @defaultValue `[]`
@@ -129,6 +141,8 @@ Several choices from a known list in a compact trigger that summarises them, on 
 
   let {
     options,
+    type = 'multiple',
+    value = $bindable(),
     values = $bindable([]),
     placeholder = 'Select…',
     name,
@@ -153,7 +167,9 @@ Several choices from a known list in a compact trigger that summarises them, on 
   const entries = $derived(toFieldOptions(options));
   const groups = $derived(groupFieldOptions(entries));
   const items = $derived(entries.map((entry) => ({ ...entry, disabled: entry.disabled === true })));
-  const selectedEntries = $derived(entries.filter((entry) => values.includes(entry.value)));
+  const single = $derived(type === 'single');
+  const chosen = $derived(single ? (value === undefined ? [] : [value]) : values);
+  const selectedEntries = $derived(entries.filter((entry) => chosen.includes(entry.value)));
   const selectedLabels = $derived(selectedEntries.map((entry) => entry.label));
   const summary = $derived(
     selectedLabels.length <= maxShown
@@ -178,7 +194,12 @@ Several choices from a known list in a compact trigger that summarises them, on 
   /** Keep `values` in option order, whatever order they were clicked in. */
   function setValues(next: string[]): void {
     if (readonly) return;
-    values = entries.map((entry) => entry.value).filter((value) => next.includes(value));
+    values = entries.map((entry) => entry.value).filter((candidate) => next.includes(candidate));
+  }
+
+  function setValue(next: string): void {
+    if (readonly) return;
+    value = next === '' ? undefined : next;
   }
 </script>
 
@@ -205,50 +226,54 @@ Several choices from a known list in a compact trigger that summarises them, on 
   {/each}
 {/snippet}
 
-<div {...rest} class={['relative w-full', className]}>
-  <Select.Root
-    type="multiple"
-    bind:value={() => values, setValues}
-    {items}
-    {disabled}
-    {required}
+{#snippet parts()}
+  <Select.Trigger
+    id={triggerId}
+    {...triggerAria}
+    class={['select w-full text-start', selectSize[size], invalid && 'select-error']}
   >
-    <Select.Trigger
-      id={triggerId}
-      {...triggerAria}
-      class={['select w-full text-start', selectSize[size], invalid && 'select-error']}
+    <span class={['truncate', selectedLabels.length === 0 && 'text-base-content/60']}>
+      {triggerText}
+    </span>
+  </Select.Trigger>
+  <Select.Portal disabled={!portal}>
+    <Select.Content
+      sideOffset={4}
+      class="menu bg-base-100 rounded-box border-base-300 z-50 max-h-72 w-(--bits-select-anchor-width) min-w-48 overflow-auto border p-2 shadow-lg"
     >
-      <span class={['truncate', selectedLabels.length === 0 && 'text-base-content/60']}>
-        {triggerText}
-      </span>
-    </Select.Trigger>
-    <Select.Portal disabled={!portal}>
-      <Select.Content
-        sideOffset={4}
-        class="menu bg-base-100 rounded-box border-base-300 z-50 max-h-72 w-(--bits-select-anchor-width) min-w-48 overflow-auto border p-2 shadow-lg"
-      >
-        <Select.Viewport>
-          {#each groups as group, index (index)}
-            {#if group.label === undefined}
+      <Select.Viewport>
+        {#each groups as group, index (index)}
+          {#if group.label === undefined}
+            {@render optionItems(group.options)}
+          {:else}
+            <Select.Group class={[index > 0 && 'border-base-300 mt-1 border-t pt-1']}>
+              <Select.GroupHeading class="menu-title px-3 py-1">{group.label}</Select.GroupHeading>
               {@render optionItems(group.options)}
-            {:else}
-              <Select.Group class={[index > 0 && 'border-base-300 mt-1 border-t pt-1']}>
-                <Select.GroupHeading class="menu-title px-3 py-1">{group.label}</Select.GroupHeading>
-                {@render optionItems(group.options)}
-              </Select.Group>
-            {/if}
-          {/each}
-        </Select.Viewport>
-      </Select.Content>
-    </Select.Portal>
-  </Select.Root>
+            </Select.Group>
+          {/if}
+        {/each}
+      </Select.Viewport>
+    </Select.Content>
+  </Select.Portal>
+{/snippet}
+
+<div {...rest} class={['relative w-full', className]}>
+  {#if single}
+    <Select.Root type="single" bind:value={() => value ?? '', setValue} {items} {disabled} {required}>
+      {@render parts()}
+    </Select.Root>
+  {:else}
+    <Select.Root type="multiple" bind:value={() => values, setValues} {items} {disabled} {required}>
+      {@render parts()}
+    </Select.Root>
+  {/if}
   {#if constrained}
     <!-- Carries the constraint for form validation; the trigger is what a reader reaches. -->
     <input
       tabindex="-1"
       aria-hidden="true"
       required
-      value={values.length === 0 ? '' : values.join(',')}
+      value={chosen.join(',')}
       onfocus={() => document.getElementById(triggerId)?.focus()}
       class="pointer-events-none absolute bottom-0 left-1/2 size-px opacity-0"
     />

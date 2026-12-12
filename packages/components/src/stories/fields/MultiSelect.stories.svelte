@@ -10,7 +10,7 @@
       docs: {
         description: {
           component:
-            'Several choices from a known list, summarised in the trigger, on bits-ui’s `Select` (`type="multiple"`). Use `CheckboxGroup` for about seven options or fewer, `Select` for one native choice.',
+            'Several choices from a known list, summarised in the trigger, on bits-ui’s `Select` (`type="multiple"`). Use `CheckboxGroup` for about seven options or fewer, `Select` for one native choice, and `type="single"` for one choice whose options need more than text.',
         },
       },
     },
@@ -55,6 +55,23 @@
     <FormField label="Propagation">
       {#snippet children(control)}
         <MultiSelect {...control} options={plans}>
+          {#snippet option(entry)}
+            <span class="flex flex-col">
+              <span>{entry.label}</span>
+              <span class="text-base-content/60 text-xs">{notes[entry.value]}</span>
+            </span>
+          {/snippet}
+        </MultiSelect>
+      {/snippet}
+    </FormField>
+  </div>
+</Story>
+
+<Story name="Single value, custom option" asChild>
+  <div class="max-w-sm">
+    <FormField label="Propagation">
+      {#snippet children(control)}
+        <MultiSelect {...control} type="single" options={plans} value="seedling">
           {#snippet option(entry)}
             <span class="flex flex-col">
               <span>{entry.label}</span>
