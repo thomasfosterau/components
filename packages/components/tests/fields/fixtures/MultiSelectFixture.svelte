@@ -5,6 +5,8 @@
 
   interface Props {
     values?: string[] | undefined;
+    type?: 'multiple' | 'single' | undefined;
+    value?: string | undefined;
     errors?: readonly string[] | undefined;
     maxShown?: number | undefined;
     options?: readonly FieldOptionInput[] | undefined;
@@ -16,6 +18,8 @@
 
   let {
     values = $bindable([]),
+    type,
+    value = $bindable(),
     errors,
     maxShown,
     options = [
@@ -46,10 +50,12 @@
         {readonly}
         name="conditions"
         portal={false}
+        {type}
         bind:values
+        bind:value
       />
     {/snippet}
   </FormField>
   <button type="submit">Save</button>
 </form>
-<p data-testid="bound">{values.join('|')}</p>
+<p data-testid="bound">{type === 'single' ? (value ?? '') : values.join('|')}</p>
