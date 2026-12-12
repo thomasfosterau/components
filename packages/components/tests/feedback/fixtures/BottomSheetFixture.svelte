@@ -12,9 +12,11 @@
     detents?: readonly SheetDetent[] | undefined;
     detentLabels?: readonly string[] | undefined;
     rows?: number | undefined;
+    /** Page height between the page's own controls and the sheet, in px. */
+    gap?: number | undefined;
   }
 
-  let { open = true, modal, interactiveBelow, dismissible, detents, detentLabels, rows = 3 }: Props = $props();
+  let { open = true, modal, interactiveBelow, dismissible, detents, detentLabels, rows = 3, gap = 0 }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   let shown = $state(open);
@@ -26,6 +28,7 @@
 <p data-testid="behind">{behind}</p>
 <p data-testid="open">{shown}</p>
 <p data-testid="detent">{detent}</p>
+{#if gap > 0}<div style:height="{gap}px"></div>{/if}
 
 <BottomSheet
   bind:open={shown}
