@@ -89,7 +89,7 @@ The label, hint and errors frame around one control, handing it the `FieldContro
 </script>
 
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { tick, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import FieldErrors from './FieldErrors.svelte';
   import type { FieldControl } from './field-types.ts';
@@ -193,8 +193,13 @@ The label, hint and errors frame around one control, handing it the `FieldContro
     return validatable(element) ? element : undefined;
   }
 
-  function leave(event: FocusEvent): void {
-    if (within(event.relatedTarget)) return;
+  async function leave(event: FocusEvent): Promise<void> {
+    const next = event.relatedTarget;
+    if (within(next)) return;
+    // A control can move focus into its popup before the popup's owner names
+    // it with `aria-controls` (bits-ui sets it on the next render): look again then.
+    await tick();
+    if (within(next)) return;
     focused = false;
     touched = true;
     const element = validate ? nativeControl() : undefined;
@@ -286,7 +291,7 @@ The label, hint and errors frame around one control, handing it the `FieldContro
     onfocusin?.(event);
   }}
   onfocusout={(event) => {
-    leave(event);
+    void leave(event);
     onfocusout?.(event);
   }}
   oninput={(event) => {

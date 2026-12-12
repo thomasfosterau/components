@@ -114,3 +114,27 @@ test('an Escape that ends IME composition leaves the calendar open', async () =>
 
   await expect.element(dialog).toBeVisible();
 });
+
+test('inside a FormField, moving into the calendar and back does not mark the field touched', async () => {
+  const screen = await render(PickerFixture, {});
+  const field = instanceOf(
+    screen.getByRole('group', { name: 'Sown on' }).element().closest('div:has(> label)'),
+    HTMLElement,
+  );
+
+  const trigger = screen.getByRole('button', { name: 'Choose date' });
+  await trigger.click();
+  const dialog = screen.getByRole('dialog', { name: 'Calendar' });
+  await expect.element(dialog).toBeVisible();
+  expect(field).toHaveAttribute('data-focused');
+  expect(field).not.toHaveAttribute('data-touched');
+
+  await dialog.getByRole('button', { name: /14 October 2026/ }).click();
+  await expect.element(trigger).toHaveFocus();
+  expect(field).not.toHaveAttribute('data-touched');
+
+  await userEvent.keyboard('{Tab}');
+  await expect.element(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
+  await expect.poll(() => field.hasAttribute('data-touched')).toBe(true);
+  expect(field).not.toHaveAttribute('data-focused');
+});

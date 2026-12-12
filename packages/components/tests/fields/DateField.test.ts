@@ -143,3 +143,27 @@ test('en-US reads a pasted 12/31/2026 month first', async () => {
   );
   await expect.element(screen.getByTestId('bound')).toHaveTextContent('2026-12-31');
 });
+
+test('leaving a half-typed date puts the last date back; emptying every segment clears it', async () => {
+  const screen = await render(SegmentedFieldFixture, { locales: 'en-AU', value: '2026-03-02' });
+  const day = screen.getByRole('spinbutton', { name: /day/i });
+  const year = screen.getByRole('spinbutton', { name: /year/i });
+
+  await day.click();
+  await userEvent.keyboard('{Backspace}{Backspace}');
+  await expect.element(day).toHaveAttribute('aria-valuetext', 'Empty');
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('');
+
+  await screen.getByRole('button', { name: 'Save' }).click();
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('2026-03-02');
+  await expect.element(day).toHaveAttribute('aria-valuenow', '2');
+  await expect.element(screen.getByTestId('posted')).toHaveTextContent('2026-03-02');
+
+  for (const part of [/day/i, /month/i, /year/i]) {
+    await screen.getByRole('spinbutton', { name: part }).click();
+    await userEvent.keyboard('{Backspace}{Backspace}{Backspace}{Backspace}');
+  }
+  await expect.element(year).toHaveAttribute('aria-valuetext', 'Empty');
+  await screen.getByRole('button', { name: 'Save' }).click();
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('');
+});

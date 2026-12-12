@@ -16,6 +16,11 @@ Segmented day / month / year entry on bits-ui `DateField`, in the locale's order
   `FormField` label through `labelId`, `aria-describedby` its hint and
   errors, `aria-invalid` when in error. With `name`, bits-ui posts the ISO
   value (`2026-10-14`) through a hidden input.
+
+  Commit: `value` changes as soon as every segment holds a valid date, and
+  is `undefined` while one is empty. Focus leaving with only some segments
+  emptied puts the last date back, as a text date field reverts text that
+  doesn't parse; emptying every segment is a clear, and stays clear.
 -->
 <script lang="ts" generics="T extends DateInput">
   import { createDateBridge, originOf, toOptionalDateValue, type DateInput, type DateKind } from './date-value.ts';
