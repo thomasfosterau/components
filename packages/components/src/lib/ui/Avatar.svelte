@@ -45,6 +45,7 @@ A person's or entity's picture in daisyUI's `avatar` frame, with an initials (or
 
 <script lang="ts">
   import { untrack, type Snippet } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
   import type { HTMLAttributes } from 'svelte/elements';
   import { initialsOf } from './avatar.ts';
   import { avatarSize, type Size } from './tones.ts';
@@ -115,8 +116,6 @@ A person's or entity's picture in daisyUI's `avatar` frame, with an initials (or
     });
   };
   let delayElapsed = $state(false);
-  let image: HTMLImageElement | null | undefined = $state();
-
   // A new `src` starts loading again; the fallback waits `delayMs` first.
   $effect(() => {
     if (src === undefined) {
@@ -134,11 +133,10 @@ A person's or entity's picture in daisyUI's `avatar` frame, with an initials (or
     };
   });
 
-  // An image that finished before hydration fired its event too early to hear.
-  $effect(() => {
-    if (image === undefined || image === null || !image.complete) return;
-    setStatus(image.naturalWidth > 0 ? 'loaded' : 'error');
-  });
+  /** An image that finished before hydration fired its event too early to hear. */
+  const heardEarly: Attachment<HTMLImageElement> = (node) => {
+    if (node.complete) setStatus(node.naturalWidth > 0 ? 'loaded' : 'error');
+  };
 
   const showImage = $derived(src !== undefined && status !== 'error');
   const showFallback = $derived(
@@ -176,7 +174,7 @@ A person's or entity's picture in daisyUI's `avatar` frame, with an initials (or
   >
     {#if showImage}
       <img
-        bind:this={image}
+        {@attach heardEarly}
         {src}
         alt=""
         class={status === 'loaded' ? 'size-full object-cover' : 'absolute size-0 opacity-0'}

@@ -19,6 +19,7 @@ A daisyUI `textarea` with a bindable `value` and `FieldControl` wiring. `rows` d
   never replaced, so the caret and undo history survive.
 -->
 <script lang="ts">
+  import type { Attachment } from 'svelte/attachments';
   import type { HTMLTextareaAttributes } from 'svelte/elements';
   import CharacterCount from './CharacterCount.svelte';
   import { rowsHeight } from './autogrow.ts';
@@ -121,14 +122,14 @@ A daisyUI `textarea` with a bindable `value` and `FieldControl` wiring. `rows` d
     [describedBy, counting && countId].filter((part) => typeof part === 'string' && part !== '').join(' '),
   );
 
-  $effect(() => {
-    if (!autoGrow || textarea === undefined) {
-      bounds = undefined;
-      return;
-    }
-    const computed = getComputedStyle(textarea);
+  /** Measure the rows' heights from the textarea's own font and padding. */
+  const measureBounds: Attachment<HTMLTextAreaElement> = (node) => {
+    const computed = getComputedStyle(node);
     bounds = { min: rowsHeight(computed, fewest), max: rowsHeight(computed, most) };
-  });
+    return () => {
+      bounds = undefined;
+    };
+  };
 
   // Note when the content has reached the cap, which turns manual resizing back on.
   $effect(() => {
@@ -146,6 +147,7 @@ A daisyUI `textarea` with a bindable `value` and `FieldControl` wiring. `rows` d
 <textarea
   {...rest}
   bind:this={textarea}
+  {@attach autoGrow ? measureBounds : undefined}
   rows={autoGrow ? fewest : rows}
   {maxlength}
   bind:value
