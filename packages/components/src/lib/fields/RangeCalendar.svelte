@@ -53,7 +53,11 @@ An inline, always-visible month grid for picking a start–end date range, on bi
   }: Props = $props();
 
   const context = getComponentsContext();
-  const origin = $derived(originOf(value?.start ?? value?.end ?? month, valueType));
+  // Kind and zone as primitives, so a new value of the same kind (each arrow
+  // key moves the month) keeps `origin`, and the props built from it, stable.
+  const kind = $derived(originOf(value?.start ?? value?.end ?? month, valueType).kind);
+  const timeZone = $derived(originOf(value?.start ?? value?.end ?? month, valueType).timeZone);
+  const origin = $derived({ kind, timeZone });
   const shared = $derived(calendarRoot(props, context.locale(), origin));
   const lengths = $derived(definedProps({ minDays, maxDays }));
   const startBridge = createDateBridge<T>();

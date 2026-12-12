@@ -32,6 +32,11 @@ The trigger and calendar popover `DatePicker` and `DateRangePicker` share; inter
   // bits-ui popover and calendar parts under two names. (`DateRangePicker`
   // exports no `Portal`, so the shared utility is used for both.)
   const P = $derived(parts as typeof DatePicker);
+
+  /** An IME uses Escape to cancel composition, so that Escape doesn't close the calendar. */
+  const onEscapeKeydown = (event: KeyboardEvent): void => {
+    if (event.isComposing) event.preventDefault();
+  };
 </script>
 
 <P.Trigger {disabled}>
@@ -44,6 +49,7 @@ The trigger and calendar popover `DatePicker` and `DateRangePicker` share; inter
 <Portal>
   <P.Content
     sideOffset={6}
+    {onEscapeKeydown}
     role="dialog"
     aria-label={calendarLabel}
     class="card card-border bg-base-100 rounded-box z-50 p-3 shadow-md"

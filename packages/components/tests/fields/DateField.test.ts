@@ -106,3 +106,40 @@ test('TimeField binds and posts the ISO time', async () => {
   await screen.getByRole('button', { name: 'Save' }).click();
   await expect.element(screen.getByTestId('posted')).toHaveTextContent('18:45:00');
 });
+
+/** Paste `text` into `target` as the clipboard would. */
+const paste = (target: Element, text: string): boolean => {
+  const data = new DataTransfer();
+  data.setData('text', text);
+  const event = new ClipboardEvent('paste', {
+    clipboardData: data,
+    bubbles: true,
+    cancelable: true,
+  });
+  target.dispatchEvent(event);
+  return event.defaultPrevented;
+};
+
+test("a whole date pasted into a segment sets the value: ISO or the locale's order, never a day that doesn't exist", async () => {
+  const screen = await render(SegmentedFieldFixture, { locales: 'en-AU' });
+  const day = screen.getByRole('spinbutton', { name: /day/i }).element();
+
+  expect(paste(day, '31/12/2026')).toBe(true);
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('2026-12-31');
+  expect(paste(day, '2027-01-05')).toBe(true);
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('2027-01-05');
+  await expect.element(screen.getByRole('spinbutton', { name: /month/i })).toHaveTextContent('01');
+
+  expect(paste(day, '31/02/2026')).toBe(false);
+  expect(paste(day, 'next Tuesday')).toBe(false);
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('2027-01-05');
+});
+
+test('en-US reads a pasted 12/31/2026 month first', async () => {
+  const screen = await render(SegmentedFieldFixture, { locales: 'en-US' });
+
+  expect(paste(screen.getByRole('spinbutton', { name: /month/i }).element(), '12/31/2026')).toBe(
+    true,
+  );
+  await expect.element(screen.getByTestId('bound')).toHaveTextContent('2026-12-31');
+});

@@ -62,7 +62,11 @@ A segmented date field with a button that opens a calendar popover, on bits-ui `
   }: Props = $props();
 
   const context = getComponentsContext();
-  const origin = $derived(originOf(value, valueType));
+  // Kind and zone as primitives, so a new value of the same kind (each arrow
+  // key moves the month) keeps `origin`, and the props built from it, stable.
+  const kind = $derived(originOf(value, valueType).kind);
+  const timeZone = $derived(originOf(value, valueType).timeZone);
+  const origin = $derived({ kind, timeZone });
   const picker = $derived(pickerField(shared, context.locale(), origin));
   const withTime = $derived(granularity !== 'day');
   const bridge = createDateBridge<T>();

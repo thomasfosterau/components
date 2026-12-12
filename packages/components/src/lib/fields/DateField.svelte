@@ -56,7 +56,11 @@ Segmented day / month / year entry on bits-ui `DateField`, in the locale's order
 
   const bridge = createDateBridge<T>();
   const withTime = $derived(granularity !== 'day');
-  const origin = $derived(originOf(value, valueType));
+  // Kind and zone as primitives, so a new value of the same kind (each arrow
+  // key moves the month) keeps `origin`, and the props built from it, stable.
+  const kind = $derived(originOf(value, valueType).kind);
+  const timeZone = $derived(originOf(value, valueType).timeZone);
+  const origin = $derived({ kind, timeZone });
 </script>
 
 <DateSegmentField

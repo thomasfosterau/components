@@ -9,6 +9,7 @@
     range?: boolean | undefined;
     value?: string | undefined;
     minValue?: string | undefined;
+    maxValue?: string | undefined;
     unavailable?: readonly string[] | undefined;
     locales?: string | undefined;
     contextLocale?: string | undefined;
@@ -20,6 +21,7 @@
     range = false,
     value: initial,
     minValue,
+    maxValue,
     unavailable = [],
     locales,
     contextLocale,
@@ -36,6 +38,7 @@
 
   const isDateUnavailable = (date: DateValue): boolean => unavailable.includes(date.toString());
   const min = $derived(minValue === undefined ? undefined : parseDate(minValue));
+  const max = $derived(maxValue === undefined ? undefined : parseDate(maxValue));
   // A fixed month in view, so the tests do not depend on today's date.
   let month = $state<DateValue>(parseDate('2026-10-01'));
 </script>
@@ -59,6 +62,7 @@
         bind:value={single}
         {isDateUnavailable}
         minValue={min}
+        maxValue={max}
         {locales}
         {numberOfMonths}
         bind:month
