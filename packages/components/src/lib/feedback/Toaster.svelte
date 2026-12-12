@@ -351,6 +351,8 @@ The notification region, plus the context that lets any descendant push a toast 
   class={['toast z-50 focus-visible:outline-none', toastPosition[position], className]}
   role="region"
   tabindex="-1"
+  data-toaster
+  style:pointer-events="auto"
   aria-live="polite"
   aria-label={regionLabel}
 >

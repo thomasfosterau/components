@@ -21,6 +21,7 @@ import { userEvent } from 'vite-plus/test/browser';
 import { render } from 'vitest-browser-svelte';
 import { createToaster } from '../../src/lib/feedback/toaster-relay.ts';
 import ToasterFixture from './fixtures/ToasterFixture.svelte';
+import ToasterOverDialogFixture from './fixtures/ToasterOverDialogFixture.svelte';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -403,4 +404,32 @@ test('a relay shows toasts posted before the Toaster mounted, then later ones', 
   relay.dismiss(id);
   await expect.element(region).not.toHaveTextContent('Connection lost');
   await expect(relay.result(id)).resolves.toBe('dismissed');
+});
+
+test('a toast stays pressable over an open modal dialog, and pressing it leaves the dialog open', async () => {
+  const onAction = vi.fn<(signal: AbortSignal) => void>();
+  const screen = await render(ToasterOverDialogFixture, { onAction });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Push an action toast' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Move plant' }));
+  await expect.element(screen.getByRole('dialog')).toBeInTheDocument();
+
+  // A press on a toast, at a point clear of the dialog panel, is not a press outside.
+  const toast = screen.getByText('Bed 1 deleted').element();
+  const at = {
+    bubbles: true,
+    cancelable: true,
+    clientX: innerWidth - 2,
+    clientY: innerHeight - 2,
+    button: 0,
+  };
+  toast.dispatchEvent(new PointerEvent('pointerdown', at));
+  toast.dispatchEvent(new PointerEvent('pointerup', at));
+  toast.dispatchEvent(new MouseEvent('click', at));
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  await expect.element(screen.getByTestId('open-state')).toHaveTextContent('open');
+
+  await userEvent.click(screen.getByRole('button', { name: /^Undo/ }));
+  expect(onAction).toHaveBeenCalledOnce();
+  await expect.element(screen.getByTestId('open-state')).toHaveTextContent('open');
 });
