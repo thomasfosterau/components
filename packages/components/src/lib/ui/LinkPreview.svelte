@@ -29,7 +29,7 @@ A card of supplementary detail shown while a link is hovered or keyboard-focused
 -->
 <script lang="ts" generics="T">
   import { LinkPreview } from 'bits-ui';
-  import { untrack, type Snippet } from 'svelte';
+  import { onMount, untrack, type Snippet } from 'svelte';
   import { createAttachmentKey } from 'svelte/attachments';
   import Skeleton from './Skeleton.svelte';
 
@@ -188,7 +188,7 @@ A card of supplementary detail shown while a link is hovered or keyboard-focused
     untrack(() => openChanged(next));
   });
 
-  $effect(() => () => controller?.abort());
+  onMount(() => () => controller?.abort());
 
   // bits-ui closes on Escape after `closeDelay`, and a pointer resting on the
   // card cancels that; Escape must dismiss at once (WCAG 1.4.13).

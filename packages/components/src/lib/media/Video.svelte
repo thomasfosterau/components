@@ -62,18 +62,17 @@ An HLS video player (Cloudflare Stream shape) with a placeholder while the uploa
     class: className,
   }: Props = $props();
 
-  let element = $state<HTMLVideoElement>();
   const playable = $derived(uploadState === 'ready' && hlsUrl !== undefined);
 
-  $effect(() => {
-    if (element && playable) onReady?.(element);
-  });
+  const ready = (element: HTMLVideoElement): void => {
+    onReady?.(element);
+  };
 </script>
 
 <div class={['bg-base-200 rounded-box overflow-hidden', className]}>
   {#if playable}
     <video
-      bind:this={element}
+      {@attach ready}
       controls
       preload="none"
       poster={posterUrl}

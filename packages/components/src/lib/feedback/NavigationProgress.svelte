@@ -49,7 +49,7 @@ The thin bar across the top of the viewport while a client-side navigation or a 
 </script>
 
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getNavigationProgress, type NavigationProgressApi } from './navigation-progress.svelte.ts';
 
@@ -164,7 +164,7 @@ The thin bar across the top of the viewport while a client-side navigation or a 
     untrack(() => (active ? begin() : finish()));
   });
 
-  $effect(() => stopTimers);
+  onMount(() => stopTimers);
 
   const fraction = $derived(phase === 'finishing' ? 1 : (progress.value ?? trickle));
   const percent = $derived(progress.value === undefined ? undefined : Math.round(progress.value * 100));

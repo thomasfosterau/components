@@ -219,9 +219,9 @@ An open-ended list of short strings the reader types — tags, aliases, keywords
 
   // Validity follows the committed tags, not the text: typed-but-uncommitted
   // text must not satisfy `required`.
-  $effect(() => {
-    input?.setCustomValidity(required && values.length === 0 ? requiredMessage : '');
-  });
+  const validity = (node: HTMLInputElement): void => {
+    node.setCustomValidity(required && values.length === 0 ? requiredMessage : '');
+  };
 
   /** Add `raw` as a tag if `normalise`, the duplicate rule and `max` allow it. */
   function add(raw: string): boolean {
@@ -403,7 +403,7 @@ An open-ended list of short strings the reader types — tags, aliases, keywords
       </Combobox.Portal>
     </Combobox.Root>
   {:else}
-    <input {...inputProps} bind:this={input} type="text" oninput={typed} onkeydown={inputKeydown} onpaste={paste} />
+    <input {...inputProps} bind:this={input} {@attach validity} type="text" oninput={typed} onkeydown={inputKeydown} onpaste={paste} />
   {/if}
 
   {#if name !== undefined}

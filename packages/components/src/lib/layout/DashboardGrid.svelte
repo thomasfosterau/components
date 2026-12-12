@@ -23,7 +23,7 @@ A grid of tiles the reader can rearrange: in edit mode each tile moves by its ha
     "Reset layout" restores `defaultLayout` after a confirmation.
 -->
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { flip } from 'svelte/animate';
   import type { HTMLAttributes } from 'svelte/elements';
   import { prefersReducedMotion } from 'svelte/motion';
@@ -433,7 +433,7 @@ A grid of tiles the reader can rearrange: in edit mode each tile moves by its ha
     release(false);
   };
 
-  $effect(() => endPress);
+  onMount(() => endPress);
 
   // ── Menu, toolbar and edit mode ───────────────────────────────────────
 

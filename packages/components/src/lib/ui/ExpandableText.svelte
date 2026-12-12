@@ -16,7 +16,7 @@ Long text clamped to a few lines with a "Show more" / "Show less" toggle that ap
   on the toggle and scrolls it into view.
 
   The toggle is rendered only when the text overflows `lines` at the current
-  width: a `ResizeObserver` (inside an `$effect`) compares the content's
+  width: a `ResizeObserver` (in an attachment) compares the content's
   `scrollHeight` with `lines` × its computed line height, which holds in
   either state, so a resize that makes the text fit removes the toggle even
   while expanded. Not a `Disclosure`: a closed `<details>` hides its content
@@ -79,14 +79,11 @@ Long text clamped to a few lines with a "Show more" / "Show less" toggle that ap
   const uid = $props.id();
   const textId = $derived(`${idProp ?? uid}-text`);
 
-  let text: HTMLDivElement | undefined = $state();
   let toggle: HTMLButtonElement | undefined = $state();
   let overflows = $state(false);
 
-  $effect(() => {
-    const element = text;
+  const measureOverflow = (element: HTMLDivElement): (() => void) => {
     const count = lines;
-    if (element === undefined) return;
     const measure = (): void => {
       const style = getComputedStyle(element);
       const parsed = Number.parseFloat(style.lineHeight);
@@ -97,7 +94,7 @@ Long text clamped to a few lines with a "Show more" / "Show less" toggle that ap
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  });
+  };
 
   const flip = (): void => {
     expanded = !expanded;
@@ -107,7 +104,7 @@ Long text clamped to a few lines with a "Show more" / "Show less" toggle that ap
 
 <div {...rest} id={idProp} class={['flex flex-col items-start gap-1', className]}>
   <div
-    bind:this={text}
+    {@attach measureOverflow}
     id={textId}
     class={[
       !expanded && !fade && lineClamp[lines],

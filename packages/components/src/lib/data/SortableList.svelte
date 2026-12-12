@@ -52,7 +52,7 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
 -->
 <script lang="ts" generics="T">
   import { EllipsisVertical, GripHorizontal, GripVertical } from '@lucide/svelte';
-  import { tick, type Snippet } from 'svelte';
+  import { onMount, tick, type Snippet } from 'svelte';
   import { flip } from 'svelte/animate';
   import type { HTMLAttributes } from 'svelte/elements';
   import { prefersReducedMotion } from 'svelte/motion';
@@ -455,7 +455,7 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
     cancel();
   };
 
-  $effect(() => endPress);
+  onMount(() => endPress);
 </script>
 
 <svelte:window

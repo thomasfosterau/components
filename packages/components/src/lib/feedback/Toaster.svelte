@@ -313,11 +313,6 @@ The notification region, plus the context that lets any descendant push a toast 
     }
   };
 
-  $effect(() => {
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
-  });
-
   let region = $state<HTMLElement | null>(null);
   /** Where focus was when F6 moved it into the region. */
   let returnTo: HTMLElement | null = null;
@@ -347,6 +342,7 @@ The notification region, plus the context that lets any descendant push a toast 
 </script>
 
 <svelte:window onkeydown={onWindowKeydown} />
+<svelte:document onvisibilitychange={onVisibility} />
 
 {@render children()}
 
