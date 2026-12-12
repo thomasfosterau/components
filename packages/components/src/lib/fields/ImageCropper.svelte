@@ -11,7 +11,7 @@ Frames a chosen image: a fixed crop frame over an image the reader pans, zooms, 
 -->
 <script lang="ts">
   import { RotateCw, Undo2 } from '@lucide/svelte';
-  import { untrack } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import type { HTMLAttributes } from 'svelte/elements';
   import Button from '../ui/Button.svelte';
@@ -329,10 +329,8 @@ Frames a chosen image: a fixed crop frame over an image the reader pans, zooms, 
     return exportCrop(src, frame, view, options);
   };
 
-  $effect(() => {
-    untrack(() => {
-      api = { toBlob };
-    });
+  onMount(() => {
+    api = { toBlob };
   });
 
   const zoomPercent = $derived(Math.round((view?.zoom ?? minZoom) * 100));

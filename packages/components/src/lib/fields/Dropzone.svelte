@@ -49,7 +49,7 @@ Choose one or many files by dropping them on a target or through a "Choose files
   component is destroyed.
 -->
 <script lang="ts">
-  import { tick, untrack, type Snippet } from 'svelte';
+  import { onMount, tick, untrack, type Snippet } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
@@ -281,7 +281,7 @@ Choose one or many files by dropping them on a target or through a "Choose files
     });
   });
 
-  $effect(() => () => {
+  onMount(() => () => {
     for (const url of previewUrls.values()) URL.revokeObjectURL(url);
   });
 

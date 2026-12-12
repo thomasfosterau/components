@@ -11,7 +11,7 @@ An audio player over a native `<audio>`: play/pause, seek with elapsed and remai
 -->
 <script lang="ts">
   import { Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from '@lucide/svelte';
-  import type { Snippet } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
   import Slider from '../fields/Slider.svelte';
@@ -239,7 +239,7 @@ An audio player over a native `<audio>`: play/pause, seek with elapsed and remai
     seek(currentTime + delta);
   };
 
-  $effect(() => {
+  onMount(() => {
     const probe = new Audio();
     probe.volume = 0.5;
     volumeSettable = probe.volume === 0.5;

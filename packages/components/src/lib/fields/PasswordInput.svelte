@@ -129,18 +129,19 @@ A password field with a "Show password" toggle and the `autocomplete` a password
   };
 
   // Hide again on submit, so a revealed password is not restored with the form.
-  $effect(() => {
-    const form = input?.form;
-    if (form === null || form === undefined) return;
+  const hideOnSubmit = (node: HTMLInputElement): (() => void) | undefined => {
+    const form = node.form;
+    if (form === null) return;
     form.addEventListener('submit', hide);
     return () => form.removeEventListener('submit', hide);
-  });
+  };
 </script>
 
 <div class={['input w-full', inputSize[size], invalid && 'input-error', revealable && 'pe-1', className]}>
   <input
     {...rest}
     bind:this={input}
+    {@attach hideOnSubmit}
     {id}
     type={revealed ? 'text' : 'password'}
     autocomplete={purpose === 'new' ? 'new-password' : 'current-password'}

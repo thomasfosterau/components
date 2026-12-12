@@ -206,12 +206,7 @@ A draggable, resizable, non-modal panel floating over the page or a boundary ele
     (first ?? handle ?? panel)?.focus();
   };
 
-  $effect(() => {
-    if (!panel) {
-      return;
-    }
-    return panelRing.add({ element: panel, focus: focusInside });
-  });
+  const joinRing: Attachment<HTMLElement> = (node) => panelRing.add({ element: node, focus: focusInside });
 
   let wasOpen = untrack(() => open);
   $effect(() => {
@@ -424,6 +419,7 @@ A draggable, resizable, non-modal panel floating over the page or a boundary ele
     {...rest}
     bind:this={panel}
     {@attach panelEvents}
+    {@attach joinRing}
     role="dialog"
     aria-labelledby={titleId}
     tabindex="-1"

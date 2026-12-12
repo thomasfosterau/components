@@ -268,6 +268,37 @@ test('hovering a toast pauses its timer, and leaving resumes what was left', asy
   expect(toast()).toHaveLength(0);
 });
 
+const setVisibility = (state: DocumentVisibilityState): void => {
+  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
+  document.dispatchEvent(new Event('visibilitychange'));
+};
+
+test('a hidden page pauses the timer, and showing it again resumes', async () => {
+  const screen = await render(ToasterFixture, { actionDurationMs: 8_000 });
+  const toast = () => screen.getByText('Bed 1 deleted').elements();
+
+  try {
+    await pushActionToast(screen);
+    await vi.advanceTimersByTimeAsync(5_000);
+
+    setVisibility('hidden');
+    await vi.advanceTimersByTimeAsync(20_000);
+    flushSync();
+    expect(toast()).toHaveLength(1);
+
+    setVisibility('visible');
+    await vi.advanceTimersByTimeAsync(2_999);
+    flushSync();
+    expect(toast()).toHaveLength(1);
+
+    await vi.advanceTimersByTimeAsync(1);
+    flushSync();
+    expect(toast()).toHaveLength(0);
+  } finally {
+    Reflect.deleteProperty(document, 'visibilityState');
+  }
+});
+
 test('focus inside a toast pauses its timer', async () => {
   const screen = await render(ToasterFixture, { actionDurationMs: 8_000 });
   const toast = () => screen.getByText('Bed 1 deleted').elements();
