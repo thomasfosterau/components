@@ -54,6 +54,10 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
   - `followEnd` (chat, logs): the list starts at its end, and while the
     reader is there, rows appended keep the end in view; once they scroll
     up, it stays put.
+  - Anchoring: the row at the top of the viewport stays where it is when
+    rows are inserted above it (loading earlier messages) or rows above it
+    change size, in every browser. The browser's own scroll anchoring is
+    off inside the list so the two don't both correct.
   - Find-in-page and browse mode cannot reach unrendered rows; that is the
     trade-off of virtualising, stated in the README.
 -->
@@ -64,6 +68,8 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
   import { feedStep, leaveFeed } from './feed.ts';
   import {
     VirtualWindow,
+    indexAt,
+    offsetAt,
     type VirtualAlign,
     type VirtualKey,
     type VirtualListApi,
@@ -180,6 +186,9 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
     });
   });
 
+  /** The row at the viewport's top, and how far into it the viewport starts. */
+  let anchor: { readonly key: VirtualKey; readonly within: number } | undefined;
+
   /** Read the viewport's position relative to the list into the window. */
   function update(): void {
     if (list === undefined) return;
@@ -191,7 +200,32 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
       view.viewportSize = viewport.clientHeight;
       view.scrollOffset = viewport.getBoundingClientRect().top + viewport.clientTop - listTop;
     }
+    untrack(noteAnchor);
   }
+
+  function noteAnchor(): void {
+    const index = indexAt(view.offsets, view.scrollOffset);
+    const rowKey = keys[index];
+    anchor =
+      rowKey === undefined
+        ? undefined
+        : { key: rowKey, within: view.scrollOffset - view.offsetOf(index) };
+  }
+
+  // Rows inserted above the anchor, or resized above it, move it down the
+  // list: scroll by the same amount so the reader's rows stay put.
+  $effect(() => {
+    const present = indexByKey;
+    const offsets = view.offsets;
+    const index = anchor === undefined ? undefined : present.get(anchor.key);
+    if (anchor === undefined || index === undefined) return;
+    const shift = offsetAt(offsets, index) + anchor.within - untrack(() => view.scrollOffset);
+    if (Math.abs(shift) < 0.5) return;
+    untrack(() => {
+      scrollBy(shift);
+      update();
+    });
+  });
 
   /** The reader was at the end when they last scrolled (or never scrolled). */
   let atEnd = true;
@@ -369,9 +403,15 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
   }
 </script>
 
-<div {...rest} bind:this={viewport} class={[scroller === 'element' && 'overflow-y-auto', className]}>
+<div
+  {...rest}
+  bind:this={viewport}
+  class={[scroller === 'element' && 'overflow-y-auto', className]}
+  style:overflow-anchor="none"
+>
   <div
     bind:this={list}
+    style:overflow-anchor="none"
     role={semantics}
     aria-label={label}
     aria-busy={busy}
