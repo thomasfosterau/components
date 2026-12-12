@@ -36,6 +36,7 @@ An adaptive list / detail layout: both panes side by side on wide screens, one a
 <script lang="ts">
   import { ChevronLeft } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
   import type { HTMLAttributes } from 'svelte/elements';
   import LinkButton from '../ui/LinkButton.svelte';
   import SplitterHandle from './SplitterHandle.svelte';
@@ -146,10 +147,10 @@ An adaptive list / detail layout: both panes side by side on wide screens, one a
   /** The share of the layout the `listWidth` token comes to, for the handle before `listSize` is set. */
   let measured = $state(30);
 
-  $effect(() => {
-    if (!resizable || listSize !== undefined || layout === undefined || listPane === undefined) return;
-    const box = layout;
+  /** Follow the list pane's share of the layout until the reader sets one. */
+  const followListWidth: Attachment<HTMLDivElement> = (box) => {
     const pane = listPane;
+    if (pane === undefined) return;
     const measure = (): void => {
       if (box.clientWidth > 0) measured = (pane.offsetWidth / box.clientWidth) * 100;
     };
@@ -157,7 +158,8 @@ An adaptive list / detail layout: both panes side by side on wide screens, one a
     const observer = new ResizeObserver(measure);
     observer.observe(box);
     return () => observer.disconnect();
-  });
+  };
+  const tracksWidth = $derived(resizable && listSize === undefined);
 
   const listWidthValue = $derived(
     resizable && listSize !== undefined ? `${listSize}%` : listWidths[listWidth],
@@ -182,6 +184,7 @@ An adaptive list / detail layout: both panes side by side on wide screens, one a
 <div
   {...rest}
   bind:this={layout}
+  {@attach tracksWidth ? followListWidth : undefined}
   style={[`--list-width: ${listWidthValue}`, style].filter(Boolean).join('; ')}
   class={[
     'flex min-h-0 flex-col',

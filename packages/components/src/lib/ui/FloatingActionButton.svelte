@@ -9,6 +9,7 @@ The screen's one primary action as a floating button, optionally extended with i
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
   import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
   import { fabPosition, fabSize, type FabPosition, type FabSize } from './fab.ts';
@@ -74,8 +75,8 @@ The screen's one primary action as a floating button, optionally extended with i
   /** Movement, in pixels, that counts as a scroll direction. */
   const SCROLL_SLOP = 8;
 
-  $effect(() => {
-    if (!extended || !collapseOnScroll) return;
+  /** Collapse while the reader scrolls down, expand when they scroll up. */
+  const followScroll: Attachment = () => {
     const target: HTMLElement | Window = scrollContainer ?? window;
     const offset = (): number => (scrollContainer === undefined ? window.scrollY : scrollContainer.scrollTop);
     let last = offset();
@@ -87,7 +88,8 @@ The screen's one primary action as a floating button, optionally extended with i
     };
     target.addEventListener('scroll', onscroll, { passive: true });
     return () => target.removeEventListener('scroll', onscroll);
-  });
+  };
+  const tracksScroll = $derived(extended && collapseOnScroll);
 
   const classes = $derived([
     'btn shadow-lg motion-safe:transition-all',
@@ -105,7 +107,11 @@ The screen's one primary action as a floating button, optionally extended with i
 {/snippet}
 
 {#if href !== undefined}
-  <a {...linkAttributes} href={context.href(href)} class={classes} data-fab>{@render body()}</a>
+  <a {...linkAttributes} href={context.href(href)} class={classes} data-fab {@attach tracksScroll ? followScroll : undefined}
+    >{@render body()}</a
+  >
 {:else}
-  <button {...rest} type="button" class={classes} data-fab>{@render body()}</button>
+  <button {...rest} type="button" class={classes} data-fab {@attach tracksScroll ? followScroll : undefined}
+    >{@render body()}</button
+  >
 {/if}

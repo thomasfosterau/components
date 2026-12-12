@@ -35,6 +35,7 @@ The block at the top of a page: its heading, supporting facts and actions.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
   import type { HTMLAttributes } from 'svelte/elements';
   import type { HeadingLevel } from '../ui/tones.ts';
   import { barFrame, type PageHeaderScrollBehavior } from './scroll-behavior.ts';
@@ -109,9 +110,10 @@ The block at the top of a page: its heading, supporting facts and actions.
     frame = barFrame(scrollContainer);
   };
 
-  $effect(() => {
-    if (collapses) measure();
-  });
+  /** Place the compact bar when it appears, and again when the scroller changes. */
+  const placeBar: Attachment = () => {
+    measure();
+  };
 
   // The page title's scale is the page's, not the outline's — an `<h2>` used
   // as a page heading (a panel, a dialog body) still reads as the title.
@@ -125,6 +127,7 @@ The block at the top of a page: its heading, supporting facts and actions.
     <div
       aria-hidden="true"
       data-collapsed-title
+      {@attach placeBar}
       class="page-title-bar bg-base-100/95 border-base-300 pointer-events-none z-30 truncate border-b px-4 py-2 text-center font-semibold backdrop-blur"
       style:position="fixed"
       style:top="calc({frame.top}px + var(--navbar-offset, 0px))"
