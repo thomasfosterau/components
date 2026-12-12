@@ -39,14 +39,20 @@ Several choices (or one, with `type="single"`) from a known list in a compact tr
   `type="single"` makes it a custom single-value select bound through
   `value`: for options that need more than text (an icon, a description,
   through `option`) where the native `Select` can't render them. Choosing
-  closes the list, and `name` posts the one value.
+  closes the list, and `name` posts the one value. Typing on the closed
+  trigger selects the next option whose label matches, without opening, as
+  a native select does (`readonly` ignores it).
+
+  A list taller than the space it has (at most 18rem) scrolls, with
+  bits-ui's scroll arrows at its top and bottom: `aria-hidden`, since the
+  keys already scroll, and resting the pointer on one scrolls the list.
 
   `values` is always kept in `options` order, whatever order the reader
   clicked in, so the summary is stable. `name` posts one hidden input per
   value, in option order (and nothing at all while none is selected).
 -->
 <script lang="ts">
-  import { Check } from '@lucide/svelte';
+  import { Check, ChevronDown, ChevronUp } from '@lucide/svelte';
   import { Select } from 'bits-ui';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
@@ -239,8 +245,12 @@ Several choices (or one, with `type="single"`) from a known list in a compact tr
   <Select.Portal disabled={!portal}>
     <Select.Content
       sideOffset={4}
-      class="menu bg-base-100 rounded-box border-base-300 z-50 max-h-72 w-(--bits-select-anchor-width) min-w-48 overflow-auto border p-2 shadow-lg"
+      style="max-height: min(18rem, var(--bits-select-content-available-height, 18rem))"
+      class="menu bg-base-100 rounded-box border-base-300 z-50 w-(--bits-select-anchor-width) min-w-48 flex-nowrap border p-2 shadow-lg"
     >
+      <Select.ScrollUpButton class="flex justify-center py-1">
+        <ChevronUp class="size-4" aria-hidden="true" />
+      </Select.ScrollUpButton>
       <Select.Viewport>
         {#each groups as group, index (index)}
           {#if group.label === undefined}
@@ -253,6 +263,9 @@ Several choices (or one, with `type="single"`) from a known list in a compact tr
           {/if}
         {/each}
       </Select.Viewport>
+      <Select.ScrollDownButton class="flex justify-center py-1">
+        <ChevronDown class="size-4" aria-hidden="true" />
+      </Select.ScrollDownButton>
     </Select.Content>
   </Select.Portal>
 {/snippet}
