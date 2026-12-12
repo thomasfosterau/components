@@ -31,6 +31,7 @@
     filter?: TextFilterMode | TextFilter | undefined;
     required?: boolean | undefined;
     multiple?: boolean | undefined;
+    autocomplete?: AutoFill | undefined;
     values?: string[] | undefined;
   }
 
@@ -56,6 +57,7 @@
     filter,
     required,
     multiple,
+    autocomplete,
     values = $bindable([]),
   }: Props = $props();
 </script>
@@ -88,6 +90,7 @@
     {filter}
     {required}
     {multiple}
+    {autocomplete}
     bind:value
     bind:values
     getId={(taxon) => taxon.id}
