@@ -27,6 +27,7 @@ A main pane with a supporting panel (properties, comments, a legend): a column b
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { MediaQuery } from 'svelte/reactivity';
   import BottomSheet from '../feedback/BottomSheet.svelte';
   import Drawer from '../feedback/Drawer.svelte';
   import type { SheetDetent } from '../feedback/sizes.ts';
@@ -91,20 +92,8 @@ A main pane with a supporting panel (properties, comments, a legend): a column b
   const titleId = `${uid}-title`;
 
   /** Wide until the client says otherwise, so the server's column is the first paint. */
-  let wide = $state(true);
-
-  $effect(() => {
-    if (typeof globalThis.matchMedia !== 'function') return;
-    const query = globalThis.matchMedia(expandQuery[expandAt]);
-    wide = query.matches;
-    const update = (): void => {
-      wide = query.matches;
-    };
-    query.addEventListener('change', update);
-    return () => {
-      query.removeEventListener('change', update);
-    };
-  });
+  const query = $derived(new MediaQuery(expandQuery[expandAt], true));
+  const wide = $derived(query.current);
 
   const columnClass: Record<ExpandAt, string> = {
     md: 'hidden md:block',

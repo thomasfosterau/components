@@ -29,6 +29,7 @@ The mobile primary navigation: three to five destinations in a bar at the bottom
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
   import type { HTMLAttributes } from 'svelte/elements';
   import { dockSize, type Size } from '../ui/tones.ts';
   import BottomNavItem from './BottomNavItem.svelte';
@@ -75,12 +76,9 @@ The mobile primary navigation: three to five destinations in a bar at the bottom
     ...rest
   }: Props = $props();
 
-  let bar: HTMLUListElement | undefined = $state();
-
-  // Publish the bar's height for the page's own padding while it is fixed.
-  $effect(() => {
-    const node = bar;
-    if (!fixed || node === undefined || typeof ResizeObserver === 'undefined') return;
+  /** Publish the bar's height for the page's own padding while it is fixed. */
+  const publishHeight: Attachment<HTMLElement> = (node) => {
+    if (typeof ResizeObserver === 'undefined') return;
     const root = document.documentElement;
     const publish = (): void => {
       root.style.setProperty('--bottom-nav-height', `${node.offsetHeight}px`);
@@ -92,12 +90,12 @@ The mobile primary navigation: three to five destinations in a bar at the bottom
       observer.disconnect();
       root.style.removeProperty('--bottom-nav-height');
     };
-  });
+  };
 </script>
 
 <nav {...rest} aria-label={label} class={className}>
   <ul
-    bind:this={bar}
+    {@attach fixed ? publishHeight : undefined}
     class={['dock border-base-300 bg-base-100 border-t', !fixed && 'relative', dockSize[size]]}
   >
     {#each compactDestinations(destinations ?? []) as destination (destination.href)}
