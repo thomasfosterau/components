@@ -39,6 +39,26 @@ test('Enter opens a menu named by its trigger; → moves straight to the next me
   await expect.element(screen.getByTestId('state')).toHaveTextContent(/^none /);
 });
 
+test('after Enter, a pointerenter the pointer did not make leaves the open menu alone', async () => {
+  const screen = await render(MenubarFixture, {});
+  const view = () => screen.getByRole('menuitem', { name: 'View' }).element();
+
+  instanceOf(screen.getByRole('menuitem', { name: 'File' }).element(), HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(screen.getByRole('menu', { name: 'File' })).toBeInTheDocument();
+
+  // Chromium sends this late to a trigger that renders under a resting pointer.
+  view().dispatchEvent(new PointerEvent('pointerenter'));
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  await expect.element(screen.getByRole('menu', { name: 'File' })).toBeInTheDocument();
+  await expect.element(screen.getByTestId('state')).toHaveTextContent(/^file /);
+
+  // Once the pointer moves, hovering another trigger switches menus again.
+  document.dispatchEvent(new PointerEvent('pointermove'));
+  view().dispatchEvent(new PointerEvent('pointerenter'));
+  await expect.element(screen.getByRole('menu', { name: 'View' })).toBeInTheDocument();
+});
+
 test('the shared item parts work inside it: items, checkbox and radio items', async () => {
   const onNew = vi.fn<() => void>();
   const screen = await render(MenubarFixture, { onNew });
