@@ -105,6 +105,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
 <script lang="ts" generics="T">
   import { CircleAlert } from '@lucide/svelte';
   import { onMount, flushSync, tick, untrack, type Snippet } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
   import type { HTMLTableAttributes } from 'svelte/elements';
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
@@ -444,9 +445,8 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     rowWindow.scrollOffset = visibleTop - tbody.getBoundingClientRect().top;
   }
 
-  $effect(() => {
-    const target = viewport;
-    if (!virtual || target === undefined) return;
+  /** `virtual`: re-read the window as the viewport scrolls or resizes. */
+  const trackWindow: Attachment<HTMLElement> = (target) => {
     measureWindow();
     const onChange = (): void => measureWindow();
     target.addEventListener('scroll', onChange, { passive: true });
@@ -456,7 +456,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
       target.removeEventListener('scroll', onChange);
       resize.disconnect();
     };
-  });
+  };
 
   /** `virtual`: scroll body row `index` (0-based) fully into view, so the window renders it. */
   function bringIntoView(index: number): void {
@@ -1207,6 +1207,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
      diagonal swipe pan diagonally instead of snapping to one axis. -->
 <div
   bind:this={viewport}
+  {@attach virtual ? trackWindow : undefined}
   class="overflow-x-auto"
   style={virtual ? `max-height: ${viewportHeight}; overflow-y: auto; scroll-axis-lock: none` : undefined}
 >
