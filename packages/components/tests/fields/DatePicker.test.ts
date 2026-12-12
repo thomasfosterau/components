@@ -81,3 +81,36 @@ test('range: minDays={3} rejects a two-day span', async () => {
   await userEvent.keyboard('{Escape}');
   await expect.element(screen.getByTestId('bound')).not.toHaveTextContent('2026-10-20..2026-10-21');
 });
+
+test('opening focuses a day in the grid; Escape closes it and returns focus to the trigger', async () => {
+  const screen = await render(PickerFixture, {});
+
+  const trigger = screen.getByRole('button', { name: 'Choose date' });
+  await trigger.click();
+  const dialog = screen.getByRole('dialog', { name: 'Calendar' });
+  await expect.element(dialog).toBeVisible();
+  await expect.poll(() => document.activeElement?.hasAttribute('data-bits-day')).toBe(true);
+
+  await userEvent.keyboard('{Escape}');
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+  await expect.element(trigger).toHaveFocus();
+});
+
+test('an Escape that ends IME composition leaves the calendar open', async () => {
+  const screen = await render(PickerFixture, {});
+
+  await screen.getByRole('button', { name: 'Choose date' }).click();
+  const dialog = screen.getByRole('dialog', { name: 'Calendar' });
+  await expect.element(dialog).toBeVisible();
+  instanceOf(document.activeElement, HTMLElement).dispatchEvent(
+    new KeyboardEvent('keydown', {
+      key: 'Escape',
+      isComposing: true,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  await expect.element(dialog).toBeVisible();
+});

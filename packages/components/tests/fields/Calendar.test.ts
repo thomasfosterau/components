@@ -91,3 +91,46 @@ test('two months side by side get a grid each, named apart', async () => {
   await expect.element(screen.getByRole('grid', { name: /october 2026/i })).toBeInTheDocument();
   await expect.element(screen.getByRole('grid', { name: /november 2026/i })).toBeInTheDocument();
 });
+
+test('with two months, a day that belongs to the other grid is a disabled copy, never a Tab stop', async () => {
+  const screen = await render(CalendarFixture, { locales: 'en-AU', numberOfMonths: 2 });
+
+  const october = screen.getByRole('grid', { name: /october 2026/i }).element();
+  const november = screen.getByRole('grid', { name: /november 2026/i }).element();
+  const copy = october.querySelector<HTMLElement>('[data-value="2026-11-01"]');
+  const own = november.querySelector<HTMLElement>('[data-bits-day][data-value="2026-11-01"]');
+  expect(copy?.getAttribute('aria-disabled')).toBe('true');
+  expect(copy?.hasAttribute('tabindex')).toBe(false);
+  expect(own?.hasAttribute('data-outside-month')).toBe(false);
+  expect(own?.getAttribute('aria-disabled')).not.toBe('true');
+});
+
+test('an unavailable day still takes focus: the arrows land on it rather than skipping it', async () => {
+  const screen = await render(CalendarFixture, { locales: 'en-AU', unavailable: ['2026-10-14'] });
+
+  dayButton(screen.container, 13).focus();
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.element(dayButton(screen.container, 14)).toHaveFocus();
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.element(dayButton(screen.container, 15)).toHaveFocus();
+});
+
+test('the arrows stop at minValue and maxValue', async () => {
+  const screen = await render(CalendarFixture, {
+    locales: 'en-AU',
+    minValue: '2026-10-10',
+    maxValue: '2026-10-20',
+  });
+
+  dayButton(screen.container, 20).focus();
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.element(dayButton(screen.container, 20)).toHaveFocus();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(dayButton(screen.container, 20)).toHaveFocus();
+
+  dayButton(screen.container, 10).focus();
+  await userEvent.keyboard('{ArrowLeft}');
+  await expect.element(dayButton(screen.container, 10)).toHaveFocus();
+  const late = dayButton(screen.container, 21).closest('[role="gridcell"]');
+  expect(late?.getAttribute('aria-disabled')).toBe('true');
+});

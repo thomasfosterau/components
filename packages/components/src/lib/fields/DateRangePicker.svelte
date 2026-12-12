@@ -79,7 +79,11 @@ Two segmented date fields, a start and an end, with a range-calendar popover, on
   }: Props = $props();
 
   const context = getComponentsContext();
-  const origin = $derived(originOf(value?.start ?? value?.end, valueType));
+  // Kind and zone as primitives, so a new value of the same kind (each arrow
+  // key moves the month) keeps `origin`, and the props built from it, stable.
+  const kind = $derived(originOf(value?.start ?? value?.end, valueType).kind);
+  const timeZone = $derived(originOf(value?.start ?? value?.end, valueType).timeZone);
+  const origin = $derived({ kind, timeZone });
   const picker = $derived(pickerField(shared, context.locale(), origin));
   const startBridge = createDateBridge<T>();
   const endBridge = createDateBridge<T>();

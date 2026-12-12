@@ -42,7 +42,11 @@ An inline, always-visible month grid for picking a date, on bits-ui's `Calendar`
   let { value = $bindable(), month = $bindable(), valueType = 'datetime', ...props }: Props = $props();
 
   const context = getComponentsContext();
-  const origin = $derived(originOf(value ?? month, valueType));
+  // Kind and zone as primitives, so a new value of the same kind (each arrow
+  // key moves the month) keeps `origin`, and the props built from it, stable.
+  const kind = $derived(originOf(value ?? month, valueType).kind);
+  const timeZone = $derived(originOf(value ?? month, valueType).timeZone);
+  const origin = $derived({ kind, timeZone });
   const shared = $derived(calendarRoot(props, context.locale(), origin));
   const valueBridge = createDateBridge<T>();
   const monthBridge = createDateBridge<T>();

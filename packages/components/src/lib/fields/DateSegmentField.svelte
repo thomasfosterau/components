@@ -8,7 +8,8 @@
   import type { DateValue } from '@internationalized/date';
   import { DateField } from 'bits-ui';
   import { getComponentsContext } from '../context.svelte.ts';
-  import { definedProps } from './calendar-props.ts';
+  import { definedProps, firstLocale } from './calendar-props.ts';
+  import { parsePastedDate } from './pasted-date.ts';
   import SegmentGroup from './SegmentGroup.svelte';
   import { segmentedField, type SegmentedFieldProps } from './segmented-field.ts';
 
@@ -36,6 +37,22 @@
 
   const context = getComponentsContext();
   const field = $derived(segmentedField(shared, context.locale()));
+  const locale = $derived(firstLocale(shared.locales ?? context.locale()) ?? 'en');
+
+  // Segments can't take a pasted date one character at a time, so a whole
+  // date pasted into any segment (ISO, or the locale's numeric order) sets
+  // the value; anything else is left to the segment.
+  const onpaste = (event: ClipboardEvent): void => {
+    const own = field.group.attributes['onpaste'];
+    if (typeof own === 'function') own(event);
+    if (event.defaultPrevented) return;
+    if (granularity !== 'day' || shared.disabled === true || shared.readonly === true) return;
+    const date = parsePastedDate(event.clipboardData?.getData('text') ?? '', locale);
+    if (date === undefined) return;
+    event.preventDefault();
+    value = date;
+  };
+  const group = $derived({ ...field.group, attributes: { ...field.group.attributes, onpaste } });
 </script>
 
 <DateField.Root
@@ -44,5 +61,5 @@
   {...definedProps({ minValue, maxValue })}
   {granularity}
 >
-  <SegmentGroup parts={DateField} group={field.group} />
+  <SegmentGroup parts={DateField} {group} />
 </DateField.Root>
