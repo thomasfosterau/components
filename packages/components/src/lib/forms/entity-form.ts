@@ -11,3 +11,4 @@
  */
 
 export { default as EntityForm } from './EntityForm.svelte';
+export { fieldState, type FieldStateProps, type FieldStateSource } from './field-state.ts';
