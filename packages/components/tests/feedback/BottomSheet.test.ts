@@ -198,7 +198,12 @@ test('a release with no move between rests where the pointer let go', async () =
 });
 
 test('dragging the grabber up rests the sheet at the next detent up', async () => {
-  const screen = await render(BottomSheetFixture, { modal: false });
+  // Far enough up that where the pointer lets go picks the detent, however
+  // slowly the drag runs: a fast one would also count as a flick up.
+  const screen = await render(BottomSheetFixture, { modal: false, gap: 250 });
+  const start = handle().element().getBoundingClientRect().top;
+  const target = screen.getByRole('button', { name: 'Behind the sheet' }).element();
+  expect(start - target.getBoundingClientRect().top).toBeGreaterThan((844 * (0.92 - 0.5)) / 2 + 30);
 
   await userEvent.dragAndDrop(handle(), screen.getByRole('button', { name: 'Behind the sheet' }), {
     sourcePosition: { x: 22, y: 22 },
