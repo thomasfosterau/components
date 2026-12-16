@@ -41,6 +41,7 @@ Offset-based page navigation: numbered links with gaps or a bare Previous/Next p
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { resolveSafeHref } from '../links/safe-href.ts';
   import { buttonSize, type Size } from '../ui/tones.ts';
   import { pageWindow } from './pagination.ts';
 
@@ -184,7 +185,7 @@ Offset-based page navigation: numbered links with gaps or a bare Previous/Next p
 
   /** A target offset's href, resolved through the context. */
   const linkTo = (target: number): string | undefined =>
-    href === undefined ? undefined : context.href(href(target));
+    href === undefined ? undefined : resolveSafeHref(href(target), false, (path) => context.href(path));
 
   const itemClass = $derived(['btn join-item', buttonSize[size]]);
   const inertClass = $derived(['btn btn-disabled join-item', buttonSize[size]]);

@@ -4,6 +4,7 @@ One entry of a vertical `NavigationMenu`: a `Disclosure` of links, or a link; in
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { resolveSafeHref } from '../links/safe-href.ts';
   import Disclosure from '../ui/Disclosure.svelte';
   import NavigationLinkBody from './NavigationLinkBody.svelte';
   import { holdsCurrentPage } from './navigation-sections.ts';
@@ -30,7 +31,7 @@ One entry of a vertical `NavigationMenu`: a `Disclosure` of links, or a link; in
         {#each section.links as link (link.href)}
           <li>
             <a
-              href={context.href(link.href)}
+              href={resolveSafeHref(link.href, false, (path) => context.href(path))}
               aria-current={context.isCurrent(link.href) ? 'page' : undefined}
               class="rounded-field hover:bg-base-200 flex flex-col p-2"
             >
@@ -43,7 +44,7 @@ One entry of a vertical `NavigationMenu`: a `Disclosure` of links, or a link; in
   </Disclosure>
 {:else if section.href !== undefined}
   <a
-    href={context.href(section.href)}
+    href={resolveSafeHref(section.href, false, (path) => context.href(path))}
     aria-current={context.isCurrent(section.href) ? 'page' : undefined}
     class="rounded-field hover:bg-base-200 block p-2 font-medium"
   >

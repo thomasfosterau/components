@@ -31,6 +31,7 @@ The ancestor trail above a page title, as daisyUI `breadcrumbs` inside a labelle
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { resolveSafeHref } from '../links/safe-href.ts';
   import Overflow from '../ui/Overflow.svelte';
   import type { Crumb } from './types.ts';
 
@@ -88,8 +89,9 @@ The ancestor trail above a page title, as daisyUI `breadcrumbs` inside a labelle
 {/snippet}
 
 {#snippet contents(crumb: Crumb, current: boolean)}
-  {#if crumb.href !== undefined && !current}
-    <a href={context.href(crumb.href)} class="link link-hover">{crumb.label}</a>
+  {@const href = resolveSafeHref(crumb.href, false, (path) => context.href(path))}
+  {#if href !== undefined && !current}
+    <a {href} class="link link-hover">{crumb.label}</a>
   {:else}
     <span class="text-base-content" aria-current={current ? 'page' : undefined}>{crumb.label}</span>
   {/if}

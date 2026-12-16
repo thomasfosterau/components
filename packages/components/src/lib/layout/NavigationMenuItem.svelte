@@ -6,6 +6,7 @@ One top-level entry of a horizontal `NavigationMenu`: a trigger and its panel, o
   import { NavigationMenu } from 'bits-ui';
   import type { Snippet } from 'svelte';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { resolveSafeHref } from '../links/safe-href.ts';
   import NavigationMenuPanel from './NavigationMenuPanel.svelte';
   import { holdsCurrentPage } from './navigation-sections.ts';
   import type { NavigationSection } from './types.ts';
@@ -46,7 +47,7 @@ One top-level entry of a horizontal `NavigationMenu`: a trigger and its panel, o
     </NavigationMenu.Content>
   {:else if section.href !== undefined}
     <NavigationMenu.Link
-      href={context.href(section.href)}
+      href={resolveSafeHref(section.href, false, (path) => context.href(path))}
       active={context.isCurrent(section.href)}
       aria-current={context.isCurrent(section.href) ? 'page' : undefined}
       class="btn btn-ghost btn-sm"

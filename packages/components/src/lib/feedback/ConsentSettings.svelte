@@ -15,6 +15,7 @@ The per-category consent form for a cookie settings page: one switch per categor
 <script lang="ts">
   import type { HTMLFormAttributes } from 'svelte/elements';
   import Switch from '../fields/Switch.svelte';
+  import { safeHref } from '../links/safe-href.ts';
   import Button from '../ui/Button.svelte';
   import { getConsent, type ConsentApi } from './consent.svelte.ts';
 
@@ -70,7 +71,7 @@ The per-category consent form for a cookie settings page: one switch per categor
 <form
   {...rest}
   method="post"
-  {action}
+  action={safeHref(action)}
   aria-labelledby={titleId}
   class={['flex flex-col gap-4', className]}
   onsubmit={save}

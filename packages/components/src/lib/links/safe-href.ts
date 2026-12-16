@@ -26,8 +26,8 @@ function stripEnds(text: string): string {
  * drops tabs and newlines anywhere before it reads the scheme, so this does
  * too: `" \tJaVaScRiPt:alert(1)"` is still `javascript:`.
  */
-export function safeHref(value: string | undefined): string | undefined {
-  if (value === undefined) return undefined;
+export function safeHref(value: string | null | undefined): string | undefined {
+  if (value === undefined || value === null) return undefined;
   const cleaned = stripEnds(value.replaceAll(/[\t\n\r]/g, ''));
   const scheme = SCHEME.exec(cleaned)?.[1];
   return scheme === undefined || SAFE_SCHEMES.has(scheme.toLowerCase()) ? cleaned : undefined;
@@ -35,10 +35,11 @@ export function safeHref(value: string | undefined): string | undefined {
 
 /**
  * `href` checked with {@link safeHref}, then resolved through `resolve`
- * unless it is `external`; `undefined` when the scheme is unsafe.
+ * unless it is `external`; `undefined` when it is absent or its scheme is
+ * unsafe.
  */
 export function resolveSafeHref(
-  href: string,
+  href: string | null | undefined,
   external: boolean,
   resolve: (path: string) => string,
 ): string | undefined {

@@ -33,6 +33,7 @@ A destructive action behind a modal confirmation, run either as a callback (`onC
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { safeHref } from '../links/safe-href.ts';
   import Alert from '../ui/Alert.svelte';
   import Button from '../ui/Button.svelte';
   import type { Tone } from '../ui/tones.ts';
@@ -197,7 +198,7 @@ A destructive action behind a modal confirmation, run either as a callback (`onC
         {pending ? pendingLabel : confirmLabel}
       </Button>
     {:else}
-      <form method={form.method ?? 'POST'} action={form.action} {@attach enhanceForm}>
+      <form method={form.method ?? 'POST'} action={safeHref(form.action)} {@attach enhanceForm}>
         {#each Object.entries(form.fields ?? {}) as [name, value] (name)}
           <input type="hidden" {name} {value} />
         {/each}

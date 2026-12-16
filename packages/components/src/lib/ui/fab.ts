@@ -18,7 +18,7 @@ export interface FabMenuItem {
   readonly icon?: Snippet<[]> | undefined;
   /** Runs on activation; the menu closes first. */
   readonly onSelect?: (() => void) | undefined;
-  /** Navigates instead, resolved through the components context. */
+  /** Navigates instead, resolved through the components context; an unsafe scheme (such as `javascript:`) is dropped. */
   readonly href?: string | undefined;
 }
 

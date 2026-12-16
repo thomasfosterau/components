@@ -21,6 +21,7 @@ A cookie and third-party content consent banner: Accept and Reject with equal we
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { focusElement } from '../layout/focus-target.ts';
+  import { safeHref } from '../links/safe-href.ts';
   import Button from '../ui/Button.svelte';
   import Link from '../ui/Link.svelte';
   import ConsentConfirmation from './ConsentConfirmation.svelte';
@@ -164,7 +165,7 @@ A cookie and third-party content consent banner: Accept and Reject with equal we
       {#if action === undefined}
         <div class="flex flex-wrap items-center gap-3">{@render buttons()}</div>
       {:else}
-        <form method="post" {action} class="flex flex-wrap items-center gap-3" onsubmit={submit}>
+        <form method="post" action={safeHref(action)} class="flex flex-wrap items-center gap-3" onsubmit={submit}>
           {@render buttons()}
         </form>
       {/if}

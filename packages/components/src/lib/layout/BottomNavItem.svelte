@@ -16,10 +16,15 @@ One destination of a `BottomNav`: a link with an icon over its label, marked cur
   import type { Snippet } from 'svelte';
   import type { HTMLAnchorAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { resolveSafeHref } from '../links/safe-href.ts';
   import VisuallyHidden from '../ui/VisuallyHidden.svelte';
 
   interface Props extends Omit<HTMLAnchorAttributes, 'href' | 'children'> {
-    /** App-relative path, resolved through the context's `href()`. */
+    /**
+     * App-relative path, resolved through the context's `href()`. A scheme
+     * other than `http:`, `https:`, `mailto:` or `tel:` is dropped, leaving
+     * the item without a link.
+     */
     href: string;
     /** The visible label under the icon, and the accessible name. */
     label: string;
@@ -51,8 +56,8 @@ One destination of a `BottomNav`: a link with an icon over its label, marked cur
   }: Props = $props();
 
   const context = getComponentsContext();
-  const resolved = $derived(context.href(href));
-  const isCurrent = $derived(current ?? context.isCurrent(resolved));
+  const resolved = $derived(resolveSafeHref(href, false, (path) => context.href(path)));
+  const isCurrent = $derived(current ?? (resolved !== undefined && context.isCurrent(resolved)));
 </script>
 
 <li>

@@ -23,6 +23,7 @@ The centred card for a sign-in, sign-up or password-reset page: a POST form with
     type EnhanceForm,
     type FormSubmission,
   } from '../context.svelte.ts';
+  import { resolveSafeHref } from '../links/safe-href.ts';
   import FormField from '../fields/FormField.svelte';
   import TextInput from '../fields/TextInput.svelte';
   import Button from '../ui/Button.svelte';
@@ -63,7 +64,7 @@ The centred card for a sign-in, sign-up or password-reset page: a POST form with
      * @defaultValue `'Email'`
      */
     emailLabel?: string | undefined;
-    /** The link to the sibling page (sign up from sign in). Rendered with `altLabel`. */
+    /** The link to the sibling page (sign up from sign in), rendered with `altLabel`; an unsafe scheme (such as `javascript:`) is dropped. */
     altHref?: string | undefined;
     /** The sibling link's text. */
     altLabel?: string | undefined;
@@ -157,7 +158,7 @@ The centred card for a sign-in, sign-up or password-reset page: a POST form with
 
       <div class="card-actions mt-2 items-center justify-between gap-3">
         {#if altHref !== undefined && altLabel !== undefined}
-          <a class="link link-primary link-hover" href={context.href(altHref)}>{altLabel}</a>
+          <a class="link link-primary link-hover" href={resolveSafeHref(altHref, false, (path) => context.href(path))}>{altLabel}</a>
         {/if}
         <Button type="submit" tone="primary" loading={pending} class="ms-auto">
           {pending ? (pendingLabel ?? submitLabel) : submitLabel}

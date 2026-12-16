@@ -25,6 +25,7 @@ The stages of a multi-step flow as daisyUI `steps`, with the current one marked.
   import type { Snippet } from 'svelte';
   import type { HTMLOlAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { resolveSafeHref } from '../links/safe-href.ts';
   import { stepTone, type Tone } from '../ui/tones.ts';
   import { stepsOrientation, type StepsOrientation } from './sizes.ts';
 
@@ -39,7 +40,7 @@ The stages of a multi-step flow as daisyUI `steps`, with the current one marked.
     readonly label: string;
     /** Overrides the state derived from the list's `current` index. */
     readonly state?: StepState | undefined;
-    /** Makes the step a link (to revisit it), resolved through the components context's `href`. */
+    /** Makes the step a link (to revisit it), resolved through the components context's `href`; an unsafe scheme (such as `javascript:`) is dropped. */
     readonly href?: string | undefined;
   }
 
@@ -128,15 +129,16 @@ The stages of a multi-step flow as daisyUI `steps`, with the current one marked.
   {#each items as step, index (step.id)}
     {@const state = stateOf(step, index)}
     {@const ariaCurrent = state === 'current' ? 'step' : undefined}
+    {@const href = resolveSafeHref(step.href, false, (path) => context.href(path))}
     <li
       class={['step', stateClasses[state]]}
-      aria-current={step.href === undefined ? ariaCurrent : undefined}
+      aria-current={href === undefined ? ariaCurrent : undefined}
     >
       <span class="step-icon" aria-hidden="true">
         {#if marker}{@render marker(step, index)}{:else}{glyphs[state] ?? index + 1}{/if}
       </span>
-      {#if step.href !== undefined}
-        <a href={context.href(step.href)} class="link link-hover" aria-current={ariaCurrent}>
+      {#if href !== undefined}
+        <a {href} class="link link-hover" aria-current={ariaCurrent}>
           {step.label}<span class="sr-only">, {stateLabels[state]}</span>
         </a>
       {:else}

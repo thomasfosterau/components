@@ -8,6 +8,7 @@ A URL or text as an SVG QR code: one path, named by its value, with the value al
 -->
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
+  import { safeHref } from '../../links/safe-href.ts';
   import VisuallyHidden from '../../ui/VisuallyHidden.svelte';
   import { atLeast, drawQr, type QrEcc } from './qr-matrix.ts';
   import QRCodeStatus from './QRCodeStatus.svelte';
@@ -115,7 +116,7 @@ A URL or text as an SVG QR code: one path, named by its value, with the value al
 
   const level = $derived(logo === undefined ? (ecc ?? 'M') : atLeast(ecc ?? 'H', 'Q'));
   const drawing = $derived(drawQr(value, level, margin));
-  const isLink = $derived(/^https?:\/\//i.test(value));
+  const valueHref = $derived(/^https?:\/\//i.test(value) ? safeHref(value) : undefined);
   const imageLabel = $derived.by(() => {
     if (status === 'expired') return expiredImageLabel;
     if (status === 'loading') return loadingLabel;
@@ -182,9 +183,9 @@ A URL or text as an SVG QR code: one path, named by its value, with the value al
   {/if}
   {#if showValue}
     <figcaption class="text-sm break-all">
-      {#if isLink}<a class="link" href={value}>{value}</a>{:else}{value}{/if}
+      {#if valueHref !== undefined}<a class="link" href={valueHref}>{value}</a>{:else}{value}{/if}
     </figcaption>
-  {:else if isLink}
-    <VisuallyHidden><a href={value}>{value}</a></VisuallyHidden>
+  {:else if valueHref !== undefined}
+    <VisuallyHidden><a href={valueHref}>{value}</a></VisuallyHidden>
   {/if}
 </figure>
