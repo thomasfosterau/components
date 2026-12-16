@@ -95,6 +95,7 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   import FormField from '../fields/FormField.svelte';
   import Select from '../fields/Select.svelte';
   import TextInput from '../fields/TextInput.svelte';
+  import { safeHref } from '../links/safe-href.ts';
   import Textarea from '../fields/Textarea.svelte';
   import FormActions from './FormActions.svelte';
   import ErrorSummary from './ErrorSummary.svelte';
@@ -413,7 +414,7 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   {/if}
 {/snippet}
 
-<form {...rest} {...enhance(form)} {action} class={['space-y-4', className]}>
+<form {...rest} {...enhance(form)} action={safeHref(action)} class={['space-y-4', className]}>
   {#if showHiddenId}
     <input type="hidden" name="id" value={getField('id')} />
   {/if}

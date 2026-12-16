@@ -12,6 +12,7 @@ A floating action button that opens a short, labelled list of related actions (a
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { resolveSafeHref } from '../links/safe-href.ts';
   import { fabPosition, fabSize, type FabMenuItem, type FabPosition, type FabSize } from './fab.ts';
   import { buttonTone, type Tone } from './tones.ts';
 
@@ -109,8 +110,9 @@ A floating action button that opens a short, labelled list of related actions (a
   </button>
   <div id={groupId} role="group" aria-label={label} class="flex flex-col-reverse items-end gap-2" hidden={!open}>
     {#each items as item (item.label)}
-      {#if item.href !== undefined}
-        <a href={context.href(item.href)} class={itemClass} onclick={() => close(false)}>
+      {@const href = resolveSafeHref(item.href, false, (path) => context.href(path))}
+      {#if href !== undefined}
+        <a {href} class={itemClass} onclick={() => close(false)}>
           {#if item.icon}<span class="inline-flex" aria-hidden="true">{@render item.icon()}</span>{/if}
           {item.label}
         </a>

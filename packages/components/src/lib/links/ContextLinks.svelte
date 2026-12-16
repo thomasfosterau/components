@@ -16,10 +16,11 @@ The "About: Rosa canina, Bed 4" row under a piece of content: a leading label, t
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { resolveSafeHref } from './safe-href.ts';
 
   /** One thing the content is about. */
   export interface ContextLinkItem {
-    /** App-relative path, resolved through the components context. */
+    /** App-relative path, resolved through the components context; an unsafe scheme (such as `javascript:`) is dropped. */
     readonly href: string;
     readonly label: string;
   }
@@ -43,7 +44,7 @@ The "About: Rosa canina, Bed 4" row under a piece of content: a leading label, t
   <p {...rest} class={['text-base-content/70 flex flex-wrap gap-x-3 gap-y-1 text-sm', className]}>
     <span>{label}:</span>
     {#each links as entry, index (index)}
-      <a class="link link-hover" href={context.href(entry.href)}>{entry.label}</a>
+      <a class="link link-hover" href={resolveSafeHref(entry.href, false, (path) => context.href(path))}>{entry.label}</a>
     {/each}
   </p>
 {/if}

@@ -11,9 +11,14 @@ A link inside a `Toolbar`: one of its roving-focus controls, resolved through th
   import type { Snippet } from 'svelte';
   import type { HTMLAnchorAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { resolveSafeHref } from '../links/safe-href.ts';
 
   interface Props extends Omit<HTMLAnchorAttributes, 'children'> {
-    /** App-relative path, resolved through the context's `href()`. */
+    /**
+     * App-relative path, resolved through the context's `href()`. A scheme
+     * other than `http:`, `https:`, `mailto:` or `tel:` is dropped, leaving
+     * the text without a link.
+     */
     href: string;
     /** The link text; its accessible name. */
     children: Snippet<[]>;
@@ -22,8 +27,9 @@ A link inside a `Toolbar`: one of its roving-focus controls, resolved through th
   let { href, children, class: className, ...rest }: Props = $props();
 
   const context = getComponentsContext();
+  const resolved = $derived(resolveSafeHref(href, false, (path) => context.href(path)));
 </script>
 
-<a {...rest} data-roving-item href={context.href(href)} class={['btn btn-ghost btn-sm', className]}>
+<a {...rest} data-roving-item href={resolved} class={['btn btn-ghost btn-sm', className]}>
   {@render children()}
 </a>

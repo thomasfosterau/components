@@ -38,6 +38,7 @@ A modal that asks for one short text value — rename, a new name, type-to-confi
   import FormField from '../fields/FormField.svelte';
   import TextInput from '../fields/TextInput.svelte';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { safeHref } from '../links/safe-href.ts';
   import Button from '../ui/Button.svelte';
   import type { Tone } from '../ui/tones.ts';
   import Dialog from './Dialog.svelte';
@@ -298,7 +299,7 @@ A modal that asks for one short text value — rename, a new name, type-to-confi
 >
   <form
     method={form === undefined ? undefined : 'POST'}
-    action={form?.action}
+    action={safeHref(form?.action)}
     aria-busy={validating ? 'true' : undefined}
     class="space-y-4"
     {onsubmit}

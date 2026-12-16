@@ -12,6 +12,7 @@ Internal: the bits-ui item a `MenuItem` renders inside a `DropdownMenu` or `Cont
 -->
 <script lang="ts">
   import { DropdownMenu } from 'bits-ui';
+  import { safeHref } from '../../links/safe-href.ts';
   import { FilteredItem } from './menu-filter.svelte.ts';
   import type { ItemPartProps } from './menu-parts.ts';
 
@@ -44,7 +45,7 @@ Internal: the bits-ui item a `MenuItem` renders inside a `DropdownMenu` or `Cont
       {:else}
         <a
           {...props}
-          {href}
+          href={safeHref(href)}
           class={itemClass}
           aria-current={current ? 'page' : undefined}
           aria-keyshortcuts={keyshortcuts}

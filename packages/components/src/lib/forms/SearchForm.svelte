@@ -21,10 +21,11 @@ The site search box: a `<search>` landmark around a GET form that works without 
 <script lang="ts">
   import type { HTMLFormAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { resolveSafeHref } from '../links/safe-href.ts';
   import Button from '../ui/Button.svelte';
 
   interface Props extends Omit<HTMLFormAttributes, 'action' | 'method'> {
-    /** Where the search submits — an app path, resolved through the context. */
+    /** Where the search submits — an app path, resolved through the context; an unsafe scheme (such as `javascript:`) is dropped. */
     action: string;
     /**
      * The query parameter's name.
@@ -68,7 +69,7 @@ The site search box: a `<search>` landmark around a GET form that works without 
   }: Props = $props();
 
   const context = getComponentsContext();
-  const resolved = $derived(context.href(action));
+  const resolved = $derived(resolveSafeHref(action, false, (path) => context.href(path)));
   const uid = $props.id();
 </script>
 

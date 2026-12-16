@@ -18,6 +18,7 @@ A colour swatch beside a short code, for legends, result rows and filter lists.
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { resolveSafeHref } from '../links/safe-href.ts';
   import { CHIP_COLOUR_PROPERTY, colourTokenStyle } from './colour-token.ts';
   import { chipSize, chipSwatchSize, type ChipSize } from './tones.ts';
 
@@ -26,7 +27,10 @@ A colour swatch beside a short code, for legends, result rows and filter lists.
     label: string;
     /** The expansion, rendered as the `<abbr>` title. */
     title?: string | undefined;
-    /** When set, the chip is a link to the subject's page. */
+    /**
+     * When set, the chip is a link to the subject's page. A scheme other than
+     * `http:`, `https:`, `mailto:` or `tel:` is dropped, leaving a plain chip.
+     */
     href?: string | undefined;
     /** A CSS custom-property name the app's theme declares (`--party-alp`). */
     colourToken?: string | undefined;
@@ -48,6 +52,7 @@ A colour swatch beside a short code, for legends, result rows and filter lists.
   }: Props = $props();
 
   const context = getComponentsContext();
+  const resolved = $derived(resolveSafeHref(href, false, (path) => context.href(path)));
   const style = $derived(colourTokenStyle(CHIP_COLOUR_PROPERTY, colourToken));
 </script>
 
@@ -66,10 +71,10 @@ A colour swatch beside a short code, for legends, result rows and filter lists.
   {/if}
 {/snippet}
 
-{#if href !== undefined}
+{#if resolved !== undefined}
   <a
     {...rest}
-    href={context.href(href)}
+    href={resolved}
     {style}
     class={['link link-hover inline-flex items-center font-medium', chipSize[size], className]}
   >

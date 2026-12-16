@@ -8,6 +8,7 @@ One task in a `TaskList`: a linked title, an optional hint and a status tag.
   plain text: HTML has no disabled link.
 --><script lang="ts">
   import type { HTMLLiAttributes } from 'svelte/elements';
+  import { safeHref } from '../links/safe-href.ts';
   import Badge from '../ui/Badge.svelte';
   import Link from '../ui/Link.svelte';
   import { defaultTaskStatusLabels, taskStatusBadge, type TaskStatus } from './task-list.ts';
@@ -15,7 +16,10 @@ One task in a `TaskList`: a linked title, an optional hint and a status tag.
   interface Props extends Omit<HTMLLiAttributes, 'title' | 'children'> {
     /** The task's name; the link's accessible name. */
     title: string;
-    /** Where the task is done; resolved through the components context. Ignored for `'cannot-start'`. */
+    /**
+     * Where the task is done; resolved through the components context. Ignored
+     * for `'cannot-start'`, and when its scheme is unsafe (such as `javascript:`).
+     */
     href?: string | undefined;
     /** One line of context under the title. */
     hint?: string | undefined;
@@ -34,7 +38,8 @@ One task in a `TaskList`: a linked title, an optional hint and a status tag.
   const hintId = `${uid}-hint`;
   const statusId = `${uid}-status`;
 
-  const linked = $derived(href !== undefined && status !== 'cannot-start');
+  const safe = $derived(safeHref(href));
+  const linked = $derived(safe !== undefined && status !== 'cannot-start');
   const badge = $derived(taskStatusBadge[status]);
   const describedBy = $derived(hint === undefined ? statusId : `${hintId} ${statusId}`);
 </script>
@@ -48,9 +53,9 @@ One task in a `TaskList`: a linked title, an optional hint and a status tag.
   ]}
 >
   <div class="min-w-0">
-    {#if linked && href !== undefined}
+    {#if linked && safe !== undefined}
       <Link
-        {href}
+        href={safe}
         aria-describedby={describedBy}
         class="font-medium after:absolute after:inset-0 after:content-['']"
       >

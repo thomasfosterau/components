@@ -12,6 +12,7 @@ The screen's one primary action as a floating button, optionally extended with i
   import type { Attachment } from 'svelte/attachments';
   import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { resolveSafeHref } from '../links/safe-href.ts';
   import { fabPosition, fabSize, type FabPosition, type FabSize } from './fab.ts';
   import { buttonTone, type Tone } from './tones.ts';
   import VisuallyHidden from './VisuallyHidden.svelte';
@@ -33,7 +34,11 @@ The screen's one primary action as a floating button, optionally extended with i
     collapseOnScroll?: boolean | undefined;
     /** The element whose scrolling `collapseOnScroll` follows; the window when omitted. */
     scrollContainer?: HTMLElement | undefined;
-    /** Render a link instead, resolved through the components context. */
+    /**
+     * Render a link instead, resolved through the components context. A scheme
+     * other than `http:`, `https:`, `mailto:` or `tel:` is dropped, leaving the
+     * button.
+     */
     href?: string | undefined;
     /**
      * Size step.
@@ -67,6 +72,7 @@ The screen's one primary action as a floating button, optionally extended with i
   }: Props = $props();
 
   const context = getComponentsContext();
+  const resolved = $derived(resolveSafeHref(href, false, (path) => context.href(path)));
   // A link FAB takes the same attributes; `<a>` is typed apart from `<button>`.
   const linkAttributes = $derived(rest as HTMLAnchorAttributes);
   let collapsed = $state(false);
@@ -106,8 +112,8 @@ The screen's one primary action as a floating button, optionally extended with i
   {#if showLabel}<span>{label}</span>{:else}<VisuallyHidden>{label}</VisuallyHidden>{/if}
 {/snippet}
 
-{#if href !== undefined}
-  <a {...linkAttributes} href={context.href(href)} class={classes} data-fab {@attach tracksScroll ? followScroll : undefined}
+{#if resolved !== undefined}
+  <a {...linkAttributes} href={resolved} class={classes} data-fab {@attach tracksScroll ? followScroll : undefined}
     >{@render body()}</a
   >
 {:else}

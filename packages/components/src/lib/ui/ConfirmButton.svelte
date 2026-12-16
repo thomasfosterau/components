@@ -35,6 +35,7 @@ A destructive action behind a two-step inline confirmation.
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { safeHref } from '../links/safe-href.ts';
   import Alert from './Alert.svelte';
   import Button from './Button.svelte';
   import { buttonTone, type Tone } from './tones.ts';
@@ -44,7 +45,8 @@ A destructive action behind a two-step inline confirmation.
     action?: (() => Promise<unknown>) | undefined;
     /**
      * Form mode: the URL the confirm step POSTs to. The confirmation then
-     * works with scripts off, and `action` is not used.
+     * works with scripts off, and `action` is not used. An unsafe scheme
+     * (such as `javascript:`) is dropped.
      */
     formAction?: string | undefined;
     /**
@@ -148,7 +150,7 @@ A destructive action behind a two-step inline confirmation.
 {#if formAction !== undefined}
   <details class={['space-y-2', className]} bind:open>
     <summary class={['btn', buttonTone[tone]]}>{idleLabel}</summary>
-    <form method={formMethod} action={formAction} class="flex flex-wrap items-center gap-2">
+    <form method={formMethod} action={safeHref(formAction)} class="flex flex-wrap items-center gap-2">
       {@render formFields?.()}
       <p class="text-sm">{confirmMessage}</p>
       <Button type="submit" {tone}>{confirmLabel}</Button>

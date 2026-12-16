@@ -14,6 +14,7 @@ One screen of a `NavigationStack`: a title (the page's `h1`), a Back link naming
   import { onMount, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { resolveSafeHref } from '../links/safe-href.ts';
   import { focusElement } from './focus-target.ts';
   import { getNavigationStack, type NavigationStackState } from './stack-direction.svelte.ts';
 
@@ -25,7 +26,7 @@ One screen of a `NavigationStack`: a title (the page's `h1`), a Back link naming
      * @defaultValue the URL it was navigated to
      */
     href?: string | undefined;
-    /** Where Back goes, as an app path; omit on the root screen. */
+    /** Where Back goes, as an app path; omit on the root screen. An unsafe scheme (such as `javascript:`) is dropped. */
     backHref?: string | undefined;
     /**
      * The Back link's visible text.
@@ -121,7 +122,7 @@ One screen of a `NavigationStack`: a title (the page's `h1`), a Back link naming
     <header class="flex items-center gap-2">
       <a
         bind:this={backLink}
-        href={context.href(backHref)}
+        href={resolveSafeHref(backHref, false, (path) => context.href(path))}
         aria-label={backName}
         class="btn btn-ghost btn-sm -ms-2 gap-1 px-2"
       >

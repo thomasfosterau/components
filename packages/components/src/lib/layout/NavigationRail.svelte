@@ -34,6 +34,7 @@ The medium-width primary navigation: a narrow column of icon-over-label destinat
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { resolveSafeHref } from '../links/safe-href.ts';
   import { navigationArrows } from '../ui/navigation-keys.ts';
   import Tooltip from '../ui/Tooltip.svelte';
   import VisuallyHidden from '../ui/VisuallyHidden.svelte';
@@ -79,8 +80,8 @@ The medium-width primary navigation: a narrow column of icon-over-label destinat
 
   const items = $derived(
     destinations.map((destination) => {
-      const href = context.href(destination.href);
-      return { destination, href, current: context.isCurrent(href) };
+      const href = resolveSafeHref(destination.href, false, (path) => context.href(path));
+      return { destination, href, current: href !== undefined && context.isCurrent(href) };
     }),
   );
 
@@ -93,7 +94,7 @@ The medium-width primary navigation: a narrow column of icon-over-label destinat
 
 {#snippet link(
   destination: NavDestination,
-  href: string,
+  href: string | undefined,
   current: boolean,
   props: Record<string, unknown>,
 )}

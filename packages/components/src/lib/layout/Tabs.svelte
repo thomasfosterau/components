@@ -40,6 +40,7 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
   import type { Snippet } from 'svelte';
   import { createAttachmentKey } from 'svelte/attachments';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { resolveSafeHref } from '../links/safe-href.ts';
   import TabsScroller from './TabsScroller.svelte';
   import Overflow, { type OverflowItemAttributes } from '../ui/Overflow.svelte';
   import { rovingFocus } from '../ui/roving-focus.ts';
@@ -240,7 +241,7 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
     {@const current = isCurrentLink(item)}
     <a
       {...attributes}
-      href={context.href(item.href ?? '')}
+      href={resolveSafeHref(item.href ?? '', false, (path) => context.href(path))}
       class={['tab', current && 'tab-active']}
       aria-current={current ? 'page' : undefined}
     >

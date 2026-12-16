@@ -11,6 +11,7 @@ A click-to-load facade for a third-party iframe (YouTube, Vimeo, Google Maps, an
   import { Play } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { safeHref } from '../links/safe-href.ts';
   import { embedSource, type EmbedProvider, type EmbedSource } from './embed-providers.ts';
 
   /** A consent category the app tracks: whether it is granted, and how to grant it. */
@@ -45,7 +46,7 @@ A click-to-load facade for a third-party iframe (YouTube, Vimeo, Google Maps, an
      * @defaultValue `false`
      */
     eager?: boolean | undefined;
-    /** The link to the content on the provider's site; derived from the provider when omitted. */
+    /** The link to the content on the provider's site, derived from the provider when omitted; an unsafe scheme (such as `javascript:`) is dropped. */
     fallbackHref?: string | undefined;
     /**
      * A video's button.
@@ -123,7 +124,7 @@ A click-to-load facade for a third-party iframe (YouTube, Vimeo, Google Maps, an
   });
 
   const hints = $derived(warm && !activated && !needsConsent ? (source?.preconnect ?? []) : []);
-  const linkHref = $derived(fallbackHref ?? source?.pageHref);
+  const linkHref = $derived(safeHref(fallbackHref ?? source?.pageHref));
   const live = $derived(source !== undefined && activated);
 
   const warmUp = (): void => {

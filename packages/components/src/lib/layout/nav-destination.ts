@@ -16,7 +16,7 @@ import type { Snippet } from 'svelte';
 
 /** One top-level destination of an app. */
 export interface NavDestination {
-  /** App-relative path, resolved through the components context's `href()`. */
+  /** App-relative path, resolved through the components context's `href()`; an unsafe scheme (such as `javascript:`) is dropped. */
   readonly href: string;
   /** The visible label, and the link's accessible name. */
   readonly label: string;

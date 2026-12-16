@@ -30,6 +30,7 @@ The tooltip-free core of `IconButton`: an icon-only button or link whose accessi
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes, HTMLButtonAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { resolveSafeHref, safeHref } from '../links/safe-href.ts';
   import Spinner from './Spinner.svelte';
   import {
     buttonSize,
@@ -51,7 +52,11 @@ The tooltip-free core of `IconButton`: an icon-only button or link whose accessi
     label: string;
     /** The icon; rendered `aria-hidden`. */
     icon: Snippet<[]>;
-    /** Navigate instead of act: the control is a link to this app path. */
+    /**
+     * Navigate instead of act: the control is a link to this app path. A
+     * scheme other than `http:`, `https:`, `mailto:` or `tel:` is dropped,
+     * leaving a button.
+     */
     href?: string | undefined;
     /**
      * Disabled, stay focusable (`aria-disabled`) instead of `disabled`.
@@ -107,7 +112,7 @@ The tooltip-free core of `IconButton`: an icon-only button or link whose accessi
 
   const context = getComponentsContext();
   const unavailable = $derived(disabled === true || loading);
-  const resolved = $derived(href === undefined ? undefined : context.href(href));
+  const resolved = $derived(resolveSafeHref(href, false, (path) => context.href(path)));
 
   const classes = $derived([
     'btn min-h-6 min-w-6',
@@ -154,7 +159,7 @@ The tooltip-free core of `IconButton`: an icon-only button or link whose accessi
     {...rest}
     {type}
     {form}
-    {formaction}
+    formaction={safeHref(formaction)}
     {formmethod}
     {name}
     {value}

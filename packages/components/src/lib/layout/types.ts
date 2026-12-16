@@ -19,7 +19,8 @@ export interface Crumb {
   readonly label: string;
   /**
    * Where the crumb points. The TRAILING crumb is rendered as text whether or
-   * not it carries one — it is the page you are already on.
+   * not it carries one — it is the page you are already on — and so is a crumb
+   * whose scheme is unsafe (such as `javascript:`).
    */
   readonly href?: string | undefined;
 }
@@ -29,7 +30,7 @@ export interface TabItem {
   /** Stable key, and the value `Tabs` selects on in `panels` mode. */
   readonly value: string;
   readonly label: string;
-  /** The route, in `links` mode. Ignored by `panels`. */
+  /** The route, in `links` mode; an unsafe scheme (such as `javascript:`) is dropped. Ignored by `panels`. */
   readonly href?: string | undefined;
   readonly disabled?: boolean | undefined;
 }
@@ -37,7 +38,7 @@ export interface TabItem {
 /** A link in a {@link NavigationMenu} panel. */
 export interface NavigationLink {
   readonly label: string;
-  /** An app path, resolved through the components context. */
+  /** An app path, resolved through the components context; an unsafe scheme (such as `javascript:`) is dropped. */
   readonly href: string;
   /** A line under the label in the panel. */
   readonly description?: string | undefined;
@@ -46,7 +47,7 @@ export interface NavigationLink {
 /** A top-level entry of a {@link NavigationMenu}: a link, or a panel of links. */
 export interface NavigationSection {
   readonly label: string;
-  /** A top-level link, with no panel. */
+  /** A top-level link, with no panel; an unsafe scheme (such as `javascript:`) is dropped. */
   readonly href?: string | undefined;
   /** A panel of links; takes precedence over `href`. */
   readonly links?: readonly NavigationLink[] | undefined;
@@ -57,6 +58,7 @@ export interface FilterOption {
   /** Stable key for the keyed `{#each}`. */
   readonly key: string;
   readonly label: string;
+  /** Where the option points; an unsafe scheme (such as `javascript:`) is dropped. */
   readonly href: string;
   /**
    * Whether this option is the view currently shown. The caller's to decide:

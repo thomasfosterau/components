@@ -25,6 +25,7 @@ The row of filter options above a list, as links rather than a form.
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { resolveSafeHref } from '../links/safe-href.ts';
   import type { FilterOption } from './types.ts';
 
   interface Props extends HTMLAttributes<HTMLElement> {
@@ -42,7 +43,7 @@ The row of filter options above a list, as links rather than a form.
 <nav {...rest} aria-label={label} class={['flex flex-wrap items-center gap-2 supports-[flex-wrap:balance]:[flex-wrap:balance]', className]}>
   {#each options as option (option.key)}
     <a
-      href={context.href(option.href)}
+      href={resolveSafeHref(option.href, false, (path) => context.href(path))}
       class={['btn btn-sm', option.active && 'btn-active']}
       aria-current={option.active ? 'page' : undefined}
     >
