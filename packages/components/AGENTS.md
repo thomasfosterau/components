@@ -6,7 +6,7 @@ The core library. `svelte-package` copies `src/lib/` into `dist/` uncompiled; th
 
 - **`@thomasfosterau/effect-forms-svelte` is reachable only from the `./entity-form` entry**, which no barrel re-exports: it is an optional peer, and importing it anywhere else would make every consumer install it. `fallow-rules.json` enforces it.
 - **`effect` is an optional peer**, today reached only from `./entity-form`, `./toaster-service` and `./dates` (through `fields/date-value.ts`; `DataGrid`'s date editor uses `DateSegmentField`, which doesn't convert, so the root barrel stays free of it). Other code may use it internally, but that makes it a required peer of that entry (say so in the changeset), and no Effect type reaches a prop or export (docs/CONTRIBUTING.md § Effect).
-- **Nothing heavy on the root barrel.** `src/lib/index.ts` is loaded on every page of every consumer.
+- **Nothing heavy on the root barrel.** `src/lib/index.ts` is loaded on every page of every consumer. `vp run bundle:budgets` (in CI) measures each entry and fails when one outgrows `bundle-budgets.json` or reaches a `forbid` package.
 - **The public surface is `exports`**: the root barrel, `src/lib/<family>/index.ts` for `citations`, `canvas`, `charts`, `calendar`, `tips`, `seo` and `hotkeys`, `forms/entity-form.ts`, `feedback/toaster-service.ts` and `theme.css`. Changing anything reachable from them needs a changeset.
 
 ## Invariants

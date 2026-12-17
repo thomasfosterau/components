@@ -21,6 +21,13 @@ const cacheInputs = [
 export default defineConfig({
   run: {
     tasks: {
+      // The packed tarball's manifest (`exports`, `files`, conditions), as
+      // publint reads it; strict, so its warnings fail.
+      publint: {
+        command: 'publint --pack pnpm --strict',
+        dependsOn: ['build'],
+        cache: false,
+      },
       build: {
         command:
           'vp pack && svelte-package -i src/svelte -o dist/svelte --tsconfig tsconfig.svelte.json',

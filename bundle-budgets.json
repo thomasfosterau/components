@@ -1,0 +1,76 @@
+{
+  "@thomasfosterau/components": {
+    "gzip": 344000,
+    "forbid": ["effect", "@thomasfosterau/effect-forms-svelte"]
+  },
+  "@thomasfosterau/components/citations": {
+    "gzip": 7500
+  },
+  "@thomasfosterau/components/canvas": {
+    "gzip": 4000
+  },
+  "@thomasfosterau/components/charts": {
+    "gzip": 4000
+  },
+  "@thomasfosterau/components/tips": {
+    "gzip": 34000
+  },
+  "@thomasfosterau/components/dates": {
+    "gzip": 83000
+  },
+  "@thomasfosterau/components/color-picker": {
+    "gzip": 41500
+  },
+  "@thomasfosterau/components/hotkeys": {
+    "gzip": 49000
+  },
+  "@thomasfosterau/components/seo": {
+    "gzip": 4000
+  },
+  "@thomasfosterau/components/entity-form": {
+    "gzip": 33000
+  },
+  "@thomasfosterau/components/toaster-service": {
+    "gzip": 500
+  },
+  "@thomasfosterau/components/calendar": {
+    "gzip": 54000
+  },
+  "@thomasfosterau/components/qr": {
+    "gzip": 7500
+  },
+  "@thomasfosterau/components/context-menu": {
+    "gzip": 42000
+  },
+  "@thomasfosterau/components/menubar": {
+    "gzip": 43500
+  },
+  "@thomasfosterau/components:Button": {
+    "gzip": 2000,
+    "forbid": ["effect", "@thomasfosterau/effect-forms-svelte", "bits-ui"]
+  },
+  "@thomasfosterau/components-mapbox": {
+    "gzip": 11000
+  },
+  "@thomasfosterau/charts": {
+    "gzip": 32000
+  },
+  "@thomasfosterau/charts/core": {
+    "gzip": 55500
+  },
+  "@thomasfosterau/charts/richtext": {
+    "gzip": 57500
+  },
+  "@thomasfosterau/charts/svelte": {
+    "gzip": 58000
+  },
+  "@thomasfosterau/charts/vega": {
+    "gzip": 31000
+  },
+  "@thomasfosterau/components-import": {
+    "gzip": 5500
+  },
+  "@thomasfosterau/components-import/svelte": {
+    "gzip": 15000
+  }
+}
