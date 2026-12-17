@@ -29,6 +29,8 @@ catalog:
   d3-scale: ^4.0.3
   d3-shape: ^3.2.1
   happy-dom: ^21.0.4
+  # Decodes the rendered QR code in packages/components' QRCode suite.
+  jsqr: ^1.4.0
   '@thomasfosterau/effect-richtext': ^0.3.0
   vega: ^6.2.0
   vega-lite: ^6.4.3

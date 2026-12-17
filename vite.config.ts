@@ -174,8 +174,13 @@ export default defineConfig({
         'error',
         { allow: ['**/*.css', '@testing-library/jest-dom/vitest'] },
       ],
-      // It can't see that an exhaustive `switch` over a union returns on every path.
+      // It can't see that an exhaustive `switch` over a union returns on every path;
+      // `noImplicitReturns` (tsconfig.base.json) can, and the rule below catches a missed case.
       'typescript/consistent-return': 'off',
+      'typescript/switch-exhaustiveness-check': [
+        'error',
+        { considerDefaultExhaustiveForUnions: false },
+      ],
       // `Snippet<[]>` is the house spelling for a snippet with no arguments.
       'typescript/no-unnecessary-type-arguments': 'off',
       ...svelteRecommended,

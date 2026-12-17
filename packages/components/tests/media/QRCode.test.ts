@@ -1,3 +1,4 @@
+import jsQR from 'jsqr';
 import { afterEach, expect, test, vi } from 'vite-plus/test';
 import { userEvent } from 'vite-plus/test/browser';
 import { render } from 'vitest-browser-svelte';
@@ -88,18 +89,44 @@ test('a value too long to encode says so instead of drawing', async () => {
   expect(screen.getByRole('img').elements()).toHaveLength(0);
 });
 
-const detectorAvailable = 'BarcodeDetector' in globalThis;
+// A dark square, the hardest logo for a reader: it hides every module under it.
+const DARK_LOGO =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8"/></svg>',
+  );
 
-test.skipIf(!detectorAvailable)('the rendered code decodes back to its value', async () => {
-  const screen = await render(QRCode, { value: URL_VALUE, size: 256 });
+/** Rasterise the rendered SVG, in the light theme's colours, and read it back with jsQR. */
+async function decodeRendered(svg: SVGSVGElement, size: number): Promise<string | undefined> {
+  // Tests load no CSS, so give the theme classes the light theme's colours.
+  const markup = new XMLSerializer()
+    .serializeToString(svg)
+    .replace(
+      /^<svg[^>]*>/,
+      '$&<style>.fill-base-100{fill:#fff}.fill-base-content{fill:#000}</style>',
+    );
+  const image = new Image();
+  image.src = `data:image/svg+xml,${encodeURIComponent(markup)}`;
+  await image.decode();
+  const margin = 32;
+  const canvas = document.createElement('canvas');
+  canvas.width = size + 2 * margin;
+  canvas.height = size + 2 * margin;
+  const context = canvas.getContext('2d');
+  if (context === null) throw new Error('no 2d context');
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(image, margin, margin, size, size);
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+  return jsQR(pixels.data, pixels.width, pixels.height)?.data;
+}
+
+test.each([
+  { name: 'without a logo', logo: undefined },
+  { name: 'under a dark logo', logo: { src: DARK_LOGO } },
+])('the rendered code decodes back to its value, $name', async ({ logo }) => {
+  const screen = await render(QRCode, { value: URL_VALUE, size: 256, logo });
   const svg = screen.container.querySelector('svg');
   if (svg === null) throw new Error('no svg');
-  const markup = new XMLSerializer().serializeToString(svg);
-  const image = new Image();
-  image.src = `data:image/svg+xml,${encodeURIComponent(markup.replace('<svg', '<svg style="background:#fff"'))}`;
-  await image.decode();
-  // @ts-expect-error BarcodeDetector is not in the DOM lib.
-  const detector = new BarcodeDetector({ formats: ['qr_code'] });
-  const [found] = await detector.detect(image);
-  expect(found?.rawValue).toBe(URL_VALUE);
+  expect(await decodeRendered(svg, 256)).toBe(URL_VALUE);
 });

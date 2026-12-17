@@ -49,6 +49,7 @@ function component(token: string, percentOf: number): number | undefined {
       return n * 360;
     case 'rad':
       return (n * 180) / Math.PI;
+    case undefined:
     default:
       return n;
   }
@@ -193,7 +194,7 @@ export function formatColor(colour: Rgba, format: ColorFormat, withAlpha = false
       const [l, c, h] = rgbToOklch(colour);
       return `oklch(${round(l * 100, 2)}% ${round(c, 4)} ${round(h, 2) % 360}${slash})`;
     }
-    default:
+    case 'hex':
       return `#${hex2(colour.r)}${hex2(colour.g)}${hex2(colour.b)}${translucent ? hex2(colour.alpha) : ''}`;
   }
 }
