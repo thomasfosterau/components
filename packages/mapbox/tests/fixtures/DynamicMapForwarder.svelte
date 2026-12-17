@@ -19,11 +19,32 @@
     height?: number | undefined;
     label?: string | undefined;
     panHintLabel?: string | undefined;
+    zoomHintLabel?: string | undefined;
+    zoomHintMacLabel?: string | undefined;
     unavailableLabel?: string | undefined;
   }
 
-  let { accessToken, style, camera, height, label, panHintLabel, unavailableLabel }: Props =
-    $props();
+  let {
+    accessToken,
+    style,
+    camera,
+    height,
+    label,
+    panHintLabel,
+    zoomHintLabel,
+    zoomHintMacLabel,
+    unavailableLabel,
+  }: Props = $props();
 </script>
 
-<DynamicMap {accessToken} {style} {camera} {height} {label} {panHintLabel} {unavailableLabel} />
+<DynamicMap
+  {accessToken}
+  {style}
+  {camera}
+  {height}
+  {label}
+  {panHintLabel}
+  {zoomHintLabel}
+  {zoomHintMacLabel}
+  {unavailableLabel}
+/>

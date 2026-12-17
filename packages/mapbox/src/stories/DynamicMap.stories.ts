@@ -40,6 +40,8 @@ export const CopyIsAProp: Story = {
     ...base,
     label: 'Emplacement du site',
     panHintLabel: 'Utilisez deux doigts pour déplacer la carte',
+    zoomHintLabel: 'Utilisez ctrl + molette pour zoomer',
+    zoomHintMacLabel: 'Utilisez ⌘ + molette pour zoomer',
     unavailableLabel: 'Carte indisponible',
   },
 };

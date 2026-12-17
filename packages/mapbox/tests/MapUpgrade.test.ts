@@ -11,11 +11,16 @@ import { expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import Map from '../src/lib/Map.svelte';
 
-const loaded = vi.hoisted(() => ({ listeners: [] as (() => void)[] }));
+const loaded = vi.hoisted(() => ({
+  listeners: [] as (() => void)[],
+  options: [] as Record<string, unknown>[],
+}));
 
 vi.mock('mapbox-gl', () => ({
   Map: class {
-    scrollZoom = { enable() {}, disable() {} };
+    constructor(options: Record<string, unknown>) {
+      loaded.options.push(options);
+    }
     addControl() {}
     on() {}
     off() {}
@@ -59,4 +64,25 @@ test('loads the raster eagerly when asked', async () => {
   const image = screen.getByRole('img');
   await expect.element(image).toHaveAttribute('loading', 'eager');
   await expect.element(image).toHaveAttribute('fetchpriority', 'high');
+});
+
+test('the live map leaves the page scroll alone, with its hints from props', async () => {
+  loaded.options.length = 0;
+  await render(Map, {
+    ...props,
+    panHintLabel: 'Deux doigts pour déplacer la carte',
+    zoomHintLabel: 'Ctrl + molette pour zoomer',
+    zoomHintMacLabel: '⌘ + molette pour zoomer',
+  });
+
+  await expect.poll(() => loaded.options.length, { timeout: 10_000 }).toBe(1);
+  expect(loaded.options[0]).toMatchObject({
+    cooperativeGestures: true,
+    locale: {
+      'TouchPanBlocker.Message': 'Deux doigts pour déplacer la carte',
+      'ScrollZoomBlocker.CtrlMessage': 'Ctrl + molette pour zoomer',
+      'ScrollZoomBlocker.CmdMessage': '⌘ + molette pour zoomer',
+    },
+  });
+  expect(loaded.options[0]).not.toHaveProperty('scrollZoom');
 });

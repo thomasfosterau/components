@@ -26,10 +26,11 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
   `unavailableLabel` — a sentence, not an empty rectangle. Both strings are
   props with English defaults; nothing here reads copy from a context.
 
-  Scroll-zoom starts DISABLED, and touch re-enables it only while a finger is
-  down. A map that swallows the page scroll is the single most common way a map
-  on a phone traps the reader — `panHintLabel` says so, once, and then gets out
-  of the way.
+  The map uses Mapbox's `cooperativeGestures`: the wheel zooms only with
+  Ctrl/⌘ held, and one finger scrolls the page while two move the map, so the
+  map never traps the page scroll. Mapbox shows its own hint when a gesture is
+  blocked; its wording comes from `zoomHintLabel`, `zoomHintMacLabel` and
+  `panHintLabel` through the `locale` option.
 -->
 <script module lang="ts">
   /** The teardown before the map exists: nothing to undo. */
@@ -61,10 +62,20 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
      */
     label?: string | undefined;
     /**
-     * The one-off hint that two fingers, not one, move the map.
+     * Shown when one finger tries to move the map: two fingers move it.
      * @defaultValue `'Use two fingers to move the map'`
      */
     panHintLabel?: string | undefined;
+    /**
+     * Shown when the wheel scrolls over the map without Ctrl held.
+     * @defaultValue `'Use ctrl + scroll to zoom the map'`
+     */
+    zoomHintLabel?: string | undefined;
+    /**
+     * `zoomHintLabel` on macOS, where the key is ⌘.
+     * @defaultValue `'Use ⌘ + scroll to zoom the map'`
+     */
+    zoomHintMacLabel?: string | undefined;
     /**
      * Shown instead of the map when Mapbox GL or WebGL is unavailable.
      * @defaultValue `'Map unavailable'`
@@ -86,13 +97,14 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
     height = 400,
     label = 'Map',
     panHintLabel = 'Use two fingers to move the map',
+    zoomHintLabel = 'Use ctrl + scroll to zoom the map',
+    zoomHintMacLabel = 'Use ⌘ + scroll to zoom the map',
     unavailableLabel = 'Map unavailable',
     onsettle,
     class: className,
     ...rest
   }: Props = $props();
 
-  let showHint = $state(true);
   /** Set when the optional peer is absent, so the reader is told rather than shown a blank box. */
   let failed = $state(false);
 
@@ -124,38 +136,16 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
           zoom: camera.zoom,
           bearing: camera.bearing ?? 0,
           pitch: camera.pitch ?? 0,
-          scrollZoom: false,
+          cooperativeGestures: true,
+          locale: {
+            'ScrollZoomBlocker.CtrlMessage': zoomHintLabel,
+            'ScrollZoomBlocker.CmdMessage': zoomHintMacLabel,
+            'TouchPanBlocker.Message': panHintLabel,
+          },
         });
         map.addControl(new mapbox.NavigationControl({ showCompass: true, showZoom: true }));
         map.once('load', () => onsettle?.());
-
-        const hideHint = (): void => {
-          showHint = false;
-        };
-        const onTouchStart = (): void => {
-          showHint = false;
-          map.scrollZoom.enable();
-        };
-        // Re-disabled a beat after the finger lifts, not immediately: a pinch
-        // ends with a moment of inertia, and disabling mid-gesture jolts.
-        let settle: ReturnType<typeof globalThis.setTimeout> | undefined;
-        const onTouchEnd = (): void => {
-          settle = globalThis.setTimeout(() => map.scrollZoom.disable(), 2000);
-        };
-        const timeout = globalThis.setTimeout(hideHint, 5000);
-
-        map.on('mouseenter', hideHint);
-        map.on('touchstart', onTouchStart);
-        map.on('touchend', onTouchEnd);
-
-        dispose = () => {
-          globalThis.clearTimeout(timeout);
-          if (settle !== undefined) globalThis.clearTimeout(settle);
-          map.off('mouseenter', hideHint);
-          map.off('touchstart', onTouchStart);
-          map.off('touchend', onTouchEnd);
-          map.remove();
-        };
+        dispose = () => map.remove();
       } catch {
         // The optional peer is not installed, or WebGL is unavailable. Either
         // way the reader gets a sentence, not an empty rectangle.
@@ -183,15 +173,5 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
     aria-label={label}
     class={['relative touch-pan-y', className]}
     style:height="{height}px"
-  >
-    {#if showHint}
-      <div
-        class="pointer-events-none absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-300"
-      >
-        <p class="bg-neutral text-neutral-content rounded-box px-4 py-2 text-sm shadow-lg">
-          {panHintLabel}
-        </p>
-      </div>
-    {/if}
-  </div>
+  ></div>
 {/if}

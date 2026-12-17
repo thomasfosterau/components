@@ -60,26 +60,24 @@ test('the unavailable sentence is a prop, not a message read from a context', as
   await expect.element(screen.getByText('La carte n’a pas pu être chargée.')).toBeInTheDocument();
 });
 
-test('names the map region and its hint from props, before the peer’s absence lands', async () => {
+test('names the map region from props, before the peer’s absence lands', async () => {
   const screen = await render(DynamicMap, {
     ...props,
     label: 'The site’s location',
-    panHintLabel: 'Use two fingers to move the map',
   });
 
   // Read SYNCHRONOUSLY, with no await between the render and the reads. The
   // live branch is the one an application whose engine loads stays in; the only
   // window this suite gets on it is the interval before the failing
-  // construction settles, and an `await` here would hand that interval away. Nothing is asserted about the map itself — what
-  // Mapbox draws is Mapbox's contract — only that both names reach the DOM
-  // from props rather than from a context.
+  // construction settles, and an `await` here would hand that interval away.
+  // Nothing is asserted about the map itself — what Mapbox draws is Mapbox's
+  // contract — only that the name reaches the DOM from props.
   const [region] = screen.getByRole('application').elements();
   expect(region?.getAttribute('aria-label')).toBe('The site’s location');
-  expect(screen.container.textContent).toContain('Use two fingers to move the map');
 });
 
 test('a wrapper forwarding its own unset optional props gets the defaults', async () => {
-  // The fixture passes `height`, `label`, `panHintLabel` and
+  // The fixture passes `height`, `label`, the hint labels and
   // `unavailableLabel` through as explicit `undefined`; that it compiles at
   // all is the type-level half of this test.
   const screen = await render(DynamicMapForwarder, props);
