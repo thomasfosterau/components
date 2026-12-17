@@ -66,7 +66,7 @@ The segment group the bits-ui date and time controls share; internal, not export
           <span
             {...segmentProps}
             aria-labelledby={names === undefined ? undefined : `${String(segmentProps['id'])} ${names}`}
-            class="focus:bg-primary focus:text-primary-content rounded-sm px-0.5 outline-none aria-[valuetext=Empty]:text-base-content/50"
+            class="focus:bg-primary focus:text-primary-content rounded-sm px-0.5 focus:outline-hidden aria-[valuetext=Empty]:text-base-content/50"
             >{value}</span
           >
         {/if}

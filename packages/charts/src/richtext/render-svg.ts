@@ -61,7 +61,8 @@ export function renderContextToSvg(context: ChartContext, options?: RenderSvgOpt
   // Plot group: geometry and axes are in plot coordinates.
   parts.push(`<g transform="translate(${margins.left},${margins.top})">`);
   if (context.geometry.mark !== 'tree') parts.push(renderAxes(context));
-  parts.push(renderGeometry(context));
+  // Colour is data, so forced colours (Windows High Contrast) must not repaint the marks.
+  parts.push('<g style="forced-color-adjust:none">', renderGeometry(context), '</g>');
   parts.push('</g>');
 
   parts.push('</svg>');

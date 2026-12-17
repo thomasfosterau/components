@@ -131,7 +131,7 @@ One screen of a `NavigationStack`: a title (the page's `h1`), a Back link naming
     </header>
   {/if}
   <div class="flex items-center justify-between gap-2">
-    <h1 bind:this={heading} id={headingId} tabindex="-1" class="text-2xl font-semibold focus:outline-none">
+    <h1 bind:this={heading} id={headingId} tabindex="-1" class="text-2xl font-semibold focus:outline-hidden">
       {title}
     </h1>
     {#if actions}<div class="flex items-center gap-2">{@render actions()}</div>{/if}

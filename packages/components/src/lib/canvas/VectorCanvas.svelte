@@ -333,7 +333,7 @@ A pan-and-zoom SVG surface over a `VectorDocument`, with each element drawn by a
     aria-activedescendant={activedescendant === '' ? undefined : activedescendant}
     aria-describedby={describedby === '' ? undefined : describedby}
     tabindex={interactive ? 0 : undefined}
-    class="focus-visible:outline-primary cursor-crosshair focus:outline-none focus-visible:outline-2 focus-visible:-outline-offset-2"
+    class="focus-visible:outline-primary cursor-crosshair focus:outline-hidden focus-visible:outline-2 focus-visible:-outline-offset-2"
     onkeydown={key}
     onkeyup={key}
     onfocus={() => onfocuschange?.(true)}

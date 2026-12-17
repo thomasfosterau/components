@@ -130,7 +130,7 @@ A modal panel that slides in from an edge: a filters sheet, a mobile action shee
   layout="sheet"
   {contentProps}
   contentClass={[
-    'bg-base-100 fixed z-50 flex flex-col shadow-xl outline-none',
+    'bg-base-100 fixed z-50 flex flex-col shadow-xl outline-hidden',
     drawerSide[side],
     horizontal ? drawerWidth[size] : drawerHeight[size],
     swipeable && touchAction[side],

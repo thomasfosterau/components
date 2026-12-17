@@ -215,6 +215,7 @@ One choice from a short, known list, on native radios.
     class={[
       choiceCardClass,
       'has-[:checked]:border-primary has-[:checked]:ring-primary has-[:focus-visible]:outline-primary has-[:checked]:ring-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2',
+      'forced-colors:has-[:checked]:border-2 forced-colors:has-[:checked]:border-[Highlight]',
       off && 'cursor-not-allowed opacity-50',
     ]}
   >

@@ -138,6 +138,9 @@ One colour from a palette of named swatches, on native radios: a tag's colour, a
     'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary',
     'checked:ring-2 checked:ring-base-content checked:ring-offset-2 checked:ring-offset-base-100',
     'disabled:cursor-not-allowed disabled:opacity-50',
+    // The fill is the value, so forced colours must not repaint it; system colours draw its edge and states.
+    'forced-color-adjust-none forced-colors:border-[CanvasText] forced-colors:focus-visible:outline-[Highlight]',
+    'forced-colors:checked:border-2 forced-colors:checked:border-[Highlight]',
     swatchSize[size],
   ]);
   const postsRequired = $derived(required && name !== undefined);
@@ -181,7 +184,7 @@ One colour from a palette of named swatches, on native radios: a tag's colour, a
       />
       {#if swatch.checked}
         <Check
-          class={['pointer-events-none absolute', checkSize[size]]}
+          class={['pointer-events-none absolute forced-color-adjust-none', checkSize[size]]}
           strokeWidth={3}
           aria-hidden="true"
         />

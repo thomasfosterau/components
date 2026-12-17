@@ -320,7 +320,7 @@ The ⌘K / Ctrl+K command palette: bits-ui’s `Command` inside this library’s
       bind:ref={input}
       bind:value={query}
       {placeholder}
-      class="input border-base-300 w-full rounded-none border-0 border-b focus:outline-none"
+      class="input border-base-300 w-full rounded-none border-0 border-b focus:outline-hidden"
     />
     <Command.List class="max-h-96 overflow-x-hidden overflow-y-auto pt-2">
       <Command.Viewport>

@@ -68,7 +68,8 @@
   {/each}
 {/snippet}
 
-<g data-mark={geometry.mark}>
+<!-- Colour is data here, so forced colours must not repaint the marks. -->
+<g data-mark={geometry.mark} style="forced-color-adjust: none">
   {#if geometry.mark === 'line'}
     {@render seriesPaths(geometry.series, false)}
   {:else if geometry.mark === 'area'}

@@ -162,7 +162,7 @@ The APG window-splitter handle `Splitter` and `ListDetailLayout` share; internal
   aria-valuemax={max}
   aria-controls={controls}
   class={[
-    'relative touch-none bg-base-300 before:absolute before:content-[""] hover:bg-primary focus-visible:bg-primary focus-visible:outline-none',
+    'relative touch-none bg-base-300 before:absolute before:content-[""] hover:bg-primary focus-visible:bg-primary focus-visible:outline-hidden',
     handleClasses[orientation],
     className,
   ]}
