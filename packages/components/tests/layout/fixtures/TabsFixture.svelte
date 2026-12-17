@@ -5,7 +5,7 @@
   import { untrack } from 'svelte';
   import { setComponentsContext } from '../../../src/lib/context.svelte.ts';
   import Tabs from '../../../src/lib/layout/Tabs.svelte';
-  import type { TabItem, TabsMode } from '../../../src/lib/layout/types.ts';
+  import type { TabItem, TabsMode, TabsVariant } from '../../../src/lib/layout/types.ts';
 
   interface Props {
     items: readonly TabItem[];
@@ -17,6 +17,8 @@
     orientation?: 'horizontal' | 'vertical';
     keepMounted?: boolean;
     dir?: 'ltr' | 'rtl';
+    indicator?: boolean;
+    variant?: TabsVariant;
   }
 
   let {
@@ -29,6 +31,8 @@
     orientation,
     keepMounted,
     dir,
+    indicator,
+    variant,
   }: Props = $props();
 
   setComponentsContext({ isCurrent: (href) => href === currentHref, direction: () => dir });
@@ -40,7 +44,15 @@
 <p data-testid="value">{value}</p>
 
 {#if withPanels}
-  <Tabs {items} {mode} {activateOnFocus} {orientation} {keepMounted} bind:value label="Results views">
+  <Tabs
+    {items}
+    {mode}
+    {activateOnFocus}
+    {orientation}
+    {keepMounted}
+    {indicator}
+    {variant}
+    bind:value label="Results views">
     {#snippet panel(item)}
       <p data-testid={`panel-${item.value}`}>Panel for {item.label}</p>
     {/snippet}

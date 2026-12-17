@@ -10,7 +10,7 @@
       docs: {
         description: {
           component:
-            'One strip, two things. `panels` is a tab widget on bits-ui — roving tabindex, Arrow/Home/End, `aria-selected`, `aria-controls`. `links` is navigation between sibling routes that happens to look like tabs: ordinary anchors in a labelled `<nav>` with `aria-current="page"`, because a `role="tab"` that navigates lies about what pressing it does.',
+            'One strip, two things. `panels` is a tab widget — roving tabindex, Arrow/Home/End, `aria-selected`, `aria-controls`. `links` is navigation between sibling routes that happens to look like tabs: ordinary anchors in a labelled `<nav>` with `aria-current="page"`, because a `role="tab"` that navigates lies about what pressing it does.',
         },
       },
     },
@@ -62,6 +62,15 @@
   <Tabs {items} label="Results views" orientation="vertical" activateOnFocus={false} variant="box">
     {#snippet panel(item)}<p class="leading-7">{item.label}</p>{/snippet}
   </Tabs>
+</Story>
+
+<Story name="Sliding indicator" asChild>
+  <div class="space-y-6">
+    <Tabs {items} label="Underlined" indicator>
+      {#snippet panel(item)}<p>Panel for {item.label}</p>{/snippet}
+    </Tabs>
+    <Tabs {items} label="Boxed" variant="box" indicator />
+  </div>
 </Story>
 
 <Story name="Variants and sizes" asChild>

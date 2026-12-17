@@ -8,7 +8,8 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
   roles, a roving tabindex (`roving-focus.ts`: one Tab stop for the whole
   strip, on the selected tab), Arrow/Home/End movement between tabs, mirrored
   in RTL, and the `aria-controls`/`aria-labelledby` pairing between each tab
-  and its panel. A disabled tab is natively `disabled`, so the arrows skip it.
+  and its panel. A disabled tab is `aria-disabled`: the arrows still reach it,
+  so a screen reader finds it, but it never becomes the selected tab.
 
   `mode="links"` is NAVIGATION between sibling routes that happens to look
   like tabs (First preferences / Two-candidate preferred / Polling places).
@@ -28,6 +29,13 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
   horizontal. A hidden panel stays mounted (`hidden`), so its state
   survives; `keepMounted={false}` renders only the selected one.
 
+  `indicator` slides one underline (`border`) or pill (`box`) to the selected
+  tab, placed by the `--active-tab-*` properties the strip measures onto
+  itself, and hidden until the first measurement. Every part carries
+  `data-activation-direction` (`left`, `right`, `up`, `down`, or `none`
+  before the first change): where the new tab sits from the last one, for
+  directional panel transitions.
+
   ARIA contract: panels mode has `aria-selected` on the tabs, `aria-controls`
   to the panel, and arrows and Home/End moving selection; each panel is a
   Tab stop (`tabindex="0"`) named by its tab.
@@ -39,13 +47,20 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { createAttachmentKey } from 'svelte/attachments';
-  import { getComponentsContext } from '../context.svelte.ts';
+  import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import { resolveSafeHref } from '../links/safe-href.ts';
   import TabsScroller from './TabsScroller.svelte';
   import Overflow, { type OverflowItemAttributes } from '../ui/Overflow.svelte';
   import { rovingFocus } from '../ui/roving-focus.ts';
   import type { Size } from '../ui/tones.ts';
-  import { tabsSize, tabsVariant, type TabItem, type TabsMode, type TabsVariant } from './types.ts';
+  import {
+    tabsSize,
+    tabsVariant,
+    type ActivationDirection,
+    type TabItem,
+    type TabsMode,
+    type TabsVariant,
+  } from './types.ts';
 
   interface Props {
     /** The tabs, in order: `value` and `label`, plus `href` in `links` mode. */
@@ -124,6 +139,11 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
      * @defaultValue `true`
      */
     keepMounted?: boolean | undefined;
+    /**
+     * In `panels` mode, slide one indicator to the selected tab: an underline with the `border` variant, a pill with `box`. The `lift` variant ignores it.
+     * @defaultValue `false`
+     */
+    indicator?: boolean | undefined;
     /** Extra classes, merged last. */
     class?: string | undefined;
   }
@@ -145,16 +165,32 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
     orientation = 'horizontal',
     loop = true,
     keepMounted = true,
+    indicator = false,
     class: className,
   }: Props = $props();
 
   const context = getComponentsContext();
 
+  // The sliding indicator's look, and what it replaces on the tab itself.
+  // `lift` shapes the tab, so it has no indicator.
+  const indicatorClass: Record<TabsVariant, string> = {
+    border:
+      'pointer-events-none absolute left-(--active-tab-left) top-[calc(var(--active-tab-top)+var(--active-tab-height)-2px)] h-0.5 w-(--active-tab-width) bg-base-content motion-safe:transition-[left,top,width] motion-safe:duration-200',
+    box: 'pointer-events-none absolute left-(--active-tab-left) top-(--active-tab-top) h-(--active-tab-height) w-(--active-tab-width) rounded-field bg-base-100 shadow-sm motion-safe:transition-[left,top,width,height] motion-safe:duration-200',
+    lift: '',
+  };
+  const indicatedTabClass: Record<TabsVariant, string> = {
+    border: 'before:hidden!',
+    box: 'relative z-1 bg-transparent! shadow-none!',
+    lift: '',
+  };
+
   const stripClasses = $derived(['tabs', tabsVariant[variant], tabsSize[size]]);
   const panelsOrientation = $derived(scrollButtons ? 'horizontal' : orientation);
   const vertical = $derived(panelsOrientation === 'vertical');
   const rootClasses = $derived([vertical && 'flex items-start gap-4', className]);
-  const listClasses = $derived([...stripClasses, vertical && 'flex-col']);
+  const indicated = $derived(indicator && variant !== 'lift');
+  const listClasses = $derived([...stripClasses, 'relative', vertical && 'flex-col']);
   const panelClass = $derived(vertical ? 'flex-1' : 'py-4');
   const rendersPanel = (item: TabItem): boolean => keepMounted || item.value === selected;
 
@@ -165,6 +201,9 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
     value !== '' ? value : (items.find((item) => item.disabled !== true)?.value ?? ''),
   );
 
+  let activationDirection: ActivationDirection = $state('none');
+  let measured = $state(false);
+
   const isCurrentLink = (item: TabItem): boolean =>
     value !== ''
       ? value === item.value
@@ -174,6 +213,7 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
   const tabId = (index: number): string => `${uid}-tab-${index}`;
   const panelId = (index: number): string => `${uid}-panel-${index}`;
   const roving = createAttachmentKey();
+  const measure = createAttachmentKey();
 
   /** A tab's role, ids, state and look. */
   function tabAttributes(item: TabItem, index: number): Record<string, unknown> {
@@ -183,11 +223,13 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
       id: tabId(index),
       'aria-selected': active,
       'aria-controls': panel === undefined ? undefined : panelId(index),
+      'aria-disabled': item.disabled === true ? 'true' : undefined,
       'data-value': item.value,
       'data-state': active ? 'active' : 'inactive',
       'data-orientation': panelsOrientation,
-      disabled: item.disabled === true,
-      class: ['tab', active && 'tab-active'],
+      'data-disabled': item.disabled === true ? '' : undefined,
+      'data-activation-direction': activationDirection,
+      class: ['tab', active && 'tab-active', item.disabled === true && 'tab-disabled', indicated && indicatedTabClass[variant]],
     };
   }
 
@@ -199,13 +241,72 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
       'aria-labelledby': tabId(index),
       hidden: !active,
       'data-state': active ? 'active' : 'inactive',
+      'data-activation-direction': activationDirection,
     };
+  }
+
+  /** Selects a tab, unless it is disabled. */
+  function select(item: TabItem): void {
+    if (item.disabled !== true) value = item.value;
   }
 
   /** With `activateOnFocus`, an arrow key selects the tab it moves to. */
   function selectFollowsFocus(tab: HTMLElement): void {
-    const next = tab.dataset['value'];
-    if (activateOnFocus && next !== undefined) value = next;
+    const item = items.find((candidate) => candidate.value === tab.dataset['value']);
+    if (activateOnFocus && item !== undefined) select(item);
+  }
+
+  /**
+   * Which way the selection moved from the tab at `from` to the tab at `to`:
+   * down or up a vertical strip, and toward the later or earlier tabs of a
+   * horizontal one, which RTL lays out right to left.
+   */
+  function directionBetween(from: number, to: number, list: HTMLElement): ActivationDirection {
+    if (from === to) return 'none';
+    const later = to > from;
+    if (vertical) return later ? 'down' : 'up';
+    const rtl = readingDirection(context, list) === 'rtl';
+    return later !== rtl ? 'right' : 'left';
+  }
+
+  // The last selected tab's index, outside state: the attachment re-runs on
+  // every selection and compares against it.
+  let previousIndex: number | undefined;
+
+  /**
+   * Measures the selected tab onto the strip as `--active-tab-*` (relative to
+   * the strip, so a scrolling strip carries the indicator with it), and
+   * records which way the selection moved.
+   */
+  function trackSelection(list: HTMLElement): () => void {
+    const index = items.findIndex((item) => item.value === selected);
+    if (previousIndex !== undefined && index !== -1) {
+      const moved = directionBetween(previousIndex, index, list);
+      if (moved !== 'none') activationDirection = moved;
+    }
+    if (index !== -1) previousIndex = index;
+    const place = (): void => {
+      const tab = list.querySelector<HTMLElement>(`#${CSS.escape(tabId(index))}`);
+      if (tab === null) return;
+      const left = tab.offsetLeft;
+      const top = tab.offsetTop;
+      const properties: Record<string, number> = {
+        left,
+        top,
+        width: tab.offsetWidth,
+        height: tab.offsetHeight,
+        right: list.scrollWidth - left - tab.offsetWidth,
+        bottom: list.scrollHeight - top - tab.offsetHeight,
+      };
+      for (const [name, pixels] of Object.entries(properties)) {
+        list.style.setProperty(`--active-tab-${name}`, `${pixels}px`);
+      }
+      measured = true;
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(list);
+    return () => observer.disconnect();
   }
 
   const listAttributes = $derived({
@@ -213,6 +314,8 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
     'aria-label': label,
     'aria-orientation': panelsOrientation,
     'data-orientation': panelsOrientation,
+    'data-activation-direction': activationDirection,
+    [measure]: trackSelection,
     [roving]: rovingFocus({
       orientation: panelsOrientation,
       loop,
@@ -264,12 +367,20 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
       {...tabAttributes(item, index)}
       type="button"
       data-roving-item
-      onclick={() => (value = item.value)}
+      onclick={() => select(item)}
       {style}
     >
       {item.label}
     </button>
   {/each}
+  {#if indicated}
+    <span
+      aria-hidden="true"
+      data-tabs-indicator
+      data-activation-direction={activationDirection}
+      class={[indicatorClass[variant], !measured && 'invisible']}
+    ></span>
+  {/if}
 {/snippet}
 
 {#if mode === 'links' && overflow}
@@ -289,7 +400,7 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
     {/each}
   </nav>
 {:else}
-  <div class={rootClasses}>
+  <div class={rootClasses} data-activation-direction={activationDirection}>
     {#if scrollButtons}
       <TabsScroller
         class={stripClasses}
