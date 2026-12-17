@@ -361,16 +361,27 @@ A `Table` with client-side sorting, filtering across every column and paging, fo
   const windowed = $derived(virtual && editing !== 'none');
   const paged = $derived(paginated && !windowed);
 
+  // The filter searches the column's VALUE, not its rendered cell: a cell
+  // may be a badge or a link, and a reader typing what they can see is
+  // typing the value either way. Each row's text is lower-cased once per
+  // change to the rows or columns, not on every keystroke.
+  const haystacks = $derived(
+    rows.map((row) => columns.map((column) => String(column.value(row)).toLowerCase())),
+  );
+
   const filtered = $derived.by(() => {
     const needle = filter.trim().toLowerCase();
     if (needle === '') return rows;
-    // The filter searches the column's VALUE, not its rendered cell: a cell
-    // may be a badge or a link, and a reader typing what they can see is
-    // typing the value either way.
-    return rows.filter((row) =>
-      columns.some((column) => String(column.value(row)).toLowerCase().includes(needle)),
+    return rows.filter(
+      (_, index) => haystacks[index]?.some((text) => text.includes(needle)) ?? false,
     );
   });
+
+  // One collator, not `localeCompare(…, locales)` per comparison, which
+  // builds one each time for a list of locales.
+  const collator = $derived(
+    new Intl.Collator(typeof locales === 'string' || locales === undefined ? locales : [...locales]),
+  );
 
   const sorted = $derived.by(() => {
     const active = sort;
@@ -378,15 +389,19 @@ A `Table` with client-side sorting, filtering across every column and paging, fo
     const column = columns.find((candidate) => candidate.key === active.key);
     if (column === undefined) return filtered;
     const direction = active.direction === 'asc' ? 1 : -1;
-    // `localeCompare` in the active locale, so a Swedish reader gets Swedish
+    // Collation in the active locale, so a Swedish reader gets Swedish
     // collation rather than code-point order; numbers compare numerically,
     // because "10" sorts before "9" as a string and that is always wrong.
-    return filtered.toSorted((left, right) => {
-      const a = column.value(left);
-      const b = column.value(right);
-      if (typeof a === 'number' && typeof b === 'number') return (a - b) * direction;
-      return String(a).localeCompare(String(b), locales) * direction;
-    });
+    // Each row's sort value is read once, not twice per comparison.
+    return filtered
+      .map((row) => ({ row, value: column.value(row) }))
+      .toSorted((left, right) => {
+        const a = left.value;
+        const b = right.value;
+        if (typeof a === 'number' && typeof b === 'number') return (a - b) * direction;
+        return collator.compare(String(a), String(b)) * direction;
+      })
+      .map(({ row }) => row);
   });
 
   const total = $derived(sorted.length);
