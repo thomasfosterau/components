@@ -5,7 +5,7 @@ import { render } from 'vitest-browser-svelte';
 import Carousel from '../../src/lib/media/Carousel.svelte';
 import CarouselFixture from './fixtures/CarouselFixture.svelte';
 import CarouselStaleFixture from './fixtures/CarouselStaleFixture.svelte';
-import { emulateMedia, reduceMotion } from '../reduced-motion.ts';
+import { emulateMedia, reduceMotion } from '../a11y/reduced-motion.ts';
 
 const pause = (ms: number): Promise<void> =>
   new Promise((resolve) => {

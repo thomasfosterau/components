@@ -6,7 +6,7 @@ import {
   type NavigationProgressApi,
 } from '../../src/lib/feedback/navigation-progress.svelte.ts';
 import NavigationProgressContextFixture from './fixtures/NavigationProgressContextFixture.svelte';
-import { emulateMedia, reduceMotion } from '../reduced-motion.ts';
+import { emulateMedia, reduceMotion } from '../a11y/reduced-motion.ts';
 
 const wait = (ms: number): Promise<void> =>
   new Promise((resolve) => {

@@ -1,5 +1,5 @@
 import { cdp } from 'vite-plus/test/browser';
-type CDPSession = { send: (method: string, params: object) => Promise<unknown> };
+import type { CDPSession } from 'vite-plus/test/browser-playwright';
 
 /** `cdp()` is typed without the Playwright provider's `send`, which these suites run on. */
 const playwrightSession = (session: object): session is CDPSession => 'send' in session;
