@@ -7,6 +7,8 @@
  * @module
  */
 
+import { clamp } from '../internal/clamp.ts';
+
 /** An sRGB colour, each channel and `alpha` in 0–1. Out-of-gamut colours are clipped. */
 export interface Rgba {
   readonly r: number;
@@ -15,7 +17,7 @@ export interface Rgba {
   readonly alpha: number;
 }
 
-const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
+const clamp01 = (n: number): number => clamp(n, 0, 1);
 
 const encode = (linear: number): number => {
   const c = clamp01(linear);

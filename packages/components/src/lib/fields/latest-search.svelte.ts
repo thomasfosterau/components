@@ -43,6 +43,7 @@ export class LatestSearch<T> {
   /** Search for `query` after the debounce, superseding anything earlier. */
   schedule(query: string): void {
     if (this.#timer !== undefined) clearTimeout(this.#timer);
+    this.pending = true;
     this.#timer = setTimeout(() => {
       this.#timer = undefined;
       this.#run(query);
@@ -55,6 +56,7 @@ export class LatestSearch<T> {
     this.#inFlight = undefined;
     this.pending = false;
     this.results = [];
+    this.error = undefined;
   }
 
   /** Cancel anything scheduled or in flight; for an `$effect` teardown. */
@@ -66,7 +68,10 @@ export class LatestSearch<T> {
 
   #run(query: string): void {
     const search = this.#search();
-    if (search === undefined) return;
+    if (search === undefined) {
+      this.pending = false;
+      return;
+    }
     this.#inFlight?.abort();
     const own = new AbortController();
     this.#inFlight = own;

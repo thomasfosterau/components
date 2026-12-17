@@ -8,6 +8,7 @@
  */
 
 import type { Direction } from '../context.svelte.ts';
+import { clamp } from '../internal/clamp.ts';
 
 /** What a rating key works on. */
 export interface RatingScale {
@@ -16,8 +17,6 @@ export interface RatingScale {
   readonly allowHalf: boolean;
   readonly dir: Direction;
 }
-
-const clamp = (value: number, max: number): number => Math.min(max, Math.max(0, value));
 
 /** The value `key` takes the rating to, or `undefined` when it isn't a rating key. */
 export function ratingKeyValue(
@@ -37,7 +36,7 @@ export function ratingKeyValue(
   if (key === 'Home') return 0;
   if (key === 'End') return max;
   const delta = deltas[key];
-  return delta === undefined ? undefined : clamp(value + delta, max);
+  return delta === undefined ? undefined : clamp(value + delta, 0, max);
 }
 
 /**

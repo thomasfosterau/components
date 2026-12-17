@@ -7,6 +7,8 @@
  * @module
  */
 
+import { clamp } from '../internal/clamp.ts';
+
 /** Where the player is, as the IFrame API's `onStateChange` reports it. */
 export type YouTubePlayerState =
   | 'unstarted'
@@ -130,7 +132,7 @@ const parseInfo = (raw: Fields): YouTubePlayerInfo => {
     state: state === undefined ? undefined : STATES[state],
     currentTime: finite(raw['currentTime']) ?? finite(progress['current']),
     duration: finite(raw['duration']) ?? finite(progress['duration']),
-    volume: volume === undefined ? undefined : Math.min(Math.max(volume / 100, 0), 1),
+    volume: volume === undefined ? undefined : clamp(volume / 100, 0, 1),
     muted: typeof raw['muted'] === 'boolean' ? raw['muted'] : undefined,
     playbackRate: finite(raw['playbackRate']),
   };
@@ -250,9 +252,6 @@ export interface YouTubePlayerSettings {
   readonly muted: boolean;
   readonly playbackRate: number;
 }
-
-const clamp = (value: number, min: number, max: number): number =>
-  Math.min(Math.max(value, min), max);
 
 /** The commands that take the player from `had` to `want`; invalid numbers send nothing. */
 export const youtubeCommands = (

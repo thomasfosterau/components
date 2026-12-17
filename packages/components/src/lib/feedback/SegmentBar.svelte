@@ -29,6 +29,7 @@ One horizontal bar split into proportional, coloured segments: a vote share, a s
   import { colourTokenStyle } from '../ui/colour-token.ts';
   import { barSize, type BarSize } from './sizes.ts';
   import { numberFormat } from '../formatting/intl-cache.ts';
+  import { clamp } from '../internal/clamp.ts';
 
   /** The custom property a segment's `colourToken` is bound to. */
   const SEGMENT_COLOUR_PROPERTY = '--segment-colour';
@@ -78,7 +79,7 @@ One horizontal bar split into proportional, coloured segments: a vote share, a s
 
   const context = getComponentsContext();
 
-  const clamp = (fraction: number): number => Math.min(1, Math.max(0, fraction));
+  const unit = (fraction: number): number => clamp(fraction, 0, 1);
 
   const percent = $derived(
     numberFormat(locales ?? context.locale(), {
@@ -88,7 +89,7 @@ One horizontal bar split into proportional, coloured segments: a vote share, a s
   );
 
   const shares = $derived(
-    segments.map((segment) => ({ segment, fraction: clamp(segment.fraction) })),
+    segments.map((segment) => ({ segment, fraction: unit(segment.fraction) })),
   );
 
   const description = $derived(
@@ -133,7 +134,7 @@ One horizontal bar split into proportional, coloured segments: a vote share, a s
     <div
       aria-hidden="true"
       class="bg-base-content absolute inset-y-0 w-0.5"
-      style={`left: ${(clamp(marker) * 100).toFixed(2)}%`}
+      style={`left: ${(unit(marker) * 100).toFixed(2)}%`}
     ></div>
   {/if}
 </div>

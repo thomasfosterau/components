@@ -7,6 +7,8 @@
  * @module
  */
 
+import { clamp } from '../internal/clamp.ts';
+
 /** A quarter-turn, clockwise. */
 export type CropRotation = 0 | 90 | 180 | 270;
 
@@ -86,15 +88,14 @@ export function cropSize(frame: CropFrame, view: CropView): CropSize {
   return { width: height * frame.aspect, height };
 }
 
-const clampNumber = (value: number, limit: number): number =>
-  Math.min(Math.max(value, -limit), limit);
+const clampNumber = (value: number, limit: number): number => clamp(value, -limit, limit);
 
 /**
  * Keep the zoom in range and the frame covered: the crop, turned into the
  * rotated image's axes, must lie wholly inside it.
  */
 export function clampView(frame: CropFrame, view: CropView): CropView {
-  const zoom = Math.min(Math.max(view.zoom, frame.minZoom), frame.maxZoom);
+  const zoom = clamp(view.zoom, frame.minZoom, frame.maxZoom);
   const zoomed = { ...view, zoom };
   const image = rotatedSize(frame.source, view.rotation);
   const crop = cropSize(frame, zoomed);
@@ -137,7 +138,7 @@ export function zoomView(
   zoom: number,
   focus: CropPoint,
 ): CropView {
-  const next = Math.min(Math.max(zoom, frame.minZoom), frame.maxZoom);
+  const next = clamp(zoom, frame.minZoom, frame.maxZoom);
   const before = rotatePoint(focus, -view.straighten);
   const after = rotatePoint(
     { x: (focus.x * view.zoom) / next, y: (focus.y * view.zoom) / next },

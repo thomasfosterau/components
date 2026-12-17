@@ -12,6 +12,7 @@
  */
 
 import type { Direction } from '../context.svelte.ts';
+import { clamp } from '../internal/clamp.ts';
 
 /** A cell of the grid: 0-based row (0 is the header row) and column. */
 export interface GridPoint {
@@ -43,11 +44,9 @@ export interface GridKeyEvent {
   readonly shiftKey: boolean;
 }
 
-const clamp = (value: number, max: number): number => Math.min(Math.max(value, 0), max);
-
 /** `at`, moved inside `bounds` — for a grid that shrank under the active cell. */
 export function clampPoint(at: GridPoint, bounds: GridBounds): GridPoint {
-  return { row: clamp(at.row, bounds.rows - 1), col: clamp(at.col, bounds.cols - 1) };
+  return { row: clamp(at.row, 0, bounds.rows - 1), col: clamp(at.col, 0, bounds.cols - 1) };
 }
 
 type Move = (at: GridPoint, bounds: GridBounds) => GridPoint;
