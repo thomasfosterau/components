@@ -70,7 +70,9 @@ export type PositionalScale =
  * the data extent is used); a categorical one is used whole. `hint.zero`
  * (default `true` on a `bar` mark, else `false`) extends a linear domain to
  * include zero, and `hint.nice` rounds linear and UTC domains. A single-value
- * domain is padded (±1, or ±1 day).
+ * domain is padded (±1, or ±1 day). `extent`, when given, replaces a
+ * quantitative channel's data values in the domain: a stacked mark's
+ * cumulative starts and ends.
  */
 export function resolvePositionalScale(
   channel: Channel,
@@ -79,10 +81,11 @@ export function resolvePositionalScale(
   data: DataRows,
   hint?: ScaleHint,
   rangeEnd?: Channel,
+  extent?: ReadonlyArray<number>,
 ): PositionalScale {
   switch (channel.type) {
     case 'quantitative':
-      return resolveLinear(channel, mark, pixelRange, data, hint, rangeEnd);
+      return resolveLinear(channel, mark, pixelRange, data, hint, rangeEnd, extent);
     case 'temporal':
       return resolveUtc(channel, pixelRange, data, hint, rangeEnd);
     case 'ordinal':
@@ -98,6 +101,7 @@ function resolveLinear(
   data: DataRows,
   hint?: ScaleHint,
   rangeEnd?: Channel,
+  extent?: ReadonlyArray<number>,
 ): PositionalScale {
   let domain: [number, number];
 
@@ -105,9 +109,11 @@ function resolveLinear(
   if (hintDomain) {
     domain = hintDomain;
   } else {
-    const values = valuesOf(data, channel, rangeEnd).filter(
-      (value): value is number => typeof value === 'number',
-    );
+    const values =
+      extent ??
+      valuesOf(data, channel, rangeEnd).filter(
+        (value): value is number => typeof value === 'number',
+      );
     domain = values.length > 0 ? [Math.min(...values), Math.max(...values)] : [0, 1];
   }
 

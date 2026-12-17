@@ -1,4 +1,4 @@
-import type { Channel } from '../../spec/index.ts';
+import type { Channel, Datum } from '../../spec/index.ts';
 import { line as d3Line } from 'd3-shape';
 import { makeAccessor } from '../accessor.ts';
 import type { PositionalScale } from '../scale.ts';
@@ -38,6 +38,8 @@ export function buildSeries(args: {
   readonly color?: Channel | undefined;
   readonly colorScale?: ResolvedScale | undefined;
   readonly pathOf?: ((points: ReadonlyArray<SeriesPoint>) => string) | undefined;
+  /** A stacked row's pixel start and end on y, replacing its own y. */
+  readonly span?: ((datum: Datum) => readonly [number, number] | undefined) | undefined;
 }): Series[] {
   const xAccessor = makeAccessor(args.x);
   const yAccessor = makeAccessor(args.y);
@@ -46,10 +48,16 @@ export function buildSeries(args: {
   return splitSeries(args.data, args.color, args.colorScale).map((group) => {
     const points: SeriesPoint[] = [];
     for (const datum of group.rows) {
-      const px = positionOf(args.xScale, xAccessor(datum));
-      const py = positionOf(args.yScale, yAccessor(datum));
       // Skip rows with missing or unmappable values on either positional channel.
-      if (px === undefined || py === undefined) continue;
+      const px = positionOf(args.xScale, xAccessor(datum));
+      if (px === undefined) continue;
+      if (args.span !== undefined) {
+        const stacked = args.span(datum);
+        if (stacked !== undefined) points.push({ x: px, y: stacked[1], y0: stacked[0], datum });
+        continue;
+      }
+      const py = positionOf(args.yScale, yAccessor(datum));
+      if (py === undefined) continue;
       points.push({ x: px, y: py, datum });
     }
     return {

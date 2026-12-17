@@ -1,6 +1,7 @@
 import type { Channel } from '../../spec/index.ts';
 import { makeAccessor } from '../accessor.ts';
 import type { PositionalScale } from '../scale.ts';
+import type { Stacking } from '../stack.ts';
 import type { DataRows, ResolvedScale } from '../types.ts';
 import { baselineOf, pixelRangeOf, positionOf } from './position.ts';
 import { colorOfDatum } from './series.ts';
@@ -19,6 +20,8 @@ interface BarArgs {
   readonly x2?: Channel | undefined;
   /** Spec 1.1: the end of a range on y; each bar spans `y` to `y2`. */
   readonly y2?: Channel | undefined;
+  /** Rows sharing a position, stacked on the measure axis. */
+  readonly stacking?: Stacking | undefined;
 }
 
 /**
@@ -28,10 +31,13 @@ interface BarArgs {
  * width, at least 1 px). With a range channel (`x2` or
  * `y2`, spec 1.1) each bar spans from its start to its end instead: a
  * horizontal range bar (a Gantt row) for `x2`, a vertical one for `y2`.
+ * With `stacking`, each bar spans its stacked start to end on the measure
+ * axis, so bars that share a position stack instead of overlapping.
  */
 export function buildBarGeometry(args: BarArgs): BarGeometry {
   if (args.x2 !== undefined) return buildRangeBars(args, 'x', args.x2);
   if (args.y2 !== undefined) return buildRangeBars(args, 'y', args.y2);
+  if (args.stacking !== undefined) return buildStackedBars(args, args.stacking);
   const xAccessor = makeAccessor(args.x);
   const yAccessor = makeAccessor(args.y);
   const baseline = baselineOf(args.yScale);
@@ -83,6 +89,34 @@ function buildRangeBars(args: BarArgs, axis: 'x' | 'y', end: Channel): BarGeomet
       axis === 'x'
         ? { x: low, y: centre - thickness / 2, width: length, height: thickness, color, datum }
         : { x: centre - thickness / 2, y: low, width: thickness, height: length, color, datum },
+    );
+  }
+  return { mark: 'bar', bars };
+}
+
+/** Stacked bars: each spans its stack span on the measure axis, in its band on the other. */
+function buildStackedBars(args: BarArgs, stacking: Stacking): BarGeometry {
+  const vertical = stacking.axis === 'y';
+  const measure = vertical ? args.yScale : args.xScale;
+  const across = vertical ? args.xScale : args.yScale;
+  const bandAccessor = makeAccessor(vertical ? args.x : args.y);
+  const thickness = barWidthOf(across, args.data.length);
+
+  const bars: BarRect[] = [];
+  for (const datum of args.data) {
+    const span = stacking.spans.get(datum);
+    const centre = positionOf(across, bandAccessor(datum));
+    if (span === undefined || centre === undefined) continue;
+    const from = positionOf(measure, span.start);
+    const to = positionOf(measure, span.end);
+    if (from === undefined || to === undefined) continue;
+    const low = Math.min(from, to);
+    const length = Math.abs(to - from);
+    const color = colorOfDatum(datum, args.color, args.colorScale);
+    bars.push(
+      vertical
+        ? { x: centre - thickness / 2, y: low, width: thickness, height: length, color, datum }
+        : { x: low, y: centre - thickness / 2, width: length, height: thickness, color, datum },
     );
   }
   return { mark: 'bar', bars };

@@ -4,6 +4,8 @@ import type { Datum } from '../../spec/index.ts';
 export interface SeriesPoint {
   readonly x: number;
   readonly y: number;
+  /** A stacked area's lower edge here, in plot pixels; absent when the area runs to the baseline. */
+  readonly y0?: number;
   readonly datum: Datum;
 }
 

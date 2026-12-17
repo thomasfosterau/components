@@ -12,6 +12,7 @@ import {
   resolveSizeScale,
   type PositionalScale,
 } from './scale.ts';
+import { stackAxisOf, stackExtent, stackRows, type Stacking } from './stack.ts';
 import { computeTicks } from './ticks.ts';
 import type {
   Box,
@@ -61,6 +62,11 @@ export function computeContext(
   // temporal) → [plot height, 0], inverted so larger values sit higher on
   // screen; a categorical y (nominal, ordinal) → [0, plot height], so the
   // first category is the top band, as in Vega-Lite.
+  const colorScale = spec.encoding.color ? resolveColorScale(spec.encoding.color, rows) : undefined;
+  const stacking = stackingOf(spec, rows, colorScale);
+  const extentOf = (axis: 'x' | 'y'): number[] | undefined =>
+    stacking?.axis === axis ? stackExtent(stacking) : undefined;
+
   const xPositional = spec.encoding.x
     ? resolvePositionalScale(
         spec.encoding.x,
@@ -69,6 +75,7 @@ export function computeContext(
         rows,
         spec.scales?.x,
         spec.encoding.x2,
+        extentOf('x'),
       )
     : undefined;
   const yPositional = spec.encoding.y
@@ -79,10 +86,9 @@ export function computeContext(
         rows,
         spec.scales?.y,
         spec.encoding.y2,
+        extentOf('y'),
       )
     : undefined;
-
-  const colorScale = spec.encoding.color ? resolveColorScale(spec.encoding.color, rows) : undefined;
   const sizeScale = spec.encoding.size ? resolveSizeScale(spec.encoding.size, rows) : undefined;
 
   return {
@@ -91,9 +97,29 @@ export function computeContext(
     geometry:
       spec.mark === 'tree'
         ? buildTreeMark(spec, rows, dimensions.plot, colorScale)
-        : buildGeometry(spec, rows, xPositional, yPositional, colorScale, sizeScale),
+        : buildGeometry(spec, rows, xPositional, yPositional, colorScale, sizeScale, stacking),
     ticks: buildTicks(xPositional, yPositional),
   };
+}
+
+/** How a stacked `bar` or `area` stacks its rows, or undefined when it doesn't stack. */
+function stackingOf(
+  spec: ChartSpec,
+  rows: DataRows,
+  colorScale: ResolvedScale | undefined,
+): Stacking | undefined {
+  const axis = stackAxisOf(spec);
+  const { x, y, color } = spec.encoding;
+  if (axis === undefined || x === undefined || y === undefined || color === undefined)
+    return undefined;
+  return stackRows({
+    data: rows,
+    axis,
+    measure: axis === 'y' ? y : x,
+    position: axis === 'y' ? x : y,
+    color,
+    colorScale,
+  });
 }
 
 /** The y pixel range: top-down for categories, bottom-up for continuous values. */
@@ -159,6 +185,7 @@ function buildGeometry(
   yScale: PositionalScale | undefined,
   colorScale: ResolvedScale | undefined,
   sizeScale: ResolvedScale | undefined,
+  stacking: Stacking | undefined,
 ): Geometry {
   // Both positional encodings are required to produce geometry; without them
   // the chart renders as an empty plot (see the capability matrix).
@@ -180,9 +207,9 @@ function buildGeometry(
     case 'line':
       return buildLineGeometry(args);
     case 'area':
-      return buildAreaGeometry(args);
+      return buildAreaGeometry({ ...args, stacking });
     case 'bar':
-      return buildBarGeometry({ ...args, x2: spec.encoding.x2, y2: spec.encoding.y2 });
+      return buildBarGeometry({ ...args, x2: spec.encoding.x2, y2: spec.encoding.y2, stacking });
     case 'point':
       return buildPointGeometry({ ...args, size: spec.encoding.size, sizeScale });
     case 'tree':
