@@ -7,9 +7,10 @@
  */
 
 import { userEvent } from 'vite-plus/test/browser';
-import { expect, test, vi } from 'vite-plus/test';
+import { expect, onTestFinished, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import ListboxFixture from './fixtures/ListboxFixture.svelte';
+import { TYPEAHEAD_MS } from '../../src/lib/fields/typeahead.ts';
 
 const selectedNames = (): string[] =>
   [...document.querySelectorAll('[role="option"][aria-selected="true"]')].map(
@@ -74,8 +75,12 @@ test('multiple: arrows move without selecting, and Space toggles', async () => {
 });
 
 test('Space mid-query types a space; after a pause it toggles again', async () => {
+  // The query's clock is `Date.now`, read when the list mounts: freeze it first, then step it past the pause.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
   const screen = await render(ListboxFixture, { multiple: true });
-
   await userEvent.tab();
   await userEvent.keyboard('Raised b');
   expect(selectedNames()).toEqual([]);
@@ -86,7 +91,10 @@ test('Space mid-query types a space; after a pause it toggles again', async () =
       screen.getByRole('option', { name: 'Raised bed' }).element().id,
     );
 
-  await new Promise((resolve) => setTimeout(resolve, 600));
+  vi.advanceTimersByTime(TYPEAHEAD_MS);
+  await userEvent.keyboard(' ');
+  expect(selectedNames()).toEqual([]);
+  vi.advanceTimersByTime(TYPEAHEAD_MS + 1);
   await userEvent.keyboard(' ');
   expect(selectedNames()).toEqual(['Raised bed']);
 });

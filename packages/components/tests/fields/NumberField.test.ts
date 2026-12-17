@@ -2,6 +2,7 @@ import { userEvent } from 'vite-plus/test/browser';
 import { afterEach, expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import NumberFieldFixture from './fixtures/NumberFieldFixture.svelte';
+import { flushSync } from 'svelte';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -147,23 +148,28 @@ test('holding Increase for a second steps more than once', async () => {
   const screen = await render(NumberFieldFixture, { value: 0, locales: 'en-AU' });
 
   const increase = screen.getByRole('button', { name: 'Increase' }).element();
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-  increase.dispatchEvent(
-    new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1 }),
-  );
-  vi.advanceTimersByTime(1000);
-  increase.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerId: 1 }));
-  vi.useRealTimers();
-
-  // The steps ran under fake timers; the DOM catches up on Svelte's next flush.
   const field = screen.getByRole('spinbutton');
   const valueNow = (): number => Number(field.element().getAttribute('aria-valuenow'));
-  await expect.poll(valueNow).toBeGreaterThan(2);
-  const after = valueNow();
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    increase.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1 }),
+    );
+    vi.advanceTimersByTime(1000);
+    flushSync();
+    const held = valueNow();
+    expect(held).toBeGreaterThan(2);
 
-  // Released: no more steps.
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  expect(valueNow()).toBe(after);
+    // Released: whatever timers remain run, and none of them steps.
+    increase.dispatchEvent(
+      new PointerEvent('pointerup', { bubbles: true, button: 0, pointerId: 1 }),
+    );
+    vi.runAllTimers();
+    flushSync();
+    expect(valueNow()).toBe(held);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test('Alt+Arrow takes the small step, a tenth of step by default', async () => {

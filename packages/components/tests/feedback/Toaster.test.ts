@@ -22,6 +22,7 @@ import { render } from 'vitest-browser-svelte';
 import { createToaster } from '../../src/lib/feedback/toaster-relay.ts';
 import ToasterFixture from './fixtures/ToasterFixture.svelte';
 import ToasterOverDialogFixture from './fixtures/ToasterOverDialogFixture.svelte';
+import { outsidePressSettled } from '../timing.ts';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -426,7 +427,7 @@ test('a toast stays pressable over an open modal dialog, and pressing it leaves 
   toast.dispatchEvent(new PointerEvent('pointerdown', at));
   toast.dispatchEvent(new PointerEvent('pointerup', at));
   toast.dispatchEvent(new MouseEvent('click', at));
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await outsidePressSettled();
   await expect.element(screen.getByTestId('open-state')).toHaveTextContent('open');
 
   await userEvent.click(screen.getByRole('button', { name: /^Undo/ }));

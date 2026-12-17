@@ -11,6 +11,7 @@ import { render } from 'vitest-browser-svelte';
 import type { CloseReason } from '../../src/lib/feedback/dismissal.ts';
 import DialogFixture from './fixtures/DialogFixture.svelte';
 import NestedDialogFixture from './fixtures/NestedDialogFixture.svelte';
+import { outsidePressSettled, settled } from '../timing.ts';
 
 test('starts closed, rendering only the trigger', async () => {
   const screen = await render(DialogFixture);
@@ -102,8 +103,7 @@ const pressOutside = async (): Promise<void> => {
       new PointerEvent(type, { ...point, bubbles: true, cancelable: true, pointerType: 'mouse' }),
     );
   }
-  // bits-ui settles an outside press after a 10 ms debounce.
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await outsidePressSettled();
 };
 
 test('onCloseRequest hears each reason, and false keeps the dialog open', async () => {
@@ -146,7 +146,7 @@ test('an Escape that ends IME composition does not close it', async () => {
       cancelable: true,
     }),
   );
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await settled();
 
   await expect.element(screen.getByTestId('open-state')).toHaveTextContent('open');
 });
@@ -160,7 +160,7 @@ test('Escape closes only the top dialog, and a refusal there does not close the 
   await expect.element(screen.getByTestId('state')).toHaveTextContent('outer inner');
 
   await userEvent.keyboard('{Escape}');
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await settled();
   await expect.element(screen.getByTestId('state')).toHaveTextContent('outer inner');
 
   refuse = false;

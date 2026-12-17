@@ -181,7 +181,8 @@ export interface YouTubePlayerConnection {
   readonly close: () => void;
 }
 
-const LISTEN_EVERY = 250;
+/** How often, in ms, the line announces itself until the player answers. */
+export const LISTEN_EVERY = 250;
 const LISTEN_TRIES = 40;
 
 /**

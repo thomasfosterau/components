@@ -4,6 +4,7 @@ import { render } from 'vitest-browser-svelte';
 import type { FileRejection } from '../../src/lib/fields/file-validation.ts';
 import DropzoneFixture from './fixtures/DropzoneFixture.svelte';
 import { instanceOf } from '../dom.ts';
+import { settled } from '../timing.ts';
 
 const makeFile = (name: string, type: string, bytes = 10): File =>
   new File([new Uint8Array(bytes)], name, { type });
@@ -198,6 +199,6 @@ test('inside a disabled fieldset a drop is refused', async () => {
 
   dropOn(screen.getByTestId('zone').element(), [makeFile('plan.pdf', 'application/pdf')]);
 
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await settled();
   await expect.element(screen.getByTestId('bound')).toHaveTextContent(/^$/);
 });

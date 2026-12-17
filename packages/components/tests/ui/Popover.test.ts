@@ -3,6 +3,7 @@ import { expect, test } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import PopoverFixture from './fixtures/PopoverFixture.svelte';
 import { instanceOf } from '../dom.ts';
+import { settled } from '../timing.ts';
 
 test('the trigger announces the panel it opens', async () => {
   const screen = await render(PopoverFixture, {
@@ -79,7 +80,7 @@ test('modal decides whether focus can leave the panel', async () => {
       HTMLElement,
     );
     outside.focus();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await settled();
     expect(document.activeElement === outside).toBe(!staysInside);
     await screen.unmount();
   }
@@ -109,6 +110,6 @@ test('openOnHover opens on hover without taking focus', async () => {
 
   const dialog = screen.getByRole('dialog', { name: 'Filters' });
   await expect.element(dialog).toBeInTheDocument();
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await settled();
   expect(dialog.element().contains(document.activeElement)).toBe(false);
 });

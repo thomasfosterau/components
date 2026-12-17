@@ -1,9 +1,22 @@
-import { expect, test } from 'vite-plus/test';
+import { expect, test, vi } from 'vite-plus/test';
 import { userEvent } from 'vite-plus/test/browser';
 import { render } from 'vitest-browser-svelte';
 import TruncateFixture from './fixtures/TruncateFixture.svelte';
+import { flushSync } from 'svelte';
 
 const FILE = 'IMG_20241012_153045_0412.jpg';
+
+/** Runs `act` with timers faked, then runs every pending timer, so a tooltip's open delay has passed whatever its length. */
+const withTimersRun = async (act: () => unknown): Promise<void> => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    await act();
+    vi.runAllTimers();
+    flushSync();
+  } finally {
+    vi.useRealTimers();
+  }
+};
 
 const visible = (container: HTMLElement): string =>
   container.querySelector('[aria-hidden="true"]')?.textContent ?? '';
@@ -19,8 +32,7 @@ test('a wide container shows the whole text, with no tooltip', async () => {
   const screen = await render(TruncateFixture, { text: FILE, position: 'middle', width: 600 });
 
   await expect.poll(() => visible(screen.container)).toBe(FILE);
-  await userEvent.hover(screen.getByText(FILE, { exact: true }).first());
-  await new Promise((resolve) => setTimeout(resolve, 600));
+  await withTimersRun(() => userEvent.hover(screen.getByText(FILE, { exact: true }).first()));
   expect(document.querySelector('[data-tooltip-content]')).toBeNull();
 });
 
@@ -58,8 +70,9 @@ test('in a link, focus shows the full text in a tooltip only while it is cut', a
   await expect.poll(() => document.querySelector('[data-tooltip-content]')).toBeNull();
 
   const whole = await render(TruncateFixture, { text: 'beds.jpg', width: 600, link: true });
-  whole.getByRole('link').element().focus();
-  await new Promise((resolve) => setTimeout(resolve, 600));
+  await withTimersRun(() => {
+    whole.getByRole('link').element().focus();
+  });
   expect(document.querySelector('[data-tooltip-content]')).toBeNull();
 });
 
