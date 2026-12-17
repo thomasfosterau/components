@@ -7,7 +7,10 @@
  * current page, which locale `Intl` should format for, and how a POST form
  * is progressively enhanced — are read from this injected context instead. It carries NO copy: every user-facing
  * string a component renders is a prop with an English default, so an i18n
- * app passes its own messages at the call site.
+ * app passes its own messages at the call site. This differs on purpose from
+ * `@thomasfosterau/prosekit-svelte`, whose `setEditorMessages` puts an
+ * editor's copy in context: components keeps strings as props only, so add no
+ * `messages` member here.
  *
  * The app calls {@link setComponentsContext} once in its root layout. When
  * no provider is mounted — unit tests, Storybook, a plain Svelte app —
