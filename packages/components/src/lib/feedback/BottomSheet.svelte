@@ -45,6 +45,9 @@ A panel that rises from the bottom edge and rests at one of several heights (det
   /** How far, in px, a touch moves before it is decided as a drag or a scroll. */
   const SLOP = 6;
 
+  /** A downward speed, in px/ms, past which a release counts as a flick. */
+  export const FLICK = 0.5;
+
   const findTouch = (list: TouchList, id: number): Touch | undefined =>
     Array.from(list).find((entry) => entry.identifier === id);
 
@@ -145,9 +148,6 @@ A panel that rises from the bottom edge and rests at one of several heights (det
   const uid = $props.id();
   const titleId = `${uid}-title`;
   const descriptionId = `${uid}-description`;
-
-  /** A downward speed, in px/ms, past which a release counts as a flick. */
-  const FLICK = 0.5;
 
   const last = $derived(Math.max(0, detents.length - 1));
   const index = $derived(Math.min(Math.max(0, Math.round(detent)), last));

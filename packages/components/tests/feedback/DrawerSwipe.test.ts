@@ -8,7 +8,8 @@ import { page } from 'vite-plus/test/browser';
 import { afterEach, beforeEach, expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import type { DrawerSide } from '../../src/lib/feedback/sizes.ts';
-import { swipeDismisses, swipeDirection } from '../../src/lib/feedback/drawer-swipe.ts';
+import { swipeDismisses, swipeDirection, WINDOW } from '../../src/lib/feedback/drawer-swipe.ts';
+import { elapse } from '../timing.ts';
 import DrawerFixture from './fixtures/DrawerFixture.svelte';
 
 beforeEach(() => {
@@ -94,8 +95,8 @@ test('the panel follows the finger, and springs back from a short swipe', async 
   pointer('pointermove', panel, { x: from.x + 30, y: from.y });
   expect(panel.style.translate).toBe('30px');
   expect(panel.hasAttribute('data-swiping')).toBe(true);
-  // Held still long enough that the release is not a flick.
-  await new Promise((resolve) => setTimeout(resolve, 150));
+  // Held still past the speed window (measured on the events' timestamps), so the release is not a flick.
+  await elapse(WINDOW * 1.5);
   pointer('pointerup', panel, { x: from.x + 30, y: from.y });
 
   expect(panel.style.translate).toBe('');

@@ -1,16 +1,30 @@
-import { afterEach, expect, test, vi } from 'vite-plus/test';
+import { afterEach, expect, onTestFinished, test, vi } from 'vite-plus/test';
+import { flushSync } from 'svelte';
 import { render } from 'vitest-browser-svelte';
-import NavigationProgress from '../../src/lib/feedback/NavigationProgress.svelte';
+import NavigationProgress, {
+  ANNOUNCE_AFTER,
+  TRICKLE_EVERY,
+} from '../../src/lib/feedback/NavigationProgress.svelte';
 import {
   createNavigationProgress,
   type NavigationProgressApi,
 } from '../../src/lib/feedback/navigation-progress.svelte.ts';
 import NavigationProgressContextFixture from './fixtures/NavigationProgressContextFixture.svelte';
 
-const wait = (ms: number): Promise<void> =>
-  new Promise((resolve) => {
-    setTimeout(resolve, ms);
+/** Fakes the bar's timers for the rest of the test. */
+const fakeTimers = (): void => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
   });
+};
+
+/** Moves the clock on and lets Svelte run the effects and renders that follow. */
+const advance = (ms: number): void => {
+  flushSync();
+  vi.advanceTimersByTime(ms);
+  flushSync();
+};
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -18,12 +32,16 @@ afterEach(() => {
 
 test('an operation shorter than the delay never shows the bar', async () => {
   const progress = createNavigationProgress();
-  const screen = await render(NavigationProgress, { progress });
+  const screen = await render(NavigationProgress, { progress, delay: 100 });
+  fakeTimers();
 
   progress.start();
-  await wait(50);
+  advance(99);
+  expect(screen.getByRole('progressbar').elements()).toHaveLength(0);
   progress.done();
-  await wait(250);
+  advance(0);
+  vi.runAllTimers();
+  flushSync();
 
   expect(screen.getByRole('progressbar').elements()).toHaveLength(0);
 });
@@ -90,11 +108,14 @@ test('a short wait announces nothing', async () => {
     delay: 0,
     loadedLabel: 'Page loaded',
   });
+  fakeTimers();
 
   progress.start();
-  await wait(300);
+  advance(ANNOUNCE_AFTER - 1);
   progress.done();
-  await wait(100);
+  advance(0);
+  vi.runAllTimers();
+  flushSync();
 
   expect(screen.getByRole('status').element().textContent).toBe('');
 });
@@ -109,9 +130,12 @@ test('under reduced motion the bar sits at 30% with no transition', async () => 
   const progress = createNavigationProgress();
   const screen = await render(NavigationProgress, { progress, delay: 0 });
 
+  fakeTimers();
   progress.start();
-  await expect.element(screen.getByRole('progressbar')).toBeInTheDocument();
-  await wait(600);
+  advance(0);
+  expect(screen.getByRole('progressbar').elements()).toHaveLength(1);
+  // Several trickle intervals pass, and the bar must not have crept.
+  advance(TRICKLE_EVERY * 3);
   const fill = screen.getByRole('progressbar').element().querySelector('div');
 
   expect(fill).not.toBeNull();

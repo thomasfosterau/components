@@ -1,8 +1,11 @@
 import { userEvent } from 'vite-plus/test/browser';
-import { expect, test, vi } from 'vite-plus/test';
+import { expect, onTestFinished, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import ContextMenuFixture from './fixtures/ContextMenuFixture.svelte';
 import { rightClick } from './right-click.ts';
+import { flushSync } from 'svelte';
+import { LONG_PRESS_MS } from '../../src/lib/ui/ContextMenu.svelte';
+import { outsidePressSettled, settled } from '../timing.ts';
 
 const MENU = 'Actions for Rosa canina';
 
@@ -144,38 +147,53 @@ function touch(target: Element, type: string, { id = 1, dx = 0, dy = 0 } = {}): 
   );
 }
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+/** Fakes the timers the long press uses for the rest of the test. */
+const fakeTimers = (): void => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+};
 
-test('a touch held still for 500 ms opens the menu; a small wobble does not cancel it', async () => {
+/** Moves the clock on and lets Svelte render what the timers changed. */
+const advance = (ms: number): void => {
+  vi.advanceTimersByTime(ms);
+  flushSync();
+};
+
+test('a touch held still for the long press opens the menu; a small wobble does not cancel it', async () => {
   const screen = await render(ContextMenuFixture, {});
   const region = screen.getByText('Rosa canina').element();
+  fakeTimers();
 
   touch(region, 'pointerdown');
   touch(region, 'pointermove', { dx: 6, dy: 3 });
-  await wait(300);
+  advance(LONG_PRESS_MS - 1);
   expect(screen.getByRole('menu').elements()).toHaveLength(0);
-  await wait(300);
+  advance(1);
+  vi.useRealTimers();
   await expect.element(screen.getByRole('menu', { name: MENU })).toBeInTheDocument();
 });
 
 test('a long press is cancelled by moving past 10 px, a second finger, or lifting first', async () => {
   const screen = await render(ContextMenuFixture, {});
   const region = screen.getByText('Rosa canina').element();
+  fakeTimers();
 
   touch(region, 'pointerdown');
   touch(region, 'pointermove', { dx: 15 });
-  await wait(600);
+  advance(LONG_PRESS_MS);
   expect(screen.getByRole('menu').elements()).toHaveLength(0);
 
   touch(region, 'pointerdown');
   touch(region, 'pointerdown', { id: 2 });
-  await wait(600);
+  advance(LONG_PRESS_MS);
   expect(screen.getByRole('menu').elements()).toHaveLength(0);
 
   touch(region, 'pointerdown');
-  await wait(200);
+  advance(LONG_PRESS_MS - 1);
   touch(region, 'pointerup');
-  await wait(400);
+  advance(LONG_PRESS_MS);
   expect(screen.getByRole('menu').elements()).toHaveLength(0);
 });
 
@@ -191,7 +209,7 @@ test('just after a long press opens it, a press outside does not close it', asyn
       new PointerEvent(type, { bubbles: true, cancelable: true, clientX: 1, clientY: 1 }),
     );
   }
-  await wait(50);
+  await outsidePressSettled();
   await expect.element(screen.getByRole('menu', { name: MENU })).toBeInTheDocument();
 });
 
@@ -219,7 +237,7 @@ test('a right-button release over an item picks it, but not at the point the men
     );
 
   up(at);
-  await wait(50);
+  await settled();
   expect(onRename).not.toHaveBeenCalled();
 
   // Reopen and release elsewhere, over the item.

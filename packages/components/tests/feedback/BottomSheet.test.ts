@@ -12,6 +12,8 @@ import { page, userEvent } from 'vite-plus/test/browser';
 import { afterEach, beforeEach, expect, test } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import BottomSheetFixture from './fixtures/BottomSheetFixture.svelte';
+import { FLICK } from '../../src/lib/feedback/BottomSheet.svelte';
+import { elapse } from '../timing.ts';
 
 beforeEach(async () => {
   await page.viewport(390, 844);
@@ -190,9 +192,11 @@ test('a release with no move between rests where the pointer let go', async () =
   // A synthetic pointer is not one the browser will capture.
   grabber.setPointerCapture = () => {};
   // A slow release (no flick) 400px above the press, with no pointermove dispatched.
+  // The speed comes from the events' own timestamps, so real time has to pass.
+  const distance = 400;
   grabber.dispatchEvent(new PointerEvent('pointerdown', { ...at(box.top + 10), isPrimary: true }));
-  await new Promise((resolve) => setTimeout(resolve, 1000));
-  grabber.dispatchEvent(new PointerEvent('pointerup', at(box.top + 10 - 400)));
+  await elapse((distance / FLICK) * 1.25);
+  grabber.dispatchEvent(new PointerEvent('pointerup', at(box.top + 10 - distance)));
 
   await expect.element(screen.getByTestId('detent')).toHaveTextContent('1');
 });

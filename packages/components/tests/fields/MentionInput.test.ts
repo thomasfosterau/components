@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vite-plus/test';
 import { userEvent } from 'vite-plus/test/browser';
 import { render } from 'vitest-browser-svelte';
 import MentionInputFixture from './fixtures/MentionInputFixture.svelte';
+import { settled } from '../timing.ts';
 
 const text = (id: string): string =>
   document.querySelector(`[data-testid="${id}"]`)?.textContent ?? '';
@@ -112,7 +113,7 @@ test('no suggestions open while composing', async () => {
   field.value = '@t';
   field.setSelectionRange(2, 2);
   field.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }));
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await settled();
   expect(field.getAttribute('aria-expanded')).toBe('false');
 
   field.dispatchEvent(new CompositionEvent('compositionend'));

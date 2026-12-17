@@ -1,8 +1,9 @@
 import { userEvent } from 'vite-plus/test/browser';
-import { expect, test } from 'vite-plus/test';
+import { expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import MenuDropdownFixture from './fixtures/MenuDropdownFixture.svelte';
 import MenuFilterFixture from './fixtures/MenuFilterFixture.svelte';
+import { flushSync } from 'svelte';
 
 test('announces the popup on the trigger', async () => {
   const screen = await render(MenuDropdownFixture, {});
@@ -114,7 +115,14 @@ test('openOnHover: clicking the trigger of a hover-opened menu pins it open', as
   await userEvent.hover(trigger);
   await expect.element(screen.getByTestId('open')).toHaveTextContent('open');
   await userEvent.click(trigger);
-  await userEvent.hover(screen.getByRole('button', { name: 'Elsewhere' }));
-  await new Promise((resolve) => setTimeout(resolve, 80));
-  await expect.element(screen.getByTestId('open')).toHaveTextContent('open');
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    await userEvent.hover(screen.getByRole('button', { name: 'Elsewhere' }));
+    // Every pending timer, the close delay among them, runs.
+    vi.runAllTimers();
+    flushSync();
+    expect(screen.getByTestId('open').element().textContent).toBe('open');
+  } finally {
+    vi.useRealTimers();
+  }
 });

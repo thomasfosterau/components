@@ -4,9 +4,9 @@ import type { DrawerSide } from './sizes.ts';
 /** How far, in px, a finger moves before the gesture is decided as a swipe or not. */
 const SLOP = 8;
 /** Release speed, in px/ms toward the edge, that dismisses whatever the distance. */
-const FLICK = 0.5;
+export const FLICK = 0.5;
 /** Window, in ms, of recent positions the release speed is measured over. */
-const WINDOW = 100;
+export const WINDOW = 100;
 /** Touches starting here never swipe: they edit, select or opt out. */
 const IGNORE =
   'input, textarea, select, [contenteditable=""], [contenteditable="true"], [data-swipe-ignore]';

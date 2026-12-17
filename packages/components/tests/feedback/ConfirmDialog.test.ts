@@ -9,6 +9,7 @@ import { expect, test, vi } from 'vite-plus/test';
 import { userEvent } from 'vite-plus/test/browser';
 import { render } from 'vitest-browser-svelte';
 import ConfirmDialogFixture from './fixtures/ConfirmDialogFixture.svelte';
+import { outsidePressSettled } from '../timing.ts';
 
 test('a resolving callback closes the dialog and navigates', async () => {
   const onConfirm = vi.fn<() => Promise<unknown>>(() => Promise.resolve('gone'));
@@ -158,8 +159,7 @@ test('opens as an alert dialog with focus on Cancel, and ignores a press outside
       new PointerEvent(type, { ...point, bubbles: true, pointerType: 'mouse' }),
     );
   }
-  // bits-ui settles an outside press after a 10 ms debounce.
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await outsidePressSettled();
   await expect.element(dialog).toBeVisible();
   await expect.element(screen.getByTestId('open-state')).toHaveTextContent('open');
 
