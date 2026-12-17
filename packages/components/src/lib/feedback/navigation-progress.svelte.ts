@@ -6,7 +6,7 @@
  * @module
  */
 
-import { getContext, setContext } from 'svelte';
+import { typedContext } from '../typed-context.ts';
 import { clamp } from '../internal/clamp.ts';
 
 /** What `getNavigationProgress()` returns: the controls for the top-of-page bar. */
@@ -62,7 +62,7 @@ class NavigationProgressStore implements NavigationProgressApi {
 /** A fresh store, for `setNavigationProgress` or a `NavigationProgress`'s `progress` prop. */
 export const createNavigationProgress = (): NavigationProgressApi => new NavigationProgressStore();
 
-const NAVIGATION_PROGRESS_KEY = Symbol('@thomasfosterau/components:navigation-progress');
+const [getApi, setApi] = typedContext<NavigationProgressApi>();
 
 /**
  * Publish a store to the component tree below (a fresh one unless given)
@@ -71,12 +71,12 @@ const NAVIGATION_PROGRESS_KEY = Symbol('@thomasfosterau/components:navigation-pr
 export function setNavigationProgress(
   api: NavigationProgressApi = createNavigationProgress(),
 ): NavigationProgressApi {
-  return setContext(NAVIGATION_PROGRESS_KEY, api);
+  return setApi(api);
 }
 
 /** The store `setNavigationProgress` published. Throws when there is none. */
 export function getNavigationProgress(): NavigationProgressApi {
-  const api = getContext<NavigationProgressApi | undefined>(NAVIGATION_PROGRESS_KEY);
+  const api = getApi();
   if (api === undefined) {
     throw new Error('getNavigationProgress() was called before setNavigationProgress()');
   }

@@ -9,7 +9,7 @@
  * @module
  */
 
-import { getContext, setContext } from 'svelte';
+import { typedContext } from '../typed-context.ts';
 import type { StatusTone } from '../ui/tones.ts';
 
 /** The colour a toast is drawn in; the same four states an `Alert` has. */
@@ -95,11 +95,11 @@ export interface ToastPromiseStates<T> {
   readonly error: NewToast | ((reason: unknown) => NewToast);
 }
 
-const TOASTER_KEY = Symbol('@thomasfosterau/components:toaster');
+const [getApi, setApi] = typedContext<ToasterApi>();
 
 /** Publish the region's API to its descendants. Called by `Toaster`. */
 export function setToaster(api: ToasterApi): void {
-  setContext<ToasterApi>(TOASTER_KEY, api);
+  setApi(api);
 }
 
 /**
@@ -110,7 +110,7 @@ export function setToaster(api: ToasterApi): void {
  * own layout where the provider is mounted once.
  */
 export function getToaster(): ToasterApi {
-  const api = getContext<ToasterApi | undefined>(TOASTER_KEY);
+  const api = getApi();
   if (api === undefined) throw new Error('getToaster() was called outside a <Toaster>');
   return api;
 }

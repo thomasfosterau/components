@@ -9,10 +9,8 @@
  * @module
  */
 
-import { getContext, setContext } from 'svelte';
+import { typedContext } from '../typed-context.ts';
 import type { DisclosureVariant, HeadingLevel } from './tones.ts';
-
-const ACCORDION_KEY = Symbol.for('@thomasfosterau/components/accordion');
 
 /** What an `Accordion` lends its items. */
 export interface AccordionContext {
@@ -30,14 +28,16 @@ export interface AccordionContext {
   readonly toggle: (value: string) => void;
 }
 
+const [getAccordion, setAccordion] = typedContext<AccordionContext>();
+
 /** Lend `context` to the `AccordionItem`s below. */
 export function setAccordionContext(context: AccordionContext): void {
-  setContext(ACCORDION_KEY, context);
+  setAccordion(context);
 }
 
 /** The enclosing `Accordion`'s settings; throws outside one, where an item has no group to belong to. */
 export function getAccordionContext(): AccordionContext {
-  const context = getContext<AccordionContext | undefined>(ACCORDION_KEY);
+  const context = getAccordion();
   if (context === undefined) throw new Error('AccordionItem must be rendered inside an Accordion.');
   return context;
 }

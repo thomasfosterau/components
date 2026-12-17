@@ -5,7 +5,7 @@
  * @module
  */
 
-import { getContext, setContext } from 'svelte';
+import { typedContext } from '../typed-context.ts';
 
 /** How a `ListGroup` draws its rows. */
 export type ListGroupVariant = 'inset' | 'plain';
@@ -16,14 +16,14 @@ export interface ListGroupStyle {
   readonly variant: ListGroupVariant;
 }
 
-const LIST_GROUP_KEY = Symbol('@thomasfosterau/components:list-group');
+const [getStyle, setStyle] = typedContext<() => ListGroupStyle>();
 
 /** Tell the `ListRow`s below which group they are in. */
 export function setListGroupStyle(style: () => ListGroupStyle): void {
-  setContext(LIST_GROUP_KEY, style);
+  setStyle(style);
 }
 
 /** The enclosing `ListGroup`'s style, or `undefined` for a row outside one. */
 export function getListGroupStyle(): (() => ListGroupStyle) | undefined {
-  return getContext<(() => ListGroupStyle) | undefined>(LIST_GROUP_KEY);
+  return getStyle();
 }

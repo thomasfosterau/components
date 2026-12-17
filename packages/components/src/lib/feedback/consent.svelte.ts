@@ -7,7 +7,7 @@
  * @module
  */
 
-import { getContext, setContext } from 'svelte';
+import { typedContext } from '../typed-context.ts';
 
 /** One kind of cookie or third-party content the app asks about. */
 export interface ConsentCategory {
@@ -127,16 +127,16 @@ class ConsentStore implements ConsentApi {
 /** A consent store over `categories`, reading and writing through the caller's storage. */
 export const createConsent = (options: ConsentOptions): ConsentApi => new ConsentStore(options);
 
-const CONSENT_KEY = Symbol('@thomasfosterau/components:consent');
+const [getApi, setApi] = typedContext<ConsentApi>();
 
 /** Publish a store to the component tree below and return it. Call once, in the root layout. */
 export function setConsent(api: ConsentApi): ConsentApi {
-  return setContext(CONSENT_KEY, api);
+  return setApi(api);
 }
 
 /** The store `setConsent` published. Throws when there is none. */
 export function getConsent(): ConsentApi {
-  const api = getContext<ConsentApi | undefined>(CONSENT_KEY);
+  const api = getApi();
   if (api === undefined) throw new Error('getConsent() was called before setConsent()');
   return api;
 }

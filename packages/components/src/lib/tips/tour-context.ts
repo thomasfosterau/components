@@ -7,7 +7,7 @@
  * @module
  */
 
-import { getContext, setContext } from 'svelte';
+import { typedContext } from '../typed-context.ts';
 import type { TipStack } from './tip-stack.ts';
 import type { TipPlacement } from './types.ts';
 
@@ -49,14 +49,14 @@ export interface TourContext {
   skip: () => void;
 }
 
-const TOUR_KEY = Symbol('@thomasfosterau/components:tour');
+const [getTour, setTour] = typedContext<TourContext>();
 
 export function setTourContext(context: TourContext): void {
-  setContext(TOUR_KEY, context);
+  setTour(context);
 }
 
 export function getTourContext(): TourContext {
-  const context = getContext<TourContext | undefined>(TOUR_KEY);
+  const context = getTour();
   if (context === undefined) throw new Error('A TourAnchor must be inside a Tour.');
   return context;
 }

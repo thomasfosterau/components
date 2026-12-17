@@ -21,7 +21,7 @@
  * @module
  */
 
-import { getContext, setContext } from 'svelte';
+import { typedContext } from './typed-context.ts';
 
 /** What an app supplies through `setComponentsContext`: link resolution, navigation, the current-page check, the formatting locale and form enhancement. */
 export interface ComponentsContext {
@@ -91,7 +91,7 @@ export const defaultComponentsContext: ComponentsContext = {
   direction: () => undefined,
 };
 
-const CONTEXT_KEY = Symbol('@thomasfosterau/components:context');
+const [getContext, setContext] = typedContext<ComponentsContext>();
 
 /**
  * Provide the app-integration context. Call once, high in the tree (the root
@@ -101,7 +101,7 @@ const CONTEXT_KEY = Symbol('@thomasfosterau/components:context');
 export function setComponentsContext(context: {
   readonly [K in keyof ComponentsContext]?: ComponentsContext[K] | undefined;
 }): void {
-  setContext<ComponentsContext>(CONTEXT_KEY, {
+  setContext({
     locale: context.locale ?? defaultComponentsContext.locale,
     href: context.href ?? defaultComponentsContext.href,
     navigate: context.navigate ?? defaultComponentsContext.navigate,
@@ -113,7 +113,7 @@ export function setComponentsContext(context: {
 
 /** Read the app-integration context, falling back to {@link defaultComponentsContext}. */
 export function getComponentsContext(): ComponentsContext {
-  return getContext<ComponentsContext | undefined>(CONTEXT_KEY) ?? defaultComponentsContext;
+  return getContext() ?? defaultComponentsContext;
 }
 
 /**
