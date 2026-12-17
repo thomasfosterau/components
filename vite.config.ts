@@ -60,7 +60,7 @@ export default defineConfig({
       // read it. The browser suites install Chromium through `browser:install`.
       ci: {
         command:
-          'vp run -r sync && vp check && vp run fallow:ci && vp run check && vp run -r test:unit && vp run -r build && vp run --filter ./packages/components storybook:build && pnpm audit --audit-level high',
+          'vp run -r sync && vp check && vp run fallow:ci && vp run check && vp run -r test:unit && vp run -r build && vp run bundle:budgets && vp run -r publint && vp run --filter ./packages/components storybook:build && pnpm audit --audit-level high',
         cache: false,
       },
       // The `latest` CI leg: only what runs on Node, so the Node-independent
@@ -89,6 +89,15 @@ export default defineConfig({
           'vp exec fallow architecture --quiet',
           'bash -c \'vp exec fallow audit --only dead-code,architecture --base "${FALLOW_AUDIT_BASE:-origin/trunk}" --quiet\'',
         ],
+        cache: false,
+      },
+      // Each public entry compiled as a consumer would, against
+      // bundle-budgets.json: fails when an entry outgrows its budget or reaches
+      // a forbidden import. `-- --write` resets the budgets to today's sizes
+      // plus 10%.
+      'bundle:budgets': {
+        command: 'node scripts/measure-entries.ts',
+        dependsOn: [{ from: 'dependencies', task: 'build' }],
         cache: false,
       },
       // Fallow's change-set audit, run by the pre-commit hook; it reads the coverage map.
@@ -124,7 +133,10 @@ export default defineConfig({
       },
       // What `release` would publish, without publishing or tagging.
       'release:dry-run': {
-        command: 'vp pm publish -r --access public --dry-run --no-git-checks -- --ignore-scripts',
+        command: [
+          'vp run -r publint',
+          'vp pm publish -r --access public --dry-run --no-git-checks -- --ignore-scripts',
+        ],
         dependsOn: [{ from: 'dependencies', task: 'build' }],
         cache: false,
       },

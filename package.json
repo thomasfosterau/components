@@ -31,6 +31,7 @@
     "@vitest/coverage-istanbul": "catalog:",
     "eslint-plugin-svelte": "catalog:",
     "fallow": "catalog:",
+    "publint": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",
