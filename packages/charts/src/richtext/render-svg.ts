@@ -11,8 +11,14 @@ import {
 
 /** Options for {@link renderContextToSvg}. */
 export interface RenderSvgOptions {
-  /** Chart title rendered above the plot. */
+  /** Chart title rendered above the plot, and the SVG's accessible name. */
   readonly title?: string | undefined;
+  /**
+   * The SVG's accessible name when there is no `title`, as the Svelte
+   * interpreter's `tableLabel` is.
+   * @defaultValue 'Chart data'
+   */
+  readonly label?: string | undefined;
   /** Class attribute for the root <svg> element. */
   readonly className?: string | undefined;
 }
@@ -22,6 +28,7 @@ const LABEL_COLOR = '#4b5563';
 const TITLE_COLOR = '#111827';
 const FONT = 'font-family="system-ui, sans-serif"';
 const DEFAULT_COLOR = CATEGORICAL_PALETTE[0]!;
+const DEFAULT_LABEL = 'Chart data';
 
 /**
  * Renders a computed ChartContext to an SVG string.
@@ -29,16 +36,19 @@ const DEFAULT_COLOR = CATEGORICAL_PALETTE[0]!;
  * Pure string building — no DOM required — so it works in the rich-text
  * NodeView (via innerHTML), in server-side rendering, and in headless tests.
  * The SVG uses a viewBox so it scales to its container via CSS. The root is
- * `<svg role="img" viewBox="…">` with no `aria-label` (the title is drawn as
- * `<text>`); the title, class and tick labels are XML-escaped.
+ * `<svg role="img" aria-label="…" viewBox="…">`, named by `title` (also drawn
+ * as `<text>`, which `role="img"` hides), else by `label`, as the Svelte
+ * interpreter names it; the name, title, class and tick labels are XML-escaped.
  */
 export function renderContextToSvg(context: ChartContext, options?: RenderSvgOptions): string {
   const { outer, margins } = context.dimensions;
   const parts: string[] = [];
 
   const classAttr = options?.className ? ` class="${escapeXml(options.className)}"` : '';
+  const name = options?.title || (options?.label ?? DEFAULT_LABEL);
   parts.push(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${outer.width} ${outer.height}"${classAttr} role="img">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${outer.width} ${outer.height}"${classAttr} ` +
+      `role="img" aria-label="${escapeXml(name)}">`,
   );
 
   if (options?.title) {

@@ -38,6 +38,7 @@ A desktop-app menu bar (File · Edit · View) on bits-ui's `Menubar`: one Tab st
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
+  import { chain } from './chain.ts';
   import { menuParts } from './menu-parts/parts.ts';
   import { setMenuParts } from './menu-parts/menu-parts.ts';
 
@@ -85,8 +86,8 @@ A desktop-app menu bar (File · Edit · View) on bits-ui's `Menubar`: one Tab st
       {...rest}
       {...props}
       aria-label={label}
-      onkeydowncapture={noteKey}
-      onpointerentercapture={ignoreRestingPointer}
+      onkeydowncapture={chain(rest.onkeydowncapture, noteKey)}
+      onpointerentercapture={chain(rest.onpointerentercapture, ignoreRestingPointer)}
       class={['bg-base-100 border-base-300 flex gap-1 border-b px-2 py-1', className]}
     >
       {@render children()}

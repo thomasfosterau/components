@@ -65,3 +65,26 @@ test('pending replaces the clear button with a spinner and does not rename the f
   expect(screen.getByRole('button').elements()).toHaveLength(0);
   await expect.element(screen.getByRole('searchbox')).toHaveAccessibleName('Search taxa');
 });
+
+test("the caller's oninput and onkeydown run, and a prevented Enter doesn't submit", async () => {
+  const oninput = vi.fn<(event: Event) => void>();
+  const onInput = vi.fn<(query: string) => void>();
+  const onSubmit = vi.fn<(query: string) => void>();
+  const onkeydown = vi.fn<(event: KeyboardEvent) => void>((event) => {
+    if (event.key === 'Enter') event.preventDefault();
+  });
+  const screen = await render(SearchInput, {
+    label: 'Search taxa',
+    oninput,
+    onInput,
+    onkeydown,
+    onSubmit,
+  });
+
+  await userEvent.type(screen.getByRole('searchbox'), 'r{Enter}');
+
+  expect(oninput).toHaveBeenCalled();
+  expect(onInput).toHaveBeenCalledWith('r');
+  expect(onkeydown).toHaveBeenCalled();
+  expect(onSubmit).not.toHaveBeenCalled();
+});

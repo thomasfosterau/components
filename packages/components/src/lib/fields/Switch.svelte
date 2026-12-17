@@ -142,6 +142,7 @@ A switch for an on/off setting that takes effect immediately, rather than a chec
       aria-describedby={described === '' ? undefined : described}
       onclick={(event) => {
         if (readOnly) event.preventDefault();
+        rest.onclick?.(event);
       }}
       onchange={(event) => {
         void settle(event.currentTarget);

@@ -13,6 +13,7 @@ A floating action button that opens a short, labelled list of related actions (a
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
   import { resolveSafeHref } from '../links/safe-href.ts';
+  import { chain } from './chain.ts';
   import { fabPosition, fabSize, type FabMenuItem, type FabPosition, type FabSize } from './fab.ts';
   import { buttonTone, type Tone } from './tones.ts';
 
@@ -90,8 +91,8 @@ A floating action button that opens a short, labelled list of related actions (a
   {...rest}
   class={['flex flex-col-reverse items-end gap-3', fabPosition[position], className]}
   data-fab
-  {onkeydown}
-  {onfocusout}
+  onkeydown={chain(rest.onkeydown, onkeydown)}
+  onfocusout={chain(rest.onfocusout, onfocusout)}
 >
   <button
     bind:this={toggle}

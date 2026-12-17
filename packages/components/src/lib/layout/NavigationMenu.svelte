@@ -32,6 +32,7 @@ Site navigation where some top-level entries open a panel of further links (a me
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { chain } from '../ui/chain.ts';
   import NavigationMenuItem from './NavigationMenuItem.svelte';
   import NavigationStackSection from './NavigationStackSection.svelte';
   import type { NavigationSection } from './types.ts';
@@ -111,9 +112,22 @@ Site navigation where some top-level entries open a panel of further links (a me
   <NavigationMenu.Root bind:value {delayDuration} dir={readingDirection(context)}>
     {#snippet child({ props })}
       {#if label === undefined}
-        <div {...props} {...rest} class={className} onfocusout={leaveSection}>{@render row()}</div>
+        <div
+          {...props}
+          {...rest}
+          class={className}
+          onfocusout={chain(rest.onfocusout, leaveSection)}
+        >
+          {@render row()}
+        </div>
       {:else}
-        <nav {...props} {...rest} aria-label={label} class={className} onfocusout={leaveSection}>
+        <nav
+          {...props}
+          {...rest}
+          aria-label={label}
+          class={className}
+          onfocusout={chain(rest.onfocusout, leaveSection)}
+        >
           {@render row()}
         </nav>
       {/if}

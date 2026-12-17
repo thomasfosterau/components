@@ -33,6 +33,7 @@ One colour from a palette of named swatches, on native radios: a tag's colour, a
   import { Check } from '@lucide/svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
+  import { chain } from '../ui/chain.ts';
   import { safeCssColor } from './color.ts';
   import type { FieldSize } from './field-types.ts';
   import { moveRadioFocus, radioTabStop } from './radio-keys.ts';
@@ -159,7 +160,7 @@ One colour from a palette of named swatches, on native radios: a tag's colour, a
   aria-invalid={invalid ? 'true' : undefined}
   aria-required={required ? 'true' : undefined}
   data-orientation="horizontal"
-  {onkeydown}
+  onkeydown={chain(rest.onkeydown, onkeydown)}
   class={['flex flex-wrap gap-2', className]}
 >
   {#each rendered as swatch (swatch.value)}

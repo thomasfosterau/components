@@ -48,7 +48,9 @@ An open-ended list of short strings the reader types — tags, aliases, keywords
   import { onMount, tick, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
+  import { Announcer } from '../ui/announcer.svelte.ts';
   import { arrowKeys } from '../ui/list-navigation.ts';
+  import LiveRegion from '../ui/LiveRegion.svelte';
   import { inputSize, type FieldSize } from './field-types.ts';
   import { LatestSearch } from './latest-search.svelte.ts';
 
@@ -179,7 +181,7 @@ An open-ended list of short strings the reader types — tags, aliases, keywords
   const inputId = $derived(idProp ?? uid);
 
   let text = $state('');
-  let announcement = $state('');
+  const announcer = new Announcer();
   let open = $state(false);
   /** The suggestion bits-ui currently has under the cursor, if any. */
   let highlighted = $state<string | undefined>();
@@ -230,7 +232,7 @@ An open-ended list of short strings the reader types — tags, aliases, keywords
     if (candidate === undefined) return false;
     if (!allowDuplicates && present.has(candidate.toLowerCase())) return false;
     values = [...values, candidate];
-    announcement = addedMessage(candidate);
+    announcer.say(addedMessage(candidate));
     return true;
   }
 
@@ -249,7 +251,7 @@ An open-ended list of short strings the reader types — tags, aliases, keywords
     const removed = values[index];
     if (removed === undefined) return;
     values = values.filter((_, at) => at !== index);
-    announcement = removedMessage(removed);
+    announcer.say(removedMessage(removed));
     await tick();
     (removeButtons[index] ?? removeButtons[index - 1] ?? input)?.focus();
   }
@@ -411,5 +413,5 @@ An open-ended list of short strings the reader types — tags, aliases, keywords
       <input type="hidden" {name} {value} {disabled} />
     {/each}
   {/if}
-  <p class="sr-only" aria-live="polite">{announcement}</p>
+  <LiveRegion {announcer} />
 </div>

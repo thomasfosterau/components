@@ -92,3 +92,19 @@ test('the default too-large message names the limit, formatted', async () => {
     .element(screen.getByRole('alert'))
     .toHaveTextContent('That file is too large. The limit is 4.2 MB.');
 });
+
+test("the caller's onchange still runs beside onSelect", async () => {
+  const onchange = vi.fn<(event: Event) => void>();
+  const onSelect = vi.fn<(file: File | undefined) => void>();
+  const screen = await render(FileInput, {
+    'aria-label': 'Attachment',
+    onchange,
+    onSelect,
+    'data-testid': 'file',
+  });
+
+  await screen.getByTestId('file').upload(textFile('notes.txt', 10));
+
+  expect(onchange).toHaveBeenCalledOnce();
+  expect(onSelect).toHaveBeenCalledOnce();
+});

@@ -53,6 +53,9 @@ Choose one or many files by dropping them on a target or through a "Choose files
   import { SvelteMap } from 'svelte/reactivity';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { Announcer } from '../ui/announcer.svelte.ts';
+  import { chain } from '../ui/chain.ts';
+  import LiveRegion from '../ui/LiveRegion.svelte';
   import FieldErrors from './FieldErrors.svelte';
   import { acceptMatches, exceedsSize, formatFileSize, type FileRejection } from './file-validation.ts';
 
@@ -188,7 +191,7 @@ Choose one or many files by dropping them on a target or through a "Choose files
   let root = $state<HTMLDivElement | null>(null);
   let dragging = $state(false);
   let rejections = $state<readonly FileRejection[]>([]);
-  let announcement = $state('');
+  const announcer = new Announcer();
   const previewUrls = new SvelteMap<File, string>();
 
   const cap = $derived(multiple ? maxFiles : 1);
@@ -239,7 +242,7 @@ Choose one or many files by dropping them on a target or through a "Choose files
 
   function report(accepted: readonly File[], rejected: readonly FileRejection[]): void {
     rejections = rejected;
-    announcement = selectedMessage(files.length);
+    announcer.say(selectedMessage(files.length));
     onSelect?.(accepted, rejected);
   }
 
@@ -248,7 +251,7 @@ Choose one or many files by dropping them on a target or through a "Choose files
 
   async function remove(index: number): Promise<void> {
     files = files.filter((_, at) => at !== index);
-    announcement = selectedMessage(files.length);
+    announcer.say(selectedMessage(files.length));
     // Let the list re-render before choosing where focus goes.
     await tick();
     const left = [...(root?.querySelectorAll<HTMLButtonElement>('[data-dropzone-remove]') ?? [])];
@@ -336,9 +339,9 @@ Choose one or many files by dropping them on a target or through a "Choose files
   {...rest}
   bind:this={root}
   data-dragging={dragging ? '' : undefined}
-  ondragenter={dragOver}
-  ondragover={dragOver}
-  ondragleave={dragLeave}
+  ondragenter={chain(rest.ondragenter, dragOver)}
+  ondragover={chain(rest.ondragover, dragOver)}
+  ondragleave={chain(rest.ondragleave, dragLeave)}
   ondrop={drop}
   class={[
     'rounded-box bg-base-100 border-2 border-dashed p-4',
@@ -389,5 +392,5 @@ Choose one or many files by dropping them on a target or through a "Choose files
     </ul>
   {/if}
   <FieldErrors errors={messages} id={errorsId} />
-  <p class="sr-only" aria-live="polite">{announcement}</p>
+  <LiveRegion {announcer} />
 </div>

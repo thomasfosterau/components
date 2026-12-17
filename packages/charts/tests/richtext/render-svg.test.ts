@@ -133,3 +133,20 @@ describe('renderDataTable', () => {
     );
   });
 });
+
+describe('renderContextToSvg accessible name', () => {
+  it('names the image by its title, escaped', () => {
+    const svg = renderContextToSvg(contextFor('bar'), { title: 'Sales & costs' });
+    expect(svg).toContain('role="img" aria-label="Sales &amp; costs"');
+  });
+
+  it('falls back to `label`, then to the default, so the image is never unnamed', () => {
+    expect(renderContextToSvg(contextFor('bar'), { label: 'Quarterly sales' })).toContain(
+      'aria-label="Quarterly sales"',
+    );
+    expect(renderContextToSvg(contextFor('bar'))).toContain('aria-label="Chart data"');
+    expect(renderContextToSvg(contextFor('bar'), { title: '' })).toContain(
+      'aria-label="Chart data"',
+    );
+  });
+});

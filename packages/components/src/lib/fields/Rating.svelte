@@ -37,6 +37,7 @@ A score out of N as stars: a slider that binds a number (optionally in half step
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
+  import { chain } from '../ui/chain.ts';
   import { backgroundTone, type Size, type Tone } from '../ui/tones.ts';
   import { ratingSize } from './field-types.ts';
   import RatingStar from './RatingStar.svelte';
@@ -257,8 +258,8 @@ A score out of N as stars: a slider that binds a number (optionally in half step
     bind:this={root}
     role="slider"
     tabindex={disabled ? -1 : 0}
-    {onkeydown}
-    onpointerleave={() => (hovered = undefined)}
+    onkeydown={chain(rest.onkeydown, onkeydown)}
+    onpointerleave={chain(rest.onpointerleave, () => (hovered = undefined))}
   >
     {#each inputStates as state, index (index)}
       <!-- The slider owns the keys; a star is only a pointer target. -->

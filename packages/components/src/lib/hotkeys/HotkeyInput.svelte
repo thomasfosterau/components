@@ -202,12 +202,14 @@ A field that records a keyboard shortcut: focus it and press the keys. It reject
     }
   };
 
-  const onFocus = (): void => {
+  const onFocus = (event: FocusEvent & { currentTarget: EventTarget & HTMLInputElement }): void => {
+    rest.onfocus?.(event);
     resume?.();
     resume = registry?.pause();
   };
 
-  const onBlur = (): void => {
+  const onBlur = (event: FocusEvent & { currentTarget: EventTarget & HTMLInputElement }): void => {
+    rest.onblur?.(event);
     resume?.();
     resume = undefined;
   };
@@ -230,7 +232,11 @@ A field that records a keyboard shortcut: focus it and press the keys. It reject
       aria-invalid={invalid || refusal ? 'true' : undefined}
       aria-describedby={description}
       class={['input w-full font-mono', inputSize[size], (invalid || refusal) && 'input-error', className]}
-      onkeydown={onKeydown}
+      onkeydown={(event) => {
+        // The caller's handler runs first; one that calls `preventDefault()` keeps the key unrecorded.
+        rest.onkeydown?.(event);
+        if (!event.defaultPrevented) onKeydown(event);
+      }}
       onfocus={onFocus}
       onblur={onBlur}
     />
