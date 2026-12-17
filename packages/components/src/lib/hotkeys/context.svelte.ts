@@ -6,11 +6,12 @@
  * @module
  */
 
-import { getContext, setContext, untrack } from 'svelte';
+import { untrack } from 'svelte';
+import { typedContext } from '../typed-context.ts';
 import { HotkeyRegistry, type HotkeyRegistryOptions } from './registry.svelte.ts';
 import type { CommandAction, HotkeyScope } from './types.ts';
 
-const CONTEXT_KEY = Symbol('@thomasfosterau/components:hotkey-registry');
+const [getRegistry, setRegistry] = typedContext<HotkeyRegistry>();
 
 /** Raised by {@link getHotkeyRegistry} when no registry has been created above. */
 export class HotkeyRegistryMissing extends Error {
@@ -23,7 +24,7 @@ export class HotkeyRegistryMissing extends Error {
  */
 export function createHotkeyRegistry(options: HotkeyRegistryOptions): HotkeyRegistry {
   const registry = new HotkeyRegistry(options);
-  setContext(CONTEXT_KEY, registry);
+  setRegistry(registry);
   return registry;
 }
 
@@ -36,7 +37,7 @@ export function createHotkeyRegistry(options: HotkeyRegistryOptions): HotkeyRegi
  * {@link getHotkeyRegistry} instead, so the failure is loud.
  */
 export function tryGetHotkeyRegistry(): HotkeyRegistry | undefined {
-  return getContext<HotkeyRegistry | undefined>(CONTEXT_KEY);
+  return getRegistry();
 }
 
 /** Read the registry from context. Throws when none was created. */

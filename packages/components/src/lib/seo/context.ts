@@ -6,7 +6,7 @@
  * @module
  */
 
-import { getContext, setContext } from 'svelte';
+import { typedContext } from '../typed-context.ts';
 import type { OgImageCard } from './og-image.ts';
 import type { FeedLink, HeadImage, Robots, TwitterCard } from './types.ts';
 
@@ -45,14 +45,14 @@ export interface SeoContext {
   readonly twitterSite?: string | undefined;
 }
 
-const SEO_CONTEXT_KEY = Symbol('@thomasfosterau/components:seo');
+const [getContext, setContext] = typedContext<SeoContext>();
 
 /** Provide `<Head>`'s site-wide defaults. Call once, high in the tree (the root layout). */
 export function setSeoContext(context: SeoContext): void {
-  setContext<SeoContext>(SEO_CONTEXT_KEY, context);
+  setContext(context);
 }
 
 /** Read `<Head>`'s site-wide defaults; empty when no provider is mounted. */
 export function getSeoContext(): SeoContext {
-  return getContext<SeoContext | undefined>(SEO_CONTEXT_KEY) ?? {};
+  return getContext() ?? {};
 }

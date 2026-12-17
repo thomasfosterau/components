@@ -5,7 +5,8 @@
  * @module
  */
 
-import { getContext, setContext, type Snippet } from 'svelte';
+import type { Snippet } from 'svelte';
+import { typedContext } from '../typed-context.ts';
 import type { Tone } from '../ui/tones.ts';
 
 /** One action behind a swipeable row, and in its "More actions" menu. */
@@ -26,16 +27,16 @@ class SwipeGroupState {
   open: string | undefined = $state();
 }
 
-const CONTEXT_KEY = Symbol('@thomasfosterau/components:swipe-group');
+const [getGroup, setGroup] = typedContext<SwipeGroupState>();
 
 /** Provides a fresh group to the rows below the calling component. */
 export function setSwipeGroup(): SwipeGroupState {
-  return setContext(CONTEXT_KEY, new SwipeGroupState());
+  return setGroup(new SwipeGroupState());
 }
 
 /** The nearest `SwipeGroup`, or `undefined` outside one. */
 export function getSwipeGroup(): SwipeGroupState | undefined {
-  return getContext<SwipeGroupState | undefined>(CONTEXT_KEY);
+  return getGroup();
 }
 
 /** A revealed action button's colours per tone; a lookup table so Tailwind sees every class. */

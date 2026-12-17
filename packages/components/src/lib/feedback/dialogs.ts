@@ -6,7 +6,8 @@
  * @module
  */
 
-import { getContext, setContext, type ComponentProps } from 'svelte';
+import type { ComponentProps } from 'svelte';
+import { typedContext } from '../typed-context.ts';
 import type { Tone } from '../ui/tones.ts';
 import type PromptDialog from './PromptDialog.svelte';
 
@@ -56,16 +57,16 @@ export interface DialogsApi {
   alert(request: AlertRequest, signal?: AbortSignal): Promise<void>;
 }
 
-const DIALOGS_KEY = Symbol('@thomasfosterau/components:dialogs');
+const [getApi, setApi] = typedContext<DialogsApi>();
 
 /** Publish the host's API to its descendants. Called by `DialogHost`. */
 export function setDialogs(api: DialogsApi): void {
-  setContext<DialogsApi>(DIALOGS_KEY, api);
+  setApi(api);
 }
 
 /** The nearest `<DialogHost>`'s API. Throws when there is none. */
 export function getDialogs(): DialogsApi {
-  const api = getContext<DialogsApi | undefined>(DIALOGS_KEY);
+  const api = getApi();
   if (api === undefined) throw new Error('getDialogs() was called outside a <DialogHost>');
   return api;
 }

@@ -7,7 +7,7 @@
  * @module
  */
 
-import { getContext, setContext } from 'svelte';
+import { typedContext } from '../typed-context.ts';
 
 /** Which way a navigation moves through the stack. */
 export type NavigationDirection = 'push' | 'pop' | 'replace';
@@ -33,7 +33,7 @@ interface StackPageEntry {
   readonly backLink: () => HTMLAnchorElement | undefined;
 }
 
-const CONTEXT_KEY = Symbol('@thomasfosterau/components:navigation-stack');
+const [getStack, setStack] = typedContext<NavigationStackState>();
 
 const pathOf = (href: string): string => new URL(href, window.location.href).pathname;
 
@@ -144,10 +144,10 @@ export class NavigationStackState {
 
 /** Create the stack and place it in context, from the root layout, during initialisation. */
 export function createNavigationStack(): NavigationStackState {
-  return setContext(CONTEXT_KEY, new NavigationStackState());
+  return setStack(new NavigationStackState());
 }
 
 /** The stack from context, or `undefined` when none was created. */
 export function getNavigationStack(): NavigationStackState | undefined {
-  return getContext<NavigationStackState | undefined>(CONTEXT_KEY);
+  return getStack();
 }

@@ -20,7 +20,8 @@
  * @module
  */
 
-import { getContext, setContext, type Component, type Snippet } from 'svelte';
+import type { Component, Snippet } from 'svelte';
+import { typedContext } from '../../typed-context.ts';
 
 /** What `MenuItem` hands the item part. */
 export interface ItemPartProps {
@@ -124,14 +125,14 @@ export interface MenuParts {
   readonly group: Component<GroupPartProps>;
 }
 
-const MENU_PARTS_KEY = Symbol('@thomasfosterau/components:menu-parts');
+const [getParts, setParts] = typedContext<MenuParts>();
 
 /** Lend the menu parts to every descendant. Called by `DropdownMenu`, `ContextMenu` and `Menubar`. */
 export function setMenuParts(parts: MenuParts): void {
-  setContext<MenuParts>(MENU_PARTS_KEY, parts);
+  setParts(parts);
 }
 
 /** The enclosing bits-ui menu's parts, or `undefined` outside one. */
 export function getMenuParts(): MenuParts | undefined {
-  return getContext<MenuParts | undefined>(MENU_PARTS_KEY);
+  return getParts();
 }
