@@ -22,6 +22,7 @@ Vitest browser mode in headless Chromium: focus order, keyboard handling and the
 - `render` (from `vitest-browser-svelte`) is async: `await render(...)`.
 - Assert through `expect.element(locator)`, which retries. Prefer role and label queries to test ids.
 - A `.ts` test builds snippets with `createRawSnippet`, whose fragment must be a single element.
+- Every exported component needs an entry in `tests/ssr/fixtures.ts`: the SSR sweep (`tests/ssr/sweep.ssr.test.ts`) renders each one under `svelte/server` and fails on a component without one.
 - Vitest's Playwright locator mutates the `position` you pass to `click` and friends; pass a fresh `{ x, y }` each call (`tests/canvas/pointer.ts`'s `copy`).
 
 ## Storybook

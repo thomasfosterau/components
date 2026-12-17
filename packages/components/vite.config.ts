@@ -146,6 +146,9 @@ export default defineConfig({
           name: 'ssr',
           include: ['tests/**/*.ssr.test.ts'],
           environment: 'node',
+          // Through Vite, as a SvelteKit server build takes it: loaded by Node
+          // directly, its `.svelte.js` modules can meet the client `svelte`.
+          server: { deps: { inline: ['@thomasfosterau/effect-forms-svelte'] } },
         },
       },
     ],
