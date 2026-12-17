@@ -189,12 +189,7 @@ A field that records a keyboard shortcut: focus it and press the keys. It reject
   const plain = (event: KeyboardEvent): boolean =>
     !event.ctrlKey && !event.metaKey && !event.altKey;
 
-  /** The caller's `onkeydown` runs first; one that calls `preventDefault()` keeps the key from being recorded. */
-  const onKeydown = (
-    event: KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement },
-  ): void => {
-    rest.onkeydown?.(event);
-    if (event.defaultPrevented) return;
+  const onKeydown = (event: KeyboardEvent): void => {
     if (event.key === 'Tab' && plain(event)) return;
     event.preventDefault();
     if (event.key === 'Escape' && plain(event)) {
@@ -237,7 +232,11 @@ A field that records a keyboard shortcut: focus it and press the keys. It reject
       aria-invalid={invalid || refusal ? 'true' : undefined}
       aria-describedby={description}
       class={['input w-full font-mono', inputSize[size], (invalid || refusal) && 'input-error', className]}
-      onkeydown={onKeydown}
+      onkeydown={(event) => {
+        // The caller's handler runs first; one that calls `preventDefault()` keeps the key unrecorded.
+        rest.onkeydown?.(event);
+        if (!event.defaultPrevented) onKeydown(event);
+      }}
       onfocus={onFocus}
       onblur={onBlur}
     />
