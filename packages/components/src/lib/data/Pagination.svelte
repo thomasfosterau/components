@@ -44,6 +44,7 @@ Offset-based page navigation: numbered links with gaps or a bare Previous/Next p
   import { resolveSafeHref } from '../links/safe-href.ts';
   import { buttonSize, type Size } from '../ui/tones.ts';
   import { pageWindow } from './pagination.ts';
+  import { numberFormat } from '../formatting/intl-cache.ts';
 
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
     /** The offset the current page was rendered with. */
@@ -172,11 +173,9 @@ Offset-based page navigation: numbered links with gaps or a bare Previous/Next p
   const variant = $derived(total === undefined ? 'prevNext' : requestedVariant);
   const view = $derived(pageWindow({ offset, limit }, knownTotal, siblings));
 
-  // The formatter and the formatted string are separate `$derived`s so the
-  // (relatively expensive) `Intl.NumberFormat` is not rebuilt when only the
-  // offset moves. Counts are quantities and get grouped; the page NUMBERS
-  // below are identifiers and stay bare unless `formatPage` says otherwise.
-  const counts = $derived(new Intl.NumberFormat(locales));
+  // Counts are quantities and get grouped; the page NUMBERS below are
+  // identifiers and stay bare unless `formatPage` says otherwise.
+  const counts = $derived(numberFormat(locales));
   const rangeText = $derived(
     rangeLabel === undefined
       ? `Showing ${counts.format(view.from)}–${counts.format(view.to)} of ${counts.format(knownTotal)}`

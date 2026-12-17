@@ -22,6 +22,7 @@ import type {
   TableColumn,
   TableEditing,
 } from './table-types.ts';
+import { dateTimeFormat, numberFormat } from '../formatting/intl-cache.ts';
 
 /** A named editor, as opposed to a snippet. */
 export type NamedCellEditor = Extract<CellEditor<unknown>, string>;
@@ -87,10 +88,10 @@ export function formatCellValue<T>(
 ): string {
   if (column.format !== undefined) return column.format(value);
   if (value === undefined || value === null) return '';
-  if (typeof value === 'number') return new Intl.NumberFormat(locales).format(value);
+  if (typeof value === 'number') return numberFormat(locales).format(value);
   if (isDateValue(value)) {
     const date = value instanceof ZonedDateTime ? value.toDate() : value.toDate(getLocalTimeZone());
-    return new Intl.DateTimeFormat(locales, { dateStyle: 'medium' }).format(date);
+    return dateTimeFormat(locales, { dateStyle: 'medium' }).format(date);
   }
   const text = plainText(value);
   if (namedEditor(column) !== 'select') return text;

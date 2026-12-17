@@ -14,8 +14,16 @@ export function percentOf(value: number, { min, max }: SliderScale): number {
   return max === min ? 0 : ((value - min) / (max - min)) * 100;
 }
 
-/** Decimal places in `step`, so a sum like 0.1 + 0.2 snaps to 0.3. */
-const decimals = (step: number): number => (String(step).split('.')[1] ?? '').length;
+/**
+ * Decimal places in `n`, so a sum like 0.1 + 0.2 snaps to 0.3. Read from the
+ * exponent form, since `String(1e-7)` has no decimal point.
+ */
+function decimals(n: number): number {
+  if (!Number.isFinite(n)) return 0;
+  const [mantissa = '', exponent = '0'] = n.toExponential().split('e');
+  const fraction = (mantissa.split('.')[1] ?? '').length;
+  return Math.max(0, fraction - Number(exponent));
+}
 
 /** `value` on the scale's grid: the nearest step, or the nearest snap point, within the bounds. */
 export function snap(value: number, { min, max, step }: SliderScale): number {
@@ -27,7 +35,7 @@ export function snap(value: number, { min, max, step }: SliderScale): number {
     );
   }
   const stepped = min + Math.round((clamped - min) / step) * step;
-  return Math.min(max, Number(stepped.toFixed(decimals(step) + decimals(min))));
+  return Math.min(max, Number(stepped.toFixed(Math.min(100, decimals(step) + decimals(min)))));
 }
 
 /**

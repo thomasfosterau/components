@@ -19,6 +19,7 @@ A daisyUI `radial-progress` ring with its figure in the centre, as a progress ba
   import { getComponentsContext } from '../context.svelte.ts';
   import { textTone, type Size, type Tone } from '../ui/tones.ts';
   import { radialSize } from './sizes.ts';
+  import { numberFormat } from '../formatting/intl-cache.ts';
 
   interface Common extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
     /** Accessible name, e.g. `Upload` or `Soil moisture`. */
@@ -80,7 +81,7 @@ A daisyUI `radial-progress` ring with its figure in the centre, as a progress ba
   const clamped = $derived(value === undefined ? undefined : Math.min(max, Math.max(0, value)));
   const fraction = $derived(clamped === undefined || max <= 0 ? undefined : clamped / max);
   const percent = $derived(
-    new Intl.NumberFormat(locales ?? context.locale(), {
+    numberFormat(locales ?? context.locale(), {
       style: 'percent',
       maximumFractionDigits: 0,
     }),

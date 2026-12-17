@@ -17,6 +17,7 @@ The "Showing 24 of 310" line under a list.
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { numberFormat } from '../formatting/intl-cache.ts';
 
   interface Props extends Omit<HTMLAttributes<HTMLParagraphElement>, 'children'> {
     /** Rows on this page. */
@@ -41,9 +42,7 @@ The "Showing 24 of 310" line under a list.
     ...rest
   }: Props = $props();
 
-  // Formatter and formatted string in separate `$derived`s: the constructor
-  // is the expensive half and only the locale should rebuild it.
-  const counts = $derived(new Intl.NumberFormat(locales));
+  const counts = $derived(numberFormat(locales));
   const text = $derived(
     label === undefined
       ? `Showing ${counts.format(shown)} of ${counts.format(total)}`

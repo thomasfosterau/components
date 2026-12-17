@@ -23,6 +23,7 @@ The time since an instant, counting up every second ("12:04", "3 min"), read out
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
   import { formatDuration, type DurationValue } from './duration.ts';
+  import { numberFormat } from './intl-cache.ts';
 
   interface Props extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
     /** When the current run started: a `Date`, epoch milliseconds or an ISO string. */
@@ -79,8 +80,8 @@ The time since an instant, counting up every second ("12:04", "3 min"), read out
   const seconds = $derived(Math.floor((elapsed % MINUTE) / SECOND));
 
   const tags = $derived(typeof locales === 'object' ? [...locales] : locales);
-  const two = $derived(new Intl.NumberFormat(tags, { minimumIntegerDigits: 2, useGrouping: false }));
-  const one = $derived(new Intl.NumberFormat(tags, { useGrouping: false }));
+  const two = $derived(numberFormat(tags, { minimumIntegerDigits: 2, useGrouping: false }));
+  const one = $derived(numberFormat(tags, { useGrouping: false }));
 
   const shown = $derived.by((): string => {
     if (display === 'text') {

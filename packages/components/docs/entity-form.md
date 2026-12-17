@@ -2,7 +2,7 @@
 
 Each component's props, defaults, snippets and ARIA contract are in its doc comments, so they show on hover in your editor and in the generated `.d.ts`; this guide covers what a doc comment cannot: how the family fits together, which component to choose, and worked examples.
 
-`@thomasfosterau/components/entity-form`. The renderer for [`@thomasfosterau/effect-forms-svelte`](https://github.com/thomasfosterau/effect-forms)'s `defineEntityForm` definitions. It is the only entry point that reaches Effect, so it is kept separate, and its form library and `effect` are optional peers. If you use it, install the form library at `^0.4.0` with its own required peers: `pnpm add @thomasfosterau/effect-forms-svelte @thomasfosterau/effect-ext@^0.2.0 effect`. effect-forms-svelte 0.4 ranges `@thomasfosterau/effect-ext` `^0.1.0 || ^0.2.0` and needs Node 22.18 or later.
+`@thomasfosterau/components/entity-form`. The renderer for [`@thomasfosterau/effect-forms-svelte`](https://github.com/thomasfosterau/effect-forms)'s `defineEntityForm` definitions. It is the only entry point that reaches Effect, so it is kept separate, and its form library and `effect` are optional peers. If you use it, install the form library at `^0.6.0` (`^0.4.2` and `^0.7.0` are also accepted) with its own required peers: `pnpm add @thomasfosterau/effect-forms-svelte @thomasfosterau/effect-ext effect`. effect-forms-svelte 0.6 ranges `@thomasfosterau/effect-ext` `^0.1.0 || ^0.2.0 || ^0.3.0` and needs Node 22.18 or later.
 
 Field labels, submit labels and option labels come from the definition's own message thunks. Every other string is a prop.
 

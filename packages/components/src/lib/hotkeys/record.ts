@@ -6,6 +6,7 @@
  * @module
  */
 
+import { chordKeyOf } from './match.ts';
 import type { HotkeyChord, HotkeyTrigger } from './types.ts';
 
 /** Browser and OS shortcuts a page should not take, in registry syntax. */
@@ -35,14 +36,9 @@ const MODIFIER_KEYS = new Set([
 /** Whether the key pressed is only a modifier, so the chord is not finished yet. */
 export const isModifierOnly = (event: KeyboardEvent): boolean => MODIFIER_KEYS.has(event.key);
 
-/**
- * The key part of a chord. With Alt or the platform modifier held, `key` is
- * often a composed character (Alt+K is `˚` on a Mac), so letters and digits
- * come from the physical `code`.
- */
+/** The key part of a chord: the matcher's reading when a modifier is held, `key` otherwise. */
 function keyOf(event: KeyboardEvent, modified: boolean): string {
-  const physical = /^Key([A-Z])$|^Digit(\d)$/.exec(event.code);
-  if (modified && physical) return (physical[1] ?? physical[2] ?? '').toLowerCase();
+  if (modified) return chordKeyOf(event);
   return event.key.length === 1 ? event.key.toLowerCase() : event.key;
 }
 

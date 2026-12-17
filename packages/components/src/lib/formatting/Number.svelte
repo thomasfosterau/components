@@ -14,6 +14,7 @@ A `<data>` element whose text is the `Intl.NumberFormat` rendering and whose `va
 <script lang="ts">
   import type { HTMLDataAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { numberFormat } from './intl-cache.ts';
 
   interface Props extends Omit<HTMLDataAttributes, 'value'> {
     /** The number to format; the raw value also goes in the `value` attribute. */
@@ -70,12 +71,8 @@ A `<data>` element whose text is the `Intl.NumberFormat` rendering and whose `va
     ...rest
   }: Props = $props();
 
-  // The formatter and the formatted string are separate `$derived` values so
-  // constructing the (relatively expensive) `Intl.NumberFormat` is skipped
-  // when only `value` changes. See PERF-CPU-003 in
-  // docs/specs/performance-invariants.md.
   const format = $derived(
-    new Intl.NumberFormat(
+    numberFormat(
       locales,
       options ?? {
         style,

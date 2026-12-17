@@ -1,3 +1,4 @@
+import { listFormat, numberFormat } from './intl-cache.ts';
 /**
  * Lengths of time: the value type, its ISO 8601 form for `<time datetime>`,
  * and a locale-aware formatter that `Duration` and `Countdown` share and an
@@ -151,19 +152,19 @@ export function formatDuration(
   // A mutable copy: TS6's `Intl.ListFormat` (svelte-check) takes no readonly array.
   const tags = typeof locales === 'object' ? [...locales] : locales;
   const pieces = FIELDS.filter(({ field }) => present[field] !== undefined).map(({ field, unit }) =>
-    new Intl.NumberFormat(tags, {
+    numberFormat(tags, {
       style: 'unit',
       unit,
       unitDisplay,
     }).format(present[field] ?? 0),
   );
-  return new Intl.ListFormat(tags, {
+  return listFormat(tags, {
     type: 'unit',
     style: style === 'long' ? 'long' : style === 'short' ? 'short' : 'narrow',
   }).format(
     pieces.length === 0
       ? [
-          new Intl.NumberFormat(tags, {
+          numberFormat(tags, {
             style: 'unit',
             unit: 'second',
             unitDisplay,

@@ -29,6 +29,7 @@ A titled block of a page: a heading, an optional count, optional actions, and ei
   import { getComponentsContext } from '../context.svelte.ts';
   import { slugify } from '../ui/slug.ts';
   import type { HeadingLevel } from '../ui/tones.ts';
+  import { numberFormat } from '../formatting/intl-cache.ts';
 
   interface Props extends HTMLAttributes<HTMLElement> {
     /** The section's heading. */
@@ -90,10 +91,7 @@ A titled block of a page: a heading, an optional count, optional actions, and ei
   const slugged = $derived(slugify(title));
   const resolvedHeadingId = $derived(headingId ?? (slugged === '' ? fallbackId : slugged));
 
-  // The PERF-CPU-003 shape: the formatter is built in one `$derived` and only
-  // `.format()` runs in the next, so re-rendering a count does not re-resolve
-  // the locale data.
-  const formatter = $derived(new Intl.NumberFormat(locales ?? context.locale()));
+  const formatter = $derived(numberFormat(locales ?? context.locale()));
   const formattedCount = $derived(count === undefined ? undefined : formatter.format(count));
 </script>
 

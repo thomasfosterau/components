@@ -70,6 +70,11 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
      * @defaultValue `'Map unavailable'`
      */
     unavailableLabel?: string | undefined;
+    /**
+     * Called once, when the map has first painted or when it has failed and
+     * shows `unavailableLabel` instead, so a placeholder over it can go.
+     */
+    onsettle?: (() => void) | undefined;
     /** Extra classes, merged last. */
     class?: string | undefined;
   }
@@ -82,6 +87,7 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
     label = 'Map',
     panHintLabel = 'Use two fingers to move the map',
     unavailableLabel = 'Map unavailable',
+    onsettle,
     class: className,
     ...rest
   }: Props = $props();
@@ -102,9 +108,12 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
       try {
         // `mapbox-gl/dist/mapbox-gl.css` is imported for its side effect — the
         // controls are unstyled without it, and this is the one place in the
-        // package where a side-effecting import is correct.
-        await import('mapbox-gl/dist/mapbox-gl.css');
-        const mapbox = await import('mapbox-gl');
+        // package where a side-effecting import is correct. Both load at once:
+        // the engine is the long fetch, and must not wait for the stylesheet.
+        const [, mapbox] = await Promise.all([
+          import('mapbox-gl/dist/mapbox-gl.css'),
+          import('mapbox-gl'),
+        ]);
         if (cancelled) return;
 
         const map = new mapbox.Map({
@@ -118,6 +127,7 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
           scrollZoom: false,
         });
         map.addControl(new mapbox.NavigationControl({ showCompass: true, showZoom: true }));
+        map.once('load', () => onsettle?.());
 
         const hideHint = (): void => {
           showHint = false;
@@ -150,6 +160,7 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
         // The optional peer is not installed, or WebGL is unavailable. Either
         // way the reader gets a sentence, not an empty rectangle.
         failed = true;
+        onsettle?.();
       }
     })();
 

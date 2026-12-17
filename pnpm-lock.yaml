@@ -216,8 +216,8 @@ catalogs:
       specifier: ^0.3.0
       version: 0.3.0
     '@thomasfosterau/effect-forms-svelte':
-      specifier: ^0.4.2
-      version: 0.4.2
+      specifier: ^0.6.0
+      version: 0.6.0
     '@thomasfosterau/effect-parse':
       specifier: ^0.6.2
       version: 0.6.2
@@ -454,7 +454,7 @@ importers:
         version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.1)
       '@thomasfosterau/effect-forms-svelte':
         specifier: 'catalog:'
-        version: 0.4.2(@sveltejs/kit@3.4.1(@sveltejs/vite-plugin-svelte@7.3.2(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(svelte@5.59.2))(@typescript/typescript6@6.0.2)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(svelte@5.59.2))(@thomasfosterau/effect-ext@0.3.1(@thomasfosterau/effect-parse@0.6.2(effect@4.1.6))(effect@4.1.6))(effect@4.1.6)(svelte@5.59.2)
+        version: 0.6.0(@sveltejs/kit@3.4.1(@sveltejs/vite-plugin-svelte@7.3.2(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(svelte@5.59.2))(@typescript/typescript6@6.0.2)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(svelte@5.59.2))(@thomasfosterau/effect-ext@0.3.1(@thomasfosterau/effect-parse@0.6.2(effect@4.1.6))(effect@4.1.6))(effect@4.1.6)(svelte@5.59.2)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -1949,8 +1949,8 @@ packages:
       '@thomasfosterau/effect-parse':
         optional: true
 
-  '@thomasfosterau/effect-forms-svelte@0.4.2':
-    resolution: {integrity: sha512-iuq2werNu446vRG6HO0VwyIBPxRbdacpeC7HpStAmKHQt96sGKKFGHcJufhRk3adGNcoKAd1LoWaL4PJRP491Q==}
+  '@thomasfosterau/effect-forms-svelte@0.6.0':
+    resolution: {integrity: sha512-V+VC8lMq+tfWPKRWSuuWkzKbccewNKfTW7c0NYIsKVhAZVKzQQbD1XVKFCTHhGSIvZxUi/otO4Zk8DMa0+gcRg==}
     engines: {node: '>=22.18.0'}
     peerDependencies:
       '@sveltejs/kit': 3.4.1
@@ -1964,8 +1964,8 @@ packages:
       '@thomasfosterau/effect-jsonapi':
         optional: true
 
-  '@thomasfosterau/effect-forms@0.5.0':
-    resolution: {integrity: sha512-vj4Rs5nnJAWGkXkHr8MXjRZFcmQ7AsnJaJSv+f50OQfIZFie/FOzh6289Pki4MLwVHySD13sGHANCWeH0upV+Q==}
+  '@thomasfosterau/effect-forms@0.6.0':
+    resolution: {integrity: sha512-8FwdPTlwYLRn9nhl9jDV0NsvbjV/6OzX0IfDFJHERHjWg71jWxUY9XHd5w651zpcAjJ9eL+IDDsQmWia/CKJ3w==}
     engines: {node: '>=22.18.0'}
     peerDependencies:
       '@thomasfosterau/effect-ext': ^0.1.0 || ^0.2.0 || ^0.3.0
@@ -4934,16 +4934,16 @@ snapshots:
     optionalDependencies:
       '@thomasfosterau/effect-parse': 0.6.2(effect@4.1.6)
 
-  '@thomasfosterau/effect-forms-svelte@0.4.2(@sveltejs/kit@3.4.1(@sveltejs/vite-plugin-svelte@7.3.2(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(svelte@5.59.2))(@typescript/typescript6@6.0.2)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(svelte@5.59.2))(@thomasfosterau/effect-ext@0.3.1(@thomasfosterau/effect-parse@0.6.2(effect@4.1.6))(effect@4.1.6))(effect@4.1.6)(svelte@5.59.2)':
+  '@thomasfosterau/effect-forms-svelte@0.6.0(@sveltejs/kit@3.4.1(@sveltejs/vite-plugin-svelte@7.3.2(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(svelte@5.59.2))(@typescript/typescript6@6.0.2)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(svelte@5.59.2))(@thomasfosterau/effect-ext@0.3.1(@thomasfosterau/effect-parse@0.6.2(effect@4.1.6))(effect@4.1.6))(effect@4.1.6)(svelte@5.59.2)':
     dependencies:
       '@thomasfosterau/effect-ext': 0.3.1(@thomasfosterau/effect-parse@0.6.2(effect@4.1.6))(effect@4.1.6)
-      '@thomasfosterau/effect-forms': 0.5.0(@thomasfosterau/effect-ext@0.3.1(@thomasfosterau/effect-parse@0.6.2(effect@4.1.6))(effect@4.1.6))(effect@4.1.6)
+      '@thomasfosterau/effect-forms': 0.6.0(@thomasfosterau/effect-ext@0.3.1(@thomasfosterau/effect-parse@0.6.2(effect@4.1.6))(effect@4.1.6))(effect@4.1.6)
       effect: 4.1.6
       svelte: 5.59.2
     optionalDependencies:
       '@sveltejs/kit': 3.4.1(@sveltejs/vite-plugin-svelte@7.3.2(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(svelte@5.59.2))(@typescript/typescript6@6.0.2)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(svelte@5.59.2)
 
-  '@thomasfosterau/effect-forms@0.5.0(@thomasfosterau/effect-ext@0.3.1(@thomasfosterau/effect-parse@0.6.2(effect@4.1.6))(effect@4.1.6))(effect@4.1.6)':
+  '@thomasfosterau/effect-forms@0.6.0(@thomasfosterau/effect-ext@0.3.1(@thomasfosterau/effect-parse@0.6.2(effect@4.1.6))(effect@4.1.6))(effect@4.1.6)':
     dependencies:
       '@thomasfosterau/effect-ext': 0.3.1(@thomasfosterau/effect-parse@0.6.2(effect@4.1.6))(effect@4.1.6)
       effect: 4.1.6

@@ -13,6 +13,7 @@
 <script lang="ts">
   import type { HTMLTimeAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { dateTimeFormat, relativeTimeFormat } from './intl-cache.ts';
 
   interface Props extends HTMLTimeAttributes {
     /** The instant: a `Date`, epoch milliseconds or an ISO string. */
@@ -66,16 +67,12 @@
   );
   const roundedValue = $derived(Math.round(diffMs / picked.ms));
 
-  // The formatter and the formatted string are separate `$derived` values so
-  // constructing the (relatively expensive) `Intl.RelativeTimeFormat` is
-  // skipped when only `value`/`now` change. See PERF-CPU-003 in
-  // docs/specs/performance-invariants.md.
-  const format = $derived(new Intl.RelativeTimeFormat(locales, { numeric, style }));
+  const format = $derived(relativeTimeFormat(locales, { numeric, style }));
   const formatted = $derived(format.format(roundedValue, picked.unit));
 
   const iso = $derived(instant.toISOString());
   const absoluteFormat = $derived(
-    new Intl.DateTimeFormat(locales, { dateStyle: 'full', timeStyle: 'short' }),
+    dateTimeFormat(locales, { dateStyle: 'full', timeStyle: 'short' }),
   );
   const absolute = $derived(absoluteFormat.format(instant));
 </script>

@@ -19,6 +19,8 @@ You need `svelte` 5, Tailwind CSS 4 and daisyUI 5. Point Tailwind at the package
 @import '@thomasfosterau/components/theme.css';
 ```
 
+That `@source` scans every component; the [getting-started guide](https://github.com/thomasfosterau/components/blob/trunk/packages/components/docs/getting-started.md#scanning-only-what-you-use) shows how to scan only the families you use, for a smaller stylesheet.
+
 Links, navigation and locale come from a small context rather than `$app/*`; set it once in your root layout (every member is optional):
 
 ```svelte

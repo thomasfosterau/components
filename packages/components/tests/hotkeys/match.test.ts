@@ -17,6 +17,7 @@ import {
   matchSequence,
   triggerDisplay,
 } from '../../src/lib/hotkeys/match.ts';
+import { chordOf } from '../../src/lib/hotkeys/record.ts';
 import type {
   CommandAction,
   HotkeyTrigger,
@@ -141,6 +142,52 @@ describe('matchChord', () => {
     expect(matchChord(withShift, [reg('$mod+shift+k')])?.id).toBe('action-$mod+shift+k');
     const withoutShift = new KeyboardEvent('keydown', { key: 'k', ctrlKey: true });
     expect(matchChord(withoutShift, [reg('$mod+shift+k')])).toBeUndefined();
+  });
+
+  test('matches the chord the recorder writes for a composed Alt or Shift character', () => {
+    setPlatform('MacIntel');
+    const optionK = new KeyboardEvent('keydown', { key: '˚', code: 'KeyK', altKey: true });
+    expect(chordOf(optionK, true)).toBe('alt+k');
+    expect(matchChord(optionK, [reg('alt+k')])?.id).toBe('action-alt+k');
+    setPlatform('Win32');
+    const ctrlShift1 = new KeyboardEvent('keydown', {
+      key: '!',
+      code: 'Digit1',
+      ctrlKey: true,
+      shiftKey: true,
+    });
+    expect(chordOf(ctrlShift1, false)).toBe('$mod+shift+1');
+    expect(matchChord(ctrlShift1, [reg('$mod+shift+1')])?.id).toBe('action-$mod+shift+1');
+  });
+
+  test('an unrequested shift does not match a letter chord, but a shifted character does', () => {
+    setPlatform('Win32');
+    const ctrlShiftK = new KeyboardEvent('keydown', {
+      key: 'K',
+      code: 'KeyK',
+      ctrlKey: true,
+      shiftKey: true,
+    });
+    expect(matchChord(ctrlShiftK, [reg('$mod+k'), reg('$mod+shift+k')])?.id).toBe(
+      'action-$mod+shift+k',
+    );
+    expect(matchChord(ctrlShiftK, [reg('$mod+k')])).toBeUndefined();
+    const ctrlQuestion = new KeyboardEvent('keydown', {
+      key: '?',
+      code: 'Slash',
+      ctrlKey: true,
+      shiftKey: true,
+    });
+    expect(matchChord(ctrlQuestion, [reg('$mod+?')])?.id).toBe('action-$mod+?');
+  });
+
+  test('a letter chord follows the layout before the physical key', () => {
+    setPlatform('Win32');
+    // AZERTY: the key in QWERTY's Q position types `a`.
+    const azertyA = new KeyboardEvent('keydown', { key: 'a', code: 'KeyQ', ctrlKey: true });
+    expect(matchChord(azertyA, [reg('$mod+q')])).toBeUndefined();
+    expect(matchChord(azertyA, [reg('$mod+a')])?.id).toBe('action-$mod+a');
+    expect(chordOf(azertyA, false)).toBe('$mod+a');
   });
 
   test('ignores plain-key and sequence triggers', () => {
