@@ -265,28 +265,14 @@ function buildGeometry(
 ): Geometry {
   const { spec, rows } = unit;
   const { x, y, x2, y2, color, theta } = spec.encoding;
-  switch (spec.mark) {
-    case 'tree':
-      return buildTreeMark(spec, rows, plot, colorScale);
-    case 'sector':
-      return theta === undefined
-        ? emptyGeometry('sector')
-        : buildSectorGeometry({ data: rows, plot, theta, color, colorScale, options: spec.sector });
-    case 'rule':
-      return buildRuleGeometry({
-        data: rows,
-        plot,
-        x,
-        y,
-        x2,
-        y2,
-        xScale,
-        yScale,
-        color,
-        colorScale,
-      });
-    default:
-      break;
+  if (spec.mark === 'tree') return buildTreeMark(spec, rows, plot, colorScale);
+  if (spec.mark === 'sector') {
+    return theta === undefined
+      ? emptyGeometry('sector')
+      : buildSectorGeometry({ data: rows, plot, theta, color, colorScale, options: spec.sector });
+  }
+  if (spec.mark === 'rule') {
+    return buildRuleGeometry({ data: rows, plot, x, y, x2, y2, xScale, yScale, color, colorScale });
   }
 
   // Both positional encodings are required to produce geometry; without them
