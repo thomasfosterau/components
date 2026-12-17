@@ -10,10 +10,11 @@
     // The Effect Language Service, run by the Effect-patched native `tsc`
     // (the root `prepare`: `effect-tsgo patch --typescript`). Only `src/spec`
     // imports Effect, so its diagnostics land there. Warnings fail the
-    // exit code.
+    // exit code. `@effect/vitest` marks `it` unstable; the property tests use it.
     "plugins": [
       {
-        "name": "@effect/language-service"
+        "name": "@effect/language-service",
+        "allowedUnstableApis": ["@effect/vitest#it"]
       }
     ]
   },

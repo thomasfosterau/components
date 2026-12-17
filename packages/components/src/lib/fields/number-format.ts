@@ -29,6 +29,8 @@ export interface NumberSymbols {
   readonly decimal: string;
   /** Every other non-digit string the format adds: unit, currency, percent sign, literal spacing. */
   readonly literals: readonly string[];
+  /** The locale's digits, 0 to 9: `'0123456789'`, or native ones such as Arabic-Indic in `ar-EG`. */
+  readonly digits: string;
 }
 
 /** One formatter per call site; `Intl.NumberFormat` wants a mutable array. */
@@ -53,7 +55,22 @@ export function numberSymbols(
     )
     .map((part) => part.value.trim())
     .filter((value) => value !== '');
-  return { group: of('group'), decimal: of('decimal') || '.', literals };
+  // A percent (or a whole-number format) may print the sample without a fraction, so ask for one.
+  const decimal = formatter(locales, {
+    ...options,
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })
+    .formatToParts(1.5)
+    .find((part) => part.type === 'decimal')?.value;
+  const plain = formatter(locales, { ...options, useGrouping: false, style: 'decimal' });
+  const digits = Array.from({ length: 10 }, (_, digit) => plain.format(digit)).join('');
+  return {
+    group: of('group'),
+    decimal: decimal ?? '.',
+    literals,
+    digits: digits.length === 10 ? digits : '0123456789',
+  };
 }
 
 /** Format `value` for display; `''` for `undefined`. */
@@ -64,6 +81,9 @@ export function formatNumber(
 ): string {
   return value === undefined ? '' : formatter(locales, options).format(value);
 }
+
+/** Bidirectional marks some locales write around a sign (`ar-EG`'s minus is ALM + hyphen). */
+const BIDI_MARKS = /[\u061C\u200E\u200F]/g;
 
 /** Spaces a locale may group with, all read as the same separator. */
 const SPACES = /[\s  ]/g;
@@ -81,8 +101,8 @@ export function parseNumber(
   options?: Intl.NumberFormatOptions,
 ): number | undefined {
   if (text.trim() === '') return undefined;
-  const { group, decimal, literals } = numberSymbols(locales, options);
-  let rest = text;
+  const { group, decimal, literals, digits } = numberSymbols(locales, options);
+  let rest = text.replace(BIDI_MARKS, '');
   // Longest first, so "US$" is removed before "$".
   for (const literal of [...literals].toSorted((a, b) => b.length - a.length)) {
     rest = rest.split(literal).join('');
@@ -90,6 +110,9 @@ export function parseNumber(
   if (group.trim() === '') rest = rest.replace(SPACES, '');
   else rest = rest.split(group).join('').replace(SPACES, '');
   rest = rest.split(decimal).join('.').replace(/[−‒–]/g, '-');
+  if (digits !== '0123456789') {
+    rest = rest.replace(new RegExp(`[${digits}]`, 'gu'), (char) => String(digits.indexOf(char)));
+  }
   if (!/^-?(\d+\.?\d*|\.\d+)$/.test(rest)) return Number.NaN;
   const parsed = Number(rest);
   return options?.style === 'percent' ? roundTo(parsed / 100, 15) : parsed;

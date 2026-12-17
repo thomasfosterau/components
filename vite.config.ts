@@ -177,6 +177,11 @@ export default defineConfig({
       'jsdoc/check-tag-names': ['error', { definedTags: ['defaultValue', 'module'] }],
       // Vitest's `expect(value, message)` takes the failure message second.
       'vitest/valid-expect': ['error', { maxArgs: 2 }],
+      // `@effect/vitest`'s property tests are test blocks too.
+      'vitest/no-standalone-expect': [
+        'error',
+        { additionalTestBlockFunctions: ['it.prop', 'it.effect.prop'] },
+      ],
       // `_tag` is the discriminant `@thomasfosterau/effect-forms-svelte`'s
       // results carry; the components read it, they don't name it.
       'no-underscore-dangle': ['error', { allow: ['_tag'] }],

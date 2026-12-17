@@ -188,7 +188,7 @@ export function formatColor(colour: Rgba, format: ColorFormat, withAlpha = false
       return `rgb(${round(colour.r * 255)} ${round(colour.g * 255)} ${round(colour.b * 255)}${slash})`;
     case 'hsl': {
       const [h, s, l] = rgbToHsl(colour);
-      return `hsl(${round(h) % 360} ${round(s * 100, 1)}% ${round(l * 100, 1)}%${slash})`;
+      return `hsl(${round(h, 1) % 360} ${round(s * 100, 1)}% ${round(l * 100, 1)}%${slash})`;
     }
     case 'oklch': {
       const [l, c, h] = rgbToOklch(colour);

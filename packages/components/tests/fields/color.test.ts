@@ -68,7 +68,7 @@ describe('formatColor', () => {
   });
 
   test('a hue that rounds up to 360 is written as 0', () => {
-    expect(formatColor({ r: 1, g: 0, b: 0.001, alpha: 1 }, 'hsl')).toBe('hsl(0 100% 50%)');
+    expect(formatColor({ r: 1, g: 0, b: 0.0001, alpha: 1 }, 'hsl')).toBe('hsl(0 100% 50%)');
   });
 });
 
