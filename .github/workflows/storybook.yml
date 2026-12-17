@@ -5,6 +5,15 @@ name: Storybook
 on:
   push:
     branches: [trunk]
+    # Only what the Storybook is built from: its three packages and the toolchain.
+    paths:
+      - packages/components/**
+      - packages/mapbox/**
+      - packages/import/**
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - vite.config.ts
+      - .github/workflows/storybook.yml
   workflow_dispatch:
 
 # One deploy at a time; a newer push waits rather than cancelling one mid-deploy.
@@ -34,6 +43,16 @@ jobs:
           node-version: lts
           cache: true
           run-install: true
+
+      # CI's `ci (node lts)` job builds the same Storybook in `vp run ci`; its task
+      # cache usually lets this build replay. Restore only: CI owns the cache.
+      - name: Restore CI's Vite+ task cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.vite/task-cache
+          key: vp-task-v1-${{ runner.os }}-node-lts-${{ github.sha }}
+          restore-keys: |
+            vp-task-v1-${{ runner.os }}-node-lts-
 
       - run: vp run --filter ./packages/components storybook:build
 
