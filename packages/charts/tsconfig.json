@@ -9,12 +9,11 @@
     "types": ["node"],
     // The Effect Language Service, run by the Effect-patched native `tsc`
     // (the root `prepare`: `effect-tsgo patch --typescript`). Only `src/spec`
-    // imports Effect, so its diagnostics land there. Warnings stay visible in
-    // the editor and in the `check` output but do not fail the exit code.
+    // imports Effect, so its diagnostics land there. Warnings fail the
+    // exit code.
     "plugins": [
       {
-        "name": "@effect/language-service",
-        "ignoreEffectWarningsInTscExitCode": true
+        "name": "@effect/language-service"
       }
     ]
   },

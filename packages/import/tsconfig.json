@@ -8,13 +8,13 @@
     "types": ["node"],
     // The Effect Language Service, run by the Effect-patched native `tsc`
     // (the root `prepare`: `effect-tsgo patch --typescript`). The whole of
-    // `src` is Effect code, so its diagnostics land everywhere here. Warnings
-    // stay visible in the editor and in the `check` output but do not fail the
-    // exit code.
+    // `src` is Effect code, so its diagnostics land everywhere here. Warnings fail
+    // the exit code; `@effect/vitest` marks `it` and `layer` unstable, and the
+    // suite is built on both.
     "plugins": [
       {
         "name": "@effect/language-service",
-        "ignoreEffectWarningsInTscExitCode": true
+        "allowedUnstableApis": ["@effect/vitest#it", "@effect/vitest#layer"]
       }
     ]
   },
