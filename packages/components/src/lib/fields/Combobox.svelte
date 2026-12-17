@@ -374,15 +374,12 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
   let removeButtons: (HTMLButtonElement | null)[] = $state([]);
 
   const trimmedQuery = $derived(query.trim());
-  const canCreate = $derived(
-    onCreate !== undefined &&
-      !creating &&
-      trimmedQuery !== '' &&
-      !visible.some(
-        (entry) =>
-          foldText(getLabel(entry), context.locale()) === foldText(trimmedQuery, context.locale()),
-      ),
-  );
+  const canCreate = $derived.by(() => {
+    if (onCreate === undefined || creating || trimmedQuery === '') return false;
+    const locale = context.locale();
+    const needle = foldText(trimmedQuery, locale);
+    return !visible.some((entry) => foldText(getLabel(entry), locale) === needle);
+  });
 
   const selectedLabel = $derived.by(() => {
     if (value === undefined) return undefined;
