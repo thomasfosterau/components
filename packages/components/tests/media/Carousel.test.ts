@@ -1,16 +1,12 @@
-import { createRawSnippet } from 'svelte';
-import { afterEach, expect, test, vi } from 'vite-plus/test';
+import { createRawSnippet, flushSync } from 'svelte';
+import { afterEach, expect, onTestFinished, test, vi } from 'vite-plus/test';
 import { userEvent } from 'vite-plus/test/browser';
 import { render } from 'vitest-browser-svelte';
 import Carousel from '../../src/lib/media/Carousel.svelte';
 import CarouselFixture from './fixtures/CarouselFixture.svelte';
 import CarouselStaleFixture from './fixtures/CarouselStaleFixture.svelte';
 import { emulateMedia, reduceMotion } from '../a11y/reduced-motion.ts';
-
-const pause = (ms: number): Promise<void> =>
-  new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
+import { elapse } from '../timing.ts';
 
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -125,7 +121,12 @@ test('autoplay advances, with the live region off and the rotation control first
 });
 
 test('keyboard focus inside stops rotation until the control restarts it', async () => {
-  const screen = await render(CarouselFixture, { autoplay: 100 });
+  const autoplay = 100;
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const screen = await render(CarouselFixture, { autoplay });
   // Earlier tests leave the pointer where the carousel now is, which pauses
   // it, and the focus start point inside it; begin from the button before it.
   await screen.getByRole('button', { name: 'Before the carousel' }).click();
@@ -134,7 +135,8 @@ test('keyboard focus inside stops rotation until the control restarts it', async
   const start = screen.getByRole('button', { name: 'Start automatic slide show' });
   await expect.element(start).toBeInTheDocument();
   const stoppedAt = screen.getByTestId('index').element().textContent;
-  await pause(400);
+  vi.advanceTimersByTime(autoplay * 4);
+  flushSync();
   expect(screen.getByTestId('index').element().textContent).toBe(stoppedAt);
   const slides = document.getElementById(
     screen.getByRole('button', { name: 'Next slide' }).element().getAttribute('aria-controls') ??
@@ -146,6 +148,7 @@ test('keyboard focus inside stops rotation until the control restarts it', async
   await expect
     .element(screen.getByRole('button', { name: 'Stop automatic slide show' }))
     .toBeInTheDocument();
+  vi.advanceTimersByTime(autoplay);
   await expect.element(screen.getByTestId('index')).not.toHaveTextContent(stoppedAt ?? '');
 });
 
@@ -187,7 +190,8 @@ test('a late observer batch describing the old position does not pull the index 
     expect(callbacks).toHaveLength(1);
     await expect.element(screen.getByText('Photo 2')).toBeInViewport();
     // Let the smooth scroll finish, as in the race: the stale batch lands after it.
-    await pause(600);
+    // The browser sets a smooth scroll's duration, so this waits real time.
+    await elapse(600);
 
     // The initial "slide 1 intersecting" batch, delivered only now.
     const first = screen.getByRole('group').all()[0]?.element();

@@ -7,7 +7,7 @@ A pan-and-zoom SVG surface over a `VectorDocument`, with each element drawn by a
 
   It owns the viewport and the pointer plumbing; it owns nothing about what the
   elements MEAN. Selection, creation and dragging are the application's, reached
-  through `oninteract` — which is why a floor-plan editor and a planting plan
+  through `onInteract` — which is why a floor-plan editor and a planting plan
   can share this without either one's vocabulary leaking into it.
 
   ## ARIA contract
@@ -42,7 +42,7 @@ A pan-and-zoom SVG surface over a `VectorDocument`, with each element drawn by a
   - The document prop is `doc`, not `document`: a prop called `document` shadows
     the global inside a component that also reaches for the DOM, which is a bug
     waiting for the next line of code.
-  - The viewport is REPORTED through `onviewportchange` rather than mutated
+  - The viewport is REPORTED through `onViewportChange` rather than mutated
     through `$bindable`, so the document stays the caller's to own and an undo
     stack has something to undo.
 
@@ -62,7 +62,7 @@ A pan-and-zoom SVG surface over a `VectorDocument`, with each element drawn by a
   import { panBy, screenToCanvas, snapToGrid, sortByZIndex, zoomAbout } from './utils.ts';
 
   // The key and focus handlers are the surface's own; `onkey` and
-  // `onfocuschange` are how a caller hears them.
+  // `onFocusChange` are how a caller hears them.
   interface Props
     extends Omit<
       SVGAttributes<SVGSVGElement>,
@@ -119,7 +119,7 @@ A pan-and-zoom SVG surface over a `VectorDocument`, with each element drawn by a
     /** Every keydown and keyup on the surface, before its own keys; `preventDefault` claims the key. */
     onkey?: ((event: KeyboardEvent) => void) | undefined;
     /** Whether the surface has keyboard focus, each time that changes. */
-    onfocuschange?: ((focused: boolean) => void) | undefined;
+    onFocusChange?: ((focused: boolean) => void) | undefined;
     /**
      * The viewport after a pan or a zoom.
      *
@@ -128,9 +128,9 @@ A pan-and-zoom SVG surface over a `VectorDocument`, with each element drawn by a
      * spreads it straight through, and `{...maybe}` hands over an explicit
      * `undefined` that a bare `?:` would refuse.
      */
-    onviewportchange?: ((viewport: Viewport) => void) | undefined;
+    onViewportChange?: ((viewport: Viewport) => void) | undefined;
     /** A pointer gesture, in canvas coordinates, snapped when the grid says so. */
-    oninteract?:
+    onInteract?:
       | ((event: {
           readonly phase: 'down' | 'move' | 'up';
           readonly tool: string;
@@ -161,9 +161,9 @@ A pan-and-zoom SVG surface over a `VectorDocument`, with each element drawn by a
     describedby = '',
     overlay,
     onkey,
-    onfocuschange,
-    onviewportchange,
-    oninteract,
+    onFocusChange,
+    onViewportChange,
+    onInteract,
     class: className,
     ...rest
   }: Props = $props();
@@ -240,17 +240,17 @@ A pan-and-zoom SVG surface over a `VectorDocument`, with each element drawn by a
     panning = tool === 'pan';
     lastScreen = { x: event.clientX, y: event.clientY };
     const detail = countPress(event);
-    if (!panning) oninteract?.({ phase: 'down', tool, point: at(event), detail, native: event });
+    if (!panning) onInteract?.({ phase: 'down', tool, point: at(event), detail, native: event });
   };
 
   const move = (event: PointerEvent): void => {
     if (!interactive || dragging !== event.pointerId) return;
     if (panning) {
-      onviewportchange?.(
+      onViewportChange?.(
         panBy(doc.viewport, event.clientX - lastScreen.x, event.clientY - lastScreen.y),
       );
       lastScreen = { x: event.clientX, y: event.clientY };
-    } else oninteract?.({ phase: 'move', tool, point: at(event), detail: 1, native: event });
+    } else onInteract?.({ phase: 'move', tool, point: at(event), detail: 1, native: event });
   };
 
   const up = (event: PointerEvent): void => {
@@ -258,7 +258,7 @@ A pan-and-zoom SVG surface over a `VectorDocument`, with each element drawn by a
     if (typeof surface?.releasePointerCapture === 'function') {
       surface.releasePointerCapture(event.pointerId);
     }
-    if (!panning) oninteract?.({ phase: 'up', tool, point: at(event), detail: 1, native: event });
+    if (!panning) onInteract?.({ phase: 'up', tool, point: at(event), detail: 1, native: event });
     dragging = -1;
     panning = false;
   };
@@ -268,7 +268,7 @@ A pan-and-zoom SVG surface over a `VectorDocument`, with each element drawn by a
     event.preventDefault();
     const box = surface.getBoundingClientRect();
     const pointer = { x: event.clientX - box.left, y: event.clientY - box.top };
-    onviewportchange?.(zoomAbout(doc.viewport, pointer, event.deltaY > 0 ? 0.9 : 1.1));
+    onViewportChange?.(zoomAbout(doc.viewport, pointer, event.deltaY > 0 ? 0.9 : 1.1));
   };
 
   /** Screen pixels one arrow press pans by with the `pan` tool; Shift multiplies it. */
@@ -294,13 +294,13 @@ A pan-and-zoom SVG surface over a `VectorDocument`, with each element drawn by a
   const viewKey = (event: KeyboardEvent): boolean => {
     const factor = ZOOM_KEYS.get(event.key);
     if (factor !== undefined) {
-      onviewportchange?.(zoomAbout(doc.viewport, { x: width / 2, y: height / 2 }, factor));
+      onViewportChange?.(zoomAbout(doc.viewport, { x: width / 2, y: height / 2 }, factor));
       return true;
     }
     const direction = PAN_DIRECTIONS.get(event.key);
     if (tool !== 'pan' || direction === undefined) return false;
     const step = PAN_STEP * (event.shiftKey ? COARSE_PAN : 1);
-    onviewportchange?.(panBy(doc.viewport, direction.x * step, direction.y * step));
+    onViewportChange?.(panBy(doc.viewport, direction.x * step, direction.y * step));
     return true;
   };
 
@@ -336,8 +336,8 @@ A pan-and-zoom SVG surface over a `VectorDocument`, with each element drawn by a
     class="focus-visible:outline-primary cursor-crosshair focus:outline-hidden focus-visible:outline-2 focus-visible:-outline-offset-2"
     onkeydown={key}
     onkeyup={key}
-    onfocus={() => onfocuschange?.(true)}
-    onblur={() => onfocuschange?.(false)}
+    onfocus={() => onFocusChange?.(true)}
+    onblur={() => onFocusChange?.(false)}
     onpointerdown={chain(rest.onpointerdown, down)}
     onpointermove={chain(rest.onpointermove, move)}
     onpointerup={chain(rest.onpointerup, up)}

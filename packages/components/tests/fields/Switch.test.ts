@@ -22,7 +22,7 @@ test('the description is reached through aria-describedby, not folded into the n
   await expect.element(control).toHaveAccessibleDescription('Only this browser is registered.');
 });
 
-test('with no onChange it simply follows the click', async () => {
+test('with no onCheckedRequest it simply follows the click', async () => {
   const screen = await render(Switch, { label: 'Email me a weekly summary' });
 
   const control = screen.getByRole('switch');
@@ -44,47 +44,47 @@ test('Space toggles it from the keyboard', async () => {
   await expect.element(control).toBeChecked();
 });
 
-test('onChange is asked for the NEXT state', async () => {
-  const onChange = vi.fn<(next: boolean) => Promise<boolean> | boolean>(() => true);
-  const screen = await render(Switch, { label: 'Notify this browser', onChange });
+test('onCheckedRequest is asked for the NEXT state', async () => {
+  const onCheckedRequest = vi.fn<(next: boolean) => Promise<boolean> | boolean>(() => true);
+  const screen = await render(Switch, { label: 'Notify this browser', onCheckedRequest });
 
   await userEvent.click(screen.getByRole('switch'));
 
-  expect(onChange).toHaveBeenCalledWith(true);
+  expect(onCheckedRequest).toHaveBeenCalledWith(true);
   await expect.element(screen.getByRole('switch')).toBeChecked();
 });
 
-test('an onChange that returns false leaves the switch OFF — no lying control', async () => {
-  const onChange = vi.fn<(next: boolean) => Promise<boolean> | boolean>(async () => false);
-  const screen = await render(Switch, { label: 'Notify this browser', onChange });
+test('an onCheckedRequest that returns false leaves the switch OFF — no lying control', async () => {
+  const onCheckedRequest = vi.fn<(next: boolean) => Promise<boolean> | boolean>(async () => false);
+  const screen = await render(Switch, { label: 'Notify this browser', onCheckedRequest });
 
   const control = screen.getByRole('switch');
   await userEvent.click(control);
 
-  expect(onChange).toHaveBeenCalledWith(true);
+  expect(onCheckedRequest).toHaveBeenCalledWith(true);
   await expect.element(control).not.toBeChecked();
 });
 
-test('an onChange that refuses to turn OFF leaves the switch on', async () => {
-  const onChange = vi.fn<(next: boolean) => Promise<boolean> | boolean>(async () => true);
+test('an onCheckedRequest that refuses to turn OFF leaves the switch on', async () => {
+  const onCheckedRequest = vi.fn<(next: boolean) => Promise<boolean> | boolean>(async () => true);
   const screen = await render(Switch, {
     label: 'Notify this browser',
     checked: true,
-    onChange,
+    onCheckedRequest,
   });
 
   const control = screen.getByRole('switch');
   await userEvent.click(control);
 
-  expect(onChange).toHaveBeenCalledWith(false);
+  expect(onCheckedRequest).toHaveBeenCalledWith(false);
   await expect.element(control).toBeChecked();
 });
 
-test('a thrown onChange is treated as a refusal', async () => {
-  const onChange = vi.fn<(next: boolean) => Promise<boolean> | boolean>(() => {
+test('a thrown onCheckedRequest is treated as a refusal', async () => {
+  const onCheckedRequest = vi.fn<(next: boolean) => Promise<boolean> | boolean>(() => {
     throw new Error('the stage has no keys');
   });
-  const screen = await render(Switch, { label: 'Notify this browser', onChange });
+  const screen = await render(Switch, { label: 'Notify this browser', onCheckedRequest });
 
   const control = screen.getByRole('switch');
   await userEvent.click(control);
@@ -93,11 +93,11 @@ test('a thrown onChange is treated as a refusal', async () => {
 });
 
 test('read-only: focusable and announced, but a click or Space changes nothing', async () => {
-  const onChange = vi.fn<(next: boolean) => boolean>(() => true);
+  const onCheckedRequest = vi.fn<(next: boolean) => boolean>(() => true);
   const screen = await render(Switch, {
     label: 'Email me a weekly summary',
     readOnly: true,
-    onChange,
+    onCheckedRequest,
   });
 
   const control = screen.getByRole('switch');
@@ -107,7 +107,7 @@ test('read-only: focusable and announced, but a click or Space changes nothing',
   await userEvent.keyboard(' ');
 
   await expect.element(control).not.toBeChecked();
-  expect(onChange).not.toHaveBeenCalled();
+  expect(onCheckedRequest).not.toHaveBeenCalled();
 });
 
 test('required is announced', async () => {

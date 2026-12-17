@@ -31,6 +31,12 @@ function drawn(geometry: Geometry): ReadonlyArray<unknown> {
       return geometry.points;
     case 'tree':
       return geometry.nodes;
+    case 'rule':
+      return geometry.rules;
+    case 'rect':
+      return geometry.rects;
+    case 'sector':
+      return geometry.sectors;
   }
 }
 

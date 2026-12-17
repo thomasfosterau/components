@@ -23,18 +23,22 @@
   `.svelte` source, so the consumer's Svelte compiles it.
 -->
 <script lang="ts">
-  import type { ChartSpec } from '@thomasfosterau/charts';
+  import type { ChartDocument } from '@thomasfosterau/charts';
   import type { DataRows, DataTable, Margins } from '@thomasfosterau/charts/core';
-  import { outlineText, resolveChart, VISUALLY_HIDDEN_STYLE } from '@thomasfosterau/charts/core';
+  import {
+    outlineText,
+    resolveChart,
+    tableCaption,
+    VISUALLY_HIDDEN_STYLE,
+  } from '@thomasfosterau/charts/core';
   import type { TreeOutlineNode } from '@thomasfosterau/charts/core';
   import type { Snippet } from 'svelte';
   import type { SVGAttributes } from 'svelte/elements';
-  import ChartAxes from './ChartAxes.svelte';
-  import ChartMarks from './ChartMarks.svelte';
+  import ChartPlot from './ChartPlot.svelte';
 
   interface Props extends Omit<SVGAttributes<SVGSVGElement>, 'viewBox'> {
     /** The portable chart spec. Validated again at render time, since specs come from documents. */
-    spec: ChartSpec;
+    spec: ChartDocument;
     /** Resolved data rows. Required when the spec's data is a reference; replaces inline values when given. */
     data?: DataRows | undefined;
     /**
@@ -62,6 +66,21 @@
      */
     rangeSeparator?: string | undefined;
     /**
+     * Names a layer in a layered chart's table captions (spec 1.2): `Layer 2 of 3`.
+     * @defaultValue 'Layer'
+     */
+    layerLabel?: string | undefined;
+    /**
+     * The header of a stacked bar chart's total column (spec 1.2).
+     * @defaultValue 'Total'
+     */
+    totalHeader?: string | undefined;
+    /**
+     * The header of a sector chart's percentage column (spec 1.2).
+     * @defaultValue 'Percent'
+     */
+    percentHeader?: string | undefined;
+    /**
      * Shown above the data table when a newer spec's mark is one this version cannot draw.
      * @defaultValue 'This chart type is not supported here, so its data is shown as a table.'
      */
@@ -77,16 +96,21 @@
     fallback,
     tableLabel = 'Chart data',
     rangeSeparator = ' to ',
+    layerLabel = 'Layer',
+    totalHeader = 'Total',
+    percentHeader = 'Percent',
     unsupportedMessage = 'This chart type is not supported here, so its data is shown as a table.',
     class: className,
     ...rest
   }: Props = $props();
 
-  const TITLE_COLOR = '#111827';
-  const FONT_FAMILY = 'system-ui, sans-serif';
-
   const state = $derived(
-    resolveChart(spec, { width, height }, data, { margins, rangeSeparator }),
+    resolveChart(spec, { width, height }, data, {
+      margins,
+      rangeSeparator,
+      totalHeader,
+      percentHeader,
+    }),
   );
 </script>
 
@@ -102,48 +126,30 @@
     {@render dataTable(state.table, undefined)}
   </div>
 {:else}
-  {@const { dimensions, ticks, geometry } = state.context}
+  {@const { geometry } = state.context}
   {@const title = state.spec.config?.title}
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    role="img"
-    aria-label={title || tableLabel}
+  <ChartPlot
+    context={state.context}
+    {title}
+    label={title || tableLabel}
     {...rest}
-    viewBox="0 0 {dimensions.outer.width} {dimensions.outer.height}"
     class={className}
-  >
-    {#if title}
-      <text
-        x={dimensions.outer.width / 2}
-        y={dimensions.margins.top / 2}
-        text-anchor="middle"
-        dominant-baseline="middle"
-        font-family={FONT_FAMILY}
-        font-size="14"
-        font-weight="600"
-        fill={TITLE_COLOR}>{title}</text
-      >
-    {/if}
-    <g transform="translate({dimensions.margins.left},{dimensions.margins.top})">
-      {#if geometry.mark !== 'tree'}<ChartAxes {ticks} plot={dimensions.plot} />{/if}
-      <ChartMarks {geometry} />
-    </g>
-  </svg>
+  />
   {#if geometry.mark === 'tree'}
     <!-- A tree's children are presentational inside role="img", so its text
          alternative (the nested outline) is a sibling of the SVG. -->
     <div style={VISUALLY_HIDDEN_STYLE} data-chart-outline="">{@render outlineList(geometry.outline)}</div>
   {/if}
   <!-- The data as a table, for the same reason a sibling of the SVG. -->
-  {@render dataTable(state.table, VISUALLY_HIDDEN_STYLE)}
+  {#each state.tables as table, index (index)}{@render dataTable(table, VISUALLY_HIDDEN_STYLE)}{/each}
 {/if}
 
 {#snippet dataTable(table: DataTable, style: string | undefined)}
   <table {style} data-chart-table="">
-    <caption>{table.caption ?? tableLabel}</caption>
+    <caption>{tableCaption(table, layerLabel) ?? tableLabel}</caption>
     <thead>
       <tr>
-        {#each table.columns as column (column.channels.join())}
+        {#each table.columns as column (column.derived ?? column.channels.join())}
           <th scope="col">{column.header}</th>
         {/each}
       </tr>

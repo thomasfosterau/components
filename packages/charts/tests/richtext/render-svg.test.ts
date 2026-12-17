@@ -1,5 +1,6 @@
 import { computeContext } from '../../src/core/index.ts';
-import { parseSpec } from '../../src/spec/index.ts';
+import { parseSpec as parseDocument } from '../../src/spec/index.ts';
+import { parseChartSpec as parseSpec } from '../spec/single.ts';
 import { describe, expect, it } from 'vite-plus/test';
 import { renderContextToSvg } from '../../src/richtext/index.ts';
 
@@ -148,5 +149,55 @@ describe('renderContextToSvg accessible name', () => {
     expect(renderContextToSvg(contextFor('bar'), { title: '' })).toContain(
       'aria-label="Chart data"',
     );
+  });
+});
+
+describe('spec 1.2', () => {
+  it('renders every layer of a layered document', () => {
+    const svg = renderContextToSvg(
+      computeContext(
+        parseDocument({
+          specVersion: '1.2',
+          data: {
+            values: [
+              { d: 1, p: 10 },
+              { d: 2, p: 12 },
+            ],
+          },
+          layer: [
+            {
+              mark: 'bar',
+              encoding: {
+                x: { field: 'd', type: 'ordinal' },
+                y: { field: 'p', type: 'quantitative' },
+              },
+            },
+            {
+              mark: 'rule',
+              encoding: { y: { field: 't', type: 'quantitative' } },
+              data: { values: [{ t: 11 }] },
+            },
+          ],
+        }),
+        box,
+      ),
+    );
+    expect(svg.match(/<rect /g)?.length).toBeGreaterThanOrEqual(2);
+    expect(svg).toContain('stroke="#374151"');
+  });
+
+  it('renders a sector as slices', () => {
+    const svg = renderContextToSvg(
+      computeContext(
+        parseSpec({
+          specVersion: '1.2',
+          mark: 'sector',
+          encoding: { theta: { field: 'v', type: 'quantitative' } },
+          data: { values: [{ v: 1 }, { v: 2 }, { v: 0 }] },
+        }),
+        box,
+      ),
+    );
+    expect(svg.match(/<path /g)).toHaveLength(2);
   });
 });

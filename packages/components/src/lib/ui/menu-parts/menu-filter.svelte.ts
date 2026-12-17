@@ -9,10 +9,8 @@
  * @module
  */
 
-import { getContext, setContext } from 'svelte';
-import { SvelteSet } from 'svelte/reactivity';
-
-const key = Symbol('menu-filter');
+import type { SvelteSet } from 'svelte/reactivity';
+import { typedContext } from '../../typed-context.ts';
 
 /** What a filterable menu shares with its items. */
 export interface MenuFilter {
@@ -22,6 +20,8 @@ export interface MenuFilter {
   readonly items: SvelteSet<HTMLElement>;
 }
 
+const [getFilter, setFilter] = typedContext<MenuFilter | undefined>();
+
 /** Whether an element's text contains the query. An empty query matches everything. */
 export function matches(element: HTMLElement, query: string): boolean {
   return query === '' || (element.textContent ?? '').toLocaleLowerCase().includes(query);
@@ -29,7 +29,7 @@ export function matches(element: HTMLElement, query: string): boolean {
 
 /** Share a filter with the items inside, or `undefined` to stop one reaching them. */
 export function setMenuFilter(filter: MenuFilter | undefined): void {
-  setContext(key, filter);
+  setFilter(filter);
 }
 
 /**
@@ -37,7 +37,7 @@ export function setMenuFilter(filter: MenuFilter | undefined): void {
  * `hidden`. Outside a filterable menu, `hidden` is always `false`.
  */
 export class FilteredItem {
-  #filter = getContext<MenuFilter | undefined>(key);
+  #filter = getFilter();
   #element = $state.raw<HTMLElement | null>(null);
 
   /** The item doesn't match the current query. */
@@ -60,13 +60,13 @@ export class FilteredItem {
 
 /** Whether a filter is in effect: something is typed into a filterable menu. */
 export function filtering(): () => boolean {
-  const filter = getContext<MenuFilter | undefined>(key);
+  const filter = getFilter();
   return () => filter !== undefined && filter.query !== '';
 }
 
 /** A group's view: hidden while filtering when none of its items match. */
 export class FilteredGroup {
-  #filter = getContext<MenuFilter | undefined>(key);
+  #filter = getFilter();
   #element = $state.raw<HTMLElement | null>(null);
 
   readonly hidden = $derived.by(() => {

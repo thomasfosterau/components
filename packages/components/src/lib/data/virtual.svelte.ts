@@ -73,6 +73,27 @@ export function rowOffsets(count: number, sizeAt: (index: number) => number): Fl
 }
 
 /**
+ * `offsets` with the rows in `sizes` (index to new size) resized: a copy that
+ * re-sums only from the first changed row, so a frame's few measurements cost
+ * a typed-array copy rather than a fresh pass over every row's size.
+ */
+export function resizedOffsets(
+  offsets: Float64Array,
+  sizes: ReadonlyMap<number, number>,
+): Float64Array {
+  const next = new Float64Array(offsets);
+  const count = offsets.length - 1;
+  let first = count;
+  for (const index of sizes.keys()) if (index >= 0 && index < first) first = index;
+  let sum = next[first] ?? 0;
+  for (let index = first; index < count; index += 1) {
+    sum += sizes.get(index) ?? (offsets[index + 1] ?? 0) - (offsets[index] ?? 0);
+    next[index + 1] = sum;
+  }
+  return next;
+}
+
+/**
  * The row at `offset`: the last index whose start is at or before it, clamped
  * to `[0, count - 1]` (0 for an empty list).
  */
@@ -211,6 +232,14 @@ export interface VirtualWindowOptions {
   readonly measure: () => boolean;
 }
 
+/** The rows a window was laid out over; `rows` maps each key to its row when measuring. */
+interface RowLayout {
+  readonly count: number;
+  readonly estimate: number;
+  readonly keys: readonly VirtualKey[];
+  readonly rows: ReadonlyMap<VirtualKey, number> | undefined;
+}
+
 /** The reactive window over one list: set the scroll state, read the range. */
 export class VirtualWindow {
   /** How far the viewport's top is into the list, in px (negative before it). */
@@ -222,14 +251,58 @@ export class VirtualWindow {
   #sizes = new Map<VirtualKey, number>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- `offsets` re-derives through `#version`, bumped on every write.
   /** Bumped on every new measurement, so `offsets` re-derives. */
   #version = $state(0);
+  /** Keys measured since `offsets` last derived. */
+  #pending = new Set<VirtualKey>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- drained inside `offsets`, which `#version` drives.
+  /** The layout `#last` was derived from. */
+  #lastLayout: RowLayout | undefined;
+  #last: Float64Array | undefined;
 
-  /** Every row's start, plus the total, from measurements and the estimate. */
+  /**
+   * Each row's key, and each key's row, re-read only when the rows, the
+   * estimate or the measuring mode change, not on each measurement.
+   */
+  readonly #layout: RowLayout = $derived.by(() => {
+    const count = this.#options.count();
+    const estimate = this.#options.estimateSize();
+    if (!this.#options.measure()) return { count, estimate, keys: [], rows: undefined };
+    const { keyAt } = this.#options;
+    const keys = Array.from({ length: count }, (_, index) => keyAt(index));
+    const rows = new Map(keys.map((key, index) => [key, index])); // oxlint-disable-line svelte/prefer-svelte-reactivity -- rebuilt whole by this derived.
+    return { count, estimate, keys, rows };
+  });
+
+  /**
+   * Every row's start, plus the total, from measurements and the estimate.
+   * When only measurements changed, the previous offsets are patched from the
+   * first resized row on, rather than summing every row's size again.
+   */
   readonly offsets: Float64Array = $derived.by(() => {
     void this.#version;
-    const estimate = this.#options.estimateSize();
-    const { keyAt } = this.#options;
-    if (!this.#options.measure()) return rowOffsets(this.#options.count(), () => estimate);
-    return rowOffsets(this.#options.count(), (index) => this.#sizes.get(keyAt(index)) ?? estimate);
+    const layout = this.#layout;
+    const { count, estimate, keys, rows } = layout;
+    const pending = [...this.#pending];
+    this.#pending.clear();
+    const previous = this.#last;
+    let next: Float64Array;
+    if (rows === undefined) {
+      next = rowOffsets(count, () => estimate);
+    } else if (previous !== undefined && this.#lastLayout === layout) {
+      const resized = new Map<number, number>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- local.
+      for (const key of pending) {
+        const index = rows.get(key);
+        const size = this.#sizes.get(key);
+        if (index !== undefined && size !== undefined) resized.set(index, size);
+      }
+      next = resized.size === 0 ? previous : resizedOffsets(previous, resized);
+    } else {
+      next = rowOffsets(count, (index) => {
+        const key = keys[index];
+        return (key === undefined ? undefined : this.#sizes.get(key)) ?? estimate;
+      });
+    }
+    this.#lastLayout = layout;
+    this.#last = next;
+    return next;
   });
 
   /** The rows to render. */
@@ -248,6 +321,7 @@ export class VirtualWindow {
   setSize(key: VirtualKey, size: number): void {
     if (this.#sizes.get(key) === size) return;
     this.#sizes.set(key, size);
+    this.#pending.add(key);
     this.#version += 1;
   }
 

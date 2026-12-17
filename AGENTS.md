@@ -6,7 +6,7 @@ Read [README.md](README.md) and [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) fir
 
 - You may open PRs in this repository; follow the workflow in docs/CONTRIBUTING.md. Out-of-scope work you spot becomes an issue, not a detour.
 - Use the GitHub MCP tools or `gh`, whichever is available. Write only to `thomasfosterau/components`.
-- If a gate can't run in your session (no matching Chromium, no network, no Swift toolchain), say so in the PR body rather than implying it ran. A run against a different Chromium revision is evidence, not the gate.
+- If a gate can't run in your session (no matching Chromium, no network), say so in the PR body rather than implying it ran. A run against a different Chromium revision is evidence, not the gate.
 - Never `git stash`: the stash is shared across worktrees. Use a WIP commit.
 - Never publish by hand: the Release workflow runs `vp run release` (`vp pm publish -r`, then `changeset git-tag`); there is no publish script. `vp run release:dry-run` is safe to run.
 

@@ -17,7 +17,12 @@ export {
 export type {
   VegaLiteData,
   VegaLiteEncoding,
+  VegaLiteExprRef,
   VegaLiteFieldDef,
+  VegaLiteLayer,
+  VegaLiteLayerSpec,
+  VegaLiteMarkDef,
   VegaLiteSecondaryFieldDef,
   VegaLiteSpec,
+  VegaLiteUnitSpec,
 } from './types.ts';

@@ -7,8 +7,9 @@ import { createRawSnippet, type ComponentProps } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vite-plus/test';
 import { Chart } from '../../src/svelte/index.ts';
+import { parseChartSpec } from '../spec/single.ts';
 
-const lineSpec = parseSpec({
+const lineSpec = parseChartSpec({
   specVersion: '1',
   mark: 'line',
   encoding: {
@@ -204,7 +205,7 @@ describe('data table in SSR', () => {
 
   it('renders an unknown mark as the visible table, with its message', () => {
     const sankey: ChartSpec = JSON.parse(
-      JSON.stringify({ ...lineSpec, specVersion: '1.2', mark: 'sankey' }),
+      JSON.stringify({ ...lineSpec, specVersion: '1.3', mark: 'sankey' }),
     );
     const html = ssr({ spec: sankey, class: 'sales-chart', rangeSeparator: ' – ' });
     expect(html).not.toContain('<svg');
@@ -215,5 +216,60 @@ describe('data table in SSR', () => {
     expect(ssr({ spec: sankey, unsupportedMessage: 'Non pris en charge' })).toContain(
       'Non pris en charge',
     );
+  });
+});
+
+describe('Chart SSR, spec 1.2', () => {
+  it('draws every layer and captions one table per layer', () => {
+    const html = ssr({
+      spec: parseSpec({
+        specVersion: '1.2',
+        data: {
+          values: [
+            { d: 1, p: 10 },
+            { d: 2, p: 12 },
+          ],
+        },
+        layer: [
+          {
+            mark: 'line',
+            encoding: {
+              x: { field: 'd', type: 'quantitative' },
+              y: { field: 'p', type: 'quantitative' },
+            },
+          },
+          {
+            mark: 'rule',
+            encoding: { y: { field: 't', type: 'quantitative' } },
+            data: { values: [{ t: 11 }] },
+          },
+        ],
+        config: { title: 'Price' },
+      }),
+    });
+    expect(html).toContain('<line');
+    expect(html.match(/<table/g)).toHaveLength(2);
+    expect(html).toContain('Price: Layer 2 of 2');
+  });
+
+  it('draws a slice per positive value of a sector', () => {
+    const html = ssr({
+      spec: parseSpec({
+        specVersion: '1.2',
+        mark: 'sector',
+        encoding: {
+          theta: { field: 'v', type: 'quantitative' },
+          color: { field: 'k', type: 'nominal' },
+        },
+        data: {
+          values: [
+            { k: 'a', v: 1 },
+            { k: 'b', v: 3 },
+          ],
+        },
+      }),
+    });
+    expect(html.match(/<path /g)).toHaveLength(2);
+    expect(html).toContain('75%');
   });
 });

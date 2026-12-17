@@ -1,26 +1,43 @@
 import {
   isDataRef,
   isInlineData,
+  isLayerSpec,
+  type ChartDocument,
   type ChartSpec,
   type Channel,
+  type Data,
   type Datum,
+  type LayerSpec,
   type ScaleHint,
+  type Scales,
 } from '../spec/index.ts';
-import type { VegaLiteData, VegaLiteEncoding, VegaLiteFieldDef, VegaLiteSpec } from './types.ts';
+import type {
+  VegaLiteData,
+  VegaLiteEncoding,
+  VegaLiteFieldDef,
+  VegaLiteLayerSpec,
+  VegaLiteMarkDef,
+  VegaLiteSpec,
+  VegaLiteUnitSpec,
+} from './types.ts';
 
 /** The Vega-Lite schema the emitter targets. */
 export const VEGA_LITE_SCHEMA = 'https://vega.github.io/schema/vega-lite/v6.json';
 
-/** Whether `mark` translates one-to-one to a Vega-Lite mark. */
-function isVegaLiteMark(mark: string): boolean {
+/** The Vega-Lite mark of a spec mark, or undefined when there is none (`tree`, or an unknown mark). */
+function vegaLiteMarkOf(mark: string): VegaLiteMarkDef['type'] | undefined {
   switch (mark) {
     case 'bar':
     case 'line':
     case 'point':
     case 'area':
-      return true;
+    case 'rule':
+    case 'rect':
+      return mark;
+    case 'sector':
+      return 'arc';
     default:
-      return false;
+      return undefined;
   }
 }
 
@@ -70,6 +87,12 @@ export class VegaLiteEmitError extends Error {
  * `url`. The test suite compiles every emitted spec with the real Vega-Lite
  * compiler.
  *
+ * Spec 1.2: `rule` and `rect` map to the marks of the same name and
+ * `sector` to `arc` (`theta`, with `sector.innerRadius` as an expression
+ * of the view's size); a channel's `stack` becomes its `stack` (`"none"` is
+ * `null`); and a layered document becomes a layered spec, each layer with
+ * its own `data` where it has one.
+ *
  * Web-only `extensions` are ignored, per the capability matrix.
  *
  * A newer `1.N` document reaches it already degraded: `parseSpec` has
@@ -80,67 +103,108 @@ export class VegaLiteEmitError extends Error {
  *
  * @throws {VegaLiteEmitError} with reason `'unsupported-mark'` for a `tree` or unknown mark, `'unresolved-data'` for a `query` / `node` ref without `rows`.
  */
-export function emitVegaLite(spec: ChartSpec, options?: EmitVegaLiteOptions): VegaLiteSpec {
+export function emitVegaLite(spec: ChartSpec, options?: EmitVegaLiteOptions): VegaLiteUnitSpec;
+export function emitVegaLite(spec: LayerSpec, options?: EmitVegaLiteOptions): VegaLiteLayerSpec;
+export function emitVegaLite(spec: ChartDocument, options?: EmitVegaLiteOptions): VegaLiteSpec;
+export function emitVegaLite(spec: ChartDocument, options?: EmitVegaLiteOptions): VegaLiteSpec {
+  if (isLayerSpec(spec)) return emitLayers(spec, options);
+  return {
+    $schema: VEGA_LITE_SCHEMA,
+    ...(spec.config?.title !== undefined ? { title: spec.config.title } : {}),
+    mark: emitMark(spec),
+    data: emitData(spec.data, options?.rows),
+    encoding: emitEncoding(spec.encoding, spec.scales),
+    width: options?.width ?? 'container',
+    ...(options?.height !== undefined ? { height: options.height } : {}),
+  };
+}
+
+/** A layered document as a layered Vega-Lite spec: the document's data on top, a layer's own inside it. */
+function emitLayers(spec: LayerSpec, options?: EmitVegaLiteOptions): VegaLiteLayerSpec {
+  const data =
+    options?.rows !== undefined
+      ? { values: options.rows }
+      : spec.data === undefined
+        ? undefined
+        : emitData(spec.data, undefined);
+  return {
+    $schema: VEGA_LITE_SCHEMA,
+    ...(spec.config?.title !== undefined ? { title: spec.config.title } : {}),
+    ...(data === undefined ? {} : { data }),
+    layer: spec.layer.map((layer) => ({
+      mark: emitMark({
+        mark: layer.mark,
+        ...(spec.config === undefined ? {} : { config: spec.config }),
+      }),
+      ...(layer.data === undefined ? {} : { data: emitData(layer.data, undefined) }),
+      encoding: emitEncoding(layer.encoding, spec.scales),
+    })),
+    width: options?.width ?? 'container',
+    ...(options?.height !== undefined ? { height: options.height } : {}),
+  };
+}
+
+/** A spec's Vega-Lite mark, with its tooltip and a sector's inner radius. */
+function emitMark(spec: Pick<ChartSpec, 'mark' | 'config' | 'sector'>): VegaLiteMarkDef {
   if (spec.mark === 'tree') {
     throw new VegaLiteEmitError(
       'Vega-Lite has no tree layout (that is full Vega); render a "tree" spec with a TS interpreter',
       'unsupported-mark',
     );
   }
-  if (!isVegaLiteMark(spec.mark)) {
+  const type = vegaLiteMarkOf(spec.mark);
+  if (type === undefined) {
     throw new VegaLiteEmitError(
       `Mark "${spec.mark}" is not one this emitter knows; render the spec with a TS interpreter`,
       'unsupported-mark',
     );
   }
+  const inner = spec.sector?.innerRadius;
   return {
-    $schema: VEGA_LITE_SCHEMA,
-    ...(spec.config?.title !== undefined ? { title: spec.config.title } : {}),
-    mark: {
-      type: spec.mark,
-      ...(spec.config?.tooltip !== undefined ? { tooltip: spec.config.tooltip } : {}),
-    },
-    data: emitData(spec, options?.rows),
-    encoding: emitEncoding(spec),
-    width: options?.width ?? 'container',
-    ...(options?.height !== undefined ? { height: options.height } : {}),
+    type,
+    ...(spec.config?.tooltip !== undefined ? { tooltip: spec.config.tooltip } : {}),
+    // The core's radius is half the shorter side; Vega-Lite's default arc radius is the same.
+    ...(inner !== undefined && inner > 0
+      ? { innerRadius: { expr: `min(width, height) / 2 * ${inner}` } }
+      : {}),
   };
 }
 
-function emitData(spec: ChartSpec, rows?: ReadonlyArray<Datum>): VegaLiteData {
+function emitData(data: Data, rows?: ReadonlyArray<Datum>): VegaLiteData {
   // Pre-resolved rows always win: they are what the chart should show.
   if (rows) return { values: rows };
 
-  if (isInlineData(spec.data)) {
-    return { values: spec.data.values };
+  if (isInlineData(data)) {
+    return { values: data.values };
   }
 
-  if (isDataRef(spec.data) && spec.data.ref.kind === 'url') {
-    return { url: spec.data.ref.id };
+  if (isDataRef(data) && data.ref.kind === 'url') {
+    return { url: data.ref.id };
   }
 
   throw new VegaLiteEmitError(
-    `Vega-Lite cannot resolve ${spec.data.ref.kind} data references; ` +
+    `Vega-Lite cannot resolve ${data.ref.kind} data references; ` +
       'the host must resolve the data and pass rows via options.rows',
   );
 }
 
-function emitEncoding(spec: ChartSpec): VegaLiteEncoding {
+function emitEncoding(encoding: ChartSpec['encoding'], scales?: Scales): VegaLiteEncoding {
   return {
-    ...emitChannel('x', spec.encoding.x, spec.scales?.x),
-    ...emitChannel('y', spec.encoding.y, spec.scales?.y),
+    ...emitChannel('x', encoding.x, scales?.x),
+    ...emitChannel('y', encoding.y, scales?.y),
     // Range ends map straight across: Vega-Lite's x2 / y2 take the primary
     // channel's type and scale, so only the field is emitted.
-    ...(spec.encoding.x2 ? { x2: { field: spec.encoding.x2.field } } : {}),
-    ...(spec.encoding.y2 ? { y2: { field: spec.encoding.y2.field } } : {}),
-    ...emitChannel('color', spec.encoding.color),
-    ...emitChannel('size', spec.encoding.size),
-    ...emitChannel('opacity', spec.encoding.opacity),
+    ...(encoding.x2 ? { x2: { field: encoding.x2.field } } : {}),
+    ...(encoding.y2 ? { y2: { field: encoding.y2.field } } : {}),
+    ...emitChannel('theta', encoding.theta),
+    ...emitChannel('color', encoding.color),
+    ...emitChannel('size', encoding.size),
+    ...emitChannel('opacity', encoding.opacity),
   };
 }
 
 function emitChannel(
-  name: 'x' | 'y' | 'color' | 'size' | 'opacity',
+  name: 'x' | 'y' | 'theta' | 'color' | 'size' | 'opacity',
   channel: Channel | undefined,
   hint?: ScaleHint,
 ): Partial<VegaLiteEncoding> {
@@ -151,6 +215,9 @@ function emitChannel(
     field: channel.field,
     type: channel.type,
     ...(scale ? { scale } : {}),
+    ...(channel.stack === undefined
+      ? {}
+      : { stack: channel.stack === 'none' ? null : channel.stack }),
   };
   return { [name]: fieldDef };
 }

@@ -1,8 +1,8 @@
 /**
  * Minor-version degradation: a newer `1.N` document is read as the
  * newest version this interpreter knows, its unknown keys ignored and
- * reported, and an unknown mark carried as `unsupported`; `'1'` and `'1.1'`
- * stay strict, and another major is rejected.
+ * reported, and an unknown mark carried as `unsupported`; `'1'`, `'1.1'`
+ * and `'1.2'` stay strict, and another major is rejected.
  */
 import { describe, expect, it } from 'vite-plus/test';
 import { errorsOf } from './errors-of.ts';
@@ -15,7 +15,7 @@ import {
 } from '../../src/spec/index.ts';
 
 const future = {
-  specVersion: '1.2',
+  specVersion: '1.3',
   mark: 'bar',
   encoding: {
     x: { field: 'fruit', type: 'nominal' },
@@ -29,7 +29,7 @@ const future = {
 
 /** `future` without its unknown keys. */
 const known = {
-  specVersion: '1.1',
+  specVersion: '1.2',
   mark: 'bar',
   encoding: { x: future.encoding.x, y: future.encoding.y },
   data: future.data,
@@ -48,7 +48,7 @@ describe('a newer 1.N spec', () => {
       config: { title: 'Fruit' },
     });
     expect(result.degradation).toEqual({
-      declaredVersion: '1.2',
+      declaredVersion: '1.3',
       ignored: ['["encoding"]["shape"]', '["config"]["subtitle"]', '["facet"]'],
     });
     expect(parseSpec(future)).toEqual(result.value);
@@ -60,7 +60,7 @@ describe('a newer 1.N spec', () => {
   });
 
   it('accepts any minor above the newest known one', () => {
-    for (const specVersion of ['1.2', '1.10', '1.99']) {
+    for (const specVersion of ['1.3', '1.10', '1.99']) {
       const result = validateSpec({ ...future, specVersion });
       expect(result.ok && result.degradation?.declaredVersion).toBe(specVersion);
     }
@@ -80,7 +80,7 @@ describe('a newer 1.N spec', () => {
           encoding: { ...future.encoding, x2: { field: 'fruit', type: 'nominal' } },
         }),
       ).join('\n'),
-    ).toContain('range channels are only valid with mark "bar"');
+    ).toContain('range channels are only valid with marks "bar", "rule" and "rect"');
   });
 
   it('carries an unknown mark as unsupported, with its known fields', () => {
@@ -89,7 +89,7 @@ describe('a newer 1.N spec', () => {
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.errors).toEqual([
-      '["mark"]: "sankey" is not a mark this interpreter knows (the spec declares specVersion "1.2")',
+      '["mark"]: "sankey" is not a mark this interpreter knows (the spec declares specVersion "1.3")',
     ]);
     expect(result.unsupported).toEqual({
       spec: {
@@ -100,7 +100,7 @@ describe('a newer 1.N spec', () => {
         config: { title: 'Fruit' },
       },
       degradation: {
-        declaredVersion: '1.2',
+        declaredVersion: '1.3',
         ignored: ['["encoding"]["shape"]', '["config"]["subtitle"]', '["facet"]', '["tree"]'],
       },
     });
@@ -132,17 +132,20 @@ describe('a newer 1.N spec', () => {
 });
 
 describe('versions that do not degrade', () => {
-  it.each(['1', '1.1'])('stays strict for %j: unknown keys and marks are errors', (specVersion) => {
-    expect(validateSpec({ ...future, specVersion }).ok).toBe(false);
-    expect(validateSpec({ ...known, specVersion, mark: 'sankey' })).toEqual({
-      ok: false,
-      errors: [expect.stringContaining('["mark"]')],
-    });
-    expect(validateSpec({ ...known, specVersion })).toEqual({
-      ok: true,
-      value: { ...known, specVersion },
-    });
-  });
+  it.each(['1', '1.1', '1.2'])(
+    'stays strict for %j: unknown keys and marks are errors',
+    (specVersion) => {
+      expect(validateSpec({ ...future, specVersion }).ok).toBe(false);
+      expect(validateSpec({ ...known, specVersion, mark: 'sankey' })).toEqual({
+        ok: false,
+        errors: [expect.stringContaining('["mark"]')],
+      });
+      expect(validateSpec({ ...known, specVersion })).toEqual({
+        ok: true,
+        value: { ...known, specVersion },
+      });
+    },
+  );
 
   it.each(['2', '2.0', '1.1.1', '1.', '1.02', '01.2', 'v1.2', ' 1.2', '0.9'])(
     'rejects specVersion %j',

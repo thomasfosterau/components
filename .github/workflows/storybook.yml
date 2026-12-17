@@ -5,6 +5,15 @@ name: Storybook
 on:
   push:
     branches: [trunk]
+    # Only what the Storybook is built from: its three packages and the toolchain.
+    paths:
+      - packages/components/**
+      - packages/mapbox/**
+      - packages/import/**
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - vite.config.ts
+      - .github/workflows/storybook.yml
   workflow_dispatch:
 
 # One deploy at a time; a newer push waits rather than cancelling one mid-deploy.
@@ -28,16 +37,26 @@ jobs:
           persist-credentials: false
 
       # Install scripts run: the root `prepare` applies the `effect-tsgo` patch `sync` needs.
-      - uses: voidzero-dev/setup-vp@3496cbd4e491436c9ab28d631857a07692cf5a74 # v1.23.0
+      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:
           version-file: pnpm-workspace.yaml
           node-version: lts
           cache: true
           run-install: true
 
+      # CI's `ci (node lts)` job builds the same Storybook in `vp run ci`; its task
+      # cache usually lets this build replay. Restore only: CI owns the cache.
+      - name: Restore CI's Vite+ task cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.vite/task-cache
+          key: vp-task-v1-${{ runner.os }}-node-lts-${{ github.sha }}
+          restore-keys: |
+            vp-task-v1-${{ runner.os }}-node-lts-
+
       - run: vp run --filter ./packages/components storybook:build
 
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: packages/components/storybook-static
 

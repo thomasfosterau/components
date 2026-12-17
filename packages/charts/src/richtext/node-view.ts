@@ -1,12 +1,12 @@
 import { resolveChart, type Box, type DataRows } from '../core/index.ts';
-import { isDataRef, validateSpec, type ChartSpec } from '../spec/index.ts';
+import { isDataRef, validateSpec, type ChartDocument } from '../spec/index.ts';
 import type { AnySchema, Node as RichTextNode } from '@thomasfosterau/effect-richtext/Model';
 import type { EditorView, NodeView } from '@thomasfosterau/effect-richtext/View';
 import { chartNodeAttrs } from './node-spec.ts';
 import { renderContextToSvg, renderDataTable, renderTreeOutline } from './render-svg.ts';
 
 /** Resolves a spec's data reference to rows at edit time. The host (CMS) owns how refs are fetched. A stale promise never overwrites a newer render. */
-export type DataResolver = (spec: ChartSpec) => DataRows | Promise<DataRows>;
+export type DataResolver = (spec: ChartDocument) => DataRows | Promise<DataRows>;
 
 /** Options for {@link ChartNodeView} / {@link chartNodeViewFactory}. */
 export interface ChartNodeViewOptions {
@@ -41,7 +41,7 @@ const DEFAULT_BOX: Box = { width: 640, height: 360 };
  * spec whose mark it cannot draw it shows
  * `<div class="chart-node-view__unsupported" data-chart-unsupported>` with the
  * message and the table, visible (`Unsupported chart type` when that spec's
- * data is a `ref`, since `resolveData` takes a `ChartSpec`). Otherwise it
+ * data is a `ref`, since `resolveData` takes a `ChartDocument`). Otherwise it
  * shows a `<div class="chart-node-view__placeholder">` with a message: no
  * chart configured, invalid spec, data stored externally when there is no
  * `resolveData`, loading, failed to load, or the core's error. It measures its
@@ -100,13 +100,13 @@ export class ChartNodeView implements NodeView {
       const unsupported = validation.unsupported;
       if (unsupported === undefined) this.renderMessage('Invalid chart spec');
       // A newer mark: its data as a visible table. `resolveData` takes a
-      // `ChartSpec`, which this is not, so a ref-data one stays a message.
+      // `ChartDocument`, which this is not, so a ref-data one stays a message.
       else if (isDataRef(unsupported.spec.data)) this.renderMessage('Unsupported chart type');
       else this.renderChart(spec, undefined);
       return;
     }
 
-    if (isDataRef(validation.value.data)) {
+    if (validation.value.data !== undefined && isDataRef(validation.value.data)) {
       this.renderRefData(validation.value, token);
       return;
     }
@@ -114,7 +114,7 @@ export class ChartNodeView implements NodeView {
     this.renderChart(validation.value, undefined);
   }
 
-  private renderRefData(spec: ChartSpec, token: number): void {
+  private renderRefData(spec: ChartDocument, token: number): void {
     const resolve = this.options.resolveData;
     if (!resolve) {
       this.renderMessage('Chart data is stored externally');
@@ -167,11 +167,11 @@ export class ChartNodeView implements NodeView {
         return;
       }
       case 'ready': {
-        const { context, table } = resolved;
+        const { context, tables } = resolved;
         this.dom.innerHTML =
           renderContextToSvg(context, { title: resolved.spec.config?.title }) +
           renderTreeOutline(context) +
-          renderDataTable(table, { hidden: true });
+          tables.map((table) => renderDataTable(table, { hidden: true })).join('');
       }
     }
   }

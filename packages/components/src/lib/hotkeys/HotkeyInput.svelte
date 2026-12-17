@@ -35,7 +35,7 @@ A field that records a keyboard shortcut: focus it and press the keys. It reject
      */
     value?: HotkeyTrigger | undefined;
     /** Called with each accepted shortcut, or `undefined` when cleared. */
-    onchange?: ((value: HotkeyChord | undefined) => void) | undefined;
+    onValueChange?: ((value: HotkeyChord | undefined) => void) | undefined;
     /**
      * Require Ctrl/⌘ or Alt, so a single key can't be recorded.
      * @defaultValue `true`
@@ -111,7 +111,7 @@ A field that records a keyboard shortcut: focus it and press the keys. It reject
 
   let {
     value = $bindable(),
-    onchange,
+    onValueChange,
     requireModifier = true,
     reserved = defaultReservedHotkeys,
     forId,
@@ -162,7 +162,7 @@ A field that records a keyboard shortcut: focus it and press the keys. It reject
   const commit = (next: HotkeyChord | undefined): void => {
     refusal = undefined;
     value = next;
-    onchange?.(next);
+    onValueChange?.(next);
   };
 
   const check = (chord: HotkeyChord): typeof refusal => {

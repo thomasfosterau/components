@@ -49,6 +49,7 @@ export { default as SupportingPane } from './SupportingPane.svelte';
 export { default as TableOfContents } from './TableOfContents.svelte';
 export { default as TabCard } from './TabCard.svelte';
 export { default as TabOverview } from './TabOverview.svelte';
+export { default as TabSwitcherBar, type TabShortcuts } from './TabSwitcherBar.svelte';
 export { default as Tabs } from './Tabs.svelte';
 export { default as VStack } from './VStack.svelte';
 

@@ -1,7 +1,8 @@
 import { userEvent } from 'vite-plus/test/browser';
-import { expect, test } from 'vite-plus/test';
+import { expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import ContextualHelpFixture from './fixtures/ContextualHelpFixture.svelte';
+import { flushSync } from 'svelte';
 
 test('the trigger is named by its kind and the title, and starts closed', async () => {
   const screen = await render(ContextualHelpFixture);
@@ -52,10 +53,16 @@ test('Escape closes it and focus returns to the trigger', async () => {
 test('hovering does not open it', async () => {
   const screen = await render(ContextualHelpFixture);
 
-  await screen.getByRole('button', { name: 'Information: Hardiness zone' }).hover();
-  await new Promise((resolve) => setTimeout(resolve, 300));
-
-  expect(screen.getByRole('dialog').elements()).toHaveLength(0);
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    await screen.getByRole('button', { name: 'Information: Hardiness zone' }).hover();
+    // Every pending timer runs, so an open delay of any length would show here.
+    vi.runAllTimers();
+    flushSync();
+    expect(screen.getByRole('dialog').elements()).toHaveLength(0);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test('the trigger is at least 24 by 24 pixels', async () => {

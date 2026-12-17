@@ -1,4 +1,5 @@
 import { resolveChart } from '../../src/core/index.ts';
+import { SPEC_VERSION } from '../../src/spec/index.ts';
 import { parseSpec } from '../../src/spec/index.ts';
 import { describe, expect, it } from 'vite-plus/test';
 
@@ -98,20 +99,20 @@ describe('resolveChart and newer 1.N specs', () => {
   });
 
   it('resolves an unknown mark to unsupported, with its table', () => {
-    const sankey = { specVersion: '1.2', mark: 'sankey', encoding: barEncoding, data: { values } };
+    const sankey = { specVersion: '1.3', mark: 'sankey', encoding: barEncoding, data: { values } };
     const resolved = resolveChart(sankey, box);
     expect(resolved).toEqual({
       kind: 'unsupported',
-      spec: { ...sankey, specVersion: '1.1' },
+      spec: { ...sankey, specVersion: SPEC_VERSION },
       table: expect.objectContaining({ rows: [['a', '1']] }),
-      degradation: { declaredVersion: '1.2', ignored: [] },
-      message: 'Chart mark "sankey" (spec 1.2) is not supported here; its data is shown as a table',
+      degradation: { declaredVersion: '1.3', ignored: [] },
+      message: 'Chart mark "sankey" (spec 1.3) is not supported here; its data is shown as a table',
     });
   });
 
   it('needs rows for an unsupported mark whose data is a reference', () => {
     const sankey = {
-      specVersion: '1.2',
+      specVersion: '1.3',
       mark: 'sankey',
       encoding: barEncoding,
       data: { ref: { kind: 'query', id: 'flows' } },

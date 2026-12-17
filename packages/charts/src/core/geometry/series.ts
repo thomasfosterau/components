@@ -1,5 +1,6 @@
 import type { Channel, Datum } from '../../spec/index.ts';
 import { makeAccessor } from '../accessor.ts';
+import { sequentialColor } from '../scale.ts';
 import type { DataRows, ResolvedScale } from '../types.ts';
 
 /** A group of data rows sharing a colour-channel category. */
@@ -55,7 +56,11 @@ export function colorOfDatum(
   return colorOf(colorScale, value);
 }
 
+/** A value's colour: a categorical scale's colour, or a continuous one's place on the sequential ramp. */
 function colorOf(scale: ResolvedScale, value: number | string | Date): string | undefined {
   const result = scale.apply(value);
-  return typeof result === 'string' ? result : undefined;
+  if (typeof result === 'string') return result;
+  return typeof result === 'number' && Number.isFinite(result)
+    ? sequentialColor(result)
+    : undefined;
 }

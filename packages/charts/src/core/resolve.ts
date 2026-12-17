@@ -1,7 +1,9 @@
 import {
   isDataRef,
+  isLayerSpec,
+  layerAsSpec,
   validateSpec,
-  type ChartSpec,
+  type ChartDocument,
   type Data,
   type SpecDegradation,
   type UnsupportedMarkSpec,
@@ -22,10 +24,12 @@ export interface ResolveChartOptions extends ComputeContextOptions, DataTableOpt
 export type ResolvedChart =
   | {
       readonly kind: 'ready';
-      readonly spec: ChartSpec;
+      readonly spec: ChartDocument;
       readonly context: ChartContext;
       /** The chart's data as a table: the text alternative drawn beside it, visually hidden. */
       readonly table: DataTable;
+      /** One table per mark: `table` alone, or one per layer of a layered document (spec 1.2). */
+      readonly tables: ReadonlyArray<DataTable>;
       /** Present when the spec declared a newer `1.N`: the keys ignored to read it. */
       readonly degradation?: SpecDegradation | undefined;
     }
@@ -75,6 +79,23 @@ function resolveUnsupported(
   }
 }
 
+/** A document's tables: one, or one per layer, each with its layer's rows. */
+function tablesOf(
+  doc: ChartDocument,
+  rows: DataRows | undefined,
+  options: ResolveChartOptions | undefined,
+): ReadonlyArray<DataTable> {
+  if (!isLayerSpec(doc)) return [buildDataTable(doc, rows ?? [], options)];
+  return doc.layer.map((layer, index) => {
+    const layerRows = layer.data === undefined ? rows : rowsOf(layer.data, undefined);
+    if (layerRows === undefined) throw new Error(MISSING_ROWS);
+    return {
+      ...buildDataTable(layerAsSpec(doc, index), layerRows, options),
+      layer: { index, count: doc.layer.length },
+    };
+  });
+}
+
 /**
  * Validates a spec and computes its geometry and data table, turning every
  * failure into a message rather than a throw (`Invalid chart spec: …` for an
@@ -101,14 +122,19 @@ export function resolveChart(
           options,
         );
   }
-  const rows = rowsOf(validation.value.data, data);
-  if (rows === undefined) return { kind: 'error', message: MISSING_ROWS };
+  const doc = validation.value;
+  const rows = doc.data === undefined ? data : rowsOf(doc.data, data);
+  if (rows === undefined && (!isLayerSpec(doc) || doc.data !== undefined))
+    return { kind: 'error', message: MISSING_ROWS };
   try {
+    const tables = tablesOf(doc, rows, options);
+    const [table = { caption: undefined, columns: [], rows: [] }] = tables;
     return {
       kind: 'ready',
-      spec: validation.value,
-      context: computeContext(validation.value, box, rows, options),
-      table: buildDataTable(validation.value, rows, options),
+      spec: doc,
+      context: computeContext(doc, box, rows, options),
+      table,
+      tables,
       ...(validation.degradation === undefined ? {} : { degradation: validation.degradation }),
     };
   } catch (error) {

@@ -30,9 +30,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # `fallow:ci` audits the change against its base, so it needs history.
+          fetch-depth: 0
 
       # Install scripts run: the root `prepare` applies the `effect-tsgo` patch the gates need.
-      - uses: voidzero-dev/setup-vp@3496cbd4e491436c9ab28d631857a07692cf5a74 # v1.23.0
+      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:
           version-file: pnpm-workspace.yaml
           node-version: ${{ matrix.node }}
@@ -50,3 +52,6 @@ jobs:
       # Format, lint and type checks don't depend on Node: the latest leg runs only ci:node.
 
       - run: vp run ${{ matrix.node == 'lts' && 'ci' || 'ci:node' }}
+        env:
+          # What `fallow:ci` audits against: the PR's base, or the previous trunk commit.
+          FALLOW_AUDIT_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD^' }}

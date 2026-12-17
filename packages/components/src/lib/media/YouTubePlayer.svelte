@@ -222,6 +222,9 @@ A YouTube video you can drive from Svelte: bind `paused`, `currentTime`, `volume
       case 'error':
         onError?.(message.error);
         break;
+      default:
+        // The type-aware lint can't read `.svelte`; this makes a new kind a type error.
+        message satisfies never;
     }
   };
 

@@ -13,16 +13,16 @@ A switch for an on/off setting that takes effect immediately, rather than a chec
   through `aria-describedby`, because a paragraph of explanation inside the
   label would be read as part of the name every time focus lands.
 
-  While `onChange` is in flight the switch is `aria-busy`. For a button that
+  While `onCheckedRequest` is in flight the switch is `aria-busy`. For a button that
   stays pressed rather than a setting, see `ToggleButton`.
 
   Why the control is NOT `bind:checked`: the browser flips a checkbox the
-  instant it is clicked, but `onChange` may refuse the change — the
+  instant it is clicked, but `onCheckedRequest` may refuse the change — the
   registration failed, the reader denied a permission, the server said no.
-  So the switch reports an INTENTION, and whatever `onChange` resolves to is
+  So the switch reports an INTENTION, and whatever `onCheckedRequest` resolves to is
   written back onto the control. Without that write-back a refused change
   leaves the switch showing a state that is not true until the next reload.
-  A thrown `onChange` is treated as a refusal for the same reason, and left
+  A thrown `onCheckedRequest` is treated as a refusal for the same reason, and left
   for the caller to report — a switch is not the place to render an error.
 -->
 <script lang="ts">
@@ -41,7 +41,7 @@ A switch for an on/off setting that takes effect immediately, rather than a chec
      * showing, so returning `false` from a request for `true` rejects it.
      * Omitted, the switch is uncontrolled and simply follows the click.
      */
-    onChange?: ((next: boolean) => Promise<boolean> | boolean) | undefined;
+    onCheckedRequest?: ((next: boolean) => Promise<boolean> | boolean) | undefined;
     /**
      * daisyUI size step.
      * @defaultValue `'md'`
@@ -76,7 +76,7 @@ A switch for an on/off setting that takes effect immediately, rather than a chec
     checked = $bindable(false),
     label,
     description,
-    onChange,
+    onCheckedRequest,
     size = 'md',
     invalid = false,
     describedBy = '',
@@ -103,7 +103,7 @@ A switch for an on/off setting that takes effect immediately, rather than a chec
 
   const settle = async (control: HTMLInputElement): Promise<void> => {
     const next = control.checked;
-    if (onChange === undefined) {
+    if (onCheckedRequest === undefined) {
       checked = next;
       return;
     }
@@ -113,7 +113,7 @@ A switch for an on/off setting that takes effect immediately, rather than a chec
     }
     pending = true;
     try {
-      checked = await onChange(next);
+      checked = await onCheckedRequest(next);
     } catch {
       // A failed change is a refused change: leave `checked` where it was and
       // let the caller surface the reason. Swallowing it here is what keeps

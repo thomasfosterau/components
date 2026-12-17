@@ -13,7 +13,10 @@ export {
   SPEC_VERSION,
   type SpecVersion,
   type Mark,
+  type LayerMark,
   type TreeOptions,
+  type SectorOptions,
+  type StackOffset,
   type FieldType,
   type Channel,
   type Encoding,
@@ -28,6 +31,9 @@ export {
   type Config,
   type Extensions,
   type ChartSpec,
+  type Layer,
+  type LayerSpec,
+  type ChartDocument,
   type UnsupportedMarkSpec,
 } from './types.ts';
 
@@ -36,6 +42,8 @@ export { isInlineData, isDataRef } from './guards.ts';
 export {
   parseSpec,
   validateSpec,
+  isLayerSpec,
+  layerAsSpec,
   encodeSpec,
   SpecValidationError,
   UnsupportedMarkError,

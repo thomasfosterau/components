@@ -11,14 +11,14 @@ test('the label names the field even with nothing visible beside it', async () =
   await expect.element(input).toHaveAttribute('name', 'q');
 });
 
-test('onInput fires on every keystroke', async () => {
-  const onInput = vi.fn<(query: string) => void>();
-  const screen = await render(SearchInput, { label: 'Search taxa', onInput });
+test('onQueryChange fires on every keystroke', async () => {
+  const onQueryChange = vi.fn<(query: string) => void>();
+  const screen = await render(SearchInput, { label: 'Search taxa', onQueryChange });
 
   await userEvent.fill(screen.getByRole('searchbox'), 'rosa');
 
-  expect(onInput).toHaveBeenCalled();
-  expect(onInput.mock.calls.at(-1)?.[0]).toBe('rosa');
+  expect(onQueryChange).toHaveBeenCalled();
+  expect(onQueryChange.mock.calls.at(-1)?.[0]).toBe('rosa');
 });
 
 test('Enter submits the current text', async () => {
@@ -32,20 +32,20 @@ test('Enter submits the current text', async () => {
 });
 
 test('the clear button is labelled, empties the field and reports both callbacks', async () => {
-  const onInput = vi.fn<(query: string) => void>();
+  const onQueryChange = vi.fn<(query: string) => void>();
   const onClear = vi.fn<() => void>();
   const screen = await render(SearchInput, {
     label: 'Search taxa',
     value: 'rosa',
     clearLabel: 'Clear the search',
-    onInput,
+    onQueryChange,
     onClear,
   });
 
   await userEvent.click(screen.getByRole('button', { name: 'Clear the search' }));
 
   await expect.element(screen.getByRole('searchbox')).toHaveValue('');
-  expect(onInput).toHaveBeenLastCalledWith('');
+  expect(onQueryChange).toHaveBeenLastCalledWith('');
   expect(onClear).toHaveBeenCalledTimes(1);
 });
 
@@ -68,7 +68,7 @@ test('pending replaces the clear button with a spinner and does not rename the f
 
 test("the caller's oninput and onkeydown run, and a prevented Enter doesn't submit", async () => {
   const oninput = vi.fn<(event: Event) => void>();
-  const onInput = vi.fn<(query: string) => void>();
+  const onQueryChange = vi.fn<(query: string) => void>();
   const onSubmit = vi.fn<(query: string) => void>();
   const onkeydown = vi.fn<(event: KeyboardEvent) => void>((event) => {
     if (event.key === 'Enter') event.preventDefault();
@@ -76,7 +76,7 @@ test("the caller's oninput and onkeydown run, and a prevented Enter doesn't subm
   const screen = await render(SearchInput, {
     label: 'Search taxa',
     oninput,
-    onInput,
+    onQueryChange,
     onkeydown,
     onSubmit,
   });
@@ -84,7 +84,7 @@ test("the caller's oninput and onkeydown run, and a prevented Enter doesn't subm
   await userEvent.type(screen.getByRole('searchbox'), 'r{Enter}');
 
   expect(oninput).toHaveBeenCalled();
-  expect(onInput).toHaveBeenCalledWith('r');
+  expect(onQueryChange).toHaveBeenCalledWith('r');
   expect(onkeydown).toHaveBeenCalled();
   expect(onSubmit).not.toHaveBeenCalled();
 });

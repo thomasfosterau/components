@@ -3,8 +3,9 @@
  * start channel, rejected everywhere else, and absent from spec "1".
  */
 import { describe, expect, it } from 'vite-plus/test';
+import { parseChartSpec as parseSpec } from './single.ts';
 import { errorsOf } from './errors-of.ts';
-import { parseSpec, SPEC_VERSION, validateSpec } from '../../src/spec/index.ts';
+import { SPEC_VERSION, validateSpec } from '../../src/spec/index.ts';
 
 const gantt = {
   specVersion: '1.1',
@@ -23,8 +24,8 @@ const gantt = {
 } as const;
 
 describe('range channels', () => {
-  it('the current version is 1.1, and spec "1" documents still parse', () => {
-    expect(SPEC_VERSION).toBe('1.1');
+  it('the current version is 1.2, and spec "1" documents still parse', () => {
+    expect(SPEC_VERSION).toBe('1.2');
     expect(
       validateSpec({
         ...gantt,
@@ -49,7 +50,7 @@ describe('range channels', () => {
 
   it.each([
     ['spec version "1"', { ...gantt, specVersion: '1' }, 'need specVersion "1.1"'],
-    ['a line mark', { ...gantt, mark: 'line' }, 'only valid with mark "bar"'],
+    ['a line mark', { ...gantt, mark: 'line' }, 'only valid with marks "bar", "rule" and "rect"'],
     [
       'a mismatched type',
       { ...gantt, encoding: { ...gantt.encoding, x2: { field: 'end', type: 'quantitative' } } },

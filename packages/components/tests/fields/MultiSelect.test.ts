@@ -3,6 +3,7 @@ import { expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import MultiSelectFixture from './fixtures/MultiSelectFixture.svelte';
 import { instanceOf } from '../dom.ts';
+import { settled } from '../timing.ts';
 
 test('is a combobox named by its label, showing the placeholder', async () => {
   const screen = await render(MultiSelectFixture, {});
@@ -191,7 +192,7 @@ test('type="single" read-only: typing on the closed trigger changes nothing', as
 
   instanceOf(trigger.element(), HTMLElement).focus();
   await userEvent.keyboard('f');
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await settled();
 
   await expect.element(screen.getByTestId('bound')).toHaveTextContent('Moist');
 });

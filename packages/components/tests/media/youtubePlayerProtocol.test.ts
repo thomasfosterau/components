@@ -1,5 +1,6 @@
-import { afterEach, expect, test, vi } from 'vite-plus/test';
+import { afterEach, expect, onTestFinished, test, vi } from 'vite-plus/test';
 import {
+  LISTEN_EVERY,
   connectYouTubePlayer,
   parseYouTubeMessage,
   youtubeCommands,
@@ -194,9 +195,14 @@ const fromPlayer = (source: Window | null, origin: string, data: unknown): void 
 test('announces itself until the player answers, then passes on only that frame’s messages', async () => {
   const { frame, inbox } = await stubPlayer();
   const received = vi.fn<(message: unknown) => void>();
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
   const line = connectYouTubePlayer(frame, location.origin, received);
 
-  await expect.poll(() => inbox.length).toBeGreaterThan(1);
+  vi.advanceTimersByTime(LISTEN_EVERY);
+  await expect.poll(() => inbox.length).toBe(2);
   expect(inbox[0]).toEqual({ event: 'listening', id: 1, channel: 'widget' });
 
   const ready = JSON.stringify({ event: 'onReady' });
@@ -208,14 +214,15 @@ test('announces itself until the player answers, then passes on only that frame�
   fromPlayer(frame.contentWindow, location.origin, ready);
   expect(received).toHaveBeenCalledExactlyOnceWith({ kind: 'ready', info: {} });
 
+  // Answered: running every timer announces nothing more. Messages arrive in
+  // order, so once the command lands, any announcement posted before it has too.
   const announced = inbox.length;
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  expect(inbox.length).toBe(announced);
-
+  vi.runAllTimers();
   line.send({ func: 'seekTo', args: [42, true] });
   await expect
     .poll(() => inbox.at(-1))
     .toEqual({ event: 'command', func: 'seekTo', args: [42, true], id: 1, channel: 'widget' });
+  expect(inbox.length).toBe(announced + 1);
 
   line.close();
   fromPlayer(frame.contentWindow, location.origin, ready);
@@ -227,7 +234,8 @@ test('commands are posted only to the player’s origin', async () => {
   const line = connectYouTubePlayer(frame, 'https://www.youtube-nocookie.com', () => undefined);
 
   line.send({ func: 'playVideo' });
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  expect(inbox).toEqual([]);
+  // A message the frame does accept, posted after: once it lands, the command would have.
+  frame.contentWindow?.postMessage(JSON.stringify({ marker: true }), location.origin);
+  await expect.poll(() => inbox).toEqual([{ marker: true }]);
   line.close();
 });

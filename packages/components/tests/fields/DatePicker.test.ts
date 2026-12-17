@@ -9,6 +9,7 @@ import { expect, test } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import PickerFixture from './fixtures/PickerFixture.svelte';
 import { instanceOf } from '../dom.ts';
+import { settled } from '../timing.ts';
 
 test('the field is a group named by the label; the trigger is "Choose date"', async () => {
   const screen = await render(PickerFixture, {});
@@ -110,7 +111,7 @@ test('an Escape that ends IME composition leaves the calendar open', async () =>
       cancelable: true,
     }),
   );
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await settled();
 
   await expect.element(dialog).toBeVisible();
 });

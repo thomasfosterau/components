@@ -200,7 +200,7 @@ describe('ChartNodeView data table', () => {
   it('draws a newer spec from its known subset', () => {
     const future = {
       ...inlineSpec,
-      specVersion: '1.2',
+      specVersion: '1.3',
       encoding: { ...inlineSpec.encoding, z: {} },
     };
     const view = viewFor(fromJson(future));
@@ -208,7 +208,7 @@ describe('ChartNodeView data table', () => {
   });
 
   it('renders an unknown mark as the visible table', () => {
-    const sankey = { ...inlineSpec, specVersion: '1.2', mark: 'sankey' };
+    const sankey = { ...inlineSpec, specVersion: '1.3', mark: 'sankey' };
     const view = viewFor(fromJson(sankey));
     expect(view.dom.querySelector('svg')).toBeNull();
     const fallback = view.dom.querySelector('[data-chart-unsupported]');
@@ -219,7 +219,7 @@ describe('ChartNodeView data table', () => {
   });
 
   it('shows a message for an unknown mark whose data is a reference', () => {
-    const sankey = { ...refSpec, specVersion: '1.2', mark: 'sankey' };
+    const sankey = { ...refSpec, specVersion: '1.3', mark: 'sankey' };
     const view = viewFor(fromJson(sankey), { resolveData: () => refRows });
     expect(view.dom.textContent).toContain('Unsupported chart type');
   });

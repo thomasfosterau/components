@@ -31,7 +31,7 @@ export default defineConfig({
       },
       check: {
         command:
-          'tsc -p tsconfig.json && tsc -p tsconfig.pure.json && svelte-check --tsconfig ./tsconfig.svelte.json',
+          'tsc -p tsconfig.json && tsc -p tsconfig.pure.json && svelte-check --fail-on-warnings --tsconfig ./tsconfig.svelte.json',
         dependsOn: [{ task: 'build', from: ['dependencies', 'devDependencies'] }],
         cache: {
           input: cacheInputs,

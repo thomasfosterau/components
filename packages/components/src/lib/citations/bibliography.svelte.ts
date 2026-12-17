@@ -18,11 +18,12 @@
  * @module
  */
 
-import { getContext, setContext, untrack } from 'svelte';
+import { untrack } from 'svelte';
+import { typedContext } from '../typed-context.ts';
 import { SvelteMap } from 'svelte/reactivity';
 import type { Citation, Footnote } from './citation.ts';
 
-const BIBLIOGRAPHY_KEY = Symbol('components/bibliography');
+const [getBibliography, setBibliography] = typedContext<BibliographyManager>();
 
 /** One collected source, with the order it was first cited in. */
 export interface BibliographyEntry {
@@ -83,7 +84,7 @@ export class BibliographyManager {
  */
 export const setupBibliography = (): BibliographyManager => {
   const manager = new BibliographyManager();
-  setContext(BIBLIOGRAPHY_KEY, manager);
+  setBibliography(manager);
   return manager;
 };
 
@@ -93,10 +94,5 @@ export const setupBibliography = (): BibliographyManager => {
  * Falling back rather than throwing is deliberate (see the module doc).
  */
 export const getBibliographyContext = (): BibliographyManager => {
-  // `getContext<T>` is typed to return `T`, but returns `undefined` when no
-  // provider is mounted — the `??` is the runtime fallback that type does not
-  // describe, which is why the annotation stays `BibliographyManager` rather
-  // than widening the whole call site to a union.
-  const provided = getContext<BibliographyManager>(BIBLIOGRAPHY_KEY);
-  return provided ?? new BibliographyManager();
+  return getBibliography() ?? new BibliographyManager();
 };

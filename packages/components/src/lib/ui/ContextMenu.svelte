@@ -42,6 +42,11 @@ A menu that opens at the pointer on a right-click (or long-press) of a region, o
   `@thomasfosterau/components/context-menu`, so the menu runtime loads only on
   the pages that use it.
 -->
+<script module lang="ts">
+  /** How long a touch must be held still to open the menu, in milliseconds. */
+  export const LONG_PRESS_MS = 500;
+</script>
+
 <script lang="ts">
   import { ContextMenu } from 'bits-ui';
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
@@ -100,7 +105,6 @@ A menu that opens at the pointer on a right-click (or long-press) of a region, o
     openAt(region, rect.left, rect.bottom);
   };
 
-  const LONG_PRESS_MS = 500;
   const LONG_PRESS_SLOP = 10;
   const RELEASE_SLOP = 4;
 

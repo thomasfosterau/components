@@ -165,7 +165,7 @@ A `Switch` that subscribes this browser to Web Push, or unsubscribes it, through
       {description}
       checked={subscribed}
       disabled={!supported}
-      onChange={apply}
+      onCheckedRequest={apply}
     />
     <p class={['text-sm', notice === undefined ? '' : noticeTone[notice]]} aria-live="polite">
       {notice === undefined ? '' : messages[notice]}

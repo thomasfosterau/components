@@ -34,10 +34,11 @@ The thin bar across the top of the viewport while a client-side navigation or a 
   const barHeight = { xs: 'h-px', sm: 'h-0.5', md: 'h-1' } as const;
 
   /** How long after `delay` the wait is announced. */
-  const ANNOUNCE_AFTER = 1000;
+  export const ANNOUNCE_AFTER = 1000;
   /** How long the full bar stays before it is removed; the fade runs inside it. */
   const FINISH = 450;
-  const TRICKLE_EVERY = 250;
+  /** How often the bar creeps forward while it shows. */
+  export const TRICKLE_EVERY = 250;
   /** Where the trickle starts and the ceiling it approaches but never reaches. */
   const TRICKLE_FROM = 0.1;
   const TRICKLE_TO = 0.9;

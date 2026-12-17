@@ -1,5 +1,5 @@
 import * as Schema from 'effect/Schema';
-import { ChartSpec } from './spec.ts';
+import { ChartDocument } from './spec.ts';
 
 /**
  * Builds the language-neutral JSON Schema document for the portable chart
@@ -12,7 +12,7 @@ import { ChartSpec } from './spec.ts';
  * where parsing rejects unknown keys; Effect's default leaves them open.
  */
 export function buildJsonSchema() {
-  const document = Schema.toJsonSchemaDocument(ChartSpec, { onExcessProperty: 'error' });
+  const document = Schema.toJsonSchemaDocument(ChartDocument, { onExcessProperty: 'error' });
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     $id: 'https://github.com/thomasfosterau/components/blob/trunk/packages/charts/schema/chart-spec.v1.json',

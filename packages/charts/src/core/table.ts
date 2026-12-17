@@ -1,5 +1,6 @@
 import type { Channel, ChartSpec, Datum, Encoding, UnsupportedMarkSpec } from '../spec/index.ts';
 import { makeAccessor, type FieldValue } from './accessor.ts';
+import { stackOf } from './stack.ts';
 import type { DataRows } from './types.ts';
 
 /** One column of a {@link DataTable}. */
@@ -8,6 +9,12 @@ export interface DataTableColumn {
   readonly channels: ReadonlyArray<keyof Encoding>;
   /** The header: the channel's field, or a range's two fields joined by the range separator. */
   readonly header: string;
+  /**
+   * Present on a column the table computes rather than reads (spec 1.2,
+   * whose `channels` is empty): `total`, a stacked bar's stack total, or
+   * `percent`, a sector's share of the whole.
+   */
+  readonly derived?: 'total' | 'percent';
 }
 
 /**
@@ -22,6 +29,8 @@ export interface DataTable {
   readonly columns: ReadonlyArray<DataTableColumn>;
   /** One entry per data row, in data order, each with one cell per column. */
   readonly rows: ReadonlyArray<ReadonlyArray<string>>;
+  /** Present on a layer's table (spec 1.2): its place among the document's layers, from 0. */
+  readonly layer?: { readonly index: number; readonly count: number };
 }
 
 /** Options for {@link buildDataTable}. */
@@ -31,6 +40,16 @@ export interface DataTableOptions {
    * @defaultValue ' to '
    */
   readonly rangeSeparator?: string | undefined;
+  /**
+   * The header of a stacked bar's total column (spec 1.2).
+   * @defaultValue 'Total'
+   */
+  readonly totalHeader?: string | undefined;
+  /**
+   * The header of a sector's percentage column (spec 1.2).
+   * @defaultValue 'Percent'
+   */
+  readonly percentHeader?: string | undefined;
 }
 
 /** The default {@link DataTableOptions.rangeSeparator}. */
@@ -47,6 +66,7 @@ type ColumnSource = ReadonlyArray<readonly [keyof Encoding, Channel]>;
 const CHANNEL_GROUPS: ReadonlyArray<ReadonlyArray<keyof Encoding>> = [
   ['x', 'x2'],
   ['y', 'y2'],
+  ['theta'],
   ['id'],
   ['label'],
   ['parent'],
@@ -64,6 +84,80 @@ function treeGroups(encoding: Encoding): ReadonlyArray<ReadonlyArray<keyof Encod
     ['size'],
     ['opacity'],
   ];
+}
+
+/** A `sector`'s columns: each slice's category, then its value, then the rest. */
+const SECTOR_GROUPS: ReadonlyArray<ReadonlyArray<keyof Encoding>> = [
+  ['color'],
+  ['theta'],
+  ['label'],
+  ['size'],
+  ['opacity'],
+];
+
+/** A computed column: its header, kind and one cell per row. */
+interface DerivedColumn {
+  readonly column: DataTableColumn;
+  readonly cells: ReadonlyArray<string>;
+}
+
+/** A number as table text, without floating-point noise (`0.1 + 0.2` reads `0.3`). */
+function formatNumber(value: number): string {
+  return String(Number(value.toPrecision(12)));
+}
+
+/** A stacked bar's total column: each row's stack total, the sum of its position's measures; none when no stack has two rows. */
+function totalColumn(
+  spec: ChartSpec | UnsupportedMarkSpec,
+  rows: DataRows,
+  header: string,
+): DerivedColumn | undefined {
+  const stack = spec.mark === 'bar' ? stackOf(spec) : undefined;
+  const { x, y } = spec.encoding;
+  if (stack === undefined || x === undefined || y === undefined) return undefined;
+  const measureOf = makeAccessor(stack.axis === 'y' ? y : x);
+  const positionOf = makeAccessor(stack.axis === 'y' ? x : y);
+  const keys = rows.map((datum) => formatValue(positionOf(datum)));
+  const totals = new Map<string, number>();
+  const counts = new Map<string, number>();
+  rows.forEach((datum, index) => {
+    const value = measureOf(datum);
+    const key = keys[index] ?? '';
+    if (typeof value !== 'number') return;
+    totals.set(key, (totals.get(key) ?? 0) + value);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  });
+  // A stack of one row is its own total: the column would repeat the measure.
+  if (![...counts.values()].some((count) => count > 1)) return undefined;
+  return {
+    column: { channels: [], header, derived: 'total' },
+    cells: keys.map((key) => {
+      const total = totals.get(key);
+      return total === undefined ? '' : formatNumber(total);
+    }),
+  };
+}
+
+/** A sector's percentage column: each slice's share of the positive total, to one decimal place. */
+function percentColumn(
+  spec: ChartSpec | UnsupportedMarkSpec,
+  rows: DataRows,
+  header: string,
+): DerivedColumn | undefined {
+  const { theta } = spec.encoding;
+  if (spec.mark !== 'sector' || theta === undefined) return undefined;
+  const valueOf = makeAccessor(theta);
+  const values = rows.map((datum) => {
+    const value = valueOf(datum);
+    return typeof value === 'number' && value >= 0 ? value : undefined;
+  });
+  const total = values.reduce<number>((sum, value) => sum + (value ?? 0), 0);
+  return {
+    column: { channels: [], header, derived: 'percent' },
+    cells: values.map((value) =>
+      value === undefined || total === 0 ? '' : `${Number(((value / total) * 100).toFixed(1))}%`,
+    ),
+  };
 }
 
 /** A cell's text: dates as ISO 8601 (the date alone at UTC midnight), everything else as written. */
@@ -112,7 +206,10 @@ function parentLabels(
  * label where the spec has a `label` channel. Each header is its channel's
  * field, each cell is formatted by the declared type (numbers as written,
  * dates as ISO 8601 or the date alone at UTC midnight, missing values empty),
- * and the caption is `config.title`. Pure and DOM-free; it takes an
+ * and the caption is `config.title`. A stacked bar (spec 1.2's explicit
+ * `stack`, or a `color` channel) adds a total column, each row's stack
+ * total; a `sector` lists each slice's category and value, then a
+ * percentage column, its share of the whole. Pure and DOM-free; it takes an
  * `UnsupportedMarkSpec` too, which is what the fallback renders.
  *
  * @throws {TypeError} when a datum value contradicts its channel's declared type.
@@ -125,8 +222,16 @@ export function buildDataTable(
   const separator = options?.rangeSeparator ?? DEFAULT_RANGE_SEPARATOR;
   const sources = columnSources(
     spec.encoding,
-    spec.mark === 'tree' ? treeGroups(spec.encoding) : CHANNEL_GROUPS,
+    spec.mark === 'tree'
+      ? treeGroups(spec.encoding)
+      : spec.mark === 'sector'
+        ? SECTOR_GROUPS
+        : CHANNEL_GROUPS,
   );
+  const derived = [
+    totalColumn(spec, rows, options?.totalHeader ?? 'Total'),
+    percentColumn(spec, rows, options?.percentHeader ?? 'Percent'),
+  ].filter((column): column is DerivedColumn => column !== undefined);
   const labels = parentLabels(spec, rows);
   const readers = sources.map((source) =>
     source.map(([name, channel]) => {
@@ -140,17 +245,38 @@ export function buildDataTable(
   );
   return {
     caption: spec.config?.title,
-    columns: sources.map((source) => ({
-      channels: source.map(([name]) => name),
-      header: source.map(([, channel]) => channel.field).join(separator),
-    })),
-    rows: rows.map((datum) =>
-      readers.map((cell) =>
+    columns: [
+      ...sources.map((source) => ({
+        channels: source.map(([name]) => name),
+        header: source.map(([, channel]) => channel.field).join(separator),
+      })),
+      ...derived.map(({ column }) => column),
+    ],
+    rows: rows.map((datum, index) => [
+      ...readers.map((cell) =>
         cell
           .map((read) => read(datum))
           .filter((text) => text.length > 0)
           .join(separator),
       ),
-    ),
+      ...derived.map(({ cells }) => cells[index] ?? ''),
+    ]),
   };
+}
+
+/** The default word naming a layer in {@link tableCaption}. */
+export const DEFAULT_LAYER_LABEL = 'Layer';
+
+/**
+ * A table's caption text: its `caption`, and for a layer's table (spec 1.2)
+ * which layer it is (`Sales: Layer 2 of 3`), so the tables of a layered
+ * chart are told apart. Undefined for a single table without a caption.
+ */
+export function tableCaption(
+  table: DataTable,
+  layerLabel: string = DEFAULT_LAYER_LABEL,
+): string | undefined {
+  if (table.layer === undefined || table.layer.count < 2) return table.caption;
+  const which = `${layerLabel} ${table.layer.index + 1} of ${table.layer.count}`;
+  return table.caption === undefined ? which : `${table.caption}: ${which}`;
 }

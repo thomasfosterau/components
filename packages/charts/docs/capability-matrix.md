@@ -29,8 +29,11 @@ For every spec field and mark type, this records which interpreters honour it an
 | `point` | ✅ | ✅ `point`/`circle` | 🔵 `PointMark` | 🔵 | 🔵 | n/a — part of the portable intersection |
 | `area` | ✅ | ✅ `area` | 🔵 `AreaMark` | 🔵 | 🔵 | n/a — part of the portable intersection |
 | `tree` (spec 1.1) | ✅ tidy layout (`buildTreeGeometry`), plus a visually hidden nested list | ⛔ `VegaLiteEmitError` with reason `'unsupported-mark'` (Vega-Lite has no tree layout; use full Vega's `tree` transform or another interpreter) | 🟡 `TreeLayout` drawn on a SwiftUI `Canvas` outside Swift Charts, the hierarchy as accessibility children | 🟡 custom layout outside the charting library | 🔵 | Render the nested-list fallback (the hierarchy as text), never an empty plot |
+| `rule` (spec 1.2) | ✅ `buildRuleGeometry`: `y` alone spans the plot's width (a reference or target line), `x` alone its height; `x`/`x2` with `y` (or `y`/`y2` with `x`) a segment | ✅ `rule` | 🔵 `RuleMark` | 🔵 | 🔵 | Data table, as any unknown mark; inside a layer, the layer is dropped and listed in `degradation.ignored` |
+| `rect` (spec 1.2) | ✅ `buildRectGeometry`: a discrete axis fills its band, a continuous one spans `x`..`x2` / `y`..`y2`; with a quantitative `color`, a heatmap | ✅ `rect` | 🔵 `RectangleMark` | 🔵 | 🔵 | As `rule` |
+| `sector` (spec 1.2) | ✅ `buildSectorGeometry`: a pie (or a donut with `sector.innerRadius`) centred in the plot, clockwise from 12 o'clock in data order; rows whose `theta` is zero, negative or missing draw nothing | ✅ `arc` | 🔵 `SectorMark` | 🔵 | 🔵 | As `rule`. The data table adds a percentage column |
 
-The v1 mark set is deliberately the intersection of the native charting vocabularies. `tree` is the one exception: no native charting library has it, so every interpreter lays it out itself from the same algorithm, and the matrix rule 2 below is met by the nested-list degradation. New marks (e.g. `rect`, `rule`, `arc`) require a minor `specVersion` bump (see [§ Spec versioning](https://github.com/thomasfosterau/components/blob/trunk/packages/charts/docs/spec.md#spec-versioning)) and a row here **before** implementation.
+The v1 mark set is deliberately the intersection of the native charting vocabularies. `tree` is the one exception: no native charting library has it, so every interpreter lays it out itself from the same algorithm, and the matrix rule 2 below is met by the nested-list degradation. Spec 1.2 adds `rule`, `rect` and `sector`, all in the native vocabularies. New marks require a minor `specVersion` bump (see [§ Spec versioning](https://github.com/thomasfosterau/components/blob/trunk/packages/charts/docs/spec.md#spec-versioning)) and a row here **before** implementation.
 
 ### Text alternatives
 
@@ -48,6 +51,8 @@ The v1 mark set is deliberately the intersection of the native charting vocabula
 | `encoding.y2` (spec 1.1) | ✅ vertical range bars, as `x2` | ✅ `y2` | 🔵 `BarMark(x:yStart:yEnd:)` | 🟡 as `x2` | 🔵 | As `x2`, on y |
 | `encoding.id` / `encoding.parent` (spec 1.1) | ✅ `tree` only: `id` names each row (unique), `parent` names its parent's id (`null` for a root; several roots make a forest) | ⛔ (no `tree`) | 🟡 `TreeLayout` | 🟡 | 🔵 | Both required with `mark: "tree"` and rejected on every other mark; a `tree` takes no `x` / `y` / `x2` / `y2`. Row errors (duplicate id, unknown parent, cycle) are reported with the row number |
 | `encoding.label` (spec 1.1) | ✅ `tree` only: the node text | ⛔ | 🟡 | 🟡 | 🔵 | Ignored → the node's id |
+| `encoding.theta` (spec 1.2) | ✅ `sector` only: each slice's quantitative value, its angle proportional to its share of the positive total | ✅ `theta` | 🔵 `SectorMark(angle:)` | 🔵 | 🔵 | Required with `mark: "sector"` (quantitative) and rejected on every other mark; a `sector` takes no `x` / `y` / `x2` / `y2` |
+| `encoding.<x\|y>.stack` (spec 1.2) | ✅ on the measure axis of `bar` and `area`: `zero` (the default with `color`), `normalize` (each stack fills 0 to 1), `center` (a streamgraph baseline) or `none` (overlaid, no stacking) | ✅ `stack` (`none` emits `stack: null`) | 🔵 `.stacking(.standard / .normalized / .center / .unstacked)` | 🔵 | 🔵 | Ignored → `zero` with a `color` channel. Rejected on any other axis or mark. A stacked bar's data table adds a total column |
 | `encoding.color` | ✅ on `bar` and `area`, rows sharing a position stack from zero in colour-domain order (negatives below the baseline), as Vega-Lite's default `stack: "zero"` does | ✅ (stacks `bar` / `area` by default) | 🔵 `.foregroundStyle(by:)`, stacked by default (`.standard`) | 🔵 | 🔵 | Ignored → single default series colour |
 | `encoding.size` | ✅ point only | ✅ | 🟡 `.symbolSize(by:)` (point only) | 🟡 | 🔵 | Ignored → default mark size |
 | `encoding.opacity` | 🟡 parsed, not resolved | ✅ | 🟡 limited | 🟡 | 🔵 | Ignored → fully opaque marks |
@@ -59,7 +64,17 @@ The v1 mark set is deliberately the intersection of the native charting vocabula
 | `tree.orientation` (spec 1.1) | ✅ `vertical` (roots on top, default) or `horizontal` (roots on the left) | ⛔ | 🟡 | 🟡 | 🔵 | Ignored → vertical |
 | `tree.linkStyle` (spec 1.1) | ✅ `orthogonal` (default) or `curved` | ⛔ | 🟡 | 🟡 | 🔵 | Ignored → orthogonal |
 
-`tree` is rejected on any mark other than `tree`.
+| `sector.innerRadius` (spec 1.2) | ✅ the hole as a fraction of the radius, from 0 (a pie, the default) up to but not including 1 | ✅ `innerRadius` as an expression of the view's size | 🔵 `SectorMark(innerRadius:)` | 🔵 | 🔵 | Ignored → a pie |
+
+`tree` is rejected on any mark other than `tree`, and `sector` on any mark other than `sector`.
+
+### Layers (spec 1.2)
+
+| Field | TS core | Vega-Lite | Swift Charts | Compose | Media | Degradation when unsupported |
+| --- | --- | --- | --- | --- | --- | --- |
+| `layer` | ✅ each layer (`bar`, `line`, `point`, `area`, `rule`, `rect`) drawn in order over shared x, y and colour scales whose domains cover every layer; `computeContext`'s `layers` holds one geometry per layer | ✅ a top-level `layer` spec | 🔵 several marks in one `Chart` | 🔵 | 🔵 | A 1.2-aware interpreter that meets an unknown mark in a newer `1.N` document keeps the layers it knows and lists the rest in `degradation.ignored` (`["layer"][2]`); with none known, the first layer goes to the data-table fallback. **Releases that read only `'1'` / `'1.1'` reject a layered document outright**, because it has no top-level `mark`; that cannot be fixed after the fact |
+| `layer[].data` | ✅ a layer's own inline rows (a target line's single value); otherwise the document's `data` | ✅ per-layer `data` | 🔵 | 🔵 | 🔵 | Every layer needs data, its own or the document's. Layers that share a channel must agree on its type. Per-layer scale overrides are not in 1.2: `scales` is the document's |
+| Data tables | ✅ one table per layer, each captioned `<title>: Layer i of n` (the word is the `layerLabel` prop) | ⛔ | 🔵 | 🔵 | 🔵 | One table per layer, never a merged one |
 
 ### Encoding field types
 
@@ -106,7 +121,7 @@ The TS core never resolves references itself: `computeContext` takes already-res
 
 | Field | TS core | Vega-Lite | Swift Charts | Compose | Media | Behaviour |
 | --- | --- | --- | --- | --- | --- | --- |
-| `specVersion` | ✅ `'1'` and `'1.1'` strictly; a newer `'1.N'` degraded | ✅ (the degraded spec) | 🔵 enforced by decoder (`.v1`, `.v1_1`); degrading a newer `1.N` not yet implemented | 🔵 | 🔵 | See the rule below |
+| `specVersion` | ✅ `'1'`, `'1.1'` and `'1.2'` strictly; a newer `'1.N'` degraded | ✅ (the degraded spec) | 🔵 enforced by decoder (`.v1`, `.v1_1`); degrading a newer `1.N` not yet implemented | 🔵 | 🔵 | See the rule below |
 
 The rule itself (what a minor version may change, how a newer `1.N` document degrades, and what is implemented) is [Spec versioning](https://github.com/thomasfosterau/components/blob/trunk/packages/charts/docs/spec.md#spec-versioning).
 

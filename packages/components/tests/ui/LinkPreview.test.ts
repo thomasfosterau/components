@@ -3,6 +3,7 @@ import { expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import LinkPreviewFixture from './fixtures/LinkPreviewFixture.svelte';
 import LinkPreviewWrapFixture from './fixtures/LinkPreviewWrapFixture.svelte';
+import { flushSync } from 'svelte';
 
 const card = (): Element | undefined =>
   [...document.querySelectorAll('[data-link-preview-content]')].find((element) =>
@@ -79,15 +80,22 @@ test('the card is not in the Tab order', async () => {
 });
 
 test('the focus a click gives does not open it', async () => {
-  const screen = await render(LinkPreviewFixture, { openDelay: 10_000 });
+  const screen = await render(LinkPreviewFixture, {});
   const link = screen.getByRole('link', { name: 'Rosa canina' });
   link.element().addEventListener('click', (event) => event.preventDefault());
 
-  await link.click();
-  await expect.element(link).toHaveFocus();
-  await new Promise((resolve) => setTimeout(resolve, 200));
-
-  expect(card()).toBeUndefined();
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    await link.click();
+    expect(document.activeElement).toBe(link.element());
+    // Leaving cancels the hover's pending open; an open the focus started would survive it.
+    await userEvent.hover(screen.getByRole('button', { name: 'After' }));
+    vi.runAllTimers();
+    flushSync();
+    expect(card()).toBeUndefined();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test('load runs once, shows a skeleton meanwhile, and keeps its result', async () => {

@@ -3,6 +3,7 @@ import { expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import MenubarFixture from './fixtures/MenubarFixture.svelte';
 import { instanceOf } from '../dom.ts';
+import { settled } from '../timing.ts';
 
 test('a named menubar that is one Tab stop, with ← / → between its menus', async () => {
   const screen = await render(MenubarFixture, {});
@@ -49,7 +50,7 @@ test('after Enter, a pointerenter the pointer did not make leaves the open menu 
 
   // Chromium sends this late to a trigger that renders under a resting pointer.
   view().dispatchEvent(new PointerEvent('pointerenter'));
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await settled();
   await expect.element(screen.getByRole('menu', { name: 'File' })).toBeInTheDocument();
   await expect.element(screen.getByTestId('state')).toHaveTextContent(/^file /);
 

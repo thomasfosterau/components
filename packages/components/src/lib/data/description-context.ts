@@ -17,7 +17,7 @@
  * @module
  */
 
-import { getContext, setContext } from 'svelte';
+import { typedContext } from '../typed-context.ts';
 
 /** The presentation a `DescriptionList` asks its rows for. */
 export interface DescriptionListStyle {
@@ -43,17 +43,14 @@ export const defaultDescriptionListStyle: DescriptionListStyle = {
   emptyLabel: 'unrecorded',
 };
 
-const STYLE_KEY = Symbol('@thomasfosterau/components:description-list');
+const [getStyle, setStyle] = typedContext<() => DescriptionListStyle>();
 
 /** Declare the style every descendant `DescriptionRow` renders in. */
 export function setDescriptionListStyle(style: () => DescriptionListStyle): void {
-  setContext<() => DescriptionListStyle>(STYLE_KEY, style);
+  setStyle(style);
 }
 
 /** The enclosing list's style, or the defaults when there is no enclosing list. */
 export function getDescriptionListStyle(): () => DescriptionListStyle {
-  return (
-    getContext<(() => DescriptionListStyle) | undefined>(STYLE_KEY) ??
-    (() => defaultDescriptionListStyle)
-  );
+  return getStyle() ?? (() => defaultDescriptionListStyle);
 }

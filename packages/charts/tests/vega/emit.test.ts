@@ -1,4 +1,5 @@
-import { parseSpec, type ChartSpec } from '../../src/spec/index.ts';
+import { type ChartSpec } from '../../src/spec/index.ts';
+import { parseChartSpec as parseSpec } from '../spec/single.ts';
 import { describe, expect, it } from 'vite-plus/test';
 import { emitVegaLite, VEGA_LITE_SCHEMA, VegaLiteEmitError } from '../../src/vega/index.ts';
 
@@ -173,7 +174,7 @@ describe('newer 1.N specs', () => {
   it('emits a degraded spec from its known subset', () => {
     const future = parseSpec({
       ...lineSpec,
-      specVersion: '1.2',
+      specVersion: '1.3',
       encoding: { ...lineSpec.encoding, strokeDash: { field: 'ticker', type: 'nominal' } },
     });
     expect(emitVegaLite(future).encoding).toEqual(emitVegaLite(lineSpec).encoding);

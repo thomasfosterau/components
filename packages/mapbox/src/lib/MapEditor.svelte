@@ -15,7 +15,7 @@ A plan-drawing surface for areas, paths and points on a snapping grid: select, d
   ## Who owns history, and how one drag becomes one undo
 
   History belongs to whichever page owns the document; this component keeps
-  none. It reports enough for a page to KEEP a history: `onchange` hands back
+  none. It reports enough for a page to KEEP a history: `onDocChange` hands back
   the new document AND the edit that produced it, as a `Transform` the page can
   push onto an undo stack (`canvas/history.ts`).
 
@@ -24,7 +24,7 @@ A plan-drawing surface for areas, paths and points on a snapping grid: select, d
   gesture, because the elements it diffs against were snapshotted at the press.
   A page that records only on `committed` therefore gets exactly one undo entry
   per drag, with no coalescing logic of its own and no hidden state here. The
-  alternative — a second `onedit` callback beside `onchange` — was rejected as
+  alternative — a second `onEdit` callback beside `onDocChange` — was rejected as
   two things to keep in step where one will do.
 
   ## Who creates a shape
@@ -58,10 +58,10 @@ A plan-drawing surface for areas, paths and points on a snapping grid: select, d
 
   ## Callbacks
 
-  `onchange(doc, edit)` fires on every change: each pointer move with
+  `onDocChange(doc, edit)` fires on every change: each pointer move with
   `edit.committed: false`, the release once with `committed: true`.
   `onselect(ids)` fires when a press picks a shape (an empty set for nothing)
-  or drawing starts or discards one. `onviewportchange(viewport)` fires on a
+  or drawing starts or discards one. `onViewportChange(viewport)` fires on a
   pan or zoom. `newShape(kind, at)` runs on the first press of a drawing
   gesture. `VectorDocument`, `Viewport` and `Point` are the core's, from
   `@thomasfosterau/components/canvas`.
@@ -152,7 +152,7 @@ A plan-drawing surface for areas, paths and points on a snapping grid: select, d
   type MapTool = 'select' | 'pan' | 'draw-polygon' | 'draw-line';
 
   interface Props {
-    /** The plan to edit; the caller owns it and applies `onchange`. */
+    /** The plan to edit; the caller owns it and applies `onDocChange`. */
     doc: VectorDocument<MapShape>;
     /**
      * Which shapes are selected; the caller owns the set.
@@ -186,11 +186,11 @@ A plan-drawing surface for areas, paths and points on a snapping grid: select, d
      * `| undefined` on each callback is the `$props()` seam under
      * `exactOptionalPropertyTypes` — see `VectorCanvas`.
      */
-    onchange?: ((doc: VectorDocument<MapShape>, edit: MapEdit) => void) | undefined;
+    onDocChange?: ((doc: VectorDocument<MapShape>, edit: MapEdit) => void) | undefined;
     /** The selection after a click; empty when the click landed on nothing. */
     onselect?: ((ids: ReadonlySet<string>) => void) | undefined;
     /** The viewport after a pan or zoom. */
-    onviewportchange?: ((viewport: Viewport) => void) | undefined;
+    onViewportChange?: ((viewport: Viewport) => void) | undefined;
     /** The page's defaults for a newly drawn shape. Absent means drawing is off. */
     newShape?: ((kind: 'polygon' | 'line', at: Point) => MapShape) | undefined;
     /**
@@ -278,9 +278,9 @@ A plan-drawing surface for areas, paths and points on a snapping grid: select, d
     width = 800,
     height = 600,
     label = 'Plan editor',
-    onchange,
+    onDocChange,
     onselect,
-    onviewportchange,
+    onViewportChange,
     newShape,
     locales,
     keysDescription = 'Right and left bracket choose the next or previous shape; ' +
@@ -355,7 +355,7 @@ A plan-drawing surface for areas, paths and points on a snapping grid: select, d
   /** Report a new document, with the transform from this gesture's starting point. */
   const emit = (next: VectorDocument<MapShape>, committed: boolean): void => {
     const after = next.elements.filter((shape) => touched.includes(shape.id));
-    onchange?.(next, { transform: diffTransform(before, after), committed });
+    onDocChange?.(next, { transform: diffTransform(before, after), committed });
   };
 
   /** Begin a gesture about `shape`, remembering what to diff against at the end. */
@@ -846,10 +846,10 @@ A plan-drawing surface for areas, paths and points on a snapping grid: select, d
   {label}
   {activedescendant}
   describedby="{uid}-keys"
-  {onviewportchange}
-  oninteract={interact}
+  {onViewportChange}
+  onInteract={interact}
   onkey={key}
-  onfocuschange={focusChange}
+  onFocusChange={focusChange}
   class={className}
 >
   {#snippet element(shape: MapShape, isSelected: boolean)}

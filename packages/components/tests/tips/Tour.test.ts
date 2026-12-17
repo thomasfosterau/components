@@ -4,6 +4,7 @@ import { render } from 'vitest-browser-svelte';
 import { createTipStore, memoryTipStorage } from '../../src/lib/tips/tip-store.svelte.ts';
 import type { TipConfig } from '../../src/lib/tips/types.ts';
 import TourFixture from './fixtures/TourFixture.svelte';
+import { settled } from '../timing.ts';
 
 const setup = (overrides: Partial<TipConfig> = {}) => {
   const store = createTipStore({ storage: memoryTipStorage() });
@@ -50,7 +51,7 @@ test('Done completes the tour in the store, and it does not start again', async 
   await screen.unmount();
 
   const again = await render(TourFixture, { store, config });
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await settled();
   expect(again.getByRole('dialog').elements()).toHaveLength(0);
 });
 
@@ -81,7 +82,7 @@ test('a false rule keeps the tour from starting; resetAll lets it run again', as
   let allowed = false;
   const { store, config } = setup({ rules: [{ id: 'ready', evaluate: () => allowed }] });
   const first = await render(TourFixture, { store, config });
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await settled();
   expect(first.getByRole('dialog').elements()).toHaveLength(0);
   await first.unmount();
 

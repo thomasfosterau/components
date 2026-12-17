@@ -48,6 +48,9 @@ const kindOf = (value: unknown): Exclude<JsonKind, 'circular'> => {
       return 'boolean';
     case 'object':
       return 'object';
+    case 'function':
+    case 'symbol':
+    case 'undefined':
     default:
       return 'string';
   }
