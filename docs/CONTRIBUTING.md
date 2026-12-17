@@ -25,6 +25,8 @@
 | `vp run check` | The type gate: svelte-check, and `tsc` for charts and import. |
 | `vp run -r test:unit` | Every suite: Svelte packages in headless Chromium, charts and import under Node. |
 | `vp run -r build` | Every package's `dist/`. |
+| `vp run bundle:budgets` | Compiles every public entry as a consumer would and checks it against `bundle-budgets.json` (gzip ceiling, forbidden packages). `-- --write` resets the ceilings to today's sizes plus 10%. |
+| `vp run -r publint` | publint over each packed package. |
 | `vp run --filter ./packages/components storybook` | Storybook on port 6006 (`storybook:build` for the static build). |
 | `vp run ci` | Everything CI runs, in order. |
 | `vp run release:dry-run` | Builds every package and shows what `vp run release` would publish. |

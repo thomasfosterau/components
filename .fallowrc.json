@@ -22,6 +22,7 @@
     "packages/*/tests/setup.ts",
     "packages/components/.storybook/*.ts",
     "packages/charts/scripts/*.ts",
+    "scripts/*.ts",
     "**/vite.config.ts",
     "packages/import/vite.svelte.config.ts",
     "**/svelte.config.js"

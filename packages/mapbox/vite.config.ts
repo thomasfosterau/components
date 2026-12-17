@@ -41,6 +41,13 @@ const cacheInputs = [
 export default defineConfig({
   run: {
     tasks: {
+      // The packed tarball's manifest (`exports`, `files`, conditions), as
+      // publint reads it; strict, so its warnings fail.
+      publint: {
+        command: 'publint --pack pnpm --strict',
+        dependsOn: ['build'],
+        cache: false,
+      },
       // `svelte-kit sync` generates this package's ambient types. Both
       // `svelte-package` and `svelte-check` need it to have run.
       sync: { command: 'svelte-kit sync', cache: false },
