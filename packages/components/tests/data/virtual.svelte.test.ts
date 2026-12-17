@@ -9,6 +9,7 @@ import {
   alignedOffset,
   gridLanes,
   indexAt,
+  resizedOffsets,
   rowOffsets,
   visibleRange,
   VirtualWindow,
@@ -69,7 +70,7 @@ test('alignment: start, end, centre and the least scroll for auto', () => {
 });
 
 test('VirtualWindow mixes measurements, keyed by row, with the estimate', () => {
-  let keys = ['a', 'b', 'c', 'd'];
+  let keys = $state(['a', 'b', 'c', 'd']);
   const view = new VirtualWindow({
     count: () => keys.length,
     keyAt: (index) => keys[index] ?? index,
@@ -85,6 +86,9 @@ test('VirtualWindow mixes measurements, keyed by row, with the estimate', () => 
 
   // A prepended row keeps "b"'s measurement with "b", not with index 1.
   keys = ['z', ...keys];
+  expect(view.offsetOf(2)).toBe(80);
+  view.setSize('z', 30);
+  expect(view.offsetOf(2)).toBe(70);
   view.setSize('z', 40);
   expect(view.offsetOf(2)).toBe(80);
   expect(view.offsetOf(3)).toBe(180);
@@ -164,4 +168,23 @@ test('gridLanes: line names are not tracks', () => {
     lanes: 2,
     gap: 4,
   });
+});
+
+test('resizedOffsets re-sums from the first resized row, matching a fresh sum', () => {
+  const sizes = Array.from({ length: 50 }, (_, index) => 20 + (index % 7));
+  const before = rowOffsets(sizes.length, (index) => sizes[index] ?? 0);
+  const changes = new Map([
+    [31, 90],
+    [4, 5],
+    [49, 1],
+  ]);
+  for (const [index, size] of changes) sizes[index] = size;
+  const after = resizedOffsets(before, changes);
+  expect([...after]).toEqual([...rowOffsets(sizes.length, (index) => sizes[index] ?? 0)]);
+  expect(before[50]).not.toBe(after[50]);
+});
+
+test('resizedOffsets ignores rows outside the list', () => {
+  const before = rowOffsets(3, () => 10);
+  expect([...resizedOffsets(before, new Map([[7, 99]]))]).toEqual([...before]);
 });
