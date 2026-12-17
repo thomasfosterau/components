@@ -1,0 +1,5 @@
+/* Tailwind for the forced-colours tests only: the unit suite otherwise loads
+   no CSS. Scoped by @source to the components those tests render. */
+@import 'tailwindcss' source(none);
+@source '../../../src/lib/fields';
+@source '../../../src/lib/layout';

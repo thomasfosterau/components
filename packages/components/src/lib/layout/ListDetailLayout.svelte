@@ -224,7 +224,7 @@ An adaptive list / detail layout: both panes side by side on wide screens, one a
     aria-label={detailLabel}
     tabindex="-1"
     class={[
-      'min-h-0 flex-col overflow-y-auto focus:outline-none',
+      'min-h-0 flex-col overflow-y-auto focus:outline-hidden',
       showDetail ? 'flex' : paneFromBreakpoint[expandAt],
     ]}
   >

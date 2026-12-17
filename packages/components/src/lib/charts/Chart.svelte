@@ -191,7 +191,7 @@ A line, area or bar chart drawn as plain SVG from a declarative series spec, wit
       {#each series as entry, index (entry.key)}
         <li class="flex items-center gap-1.5">
           <span
-            class="inline-block size-2.5 rounded-full"
+            class="inline-block size-2.5 rounded-full forced-color-adjust-none forced-colors:outline forced-colors:outline-[CanvasText]"
             style:background-color={colour(index)}
             aria-hidden="true"
           ></span>
@@ -264,6 +264,8 @@ A line, area or bar chart drawn as plain SVG from a declarative series spec, wit
         />
       {/if}
 
+      <!-- Colour tells the series apart, so forced colours must not flatten it. -->
+      <g class="forced-color-adjust-none">
       {#each series as entry, index (entry.key)}
         {#if kind === 'bar'}
           {#each entry.points as point, pointIndex (point.label)}
@@ -312,7 +314,7 @@ A line, area or bar chart drawn as plain SVG from a declarative series spec, wit
               <text
                 x={x(entry.points.length - 1) + 6}
                 y={y(last.value) + 3}
-                class="fill-base-content/70 text-[10px]"
+                class="fill-base-content/70 text-[10px] forced-colors:fill-[CanvasText]"
               >
                 {entry.label}
               </text>
@@ -320,6 +322,7 @@ A line, area or bar chart drawn as plain SVG from a declarative series spec, wit
           {/if}
         {/if}
       {/each}
+      </g>
     </svg>
 
     {#if hovered >= 0}

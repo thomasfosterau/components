@@ -348,7 +348,7 @@ The notification region, plus the context that lets any descendant push a toast 
 
 <div
   bind:this={region}
-  class={['toast z-50 focus-visible:outline-none', toastPosition[position], className]}
+  class={['toast z-50 focus-visible:outline-hidden', toastPosition[position], className]}
   role="region"
   tabindex="-1"
   data-toaster
