@@ -47,6 +47,8 @@ export { default as StackPage } from './StackPage.svelte';
 export { default as Splitter } from './Splitter.svelte';
 export { default as SupportingPane } from './SupportingPane.svelte';
 export { default as TableOfContents } from './TableOfContents.svelte';
+export { default as TabCard } from './TabCard.svelte';
+export { default as TabOverview } from './TabOverview.svelte';
 export { default as Tabs } from './Tabs.svelte';
 export { default as VStack } from './VStack.svelte';
 
@@ -63,6 +65,7 @@ export {
 export * from './space.ts';
 export * from './table-of-contents.ts';
 export * from './types.ts';
+export { canZoom, TAB_ZOOM_NAME, withTabZoom, type AppTabCard } from './app-tabs.ts';
 export {
   createNavigationStack,
   getNavigationStack,
