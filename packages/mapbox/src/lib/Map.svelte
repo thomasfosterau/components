@@ -77,8 +77,12 @@ A static raster map first, upgraded to the interactive map on hydration, when it
      * @defaultValue `false`
      */
     eager?: boolean | undefined;
-    /** Passed to `DynamicMap`; the one-off two-finger hint. */
+    /** Passed to `DynamicMap`; shown when one finger tries to move the map. */
     panHintLabel?: string | undefined;
+    /** Passed to `DynamicMap`; shown when the wheel scrolls without Ctrl held. */
+    zoomHintLabel?: string | undefined;
+    /** Passed to `DynamicMap`; `zoomHintLabel` on macOS, where the key is ⌘. */
+    zoomHintMacLabel?: string | undefined;
     /** Passed to `DynamicMap`; shown when Mapbox GL or WebGL is unavailable. */
     unavailableLabel?: string | undefined;
     /** Extra classes, merged last. */
@@ -97,6 +101,8 @@ A static raster map first, upgraded to the interactive map on hydration, when it
     exploreLabel = 'Explore the map',
     eager = false,
     panHintLabel,
+    zoomHintLabel,
+    zoomHintMacLabel,
     unavailableLabel,
     class: className,
   }: Props = $props();
@@ -155,6 +161,8 @@ A static raster map first, upgraded to the interactive map on hydration, when it
   );
   const liveLabels = $derived({
     ...(panHintLabel === undefined ? {} : { panHintLabel }),
+    ...(zoomHintLabel === undefined ? {} : { zoomHintLabel }),
+    ...(zoomHintMacLabel === undefined ? {} : { zoomHintMacLabel }),
     ...(unavailableLabel === undefined ? {} : { unavailableLabel }),
   });
 </script>
