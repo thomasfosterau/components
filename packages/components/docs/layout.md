@@ -61,6 +61,8 @@ Without `AppShell`, `Sidebar` and `BottomNav` take the same list as `destination
 
 **App tabs.** `TabOverview` is a Safari-style overview of an app's own tabs, for an app that keeps a history per tab (effect-platform-browser's `AppTabs` does). It renders the current page as `children`; `show()` (through `bind:this`) zooms the page out into its card in a grid of `TabCard`s, and picking a card zooms back into that tab once the `onpick` promise has put its page in place. The zoom is a view transition between two elements named `TAB_ZOOM_NAME`; without view transitions, or under reduced motion, the grid fades. In the grid the arrows move in two dimensions, Enter opens, Delete closes and Escape goes back; a card swiped sideways closes. `withTabZoom(update)` runs any change inside the same zoom, for an app that opens the overview from elsewhere.
 
+`TabSwitcherBar` is the bottom toolbar that goes with it, as mobile Safari's address bar: the current tab's title in a scroll-snapping strip that a sideways swipe moves to the neighbouring tab, previous and next buttons, and a count button that opens the overview on a tap and a menu (New tab, Close tab) on a long press, a right click or ↓. Each switch slides the page the same way inside a view transition (`withTabSlide`), or fades it under reduced motion. Under a `HotkeyProvider` it registers `g t` and `g T` for the next and previous tab, `t o` for the overview, `t n` for a new tab and `t x` to close the current one; `shortcuts` rebinds or turns them off.
+
 `layout` also exports `types.ts` (`Crumb`, `TabItem`, `FilterOption`, `TabsMode`, `TabsVariant`, `tabsVariant`, `tabsSize`) and `nav-destination.ts` (`NavDestination`, `NavBreakpoints`, `MediumAt`, `ExpandedAt`).
 
 ```svelte
