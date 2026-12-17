@@ -37,6 +37,7 @@
 
 - Svelte 5 runes and snippets only. Spread the rendered element's native attributes and merge `class` last (`class={['…', className]}`), so `id`, `aria-*` and `data-*` always reach the element.
 - Prefer `$derived` (writable where the component edits it), event handlers, attachments (`{@attach}`) and `onMount` to `$effect`. Keep `$bindable` for `bind:value` / `bind:open`, the public API. The lint runs eslint-plugin-svelte's `recommended` preset as an oxlint JS plugin, which checks only the `<script>` blocks.
+- Callback props: lower case only for a real DOM event that reaches the rendered element (`onclick`, `oninput`), typed as the DOM handler. Component state is reported by camelCase `on<Prop>Change`, named after the bindable prop (`value` → `onValueChange`, `checked` → `onCheckedChange`, `open` → `onOpenChange`); a callback whose result decides the new state is `on<Prop>Request` (`Switch`'s `onCheckedRequest`). Other component events are camelCase too (`onViewportChange`, `onInteract`, `onSettle`).
 - Every string is a prop with an English default; accessible-name props end in `Label`. Links and locale come from `getComponentsContext()`.
 - Optional props are `T | undefined` (`exactOptionalPropertyTypes` is on).
 - daisyUI classes come from a literal lookup table (`Record<Variant, string>`), never a template string: Tailwind only sees complete class names. Use semantic tokens (`bg-base-200`), never raw colours.

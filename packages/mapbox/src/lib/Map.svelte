@@ -177,7 +177,7 @@ A static raster map first, upgraded to the interactive map on hydration, when it
       label={alt}
       class={['col-start-1 row-start-1', className].join(' ')}
       tabindex={-1}
-      onsettle={() => (settled = true)}
+      onSettle={() => (settled = true)}
       {@attach focusWhenPressed}
       {...liveLabels}
     />

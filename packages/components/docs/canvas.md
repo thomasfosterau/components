@@ -11,7 +11,7 @@ Each component's props, defaults, snippets and ARIA contract are in its doc comm
 </script>
 
 <VectorCanvas {doc} tool="pan" width={640} height={360} label="Floor plan"
-  onviewportchange={(viewport: Viewport) => { doc = { ...doc, viewport }; }}>
+  onViewportChange={(viewport: Viewport) => { doc = { ...doc, viewport }; }}>
   {#snippet element(shape: CanvasElement, selected: boolean)}
     <rect x={shape.position.x} y={shape.position.y} width="120" height="80" fill={shape.fillColor}
           stroke={selected ? 'var(--color-primary)' : shape.strokeColor} />
@@ -19,7 +19,7 @@ Each component's props, defaults, snippets and ARIA contract are in its doc comm
 </VectorCanvas>
 ```
 
-`oninteract` reports `{ phase: 'down'|'move'|'up', tool, point, detail, native }` in CANVAS coordinates, already snapped when `doc.grid.snap` is set; `detail` counts rapid presses at one spot (2 on the second of a double-press, always 1 on `move` and `up`).
+`onInteract` reports `{ phase: 'down'|'move'|'up', tool, point, detail, native }` in CANVAS coordinates, already snapped when `doc.grid.snap` is set; `detail` counts rapid presses at one spot (2 on the second of a double-press, always 1 on `move` and `up`).
 
 The document model is plain data:
 

@@ -200,8 +200,8 @@ Prefer a plain `TextInput` with a hint ("For example, 0412 345 678") and validat
 
 <CheckboxGroup legend="Growing conditions" name="conditions" options={conditionOptions} bind:values={conditions} />
 
-<!-- onChange may refuse: whatever it resolves to is written back, so a denied permission never leaves the switch reading "on". -->
-<Switch label="Notify this browser" checked={registered} onChange={(next) => (next ? registerPush() : unregisterPush())} />
+<!-- onCheckedRequest may refuse: whatever it resolves to is written back, so a denied permission never leaves the switch reading "on". -->
+<Switch label="Notify this browser" checked={registered} onCheckedRequest={(next) => (next ? registerPush() : unregisterPush())} />
 
 <!-- Debounced, latest-wins, previous results stay on screen while the next are in flight. -->
 <Combobox

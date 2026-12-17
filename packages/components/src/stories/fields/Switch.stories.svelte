@@ -9,7 +9,7 @@
       docs: {
         description: {
           component:
-            'A switch: a setting that takes effect immediately, announced "on"/"off" rather than "ticked". `onChange` may refuse the change — whatever it resolves to is written back onto the control, so a rejected change never leaves the switch showing a state that is not true.',
+            'A switch: a setting that takes effect immediately, announced "on"/"off" rather than "ticked". `onCheckedRequest` may refuse the change — whatever it resolves to is written back onto the control, so a rejected change never leaves the switch showing a state that is not true.',
         },
       },
     },
@@ -39,7 +39,7 @@
     label="Notify this browser"
     description="This one always says no, after a moment’s thought — watch the switch come back."
     checked={false}
-    onChange={async () => {
+    onCheckedRequest={async () => {
       await wait(600);
       return false;
     }}

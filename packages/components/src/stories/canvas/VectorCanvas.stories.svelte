@@ -49,13 +49,13 @@
   // zoom and the caller decides what the document becomes. This story is that
   // caller, which is also how an application wires it.
   let doc = $state<VectorDocument>(base);
-  const onviewportchange = (viewport: Viewport): void => {
+  const onViewportChange = (viewport: Viewport): void => {
     doc = { ...doc, viewport };
   };
 </script>
 
 <Story name="With a renderer" asChild>
-  <VectorCanvas {doc} tool="pan" width={640} height={360} {onviewportchange}>
+  <VectorCanvas {doc} tool="pan" width={640} height={360} {onViewportChange}>
     {#snippet element(shape: CanvasElement, selected: boolean)}
       <g transform="translate({shape.position.x},{shape.position.y})">
         <rect
