@@ -9,7 +9,8 @@
   spec's other renderers, which have no theme.
 
   Output: `<svg role="img" viewBox="0 0 {width} {height}">`, named by
-  `aria-label` from `config.title` (also drawn above the plot), followed by
+  `aria-label` from `config.title` (also drawn above the plot), else
+  `tableLabel`, as the `/richtext` interpreter names it, followed by
   the chart's data as a visually hidden `<table data-chart-table>` captioned
   by the title, else `tableLabel`. The SVG's `role="img"` makes its own
   children presentational, so the table is its sibling. For a newer `1.N`
@@ -51,7 +52,7 @@
     /** Rendered instead of the chart when the spec is invalid, its data is missing or the geometry fails; receives the message. */
     fallback?: Snippet<[message: string]> | undefined;
     /**
-     * The data table's caption when the spec has no `config.title`.
+     * The data table's caption, and the SVG's accessible name, when the spec has no `config.title`.
      * @defaultValue 'Chart data'
      */
     tableLabel?: string | undefined;
@@ -106,7 +107,7 @@
   <svg
     xmlns="http://www.w3.org/2000/svg"
     role="img"
-    aria-label={title}
+    aria-label={title || tableLabel}
     {...rest}
     viewBox="0 0 {dimensions.outer.width} {dimensions.outer.height}"
     class={className}

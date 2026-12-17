@@ -91,6 +91,7 @@ The label, hint and errors frame around one control, handing it the `FieldContro
 <script lang="ts">
   import { tick, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { chain } from '../ui/chain.ts';
   import FieldErrors from './FieldErrors.svelte';
   import type { FieldControl } from './field-types.ts';
 
@@ -302,7 +303,7 @@ The label, hint and errors frame around one control, handing it the `FieldContro
     edited(event);
     onchange?.(event);
   }}
-  oninvalidcapture={onInvalid}
+  oninvalidcapture={chain(rest.oninvalidcapture, onInvalid)}
   class={['fieldset', className]}
 >
   {#if help === undefined}

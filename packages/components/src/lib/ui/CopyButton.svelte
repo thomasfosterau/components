@@ -17,8 +17,10 @@ A button that copies a value to the clipboard and announces that it worked — o
     the name under focus, which is announced inconsistently and breaks voice
     control, or diverge from it, which fails WCAG 2.5.3 label-in-name). The
     copied state is shown by the icon and SPOKEN by a sibling
-    `role="status"` (polite), which is emptied after `resetAfter` so a second
-    copy is announced again.
+    `role="status"` (polite), which is cleared before each message so a
+    second copy is announced again, even within `resetAfter`.
+  - A consumer's `onclick` runs first; calling `preventDefault()` in it
+    skips the copy.
   - The clipboard API is read in the click handler, never during render, so
     SSR output is identical. Where it is missing (an insecure context, some
     embedded webviews) the button still renders — copy is expected to be
@@ -29,7 +31,9 @@ A button that copies a value to the clipboard and announces that it worked — o
   import { Check, Copy } from '@lucide/svelte';
   import { onDestroy, type Snippet } from 'svelte';
   import type { HTMLButtonAttributes } from 'svelte/elements';
+  import { Announcer } from './announcer.svelte.ts';
   import Button from './Button.svelte';
+  import LiveRegion from './LiveRegion.svelte';
   import type { ButtonVariant, Size, Tone } from './tones.ts';
   import VisuallyHidden from './VisuallyHidden.svelte';
 
@@ -95,21 +99,22 @@ A button that copies a value to the clipboard and announces that it worked — o
     onError,
     children,
     class: className,
+    onclick,
     ...rest
   }: Props = $props();
 
   let copied = $state(false);
-  let status = $state('');
+  const status = new Announcer();
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   /** Show `message` (and, on success, the check) until `resetAfter` passes. */
   const report = (message: string, success: boolean): void => {
     clearTimeout(timer);
     copied = success;
-    status = message;
+    status.say(message);
     timer = setTimeout(() => {
       copied = false;
-      status = '';
+      status.clear();
     }, resetAfter);
   };
 
@@ -139,8 +144,9 @@ A button that copies a value to the clipboard and announces that it worked — o
   {variant}
   {size}
   class={[iconOnly && 'btn-square', className]}
-  onclick={() => {
-    void copy();
+  onclick={(event) => {
+    onclick?.(event);
+    if (!event.defaultPrevented) void copy();
   }}
 >
   {#if children}
@@ -154,4 +160,4 @@ A button that copies a value to the clipboard and announces that it worked — o
     {#if iconOnly}<VisuallyHidden>{label}</VisuallyHidden>{:else}{label}{/if}
   {/if}
 </Button>
-<span role="status" class="sr-only">{status}</span>
+<LiveRegion announcer={status} />

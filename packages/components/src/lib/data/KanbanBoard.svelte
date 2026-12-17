@@ -25,8 +25,10 @@ A board of columns holding cards that move within and between columns by draggin
   import { flip } from 'svelte/animate';
   import type { HTMLAttributes } from 'svelte/elements';
   import { prefersReducedMotion } from 'svelte/motion';
+  import { Announcer } from '../ui/announcer.svelte.ts';
   import DropdownMenu from '../ui/DropdownMenu.svelte';
   import IconButtonCore from '../ui/IconButtonCore.svelte';
+  import LiveRegion from '../ui/LiveRegion.svelte';
   import MenuItem from '../ui/MenuItem.svelte';
   import MenuRadioGroup from '../ui/MenuRadioGroup.svelte';
   import MenuRadioItem from '../ui/MenuRadioItem.svelte';
@@ -166,7 +168,7 @@ A board of columns holding cards that move within and between columns by draggin
   /** The board on screen while a card is held. */
   let draft = $state.raw<BoardColumn<C>[] | undefined>();
   let held = $state.raw<{ id: string; via: Via; origin: BoardPlace } | undefined>();
-  let message = $state('');
+  const announcer = new Announcer();
   const view = $derived(draft ?? columns);
 
   let board: HTMLElement | undefined = $state();
@@ -229,14 +231,14 @@ A board of columns holding cards that move within and between columns by draggin
     void result?.catch(() => {
       if (token !== commits) return;
       columns = before;
-      message = say.failed(nameOf(id), titleOf(before, from.column), from.index + 1);
+      announcer.say(say.failed(nameOf(id), titleOf(before, from.column), from.index + 1));
     });
   };
 
   const commit = (id: string, from: BoardPlace, to: BoardPlace, announce: () => string): void => {
     const before = columns;
     columns = moveCard(before, from, to);
-    message = announce();
+    announcer.say(announce());
     persist(id, before, from, to);
   };
 
@@ -244,7 +246,7 @@ A board of columns holding cards that move within and between columns by draggin
   const mayEnter = (on: readonly BoardColumn<C>[], from: BoardPlace, column: number): boolean => {
     const target = on[column];
     if (!target || column === from.column || !enforceLimits || hasRoom(target)) return true;
-    message = say.overLimit(target.title, target.limit ?? 0);
+    announcer.say(say.overLimit(target.title, target.limit ?? 0));
     return false;
   };
 
@@ -253,11 +255,13 @@ A board of columns holding cards that move within and between columns by draggin
     if (!origin) return;
     draft = columns;
     held = { id, via, origin };
-    message = say.pickedUp(
-      nameOf(id),
-      titleOf(columns, origin.column),
-      origin.index + 1,
-      lengthOf(columns, origin.column),
+    announcer.say(
+      say.pickedUp(
+        nameOf(id),
+        titleOf(columns, origin.column),
+        origin.index + 1,
+        lengthOf(columns, origin.column),
+      ),
     );
   };
 
@@ -283,7 +287,7 @@ A board of columns holding cards that move within and between columns by draggin
     const place = fit(draft, from, to);
     if (!place) return;
     draft = moveCard(draft, from, place);
-    message = shiftMessage(held.id, place.column !== from.column, place, draft);
+    announcer.say(shiftMessage(held.id, place.column !== from.column, place, draft));
     showColumn(draft, place.column);
     if (held.via === 'keyboard') void refocus(handles, held.id);
   };
@@ -304,7 +308,7 @@ A board of columns holding cards that move within and between columns by draggin
     const name = nameOf(id);
     const announce = (): string =>
       say.dropped(name, titleOf(columns, final.column), final.index + 1, lengthOf(columns, final.column));
-    if (origin.column === final.column && origin.index === final.index) message = announce();
+    if (origin.column === final.column && origin.index === final.index) announcer.say(announce());
     else commit(id, origin, final, announce);
     if (via === 'keyboard') void refocus(handles, id);
   };
@@ -313,7 +317,7 @@ A board of columns holding cards that move within and between columns by draggin
     const released = release();
     if (!released) return;
     const { id, via, origin } = released;
-    message = say.cancelled(nameOf(id), titleOf(columns, origin.column), origin.index + 1);
+    announcer.say(say.cancelled(nameOf(id), titleOf(columns, origin.column), origin.index + 1));
     showColumn(columns, origin.column);
     if (via === 'keyboard') void refocus(handles, id);
   };
@@ -621,4 +625,4 @@ A board of columns holding cards that move within and between columns by draggin
   {/if}
 </section>
 <VisuallyHidden id={instructionsId}>{instructionsLabel}</VisuallyHidden>
-<div aria-live="polite" aria-atomic="true" class="sr-only">{message}</div>
+<LiveRegion {announcer} />

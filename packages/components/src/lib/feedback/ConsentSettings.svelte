@@ -60,7 +60,10 @@ The per-category consent form for a cookie settings page: one switch per categor
   let draft = $state(current());
   let saved = $state(false);
 
-  const save = (event: SubmitEvent): void => {
+  /** The caller's `onsubmit` runs first; one that calls `preventDefault()` keeps the draft unsaved. */
+  const save = (event: SubmitEvent & { currentTarget: EventTarget & HTMLFormElement }): void => {
+    rest.onsubmit?.(event);
+    if (event.defaultPrevented) return;
     event.preventDefault();
     consent.set(draft);
     draft = current();

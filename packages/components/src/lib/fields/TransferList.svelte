@@ -18,6 +18,7 @@ Two lists side by side, the available options and the chosen ones, with buttons 
   } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { chain } from '../ui/chain.ts';
   import IconButtonCore from '../ui/IconButtonCore.svelte';
   import {
     toFieldOptions,
@@ -280,8 +281,8 @@ Two lists side by side, the available options and the chosen ones, with buttons 
   aria-labelledby={labelId}
   aria-describedby={describedBy === '' ? undefined : describedBy}
   class={['grid items-start gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]', className]}
-  {onkeydown}
-  {ondblclick}
+  onkeydown={chain(rest.onkeydown, onkeydown)}
+  ondblclick={chain(rest.ondblclick, ondblclick)}
 >
   <TransferPane
     id={availableId}

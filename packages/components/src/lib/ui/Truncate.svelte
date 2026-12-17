@@ -9,6 +9,7 @@ One line of text that may not fit, cut at the end, start or middle ("IMG_2024…
 -->
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
+  import { chain } from './chain.ts';
   import Tooltip from './Tooltip.svelte';
   import VisuallyHidden from './VisuallyHidden.svelte';
   import { canvasMeasure, defaultKeepEnd, truncateText, type TruncatePosition } from './truncate.ts';
@@ -124,7 +125,7 @@ One line of text that may not fit, cut at the end, start or middle ("IMG_2024…
     style:overflow="hidden"
     style:white-space="nowrap"
     style:text-overflow="ellipsis"
-    {oncopy}
+    oncopy={chain(rest.oncopy, oncopy)}
     {@attach fit}
   >
     {#if measured}

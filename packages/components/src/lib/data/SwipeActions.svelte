@@ -14,6 +14,7 @@ A list row that reveals actions when swiped sideways, with a "More actions" menu
   import type { HTMLAttributes } from 'svelte/elements';
   import { MediaQuery } from 'svelte/reactivity';
   import Button from '../ui/Button.svelte';
+  import { chain } from '../ui/chain.ts';
   import DropdownMenu from '../ui/DropdownMenu.svelte';
   import MenuItem from '../ui/MenuItem.svelte';
   import type { Tone } from '../ui/tones.ts';
@@ -229,8 +230,8 @@ A list row that reveals actions when swiped sideways, with a "More actions" menu
   style:overflow="hidden"
   style:touch-action="pan-y"
   bind:clientWidth={rowWidth}
-  {onkeydown}
-  {onfocusout}
+  onkeydown={chain(rest.onkeydown, onkeydown)}
+  onfocusout={chain(rest.onfocusout, onfocusout)}
   {@attach swipe}
 >
   {#if leading.length > 0}{@render panel('leading', leading)}{/if}

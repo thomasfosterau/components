@@ -189,7 +189,12 @@ A field that records a keyboard shortcut: focus it and press the keys. It reject
   const plain = (event: KeyboardEvent): boolean =>
     !event.ctrlKey && !event.metaKey && !event.altKey;
 
-  const onKeydown = (event: KeyboardEvent): void => {
+  /** The caller's `onkeydown` runs first; one that calls `preventDefault()` keeps the key from being recorded. */
+  const onKeydown = (
+    event: KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement },
+  ): void => {
+    rest.onkeydown?.(event);
+    if (event.defaultPrevented) return;
     if (event.key === 'Tab' && plain(event)) return;
     event.preventDefault();
     if (event.key === 'Escape' && plain(event)) {
@@ -202,12 +207,14 @@ A field that records a keyboard shortcut: focus it and press the keys. It reject
     }
   };
 
-  const onFocus = (): void => {
+  const onFocus = (event: FocusEvent & { currentTarget: EventTarget & HTMLInputElement }): void => {
+    rest.onfocus?.(event);
     resume?.();
     resume = registry?.pause();
   };
 
-  const onBlur = (): void => {
+  const onBlur = (event: FocusEvent & { currentTarget: EventTarget & HTMLInputElement }): void => {
+    rest.onblur?.(event);
     resume?.();
     resume = undefined;
   };

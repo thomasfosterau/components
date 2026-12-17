@@ -88,3 +88,31 @@ test('iconOnly shows no text but keeps the name', async () => {
   await expect.element(button).toHaveClass('btn-square');
   await expect.element(screen.getByText('Copy id')).toHaveClass('sr-only');
 });
+
+test("the caller's onclick runs, and preventing it skips the copy", async () => {
+  const writeText = stubClipboard(() => Promise.resolve());
+  const onclick = vi.fn<(event: MouseEvent) => void>((event) => {
+    event.preventDefault();
+  });
+  const screen = await render(CopyButton, { value: 'x', onclick });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Copy' }));
+
+  expect(onclick).toHaveBeenCalledOnce();
+  expect(writeText).not.toHaveBeenCalled();
+});
+
+test('a second copy inside `resetAfter` is announced again', async () => {
+  stubClipboard(() => Promise.resolve());
+  const screen = await render(CopyButton, { value: 'x', resetAfter: 60_000 });
+  const status = screen.getByRole('status').element();
+  const seen: string[] = [];
+  const observer = new MutationObserver(() => seen.push(status.textContent?.trim() ?? ''));
+  observer.observe(status, { childList: true, characterData: true, subtree: true });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Copy' }));
+  await expect.element(screen.getByRole('status')).toHaveTextContent('Copied');
+  await userEvent.click(screen.getByRole('button', { name: 'Copy' }));
+  await expect.poll(() => seen.filter((text) => text === 'Copied')).toHaveLength(2);
+  observer.disconnect();
+});

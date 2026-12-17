@@ -84,14 +84,18 @@ The daisyUI `btn` with tone, variant and size; `loading` disables it and sets `a
     disabled = false,
     focusableWhenDisabled = false,
     class: className,
+    onclickcapture,
     ...rest
   }: Props = $props();
 
   const unavailable = $derived(disabled === true || loading);
 
-  /** A disabled button that stays focusable must still not activate. */
-  const guard = (event: MouseEvent): void => {
-    if (!unavailable) return;
+  /** A disabled button that stays focusable must still not activate, nor reach the caller's capture handler. */
+  const guard = (event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }): void => {
+    if (!unavailable) {
+      onclickcapture?.(event);
+      return;
+    }
     event.preventDefault();
     event.stopImmediatePropagation();
   };

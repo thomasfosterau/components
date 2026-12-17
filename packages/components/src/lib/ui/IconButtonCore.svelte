@@ -107,6 +107,7 @@ The tooltip-free core of `IconButton`: an icon-only button or link whose accessi
     formmethod,
     name,
     value,
+    onclickcapture,
     ...rest
   }: Props = $props();
 
@@ -125,9 +126,12 @@ The tooltip-free core of `IconButton`: an icon-only button or link whose accessi
     className,
   ]);
 
-  /** A disabled control that stays focusable must still not activate. */
-  const guard = (event: MouseEvent): void => {
-    if (!unavailable) return;
+  /** A disabled control that stays focusable must still not activate, nor reach the caller's capture handler. */
+  const guard = (event: MouseEvent & { currentTarget: EventTarget & HTMLElement }): void => {
+    if (!unavailable) {
+      onclickcapture?.(event);
+      return;
+    }
     event.preventDefault();
     event.stopImmediatePropagation();
   };

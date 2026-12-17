@@ -24,6 +24,7 @@ A native file input in daisyUI `file-input` styling, with the chosen `File` bind
 <script lang="ts">
   import { getComponentsContext } from '../context.svelte.ts';
   import { formatBytes } from '../formatting/bytes.ts';
+  import { chain } from '../ui/chain.ts';
   import type { HTMLInputAttributes } from 'svelte/elements';
   import FieldErrors from './FieldErrors.svelte';
   import { fileInputSize, type FieldSize } from './field-types.ts';
@@ -120,7 +121,7 @@ A native file input in daisyUI `file-input` styling, with the chosen `File` bind
   {...rest}
   type="file"
   {accept}
-  onchange={(event) => choose(event.currentTarget)}
+  onchange={chain(rest.onchange, (event) => choose(event.currentTarget))}
   aria-invalid={invalid || tooLarge ? 'true' : undefined}
   aria-describedby={described === '' ? undefined : described}
   class={[

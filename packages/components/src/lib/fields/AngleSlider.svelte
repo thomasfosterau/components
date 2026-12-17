@@ -10,6 +10,7 @@ A round dial for an angle or bearing (a bed's aspect, wind direction, rotation):
 -->
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
+  import { chain } from '../ui/chain.ts';
   import { textTone, type Tone } from '../ui/tones.ts';
   import {
     angleToPoint,
@@ -277,10 +278,10 @@ A round dial for an angle or bearing (a bed's aspect, wind direction, rotation):
   style:height="{side}px"
   style:position="relative"
   style:touch-action="none"
-  {onpointerdown}
-  {onpointermove}
-  {onpointerup}
-  onpointercancel={onpointerup}
+  onpointerdown={chain(rest.onpointerdown, onpointerdown)}
+  onpointermove={chain(rest.onpointermove, onpointermove)}
+  onpointerup={chain(rest.onpointerup, onpointerup)}
+  onpointercancel={chain(rest.onpointercancel, onpointerup)}
 >
   <svg viewBox="0 0 100 100" aria-hidden="true" class="absolute inset-0 size-full overflow-visible">
     <circle cx={centre} cy={centre} r={ring} fill="none" class="stroke-base-300" stroke-width="4" />

@@ -103,9 +103,13 @@ A `type="search"` field with a leading icon, a clear button while there is text,
   bind:value
   leading={magnifier}
   trailing={status}
-  oninput={() => onInput?.(value)}
+  oninput={(event) => {
+    rest.oninput?.(event);
+    onInput?.(value);
+  }}
   onkeydown={(event) => {
-    if (event.key === 'Enter') {
+    rest.onkeydown?.(event);
+    if (event.key === 'Enter' && !event.defaultPrevented) {
       event.preventDefault();
       onSubmit?.(value);
     }

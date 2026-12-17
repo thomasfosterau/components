@@ -22,6 +22,7 @@ The APG window-splitter handle `Splitter` and `ListDetailLayout` share; internal
 -->
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
+  import { chain } from '../ui/chain.ts';
 
   type Orientation = 'horizontal' | 'vertical';
 
@@ -166,8 +167,8 @@ The APG window-splitter handle `Splitter` and `ListDetailLayout` share; internal
     className,
   ]}
   {onkeydown}
-  {onpointerdown}
-  {onpointermove}
-  onpointerup={stopDrag}
-  onpointercancel={stopDrag}
+  onpointerdown={chain(rest.onpointerdown, onpointerdown)}
+  onpointermove={chain(rest.onpointermove, onpointermove)}
+  onpointerup={chain(rest.onpointerup, stopDrag)}
+  onpointercancel={chain(rest.onpointercancel, stopDrag)}
 ></div>

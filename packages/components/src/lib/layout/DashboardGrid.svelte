@@ -28,6 +28,8 @@ A grid of tiles the reader can rearrange: in edit mode each tile moves by its ha
   import type { HTMLAttributes } from 'svelte/elements';
   import { prefersReducedMotion } from 'svelte/motion';
   import { edgeScroll } from '../data/sortable.ts';
+  import { Announcer } from '../ui/announcer.svelte.ts';
+  import LiveRegion from '../ui/LiveRegion.svelte';
   import VisuallyHidden from '../ui/VisuallyHidden.svelte';
   import type { HeadingLevel } from '../ui/tones.ts';
   import DashboardTileHeader from './DashboardTileHeader.svelte';
@@ -195,7 +197,7 @@ A grid of tiles the reader can rearrange: in edit mode each tile moves by its ha
   let held:
     | { id: string; via: 'keyboard' | 'pointer'; origin: TileLayout[]; draft: TileLayout[] }
     | undefined = $state.raw();
-  let message = $state('');
+  const announcer = new Announcer();
 
   const working = $derived(held?.draft ?? stored);
   const shown = $derived(reflowed ? reflow(working, current) : readingOrder(working));
@@ -261,14 +263,14 @@ A grid of tiles the reader can rearrange: in edit mode each tile moves by its ha
 
   const pickUp = (tileId: string, via: 'keyboard' | 'pointer'): void => {
     held = { id: tileId, via, origin: stored, draft: stored };
-    message = say.pickedUp(titleOf(tileId), place(stored, tileId));
+    announcer.say(say.pickedUp(titleOf(tileId), place(stored, tileId)));
   };
 
   const update = (next: TileLayout[]): void => {
     if (held === undefined || sameLayout(next, held.draft)) return;
     const tileId = held.id;
     held = { ...held, draft: next };
-    message = say.moved(titleOf(tileId), place(next, tileId));
+    announcer.say(say.moved(titleOf(tileId), place(next, tileId)));
     if (held.via === 'keyboard') void refocus(() => handles.get(tileId));
   };
 
@@ -277,7 +279,7 @@ A grid of tiles the reader can rearrange: in edit mode each tile moves by its ha
     const { id: tileId, via, origin, draft } = held;
     const final = keep ? draft : origin;
     held = undefined;
-    message = (keep ? say.dropped : say.cancelled)(titleOf(tileId), place(final, tileId));
+    announcer.say((keep ? say.dropped : say.cancelled)(titleOf(tileId), place(final, tileId)));
     if (keep && !sameLayout(final, origin)) commit(final);
     if (via === 'keyboard') void refocus(() => handles.get(tileId));
   };
@@ -440,7 +442,7 @@ A grid of tiles the reader can rearrange: in edit mode each tile moves by its ha
   const onSize = (tileId: string, size: string): void => {
     if (!isTileSize(size)) return;
     commit(resizeTile(stored, tileId, tileSizes[size], widest));
-    message = say.resized(titleOf(tileId), sizeLabels[size]);
+    announcer.say(say.resized(titleOf(tileId), sizeLabels[size]));
   };
 
   const onMove = (tileId: string, where: 'up' | 'down' | 'start' | 'end'): void => {
@@ -448,26 +450,26 @@ A grid of tiles the reader can rearrange: in edit mode each tile moves by its ha
     const to = { up: at - 1, down: at + 1, start: 0, end: Infinity }[where];
     const next = moveInOrder(stored, tileId, to, widest);
     commit(next);
-    message = say.moved(titleOf(tileId), place(next, tileId, true));
+    announcer.say(say.moved(titleOf(tileId), place(next, tileId, true)));
     void refocus(() => triggers.get(tileId));
   };
 
   const onRemove = (tileId: string): void => {
     commit(hideTile(stored, tileId, widest));
-    message = say.removed(titleOf(tileId));
+    announcer.say(say.removed(titleOf(tileId)));
     void refocus(() => addButton);
   };
 
   const onAdd = (tileId: string): void => {
     commit(showTile(stored, tileId, widest));
-    message = say.added(titleOf(tileId));
+    announcer.say(say.added(titleOf(tileId)));
     void refocus(() => handles.get(tileId));
   };
 
   const onReset = (): void => {
     if (defaultLayout === undefined) return;
     commit([...defaultLayout]);
-    message = say.reset();
+    announcer.say(say.reset());
   };
 
   const onEditingChange = (next: boolean): void => {
@@ -587,5 +589,5 @@ A grid of tiles the reader can rearrange: in edit mode each tile moves by its ha
   {#if editing && editable}
     <VisuallyHidden id="{base}-instructions">{instructionsLabel}</VisuallyHidden>
   {/if}
-  <div aria-live="polite" aria-atomic="true" class="sr-only">{message}</div>
+  <LiveRegion {announcer} />
 </section>

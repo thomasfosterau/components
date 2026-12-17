@@ -11,6 +11,7 @@ The frame for drill-down screens (`StackPage`s): reports nothing itself, but add
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { chain } from '../ui/chain.ts';
   import { getNavigationStack } from './stack-direction.svelte.ts';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
@@ -63,10 +64,10 @@ The frame for drill-down screens (`StackPage`s): reports nothing itself, but add
   bind:this={frame}
   class={className}
   style:touch-action={swipeBack ? 'pan-y' : undefined}
-  onpointerdown={onPointerDown}
-  onpointermove={onPointerMove}
-  onpointerup={onPointerEnd}
-  onpointercancel={onPointerEnd}
+  onpointerdown={chain(rest.onpointerdown, onPointerDown)}
+  onpointermove={chain(rest.onpointermove, onPointerMove)}
+  onpointerup={chain(rest.onpointerup, onPointerEnd)}
+  onpointercancel={chain(rest.onpointercancel, onPointerEnd)}
 >
   {@render children()}
 </div>

@@ -45,6 +45,7 @@ An always-visible list of options to choose one or several from, as a form field
   import { Check } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { chain } from '../ui/chain.ts';
   import { toFieldOptions, type FieldOption, type FieldSize } from './field-types.ts';
   import { step, target as moveTarget } from '../ui/list-navigation.ts';
   import { createTypeahead, isPrintable } from './typeahead.ts';
@@ -378,8 +379,8 @@ An always-visible list of options to choose one or several from, as a form field
     invalid && 'border-error',
     className,
   ]}
-  {onkeydown}
-  {onfocus}
+  onkeydown={chain(rest.onkeydown, onkeydown)}
+  onfocus={chain(rest.onfocus, onfocus)}
 >
   {#if ordered.length === 0}
     <div role="none" class="text-base-content/60 px-3 py-2">{emptyLabel}</div>

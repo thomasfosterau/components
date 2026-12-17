@@ -8,6 +8,7 @@ One column of a `WheelPicker`: a `role="spinbutton"` over a scroll-snapping list
 -->
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
+  import { chain } from '../ui/chain.ts';
   import {
     edgeIndex,
     nearestEnabled,
@@ -133,8 +134,8 @@ One column of a `WheelPicker`: a `role="spinbutton"` over a scroll-snapping list
     className,
   ]}
   style:--wheel-rows={visibleRows}
-  {onkeydown}
-  {onclick}
+  onkeydown={chain(rest.onkeydown, onkeydown)}
+  onclick={chain(rest.onclick, onclick)}
 >
   <div
     bind:this={list}

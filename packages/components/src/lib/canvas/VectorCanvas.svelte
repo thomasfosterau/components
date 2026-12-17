@@ -57,6 +57,7 @@ A pan-and-zoom SVG surface over a `VectorDocument`, with each element drawn by a
 <script lang="ts" generics="T extends CanvasElement">
   import type { Snippet } from 'svelte';
   import type { SVGAttributes } from 'svelte/elements';
+  import { chain } from '../ui/chain.ts';
   import type { CanvasElement, Point, VectorDocument, Viewport } from './types.ts';
   import { panBy, screenToCanvas, snapToGrid, sortByZIndex, zoomAbout } from './utils.ts';
 
@@ -337,11 +338,11 @@ A pan-and-zoom SVG surface over a `VectorDocument`, with each element drawn by a
     onkeyup={key}
     onfocus={() => onfocuschange?.(true)}
     onblur={() => onfocuschange?.(false)}
-    onpointerdown={down}
-    onpointermove={move}
-    onpointerup={up}
-    onpointercancel={up}
-    onwheel={wheel}
+    onpointerdown={chain(rest.onpointerdown, down)}
+    onpointermove={chain(rest.onpointermove, move)}
+    onpointerup={chain(rest.onpointerup, up)}
+    onpointercancel={chain(rest.onpointercancel, up)}
+    onwheel={chain(rest.onwheel, wheel)}
   >
     <defs>
       <pattern

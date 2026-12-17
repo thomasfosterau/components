@@ -110,6 +110,9 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import Checkbox from '../fields/Checkbox.svelte';
+  import { Announcer } from '../ui/announcer.svelte.ts';
+  import { chain } from '../ui/chain.ts';
+  import LiveRegion from '../ui/LiveRegion.svelte';
   import type { Size } from '../ui/tones.ts';
   import GridCellEditor from './GridCellEditor.svelte';
   import ColumnHeading from './ColumnHeading.svelte';
@@ -326,7 +329,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   let edit = $state<Edit | undefined>();
   let draft = $state<unknown>();
   let draftErrors = $state<readonly string[]>([]);
-  let announcement = $state('');
+  const announcer = new Announcer();
   /** `'cell'` mode: committed values whose save is in flight. */
   const pending = new SvelteMap<string, unknown>();
   const busy = new SvelteSet<string>();
@@ -566,7 +569,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     if (failure === undefined) return;
     const message = rejectionMessage(failure, saveFailedLabel);
     saveErrors.set(key, message);
-    announcement = commitErrorLabel({ row: change.row, column, message });
+    announcer.say(commitErrorLabel({ row: change.row, column, message }));
     onRejected();
   }
 
@@ -598,7 +601,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     controllers.set(key, controller);
     pending.set(key, change.to);
     busy.add(key);
-    announcement = '';
+    announcer.clear();
     void persist(onCellCommit, change, column, controller, onRejected);
   }
 
@@ -682,10 +685,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     const index = rows.findIndex((candidate) => rowKey(candidate) === rowKey(first.row));
     const col = shownColumns.indexOf(first.column);
     if (index !== -1 && col !== -1) focusPoint({ row: index + 1, col: col + offset });
-    // Cleared first, so the same words twice in a row are announced twice.
-    announcement = '';
-    flushSync();
-    announcement = (direction === 'undo' ? undoneLabel : redoneLabel)(first);
+    announcer.say((direction === 'undo' ? undoneLabel : redoneLabel)(first));
   }
 
   /**
@@ -794,17 +794,10 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     event.preventDefault();
   }
 
-  /** Say `message` in the polite region, cleared first so the same words twice are said twice. */
-  function announce(message: string): void {
-    announcement = '';
-    flushSync();
-    announcement = message;
-  }
-
   /** A paste the cell refused: marked in error with `message`, and announced. */
   function refusePaste(target: CellTarget<T>, message: string): void {
     saveErrors.set(cellKey(rowKey(target.row), target.column.key), message);
-    announce(cellErrorLabel({ ...target, message }));
+    announcer.say(cellErrorLabel({ ...target, message }));
   }
 
   /** One cell's pasted text as the value to commit, or why the cell refuses it. */
@@ -849,7 +842,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   function pasteBlock(block: readonly (readonly string[])[], single: boolean): void {
     const area = pasteArea(block, single);
     if (area.bottom > rows.length || area.right > shownColumns.length + offset - 1) {
-      announce(pasteOutsideLabel);
+      announcer.say(pasteOutsideLabel);
       return;
     }
     const entries: (CellTarget<T> & { readonly value: unknown })[] = [];
@@ -866,7 +859,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     const [failure] = failures;
     if (failure !== undefined) {
       for (const { row, column, message } of failures) saveErrors.set(cellKey(rowKey(row), column.key), message);
-      announce(failures.length === 1 ? cellErrorLabel(failure) : errorsLabel(failures.length));
+      announcer.say(failures.length === 1 ? cellErrorLabel(failure) : errorsLabel(failures.length));
       return;
     }
     applyAll(entries);
@@ -1122,7 +1115,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
         {/each}
       </ul>
     {/if}
-    <p role="status" class="sr-only">{announcement}</p>
+    <LiveRegion {announcer} />
   </div>
 {/snippet}
 
@@ -1228,11 +1221,11 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
       className,
     ]}
     style:border-spacing={virtual ? '0' : undefined}
-    {onkeydown}
-    {onfocusin}
-    {onfocusout}
-    {oncopy}
-    {onpaste}
+    onkeydown={chain(rest.onkeydown, onkeydown)}
+    onfocusin={chain(rest.onfocusin, onfocusin)}
+    onfocusout={chain(rest.onfocusout, onfocusout)}
+    oncopy={chain(rest.oncopy, oncopy)}
+    onpaste={chain(rest.onpaste, onpaste)}
   >
     {#if caption !== undefined}
       <caption id={captionId} class={captionHidden ? 'sr-only' : 'p-3 text-start text-sm font-medium'}>

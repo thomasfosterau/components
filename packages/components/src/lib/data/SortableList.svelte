@@ -57,9 +57,11 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
   import type { HTMLAttributes } from 'svelte/elements';
   import { prefersReducedMotion } from 'svelte/motion';
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
+  import { Announcer } from '../ui/announcer.svelte.ts';
   import DropdownMenu from '../ui/DropdownMenu.svelte';
   import { arrowKeys } from '../ui/list-navigation.ts';
   import IconButtonCore from '../ui/IconButtonCore.svelte';
+  import LiveRegion from '../ui/LiveRegion.svelte';
   import MenuItem from '../ui/MenuItem.svelte';
   import VisuallyHidden from '../ui/VisuallyHidden.svelte';
   import {
@@ -185,7 +187,7 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
   /** The order on screen while an item is held; `undefined` when none is. */
   let draft = $state.raw<T[] | undefined>();
   let held = $state.raw<{ key: Key; via: 'keyboard' | 'pointer'; origin: number } | undefined>();
-  let message = $state('');
+  const announcer = new Announcer();
   const view = $derived(draft ?? items);
   /** The row the held one would land next to, and on which side of it. */
   const landing = $derived.by((): { key: Key; position: 'before' | 'after' } | undefined => {
@@ -236,13 +238,13 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
     const name = itemLabel(item);
     const token = ++commits;
     items = move(before, from, to);
-    message = announce(to + 1);
+    announcer.say(announce(to + 1));
     const result = onReorder?.(from, to);
     if (result instanceof Promise) {
       void result.catch(() => {
         if (token !== commits) return;
         items = before;
-        message = say.failed(name, from + 1);
+        announcer.say(say.failed(name, from + 1));
       });
     }
   };
@@ -252,7 +254,7 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
     if (origin < 0) return;
     draft = [...items];
     held = { key: k, via, origin };
-    message = say.pickedUp(nameOf(k), origin + 1, items.length);
+    announcer.say(say.pickedUp(nameOf(k), origin + 1, items.length));
   };
 
   const shift = (to: number): void => {
@@ -261,7 +263,7 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
     const target = Math.min(Math.max(to, 0), draft.length - 1);
     if (from < 0 || target === from) return;
     draft = move(draft, from, target);
-    message = say.moved(nameOf(held.key), target + 1, draft.length);
+    announcer.say(say.moved(nameOf(held.key), target + 1, draft.length));
     if (held.via === 'keyboard') void refocus(handles, held.key);
   };
 
@@ -273,7 +275,7 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
     const total = draft.length;
     draft = undefined;
     held = undefined;
-    if (final === origin) message = say.dropped(name, final + 1, total);
+    if (final === origin) announcer.say(say.dropped(name, final + 1, total));
     else commit(origin, final, (position) => say.dropped(name, position, total));
     if (via === 'keyboard') void refocus(handles, k);
   };
@@ -283,7 +285,7 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
     const { key: k, origin, via } = held;
     draft = undefined;
     held = undefined;
-    message = say.cancelled(nameOf(k), origin + 1);
+    announcer.say(say.cancelled(nameOf(k), origin + 1));
     if (via === 'keyboard') void refocus(handles, k);
   };
 
@@ -547,4 +549,4 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
 {#if handle}
   <VisuallyHidden id={instructionsId}>{instructionsLabel}</VisuallyHidden>
 {/if}
-<div aria-live="polite" aria-atomic="true" class="sr-only">{message}</div>
+<LiveRegion {announcer} />
