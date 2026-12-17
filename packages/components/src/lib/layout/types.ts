@@ -89,6 +89,9 @@ export const tabsSize: Record<Size, string> = {
   xl: 'tabs-xl',
 };
 
+/** Where a newly selected tab sits from the one before it; `none` until the selection first changes. */
+export type ActivationDirection = 'left' | 'right' | 'up' | 'down' | 'none';
+
 /** The width class at which an adaptive layout's panes sit side by side. */
 export type ExpandAt = 'md' | 'lg' | 'xl';
 

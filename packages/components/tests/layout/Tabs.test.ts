@@ -7,6 +7,11 @@ import OverflowRowsFixture from './fixtures/OverflowRowsFixture.svelte';
 import TabsScrollFixture from './fixtures/TabsScrollFixture.svelte';
 import type { TabItem } from '../../src/lib/layout/types.ts';
 
+const html = (element: Element): HTMLElement => {
+  if (!(element instanceof HTMLElement)) throw new TypeError('not an HTML element');
+  return element;
+};
+
 const items: readonly TabItem[] = [
   { value: 'fp', label: 'First preferences', href: '/fp' },
   { value: 'tcp', label: 'Two-candidate preferred', href: '/tcp' },
@@ -86,14 +91,84 @@ test('panels: Home and End jump to the ends of the strip', async () => {
   await expect.element(first).toHaveFocus();
 
   await userEvent.keyboard('{End}');
-  // The disabled tab is not a stop, so End lands on the last enabled one.
-  await expect.element(screen.getByRole('tab', { name: 'Polling places' })).toHaveFocus();
+  // A disabled tab stays reachable, so a screen reader finds it.
+  await expect.element(screen.getByRole('tab', { name: 'Recount' })).toHaveFocus();
 });
 
-test('panels: a disabled tab reports itself disabled', async () => {
-  const screen = await render(TabsFixture, { items });
+test('panels: a disabled tab is focusable but never selected', async () => {
+  const screen = await render(TabsFixture, { items, initial: 'booths' });
+  const recount = screen.getByRole('tab', { name: 'Recount' });
 
-  await expect.element(screen.getByRole('tab', { name: 'Recount' })).toBeDisabled();
+  await expect.element(recount).toHaveAttribute('aria-disabled', 'true');
+  screen.getByRole('tab', { name: 'Polling places' }).element().focus();
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.element(recount).toHaveFocus();
+  await expect.element(recount).toHaveAttribute('aria-selected', 'false');
+
+  await userEvent.keyboard('{Enter}');
+  // A pointer click: userEvent refuses an aria-disabled target.
+  html(recount.element()).click();
+  await expect.element(screen.getByTestId('value')).toHaveTextContent('booths');
+});
+
+test('panels: every part says which way the selection moved', async () => {
+  const screen = await render(TabsFixture, { items });
+  const list = screen.getByRole('tablist');
+
+  await expect.element(list).toHaveAttribute('data-activation-direction', 'none');
+  await userEvent.click(screen.getByRole('tab', { name: 'Polling places' }));
+  await expect.element(list).toHaveAttribute('data-activation-direction', 'right');
+  await expect
+    .element(screen.getByRole('tabpanel'))
+    .toHaveAttribute('data-activation-direction', 'right');
+
+  await userEvent.click(screen.getByRole('tab', { name: 'First preferences' }));
+  await expect.element(list).toHaveAttribute('data-activation-direction', 'left');
+});
+
+test('panels: under RTL, a later tab lies to the left', async () => {
+  const screen = await render(TabsFixture, { items, dir: 'rtl' });
+
+  await userEvent.click(screen.getByRole('tab', { name: 'Polling places' }));
+  await expect
+    .element(screen.getByRole('tablist'))
+    .toHaveAttribute('data-activation-direction', 'left');
+});
+
+test('panels: a vertical strip moves up and down', async () => {
+  const screen = await render(TabsFixture, { items, orientation: 'vertical' });
+
+  await userEvent.click(screen.getByRole('tab', { name: 'Polling places' }));
+  await expect
+    .element(screen.getByRole('tablist'))
+    .toHaveAttribute('data-activation-direction', 'down');
+  await userEvent.click(screen.getByRole('tab', { name: 'Two-candidate preferred' }));
+  await expect
+    .element(screen.getByRole('tablist'))
+    .toHaveAttribute('data-activation-direction', 'up');
+});
+
+test('panels: the indicator follows the selected tab', async () => {
+  const screen = await render(TabsFixture, { items, indicator: true, variant: 'box' });
+  const list = html(screen.getByRole('tablist').element());
+  const bar = list.querySelector<HTMLElement>('[data-tabs-indicator]');
+
+  expect(bar?.getAttribute('aria-hidden')).toBe('true');
+  await expect.poll(() => bar?.classList.contains('invisible')).toBe(false);
+  const second = screen.getByRole('tab', { name: 'Two-candidate preferred' });
+  await userEvent.click(second);
+
+  const tab = html(second.element());
+  await expect
+    .poll(() => list.style.getPropertyValue('--active-tab-left'))
+    .toBe(`${tab.offsetLeft}px`);
+  expect(list.style.getPropertyValue('--active-tab-width')).toBe(`${tab.offsetWidth}px`);
+});
+
+test('panels: the lift variant has no indicator', async () => {
+  const screen = await render(TabsFixture, { items, indicator: true, variant: 'lift' });
+
+  expect(screen.getByRole('tablist').element().querySelector('[data-tabs-indicator]')).toBeNull();
 });
 
 test('panels: no panel snippet, no tabpanels', async () => {
