@@ -107,7 +107,6 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   import { onMount, flushSync, tick, untrack, type Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import type { HTMLTableAttributes } from 'svelte/elements';
-  import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import Checkbox from '../fields/Checkbox.svelte';
   import { Announcer } from '../ui/announcer.svelte.ts';
@@ -126,9 +125,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     copyText,
     currentValue,
     editorText,
-    emptyEditHistory,
     formatCellValue,
-    historyFor,
     isCellEditable,
     namedEditor,
     originalValue,
@@ -136,12 +133,8 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     rejectionMessage,
     sameCellValue,
     tableText,
-    travel,
     withChange,
-    withoutStep,
-    withStep,
     type CellLookup,
-    type EditHistory,
     type EditStep,
   } from './grid-edit.ts';
   import {
@@ -154,13 +147,17 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     gridRange,
     inGridRange,
     isMultiCell,
+    pasteArea,
     pointAfterCommit,
+    rangePoints,
     type GridEditKey,
     type GridEditStart,
     type GridHistoryKey,
     type GridPoint,
     type GridRange,
   } from './grid-keys.ts';
+  import { CellSaves } from './grid-saves.svelte.ts';
+  import { GridHistory } from './grid-history.svelte.ts';
   import { columnClass, tableSize } from './table-classes.ts';
   import { VirtualWindow } from './virtual.svelte.ts';
   import {
@@ -330,27 +327,17 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   let draft = $state<unknown>();
   let draftErrors = $state<readonly string[]>([]);
   const announcer = new Announcer();
-  /** `'cell'` mode: committed values whose save is in flight. */
-  const pending = new SvelteMap<string, unknown>();
-  const busy = new SvelteSet<string>();
-  /** Why a cell's last save (`'cell'` mode) or paste was rejected. */
-  const saveErrors = new SvelteMap<string, string>();
-  const controllers = new Map<string, AbortController>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- bookkeeping that nothing renders or derives from.
-  /** The undo history; immutable values, replaced on every change. */
-  let history = $state.raw<EditHistory<T>>(emptyEditHistory());
+  const saves = new CellSaves();
+  const history = new GridHistory<T>();
 
   // Replaced rows invalidate the history: an old edit replayed onto new data
   // would write values the reader never typed there.
   $effect.pre(() => {
     const keys = new Set(allRows.map((row) => rowKey(row)));
-    untrack(() => {
-      history = historyFor(history, keys);
-    });
+    untrack(() => history.keepRows(keys));
   });
 
-  onMount(() => () => {
-    for (const controller of controllers.values()) controller.abort();
-  });
+  onMount(() => () => saves.dispose());
 
   /** The columns drawn, the strings, and where the data columns start (past the selection column). */
   const layout = $derived.by(() => {
@@ -419,13 +406,13 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   const lookup: CellLookup<T> = {
     rowKey: (row) => rowKey(row),
     overrides: {
-      has: (key) => pending.has(key) || batch.has(key),
-      get: (key) => (pending.has(key) ? pending.get(key) : batch.get(key)?.to),
+      has: (key) => saves.has(key) || batch.has(key),
+      get: (key) => (saves.has(key) ? saves.valueOf(key) : batch.get(key)?.to),
     },
   };
 
   const errors = $derived.by(() => {
-    const found = cellErrors(allRows, columns, lookup, saveErrors);
+    const found = cellErrors(allRows, columns, lookup, saves.errors);
     const open = edit;
     if (open === undefined || draftErrors.length === 0) return found;
     const entry = { key: open.key, row: open.row, column: open.column, message: draftErrors.join(' ') };
@@ -554,55 +541,19 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   /** What a rejected save does to the undo history, beyond rolling the cell back. */
   type OnRejected = () => void;
 
-  function settle(
-    change: CellChange<T>,
-    column: TableColumn<T>,
-    controller: AbortController,
-    failure: unknown,
-    onRejected: OnRejected,
-  ): void {
-    if (controller.signal.aborted) return;
-    const key = cellKey(change.rowKey, change.column);
-    controllers.delete(key);
-    pending.delete(key);
-    busy.delete(key);
-    if (failure === undefined) return;
-    const message = rejectionMessage(failure, saveFailedLabel);
-    saveErrors.set(key, message);
-    announcer.say(commitErrorLabel({ row: change.row, column, message }));
-    onRejected();
-  }
-
-  async function persist(
-    commit: (change: CellChange<T>, signal: AbortSignal) => Promise<void>,
-    change: CellChange<T>,
-    column: TableColumn<T>,
-    controller: AbortController,
-    onRejected: OnRejected,
-  ): Promise<void> {
-    let failure: unknown;
-    try {
-      await commit(change, controller.signal);
-    } catch (reason) {
-      failure = reason ?? saveFailedLabel;
-    }
-    settle(change, column, controller, failure, onRejected);
-  }
-
   /** `'cell'` mode: show the value at once, and hand it to `onCellCommit`. */
   function save(change: CellChange<T>, column: TableColumn<T>, onRejected: OnRejected): void {
     const key = cellKey(change.rowKey, change.column);
-    controllers.get(key)?.abort();
-    controllers.delete(key);
-    pending.delete(key);
-    busy.delete(key);
-    if (onCellCommit === undefined || sameCellValue(change.from, change.to)) return;
-    const controller = new AbortController();
-    controllers.set(key, controller);
-    pending.set(key, change.to);
-    busy.add(key);
+    saves.cancel(key);
+    const commit = onCellCommit;
+    if (commit === undefined || sameCellValue(change.from, change.to)) return;
     announcer.clear();
-    void persist(onCellCommit, change, column, controller, onRejected);
+    saves.save(key, change.to, (signal) => commit(change, signal), (reason) => {
+      const message = rejectionMessage(reason ?? saveFailedLabel, saveFailedLabel);
+      saves.errors.set(key, message);
+      announcer.say(commitErrorLabel({ row: change.row, column, message }));
+      onRejected();
+    });
   }
 
   /**
@@ -612,7 +563,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   function write(row: T, column: TableColumn<T>, value: unknown, onRejected: OnRejected): void {
     const key = rowKey(row);
     const change = { rowKey: key, column: column.key, row, from: originalValue(column, row), to: value };
-    saveErrors.delete(cellKey(key, column.key));
+    saves.errors.delete(cellKey(key, column.key));
     if (editing === 'batch') changes = withChange(changes, change);
     else save(change, column, onRejected);
   }
@@ -625,10 +576,8 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
       return;
     }
     const step: EditStep<T> = [{ rowKey: rowKey(row), column: column.key, row, from: previous, to: value }];
-    history = withStep(history, step);
-    write(row, column, value, () => {
-      history = withoutStep(history, step);
-    });
+    history.record(step);
+    write(row, column, value, () => history.drop(step));
   }
 
   /** Several cells (a pasted block) written together, and recorded as one undoable step. */
@@ -643,10 +592,10 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
       }))
       .filter((change) => !sameCellValue(change.from, change.to));
     const recorded = undo && step.length > 0;
-    if (recorded) history = withStep(history, step);
+    if (recorded) history.record(step);
     for (const { row, column, value } of entries) {
       write(row, column, value, () => {
-        if (recorded) history = withoutStep(history, step);
+        if (recorded) history.drop(step);
       });
     }
   }
@@ -664,23 +613,18 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   }
 
   /** Undo or redo one step: write each cell's earlier or later value, focus the first and announce it. */
-  // fallow-ignore-next-line complexity
   function replay(direction: GridHistoryKey): void {
-    const moved = travel(history, direction);
-    if (moved === undefined) return;
-    const { step } = moved;
-    history = moved.history;
+    const step = history.travel(direction);
+    if (step === undefined) return;
     const targets = stepTargets(step);
     const first = targets?.[0];
     if (targets === undefined || first === undefined) {
-      history = withoutStep(history, step);
+      history.drop(step);
       return;
     }
     const restore = direction === 'undo' ? 'past' : 'future';
     for (const { row, column, change } of targets) {
-      write(row, column, direction === 'undo' ? change.from : change.to, () => {
-        history = withoutStep(history, step, restore);
-      });
+      write(row, column, direction === 'undo' ? change.from : change.to, () => history.drop(step, restore));
     }
     const index = rows.findIndex((candidate) => rowKey(candidate) === rowKey(first.row));
     const col = shownColumns.indexOf(first.column);
@@ -769,15 +713,8 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   }
 
   /** A range's body cells, row by row. */
-  function rangeCells(range: GridRange): ReturnType<typeof cellAt>[][] {
-    const lines: ReturnType<typeof cellAt>[][] = [];
-    for (let row = range.top; row <= range.bottom; row++) {
-      const line: ReturnType<typeof cellAt>[] = [];
-      for (let col = range.left; col <= range.right; col++) line.push(cellAt({ row, col }));
-      lines.push(line);
-    }
-    return lines;
-  }
+  const rangeCells = (range: GridRange): ReturnType<typeof cellAt>[][] =>
+    rangePoints(range).map((line) => line.map(cellAt));
 
   const cellCopy = (target: ReturnType<typeof cellAt>): string =>
     target === undefined ? '' : copyText(target.column, currentValue(lookup, target.column, target.row));
@@ -796,7 +733,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
 
   /** A paste the cell refused: marked in error with `message`, and announced. */
   function refusePaste(target: CellTarget<T>, message: string): void {
-    saveErrors.set(cellKey(rowKey(target.row), target.column.key), message);
+    saves.errors.set(cellKey(rowKey(target.row), target.column.key), message);
     announcer.say(cellErrorLabel({ ...target, message }));
   }
 
@@ -815,32 +752,17 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   function pasteOne(event: ClipboardEvent, text: string): void {
     const target = cellAt(at);
     if (target === undefined || !isCellEditable(target.column, target.row, editing)) return;
-    const result = pastedValue(target.column, text);
-    if (result === undefined) return;
+    // Text the editor takes no paste of is left to the browser.
+    if (pastedValue(target.column, text) === undefined) return;
     event.preventDefault();
-    if (!result.ok) {
-      refusePaste(target, pasteFailedLabel);
-      return;
-    }
-    const messages = target.column.validate?.(result.value, target.row) ?? [];
-    if (messages.length > 0) refusePaste(target, messages.join(' '));
-    else apply(target.row, target.column, result.value);
-  }
-
-  /**
-   * Where a block lands: every cell of the selected range for one value,
-   * else the block's own shape from the range's top-left or the active cell.
-   */
-  function pasteArea(block: readonly (readonly string[])[], single: boolean): GridRange {
-    const corner = selectedRange ?? gridRange(at, at);
-    if (single) return corner;
-    const width = Math.max(...block.map((line) => line.length));
-    return { top: corner.top, left: corner.left, bottom: corner.top + block.length - 1, right: corner.left + width - 1 };
+    const result = pasteInto(target, text);
+    if (result.ok) apply(target.row, target.column, result.value);
+    else refusePaste(target, result.message);
   }
 
   /** A block pasted across cells: all of it committed as one undoable step, or none of it. */
   function pasteBlock(block: readonly (readonly string[])[], single: boolean): void {
-    const area = pasteArea(block, single);
+    const area = pasteArea(block, single, selectedRange ?? gridRange(at, at));
     if (area.bottom > rows.length || area.right > shownColumns.length + offset - 1) {
       announcer.say(pasteOutsideLabel);
       return;
@@ -858,7 +780,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     });
     const [failure] = failures;
     if (failure !== undefined) {
-      for (const { row, column, message } of failures) saveErrors.set(cellKey(rowKey(row), column.key), message);
+      for (const { row, column, message } of failures) saves.errors.set(cellKey(rowKey(row), column.key), message);
       announcer.say(failures.length === 1 ? cellErrorLabel(failure) : errorsLabel(failures.length));
       return;
     }
@@ -1031,7 +953,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   {#if changed}
     <span class="status status-info absolute start-0.5 top-0.5" aria-hidden="true"></span>
   {/if}
-  {#if busy.has(key)}
+  {#if saves.isBusy(key)}
     <span class="loading loading-spinner loading-xs ms-1 align-middle" aria-hidden="true"></span>
   {/if}
 {/snippet}
@@ -1065,7 +987,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     aria-readonly={editable ? undefined : 'true'}
     aria-invalid={errorIndex.has(key) ? 'true' : undefined}
     aria-describedby={describedBy(key, changed)}
-    aria-busy={busy.has(key) ? 'true' : undefined}
+    aria-busy={saves.isBusy(key) ? 'true' : undefined}
     ondblclick={() => {
       if (edit === undefined) beginEdit(point, 'edit');
     }}
