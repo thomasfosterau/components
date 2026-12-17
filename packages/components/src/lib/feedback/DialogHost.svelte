@@ -110,6 +110,10 @@ Opens `ConfirmDialog`, `PromptDialog` or an alert from code: wrap the app once, 
         break;
       case 'alert':
         entry.settle(undefined);
+        break;
+      default:
+        // The type-aware lint can't read `.svelte`; this makes a new kind a type error.
+        entry satisfies never;
     }
   };
 

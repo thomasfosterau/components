@@ -95,7 +95,7 @@ export const dateKey = (value: unknown, grouping: PivotDateGrouping): string => 
       return `${year}-${pad(month)}`;
     case 'week':
       return isoWeek(date);
-    default:
+    case 'day':
       return `${year}-${pad(month)}-${pad(date.getUTCDate())}`;
   }
 };

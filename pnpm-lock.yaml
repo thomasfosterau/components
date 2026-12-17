@@ -266,6 +266,9 @@ catalogs:
     happy-dom:
       specifier: ^21.0.4
       version: 21.0.4
+    jsqr:
+      specifier: ^1.4.0
+      version: 1.4.0
     mapbox-gl:
       specifier: ^3.35.2
       version: 3.35.2
@@ -467,6 +470,9 @@ importers:
       effect:
         specifier: 4.1.6
         version: 4.1.6
+      jsqr:
+        specifier: 'catalog:'
+        version: 1.4.0
       playwright:
         specifier: 'catalog:'
         version: 1.65.1
@@ -3074,6 +3080,9 @@ packages:
 
   jsonc-parser@3.3.1:
     resolution: {integrity: sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ==}
+
+  jsqr@1.4.0:
+    resolution: {integrity: sha512-dxLob7q65Xg2DvstYkRpkYtmKm2sPJ9oFhrhmudT1dZvNFFTlroai3AWSpLey/w5vMcLBXRgOJsbXpdN9HzU/A==}
 
   keyv@5.6.0:
     resolution: {integrity: sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw==}
@@ -5877,6 +5886,8 @@ snapshots:
   json-stringify-pretty-compact@4.0.0: {}
 
   jsonc-parser@3.3.1: {}
+
+  jsqr@1.4.0: {}
 
   keyv@5.6.0:
     dependencies:
