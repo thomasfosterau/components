@@ -29,6 +29,7 @@
  */
 
 import type { ImagePlaceholder } from './image-placeholder.ts';
+import { clamp } from '../internal/clamp.ts';
 
 interface Rgba {
   readonly w: number;
@@ -44,7 +45,7 @@ export interface ThumbHashColour {
   readonly a: number;
 }
 
-const clamp = (value: number): number => Math.max(0, Math.min(1, value));
+const unit = (value: number): number => clamp(value, 0, 1);
 
 /** The original image's approximate aspect ratio (width / height). */
 export const thumbHashAspectRatio = (hash: Uint8Array): number => {
@@ -67,7 +68,7 @@ export const thumbHashAverage = (hash: Uint8Array): ThumbHashColour => {
   const b = l - (2 / 3) * p;
   const r = (3 * l - b + q) / 2;
   const g = r - q;
-  return { r: clamp(r), g: clamp(g), b: clamp(b), a };
+  return { r: unit(r), g: unit(g), b: unit(b), a };
 };
 
 /** The constants at the head of a ThumbHash. */
@@ -155,10 +156,10 @@ export const thumbHashToRgba = (hash: Uint8Array): Rgba => {
       const b = l - (2 / 3) * p;
       const r = (3 * l - b + q) / 2;
       const g = r - q;
-      rgba[i] = 255 * clamp(r);
-      rgba[i + 1] = 255 * clamp(g);
-      rgba[i + 2] = 255 * clamp(b);
-      rgba[i + 3] = 255 * clamp(a);
+      rgba[i] = 255 * unit(r);
+      rgba[i + 1] = 255 * unit(g);
+      rgba[i + 2] = 255 * unit(b);
+      rgba[i + 3] = 255 * unit(a);
     }
   }
   return { w, h, rgba };

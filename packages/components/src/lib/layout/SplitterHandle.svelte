@@ -23,6 +23,7 @@ The APG window-splitter handle `Splitter` and `ListDetailLayout` share; internal
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import { chain } from '../ui/chain.ts';
+  import { clamp } from '../internal/clamp.ts';
 
   type Orientation = 'horizontal' | 'vertical';
 
@@ -77,9 +78,9 @@ The APG window-splitter handle `Splitter` and `ListDetailLayout` share; internal
   /** The pointer drag in progress: its id and the size it started from. */
   let drag: { readonly pointerId: number; readonly from: number } | undefined;
 
-  const clamp = (size: number): number => Math.min(max, Math.max(min, size));
+  const bounded = (size: number): number => clamp(size, min, max);
   const collapsed = $derived(collapsible && value === 0);
-  const current = $derived(collapsed ? 0 : clamp(value));
+  const current = $derived(collapsed ? 0 : bounded(value));
 
   const rtl = (): boolean => {
     const box = container();
@@ -98,7 +99,7 @@ The APG window-splitter handle `Splitter` and `ListDetailLayout` share; internal
       if (direction === 1) settle(min);
       return;
     }
-    settle(clamp(current + direction * step));
+    settle(bounded(current + direction * step));
   };
 
   const onkeydown = (event: KeyboardEvent): void => {
@@ -109,7 +110,7 @@ The APG window-splitter handle `Splitter` and `ListDetailLayout` share; internal
     else if (event.key === 'Home') settle(min);
     else if (event.key === 'End') settle(max);
     else if (event.key === 'Enter' && collapsible) {
-      if (collapsed) settle(clamp(restoreTo));
+      if (collapsed) settle(bounded(restoreTo));
       else {
         restoreTo = current;
         settle(0);
@@ -123,9 +124,9 @@ The APG window-splitter handle `Splitter` and `ListDetailLayout` share; internal
     const box = container();
     if (box === undefined) return current;
     const rect = box.getBoundingClientRect();
-    if (orientation === 'vertical') return clamp(((event.clientY - rect.top) / rect.height) * 100);
+    if (orientation === 'vertical') return bounded(((event.clientY - rect.top) / rect.height) * 100);
     const offset = rtl() ? rect.right - event.clientX : event.clientX - rect.left;
-    return clamp((offset / rect.width) * 100);
+    return bounded((offset / rect.width) * 100);
   };
 
   const onpointerdown = (event: PointerEvent): void => {

@@ -52,7 +52,7 @@ An exact number the reader types or nudges, shown locale-formatted (units, perce
   import { getComponentsContext } from '../context.svelte.ts';
   import { inputButtonSize, inputSize, type FieldSize } from './field-types.ts';
   import {
-    clamp,
+    clampBetween,
     formatNumber,
     parseNumber,
     roundTo,
@@ -196,7 +196,7 @@ An exact number the reader types or nudges, shown locale-formatted (units, perce
 
   /** Write a new value: clamp, round, re-format, and tell `onCommit`. */
   function commit(next: number | undefined): void {
-    value = next === undefined ? undefined : roundTo(clamp(next, min, max), precision);
+    value = next === undefined ? undefined : roundTo(clampBetween(next, min, max), precision);
     text = formatNumber(value, locales, formatOptions);
     onValueChange?.(value);
     onCommit?.(value);

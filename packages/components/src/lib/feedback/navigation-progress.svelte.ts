@@ -7,6 +7,7 @@
  */
 
 import { getContext, setContext } from 'svelte';
+import { clamp } from '../internal/clamp.ts';
 
 /** What `getNavigationProgress()` returns: the controls for the top-of-page bar. */
 export interface NavigationProgressApi {
@@ -24,8 +25,8 @@ export interface NavigationProgressApi {
   readonly value: number | undefined;
 }
 
-const clamp = (fraction: number): number =>
-  Number.isFinite(fraction) ? Math.min(1, Math.max(0, fraction)) : 0;
+const toFraction = (fraction: number): number =>
+  Number.isFinite(fraction) ? clamp(fraction, 0, 1) : 0;
 
 class NavigationProgressStore implements NavigationProgressApi {
   #pending = $state(0);
@@ -46,7 +47,7 @@ class NavigationProgressStore implements NavigationProgressApi {
 
   set(fraction: number): void {
     if (this.#pending === 0) this.#pending = 1;
-    this.#value = clamp(fraction);
+    this.#value = toFraction(fraction);
   }
 
   increment(by = 0.1): void {

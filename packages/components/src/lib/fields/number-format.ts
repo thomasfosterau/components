@@ -16,6 +16,8 @@
  * @module
  */
 
+import { clamp } from '../internal/clamp.ts';
+
 /** The locales argument every function here accepts, as `Intl.NumberFormat` does. */
 export type NumberLocales = string | readonly string[] | undefined;
 
@@ -120,6 +122,6 @@ export function valuePrecision(
 }
 
 /** Clamp `n` into `[min, max]`; either bound may be absent. */
-export function clamp(n: number, min: number | undefined, max: number | undefined): number {
-  return Math.min(max ?? Number.POSITIVE_INFINITY, Math.max(min ?? Number.NEGATIVE_INFINITY, n));
+export function clampBetween(n: number, min: number | undefined, max: number | undefined): number {
+  return clamp(n, min ?? Number.NEGATIVE_INFINITY, max ?? Number.POSITIVE_INFINITY);
 }

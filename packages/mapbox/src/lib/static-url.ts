@@ -68,7 +68,8 @@ export const staticMapUrl = (request: StaticMapRequest): string => {
       ? ''
       : `${encodeURIComponent(`geojson(${JSON.stringify(request.overlay)})`)}/`;
   const size = `${Math.round(request.width)}x${Math.round(request.height)}${request.retina === true ? '@2x' : ''}`;
-  const path = `/styles/v1/${request.style.username}/${request.style.styleId}/static/${overlay}${viewSegment(request.view)}/${size}`;
+  const style = `${encodeURIComponent(request.style.username)}/${encodeURIComponent(request.style.styleId)}`;
+  const path = `/styles/v1/${style}/static/${overlay}${viewSegment(request.view)}/${size}`;
   const url = new URL(path, BASE);
   url.searchParams.set('access_token', request.accessToken);
   return url.href;

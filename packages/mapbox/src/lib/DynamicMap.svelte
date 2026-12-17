@@ -45,11 +45,11 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
   // `style` is omitted from the spread because this component's `style` prop is
   // the MAP style, not the element's inline CSS.
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'style'> {
-    /** A public-scope Mapbox token — safe in the client by design. */
+    /** A public-scope Mapbox token — safe in the client by design. Read once, at mount. */
     accessToken: string;
-    /** The Mapbox style: its account (`mapbox` for the stock styles) and id. */
+    /** The Mapbox style: its account (`mapbox` for the stock styles) and id. Read once, at mount: remount the map (`{#key}`) to change it. */
     style: MapStyle;
-    /** The initial centre, zoom, bearing and pitch. */
+    /** The initial centre, zoom, bearing and pitch, read once at mount. */
     camera: MapCamera;
     /**
      * Rendered height; the width fills the container.
@@ -131,7 +131,7 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
         const map = new mapbox.Map({
           container: target,
           accessToken,
-          style: `mapbox://styles/${style.username}/${style.styleId}`,
+          style: `mapbox://styles/${encodeURIComponent(style.username)}/${encodeURIComponent(style.styleId)}`,
           center: [camera.centre.longitude, camera.centre.latitude],
           zoom: camera.zoom,
           bearing: camera.bearing ?? 0,

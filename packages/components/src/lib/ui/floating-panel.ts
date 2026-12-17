@@ -7,6 +7,8 @@
  * @module
  */
 
+import { clamp } from '../internal/clamp.ts';
+
 /** A panel's position and size, in pixels from its boundary's top-left corner. */
 export interface PanelRect {
   readonly x: number;
@@ -45,13 +47,10 @@ export const defaultPanelLimits: PanelLimits = {
 /** How close, in pixels, a dropped panel must be to an edge to snap to it. */
 export const SNAP_DISTANCE = 24;
 
-const clampNumber = (value: number, low: number, high: number): number =>
-  Math.min(Math.max(value, low), Math.max(low, high));
-
 /** Fit a size within the limits and the boundary. */
 const clampSize = (rect: PanelRect, bounds: PanelSize, limits: PanelLimits): PanelSize => ({
-  width: clampNumber(rect.width, limits.min.width, Math.min(limits.max.width, bounds.width)),
-  height: clampNumber(rect.height, limits.min.height, Math.min(limits.max.height, bounds.height)),
+  width: clamp(rect.width, limits.min.width, Math.min(limits.max.width, bounds.width)),
+  height: clamp(rect.height, limits.min.height, Math.min(limits.max.height, bounds.height)),
 });
 
 /**
@@ -64,8 +63,8 @@ export function clampRect(rect: PanelRect, bounds: PanelSize, limits: PanelLimit
   }
   const { width, height } = clampSize(rect, bounds, limits);
   return {
-    x: clampNumber(rect.x, 0, bounds.width - width),
-    y: clampNumber(rect.y, 0, bounds.height - height),
+    x: clamp(rect.x, 0, bounds.width - width),
+    y: clamp(rect.y, 0, bounds.height - height),
     width,
     height,
   };

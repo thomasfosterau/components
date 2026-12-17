@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vite-plus/test';
 import {
-  clamp,
+  clampBetween,
   decimalPlaces,
   formatNumber,
   numberSymbols,
@@ -63,7 +63,7 @@ test('precision helpers', () => {
   expect(valuePrecision(1, 'en-AU')).toBe(3);
   expect(valuePrecision(0.0001, 'en-AU')).toBe(4);
   expect(valuePrecision(1, 'en-AU', { style: 'percent' })).toBe(2);
-  expect(clamp(5, 0, 3)).toBe(3);
-  expect(clamp(-1, 0, undefined)).toBe(0);
-  expect(clamp(7, undefined, undefined)).toBe(7);
+  expect(clampBetween(5, 0, 3)).toBe(3);
+  expect(clampBetween(-1, 0, undefined)).toBe(0);
+  expect(clampBetween(7, undefined, undefined)).toBe(7);
 });

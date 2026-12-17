@@ -11,6 +11,8 @@ The saturation and brightness square of `ColorPicker`'s custom editor. Internal:
   ends. The layout is inline style so it holds without the stylesheet.
 -->
 <script lang="ts">
+  import { clamp } from '../internal/clamp.ts';
+
   interface Props {
     /** Hue in degrees, for the square's colour. */
     hue: number;
@@ -45,7 +47,7 @@ The saturation and brightness square of `ColorPicker`'s custom editor. Internal:
 
   const s = $derived(Math.round(saturation * 100));
   const v = $derived(Math.round(brightness * 100));
-  const clampPercent = (n: number): number => Math.min(100, Math.max(0, n));
+  const clampPercent = (n: number): number => clamp(n, 0, 100);
 
   function set(nextS: number, nextV: number): void {
     onChange(clampPercent(nextS) / 100, clampPercent(nextV) / 100);

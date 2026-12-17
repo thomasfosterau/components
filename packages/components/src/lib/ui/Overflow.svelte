@@ -49,10 +49,10 @@ A row that shows as many items as fit and moves the rest, lowest priority first,
 
   /** What a `div` row's `item` spreads onto its root element. */
   export interface OverflowItemAttributes {
-    readonly 'data-overflow-id'?: string;
+    readonly 'data-overflow-id'?: string | undefined;
     /** Present while the item is in the menu. */
-    readonly 'data-overflow-hidden'?: '';
-    readonly style?: string;
+    readonly 'data-overflow-hidden'?: '' | undefined;
+    readonly style?: string | undefined;
   }
 
   /** What a `trigger` snippet is given: `props` to spread onto its button, and the text to show. */
