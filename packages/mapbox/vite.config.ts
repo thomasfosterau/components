@@ -54,7 +54,7 @@ export default defineConfig({
       },
       // Type-checks `src/` (stories included) and `tests/`.
       check: {
-        command: 'svelte-check --tsconfig ./tsconfig.json',
+        command: 'svelte-check --fail-on-warnings --tsconfig ./tsconfig.json',
         dependsOn: [
           { task: 'check', from: ['dependencies', 'devDependencies'] },
           { task: 'build', from: ['dependencies', 'devDependencies'] },

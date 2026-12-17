@@ -40,7 +40,7 @@ export default defineConfig({
       },
       // `src/` (stories included), `tests/` and `.storybook/`.
       check: {
-        command: 'svelte-check --tsconfig ./tsconfig.json',
+        command: 'svelte-check --fail-on-warnings --tsconfig ./tsconfig.json',
         dependsOn: [{ task: 'check', from: 'dependencies' }, 'sync'],
         cache: {
           input: cacheInputs,

@@ -150,6 +150,8 @@ export default defineConfig({
       // tsrs can't read `.svelte`, so it reports false errors on every
       // `.svelte` import; svelte-check and `tsc` are the type gate.
       typeCheck: false,
+      // A warning fails `vp check`, so a new one can't pass unseen.
+      denyWarnings: true,
     },
     // `@enfect/oxlint` enables nothing globally; see `effectFiles` below.
     plugins: ['typescript', 'unicorn', 'oxc', 'import', 'promise', 'vitest', 'jsdoc'],
@@ -281,9 +283,12 @@ export default defineConfig({
         files: ['packages/import/src/annotations.ts'],
         rules: { 'no-shadow': 'off' },
       },
-      // `@effect/vitest` marks `it` itself unstable.
+      // `@effect/vitest` marks `it` and `layer` unstable.
       {
-        files: ['packages/import/tests/*.ts'],
+        files: [
+          'packages/import/tests/*.ts',
+          'packages/components/tests/feedback/toaster-service.test.ts',
+        ],
         plugins: effectTsgoRecommended.plugins,
         rules: { 'effecttsgo/unstable-api-usage': 'off' },
       },
