@@ -8,6 +8,7 @@ A list row that reveals actions when swiped sideways, with a "More actions" menu
   primary accessible path, visually hidden on touch but focusable.
 -->
 <script lang="ts">
+  import { prefersReducedMotion } from 'svelte/motion';
   import { Ellipsis } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
@@ -67,7 +68,6 @@ A list row that reveals actions when swiped sideways, with a "More actions" menu
   const uid = $props.id();
   const group = getSwipeGroup();
   const finePointer = new MediaQuery('pointer: fine', true);
-  const reducedMotion = new MediaQuery('prefers-reduced-motion: reduce', false);
   const menuVisible = $derived(menuButton === 'auto' ? finePointer.current : menuButton);
 
   /** Movement, in CSS pixels, before a gesture commits to an axis. */
@@ -240,7 +240,7 @@ A list row that reveals actions when swiped sideways, with a "More actions" menu
     class="bg-base-100 flex items-center gap-2"
     style:position="relative"
     style:transform="translateX({offset}px)"
-    style:transition={dragOffset !== undefined || reducedMotion.current ? 'none' : 'transform 150ms ease-out'}
+    style:transition={dragOffset !== undefined || prefersReducedMotion.current ? 'none' : 'transform 150ms ease-out'}
   >
     <div class="min-w-0 flex-1">{@render children()}</div>
     {#if menuActions.length > 0}

@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from 'svelte/motion';
 /**
  * The scroll arithmetic behind `Navbar`'s and `PageHeader`'s scroll
  * behaviours: a once-per-frame scroll reader, when a hide-on-scroll bar
@@ -70,6 +71,5 @@ export const barFrame = (
   return { top: box.top, left: box.left, width: box.width };
 };
 
-/** Whether the reader asked for reduced motion; read when needed, not cached. */
-export const reducedMotion = (): boolean =>
-  globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+/** Whether the reader asked for reduced motion: Svelte's shared, reactive query. */
+export const reducedMotion = (): boolean => prefersReducedMotion.current;

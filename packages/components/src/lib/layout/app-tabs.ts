@@ -7,6 +7,7 @@
 
 import { flushSync } from 'svelte';
 import type { Direction } from '../context.svelte.ts';
+import { prefersReducedMotion } from 'svelte/motion';
 
 /** One open tab, as its card shows it: the page's own summary rather than a screenshot. */
 export interface AppTabCard {
@@ -30,7 +31,7 @@ export function canZoom(): boolean {
   return (
     typeof document !== 'undefined' &&
     typeof document.startViewTransition === 'function' &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    !prefersReducedMotion.current
   );
 }
 

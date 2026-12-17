@@ -4,6 +4,7 @@ import { render } from 'vitest-browser-svelte';
 import TableOfContents from '../../src/lib/layout/TableOfContents.svelte';
 import { nestEntries } from '../../src/lib/layout/table-of-contents.ts';
 import TableOfContentsFixture from './fixtures/TableOfContentsFixture.svelte';
+import { emulateMedia, reduceMotion } from '../reduced-motion.ts';
 
 beforeEach(async () => {
   await page.viewport(1280, 800);
@@ -11,6 +12,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
+  await emulateMedia([]);
   window.scrollTo(0, 0);
 });
 
@@ -61,12 +63,7 @@ test('a click focuses the heading and replaces the hash without a history entry'
 });
 
 test('under reduced motion the jump does not smooth-scroll', async () => {
-  const original = window.matchMedia.bind(window);
-  vi.spyOn(window, 'matchMedia').mockImplementation((query) => {
-    const list = original(query);
-    if (!query.includes('prefers-reduced-motion')) return list;
-    return Object.defineProperty(list, 'matches', { value: true });
-  });
+  await reduceMotion();
   const scroll = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
   const screen = await render(TableOfContentsFixture);
 

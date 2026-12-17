@@ -27,8 +27,6 @@
   const cssLength = (value: number | string): string =>
     typeof value === 'number' ? `${value}px` : value;
 
-  const reducedMotion = (): boolean =>
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const defaultReplaceHash = (hash: string): void => {
     history.replaceState(history.state, '', hash);
@@ -36,6 +34,7 @@
 </script>
 
 <script lang="ts">
+  import { prefersReducedMotion } from 'svelte/motion';
   import type { HTMLAttributes } from 'svelte/elements';
   import { MediaQuery } from 'svelte/reactivity';
   import Disclosure from '../ui/Disclosure.svelte';
@@ -180,7 +179,7 @@
     const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
     if (target === null || event.button !== 0 || modified) return;
     event.preventDefault();
-    target.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    target.scrollIntoView({ behavior: prefersReducedMotion.current ? 'auto' : 'smooth', block: 'start' });
     focusElement(target, { preventScroll: true });
     replaceHash(`#${id}`);
     active = id;

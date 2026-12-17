@@ -31,6 +31,7 @@ A "Back to top" link that appears once the reader has scrolled a long way down, 
   stack it above a floating action button.
 -->
 <script lang="ts">
+  import { prefersReducedMotion } from 'svelte/motion';
   import { ArrowUp } from '@lucide/svelte';
   import type { HTMLAnchorAttributes } from 'svelte/elements';
   import { focusTarget } from './focus-target.ts';
@@ -124,8 +125,10 @@ A "Back to top" link that appears once the reader has scrolled a long way down, 
     onclick?.(event);
     if (event.defaultPrevented) return;
     event.preventDefault();
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    (scrollContainer ?? window).scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    (scrollContainer ?? window).scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion.current ? 'auto' : 'smooth',
+    });
     // `preventScroll`: the focus must not cut the smooth scroll short. With
     // no such target, drop focus so the next Tab starts from the top.
     if (!focusTarget(target, { preventScroll: true })) event.currentTarget.blur();

@@ -6,14 +6,16 @@ import {
   type NavigationProgressApi,
 } from '../../src/lib/feedback/navigation-progress.svelte.ts';
 import NavigationProgressContextFixture from './fixtures/NavigationProgressContextFixture.svelte';
+import { emulateMedia, reduceMotion } from '../reduced-motion.ts';
 
 const wait = (ms: number): Promise<void> =>
   new Promise((resolve) => {
     setTimeout(resolve, ms);
   });
 
-afterEach(() => {
+afterEach(async () => {
   vi.restoreAllMocks();
+  await emulateMedia([]);
 });
 
 test('an operation shorter than the delay never shows the bar', async () => {
@@ -100,12 +102,7 @@ test('a short wait announces nothing', async () => {
 });
 
 test('under reduced motion the bar sits at 30% with no transition', async () => {
-  const original = window.matchMedia.bind(window);
-  vi.spyOn(window, 'matchMedia').mockImplementation((query) => {
-    const list = original(query);
-    if (!query.includes('prefers-reduced-motion')) return list;
-    return Object.defineProperty(list, 'matches', { value: true });
-  });
+  await reduceMotion();
   const progress = createNavigationProgress();
   const screen = await render(NavigationProgress, { progress, delay: 0 });
 

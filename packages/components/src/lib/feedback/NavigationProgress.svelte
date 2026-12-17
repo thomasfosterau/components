@@ -42,13 +42,10 @@ The thin bar across the top of the viewport while a client-side navigation or a 
   const TRICKLE_FROM = 0.1;
   const TRICKLE_TO = 0.9;
   const REDUCED_AT = 0.3;
-
-  const reducedMotion = (): boolean =>
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 </script>
 
 <script lang="ts">
+  import { prefersReducedMotion } from 'svelte/motion';
   import { onMount, untrack } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getNavigationProgress, type NavigationProgressApi } from './navigation-progress.svelte.ts';
@@ -120,7 +117,7 @@ The thin bar across the top of the viewport while a client-side navigation or a 
 
   const show = (): void => {
     phase = 'showing';
-    reduced = reducedMotion();
+    reduced = prefersReducedMotion.current;
     trickle = reduced ? REDUCED_AT : TRICKLE_FROM;
     if (!reduced) {
       trickleTimer = setInterval(() => {
