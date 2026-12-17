@@ -55,6 +55,38 @@ export function withTabZoom(update: () => void | Promise<void>): Promise<void> {
   });
 }
 
+/**
+ * Runs `update` inside a view transition that slides the page toward the
+ * `next` or `previous` tab (`theme.css`), or crossfades it under reduced
+ * motion. Where view transitions are missing, `update` runs at once.
+ */
+export function withTabSlide(
+  direction: 'next' | 'previous',
+  update: () => void | Promise<void>,
+): Promise<void> {
+  if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function') {
+    return Promise.resolve(update());
+  }
+  const root = document.documentElement;
+  root.dataset['tabSwitch'] = direction;
+  return new Promise((resolve, reject) => {
+    const transition = document.startViewTransition(async () => {
+      try {
+        await update();
+        flushSync();
+        resolve();
+      } catch (error) {
+        reject(error);
+      }
+    });
+    void transition.finished
+      .catch(() => undefined)
+      .finally(() => {
+        delete root.dataset['tabSwitch'];
+      });
+  });
+}
+
 /** Where a grid of `count` items, `columns` wide, sends focus from `index` on `key`; `undefined` for any other key. */
 export function gridTarget(
   key: string,
