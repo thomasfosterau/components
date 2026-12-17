@@ -60,7 +60,7 @@ export default defineConfig({
       // read it. The browser suites install Chromium through `browser:install`.
       ci: {
         command:
-          'vp run -r sync && vp check && vp run check && vp run -r test:unit && vp run -r build && vp run --filter ./packages/components storybook:build && pnpm audit --audit-level high',
+          'vp run -r sync && vp check && vp run fallow:ci && vp run check && vp run -r test:unit && vp run -r build && vp run --filter ./packages/components storybook:build && pnpm audit --audit-level high',
         cache: false,
       },
       // The `latest` CI leg: only what runs on Node, so the Node-independent
@@ -78,6 +78,17 @@ export default defineConfig({
       'browser:install': {
         command:
           'bash -c \'[ -n "${PLAYWRIGHT_CHROMIUM_EXECUTABLE:-}" ] || playwright install ${PLAYWRIGHT_INSTALL_DEPS:+--with-deps} chromium\'',
+        cache: false,
+      },
+      // Fallow in CI, without the coverage map: cycles, the `.fallowrc.json`
+      // boundaries and the `fallow-rules.json` policies over the whole tree,
+      // then the dead code the change introduces against `FALLOW_AUDIT_BASE`
+      // (ci.yml sets it; `origin/trunk` locally).
+      'fallow:ci': {
+        command: [
+          'vp exec fallow architecture --quiet',
+          'bash -c \'vp exec fallow audit --only dead-code,architecture --base "${FALLOW_AUDIT_BASE:-origin/trunk}" --quiet\'',
+        ],
         cache: false,
       },
       // Fallow's change-set audit, run by the pre-commit hook; it reads the coverage map.
