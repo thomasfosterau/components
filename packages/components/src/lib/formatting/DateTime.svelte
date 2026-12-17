@@ -19,6 +19,7 @@ A `<time>` element with the ISO instant in `datetime` and the `Intl.DateTimeForm
   import type { Snippet } from 'svelte';
   import type { HTMLTimeAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { dateTimeFormat } from './intl-cache.ts';
 
   interface Props extends Omit<HTMLTimeAttributes, 'children'> {
     /** The instant: a `Date`, epoch milliseconds or an ISO string. */
@@ -52,11 +53,7 @@ A `<time>` element with the ISO instant in `datetime` and the `Intl.DateTimeForm
   }: Props = $props();
 
   const instant = $derived(new Date(value));
-  // The formatter and the formatted string are separate `$derived` values so
-  // constructing the (relatively expensive) `Intl.DateTimeFormat` is skipped
-  // when only `value` changes, not when locale/options change. See
-  // PERF-CPU-003 in docs/specs/performance-invariants.md.
-  const format = $derived(new Intl.DateTimeFormat(locales, options ?? { dateStyle, timeStyle }));
+  const format = $derived(dateTimeFormat(locales, options ?? { dateStyle, timeStyle }));
   const formatted = $derived(format.format(instant));
   const iso = $derived(instant.toISOString());
 </script>

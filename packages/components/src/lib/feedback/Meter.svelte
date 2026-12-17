@@ -20,6 +20,7 @@ A measurement within a known range (soil moisture, storage used) on a native `<m
 <script lang="ts">
   import type { HTMLMeterAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { numberFormat } from '../formatting/intl-cache.ts';
 
   interface Props
     extends Omit<HTMLMeterAttributes, 'value' | 'min' | 'max' | 'low' | 'high' | 'optimum'> {
@@ -70,7 +71,7 @@ A measurement within a known range (soil moisture, storage used) on a native `<m
 
   const clamped = $derived(Math.min(max, Math.max(min, value)));
   const percent = $derived(
-    new Intl.NumberFormat(locales ?? context.locale(), {
+    numberFormat(locales ?? context.locale(), {
       style: 'percent',
       maximumFractionDigits: 1,
     }),

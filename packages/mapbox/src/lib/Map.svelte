@@ -14,9 +14,10 @@ A static raster map first, upgraded to the interactive map on hydration, when it
 
   This renders the static raster on the server and in the first client frame —
   so the map is visible immediately, at the right size, with no layout shift —
-  and swaps in `DynamicMap` from an effect, which by definition only runs in a
-  browser. No app import, no `<noscript>`, and the slow path is the upgrade
-  rather than the whole thing.
+  and mounts `DynamicMap` beneath it from an effect, which by definition only
+  runs in a browser. The raster stays on top until the live map has painted
+  (or failed), so the reader never sees an empty box. No app import, no
+  `<noscript>`, and the slow path is the upgrade rather than the whole thing.
 
   `interactive={false}` pins it to the raster, for a thumbnail or a print view.
 
@@ -31,6 +32,8 @@ A static raster map first, upgraded to the interactive map on hydration, when it
   One name, `alt`, serves both halves: it is the raster's alternative text and,
   once upgraded, the live map's accessible name. A map that renamed itself on
   hydration would be a different thing to a screen reader than to everyone else.
+  While the raster covers a loading live map it is hidden from assistive tech,
+  so the name is not read twice.
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
@@ -68,6 +71,12 @@ A static raster map first, upgraded to the interactive map on hydration, when it
      * @defaultValue `'Explore the map'`
      */
     exploreLabel?: string | undefined;
+    /**
+     * Load the raster straight away with high priority, for a map above the
+     * fold; otherwise it loads lazily.
+     * @defaultValue `false`
+     */
+    eager?: boolean | undefined;
     /** Passed to `DynamicMap`; the one-off two-finger hint. */
     panHintLabel?: string | undefined;
     /** Passed to `DynamicMap`; shown when Mapbox GL or WebGL is unavailable. */
@@ -86,6 +95,7 @@ A static raster map first, upgraded to the interactive map on hydration, when it
     interactive = true,
     upgrade = 'hydrate',
     exploreLabel = 'Explore the map',
+    eager = false,
     panHintLabel,
     unavailableLabel,
     class: className,
@@ -97,14 +107,16 @@ A static raster map first, upgraded to the interactive map on hydration, when it
   // Only a press of the explore button moves focus; the other modes swap
   // under a reader who may be elsewhere on the page.
   let pressed = $state(false);
+  // The live map has painted or failed, so the raster over it can go.
+  let settled = $state(false);
 
   onMount(() => {
-    if (upgrade === 'hydrate') upgraded = true;
+    if (interactive && upgrade === 'hydrate') upgraded = true;
   });
 
   // The margin starts the download a little before the map scrolls in.
   const upgradeWhenVisible: Attachment<HTMLElement> = (node) => {
-    if (upgrade !== 'visible') return;
+    if (!interactive || upgrade !== 'visible') return;
     const observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -125,49 +137,61 @@ A static raster map first, upgraded to the interactive map on hydration, when it
     pressed = true;
     upgraded = true;
   };
+
+  const showExplore = $derived(interactive && upgrade === 'interaction' && !upgraded);
+  const loading = $derived(
+    eager ? ({ loading: 'eager', fetchpriority: 'high' } as const) : ({ loading: 'lazy' } as const),
+  );
+  // Over a loading live map the raster is a placeholder: hidden from assistive
+  // tech, so the map is named once, and transparent to the pointer.
+  const raster = $derived(
+    upgraded
+      ? {
+          alt: '',
+          'aria-hidden': 'true' as const,
+          class: ['col-start-1 row-start-1 pointer-events-none relative z-10', className].join(' '),
+        }
+      : { alt, class: ['col-start-1 row-start-1', className].join(' ') },
+  );
+  const liveLabels = $derived({
+    ...(panHintLabel === undefined ? {} : { panHintLabel }),
+    ...(unavailableLabel === undefined ? {} : { unavailableLabel }),
+  });
 </script>
 
-{#if interactive && upgraded}
-  <DynamicMap
-    {accessToken}
-    {style}
-    {camera}
-    {height}
-    label={alt}
-    class={className}
-    tabindex={-1}
-    {@attach focusWhenPressed}
-    {...panHintLabel === undefined ? {} : { panHintLabel }}
-    {...unavailableLabel === undefined ? {} : { unavailableLabel }}
-  />
-{:else if interactive && upgrade === 'interaction'}
-  <div class="relative grid w-fit max-w-full">
+<div class={['grid', !upgraded && 'w-fit max-w-full']} {@attach upgradeWhenVisible}>
+  {#if upgraded}
+    <DynamicMap
+      {accessToken}
+      {style}
+      {camera}
+      {height}
+      label={alt}
+      class={['col-start-1 row-start-1', className].join(' ')}
+      tabindex={-1}
+      onsettle={() => (settled = true)}
+      {@attach focusWhenPressed}
+      {...liveLabels}
+    />
+  {/if}
+  {#if !settled}
     <StaticMap
       {style}
       view={{ kind: 'camera', camera }}
       {width}
       {height}
       {accessToken}
-      {alt}
-      class={className}
+      {...loading}
+      {...raster}
     />
+  {/if}
+  {#if showExplore}
     <button
       type="button"
-      class="group absolute inset-0 flex cursor-pointer items-end justify-end p-3"
+      class="group col-start-1 row-start-1 flex cursor-pointer items-end justify-end p-3"
       onclick={explore}
     >
       <span class="btn btn-sm btn-neutral shadow-lg group-focus-visible:outline-2">{exploreLabel}</span>
     </button>
-  </div>
-{:else}
-  <StaticMap
-    {style}
-    view={{ kind: 'camera', camera }}
-    {width}
-    {height}
-    {accessToken}
-    {alt}
-    class={className}
-    {@attach upgradeWhenVisible}
-  />
-{/if}
+  {/if}
+</div>

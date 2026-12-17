@@ -1,3 +1,4 @@
+import { numberFormat, pluralRules } from './intl-cache.ts';
 /**
  * `formatBytes`: a byte count as a locale-formatted size in the largest
  * sensible unit ("4.2 MB", "4,2 MB", "1.5 KiB"), for strings such as an
@@ -144,15 +145,15 @@ export const formatBytes = (
   const scaled = scaleBytes(bytes, options);
   const unitDisplay = options.unitDisplay ?? 'short';
   if (options.style !== 'memory') {
-    return new Intl.NumberFormat(locales, siOptions(scaled, unitDisplay)).format(scaled.amount);
+    return numberFormat(locales, siOptions(scaled, unitDisplay)).format(scaled.amount);
   }
-  const number = new Intl.NumberFormat(locales, {
+  const number = numberFormat(locales, {
     maximumFractionDigits: scaled.fractionDigits,
   });
   const rounded = roundTo(scaled.amount, scaled.fractionDigits);
   if (unitDisplay === 'long') {
     const labels = (options.iecLongUnits ?? defaultIecLongUnits)[scaled.unit];
-    const plural = new Intl.PluralRules(locales).select(rounded);
+    const plural = pluralRules(locales).select(rounded);
     return `${number.format(scaled.amount)} ${plural === 'one' ? labels.one : labels.other}`;
   }
   const label = (options.iecUnits ?? defaultIecUnits)[scaled.unit];
@@ -162,7 +163,5 @@ export const formatBytes = (
 /** The exact count in bytes, written out: "4,200,000 bytes". */
 export const formatExactBytes = (bytes: number, locales?: Intl.LocalesArgument): string =>
   Number.isFinite(bytes)
-    ? new Intl.NumberFormat(locales, { style: 'unit', unit: 'byte', unitDisplay: 'long' }).format(
-        bytes,
-      )
+    ? numberFormat(locales, { style: 'unit', unit: 'byte', unitDisplay: 'long' }).format(bytes)
     : '';

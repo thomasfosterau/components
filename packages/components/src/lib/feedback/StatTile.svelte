@@ -21,6 +21,7 @@ One daisyUI `stat`: a headline figure with its label and optional change line an
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { numberFormat } from '../formatting/intl-cache.ts';
 
   /** The change line a `StatTile` shows under its value: a signed amount, how to render it, and trailing words. */
   export interface StatDelta {
@@ -85,15 +86,15 @@ One daisyUI `stat`: a headline figure with its label and optional change line an
   const context = getComponentsContext();
   const chosenLocales = $derived(locales ?? context.locale());
 
-  const countFormat = $derived(new Intl.NumberFormat(chosenLocales));
+  const countFormat = $derived(numberFormat(chosenLocales));
   const signedCount = $derived(
-    new Intl.NumberFormat(chosenLocales, { signDisplay: 'exceptZero', maximumFractionDigits: 0 }),
+    numberFormat(chosenLocales, { signDisplay: 'exceptZero', maximumFractionDigits: 0 }),
   );
   const signedDecimal = $derived(
-    new Intl.NumberFormat(chosenLocales, { signDisplay: 'exceptZero', maximumFractionDigits: 1 }),
+    numberFormat(chosenLocales, { signDisplay: 'exceptZero', maximumFractionDigits: 1 }),
   );
   const signedPercent = $derived(
-    new Intl.NumberFormat(chosenLocales, {
+    numberFormat(chosenLocales, {
       style: 'percent',
       signDisplay: 'exceptZero',
       maximumFractionDigits: 1,

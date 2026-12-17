@@ -28,6 +28,7 @@ One horizontal bar split into proportional, coloured segments: a vote share, a s
   import { backgroundTone, type Tone } from '../ui/tones.ts';
   import { colourTokenStyle } from '../ui/colour-token.ts';
   import { barSize, type BarSize } from './sizes.ts';
+  import { numberFormat } from '../formatting/intl-cache.ts';
 
   /** The custom property a segment's `colourToken` is bound to. */
   const SEGMENT_COLOUR_PROPERTY = '--segment-colour';
@@ -80,7 +81,7 @@ One horizontal bar split into proportional, coloured segments: a vote share, a s
   const clamp = (fraction: number): number => Math.min(1, Math.max(0, fraction));
 
   const percent = $derived(
-    new Intl.NumberFormat(locales ?? context.locale(), {
+    numberFormat(locales ?? context.locale(), {
       style: 'percent',
       maximumFractionDigits: 1,
     }),

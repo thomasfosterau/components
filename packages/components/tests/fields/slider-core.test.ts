@@ -33,6 +33,12 @@ test('a press picks up the nearest thumb, and on a tie the one that can move tha
   expect(nearestThumb([50, 50], 40)).toBe(0);
 });
 
+test('snap keeps the decimals of a step or min written in exponent form', () => {
+  expect(snap(3e-7, { min: 0, max: 1e-5, step: 1e-7 })).toBe(3e-7);
+  expect(snap(1.1e-6, { min: 0, max: 1e-5, step: 5e-7 })).toBe(1e-6);
+  expect(snap(3.1e-7, { min: 1e-7, max: 1e-5, step: 1e-7 })).toBe(3e-7);
+});
+
 test('keys: arrows step (mirrored in RTL), snap points step one point, Home and End go to the ends', () => {
   const whole = { min: 0, max: 100, step: 5 };
   expect(keyValue(press('ArrowRight'), 50, whole, { mirrored: false })).toBe(55);

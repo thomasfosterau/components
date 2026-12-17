@@ -9,8 +9,9 @@ A map as one raster image from the Mapbox Static Images API.
   `DynamicMap` only where panning is the point.
 
   It sets a 2x `srcset` entry beside the 1x `src`, so a high-density display
-  fetches the retina raster and any other display does not. `loading="lazy"`
-  and `decoding="async"` are always set. `src`, `srcset`, `width`, `height` and
+  fetches the retina raster and any other display does not. It is
+  `loading="lazy"` and `decoding="async"` unless the caller passes otherwise
+  (`loading="eager"` for a map above the fold). `src`, `srcset`, `width`, `height` and
   `style` are not passable (the last is the MAP style here); every other native
   `<img>` attribute is spread onto the element, and `class` is merged last.
 
@@ -79,6 +80,8 @@ A map as one raster image from the Mapbox Static Images API.
 </script>
 
 <img
+  loading="lazy"
+  decoding="async"
   {...rest}
   {src}
   {srcset}
@@ -86,6 +89,4 @@ A map as one raster image from the Mapbox Static Images API.
   {width}
   {height}
   class={['h-auto max-w-full', className]}
-  loading="lazy"
-  decoding="async"
 />

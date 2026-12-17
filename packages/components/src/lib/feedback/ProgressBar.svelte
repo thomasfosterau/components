@@ -22,6 +22,7 @@ A native `<progress>` in a daisyUI tone.
   import type { HTMLProgressAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
   import { progressTone, type Tone } from '../ui/tones.ts';
+  import { numberFormat } from '../formatting/intl-cache.ts';
 
   interface Props extends Omit<HTMLProgressAttributes, 'value' | 'max'> {
     /** Accessible name, e.g. `Seeds germinated`. */
@@ -66,11 +67,8 @@ A native `<progress>` in a daisyUI tone.
     value === undefined || max <= 0 ? undefined : Math.min(1, Math.max(0, value / max)),
   );
 
-  // The formatter is built in one `$derived` and applied in another: building
-  // an `Intl` formatter is the expensive half, and it must not be redone every
-  // time the value ticks.
   const percent = $derived(
-    new Intl.NumberFormat(locales ?? context.locale(), {
+    numberFormat(locales ?? context.locale(), {
       style: 'percent',
       maximumFractionDigits: 1,
     }),

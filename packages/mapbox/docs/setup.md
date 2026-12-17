@@ -30,6 +30,8 @@ Add this package's `dist/` to Tailwind's sources alongside the core library's, o
 @import '@thomasfosterau/components/theme.css';
 ```
 
+The core library's line can be narrowed to the families your app uses, as in its [getting-started guide](../../components/docs/getting-started.md#scanning-only-what-you-use); `MapEditor` needs `dist/canvas` among them.
+
 ## Mapbox's stylesheet and token
 
 `DynamicMap` imports `mapbox-gl/dist/mapbox-gl.css` for its side effect, inside the mount effect. You do not import it yourself, and it does not arrive on a page with no live map.

@@ -12,6 +12,7 @@ Renders `items` through `Intl.ListFormat`, with each item drawn by the `children
 <script lang="ts" generics="T">
   import type { Snippet } from 'svelte';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { listFormat } from './intl-cache.ts';
 
   interface Props {
     /** The items to join, each rendered by `children`. */
@@ -43,7 +44,7 @@ Renders `items` through `Intl.ListFormat`, with each item drawn by the `children
     children,
   }: Props = $props();
 
-  const format = $derived(new Intl.ListFormat(locales, { style, type }));
+  const format = $derived(listFormat(locales, { style, type }));
 
   // `Intl.ListFormat` only formats strings, so format the items' *indices*
   // and map each "element" part back to the real item by index — that way

@@ -52,6 +52,7 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
   import SliderBase from './SliderBase.svelte';
   import { percentOf } from './slider-core.ts';
   import type { ThumbCollision } from './slider-keys.ts';
+  import { numberFormat } from '../formatting/intl-cache.ts';
 
   interface SliderBaseProps
     extends Omit<HTMLAttributes<HTMLSpanElement>, 'dir' | 'onchange' | 'children'> {
@@ -210,8 +211,8 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
     return [typeof value === 'number' ? value : min];
   });
 
-  const numberFormat = $derived(new Intl.NumberFormat(locales as string | string[] | undefined));
-  const format = $derived(formatValue ?? ((n: number) => numberFormat.format(n)));
+  const readoutFormat = $derived(numberFormat(locales));
+  const format = $derived(formatValue ?? ((n: number) => readoutFormat.format(n)));
   const readout = $derived(values.map((n) => format(n)).join(' – '));
 
   const scale = $derived({ min, max, step });

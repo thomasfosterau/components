@@ -21,6 +21,7 @@ A `<time>` element carrying just a year, for dates whose precision really is a y
 <script lang="ts">
   import type { HTMLTimeAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
+  import { dateTimeFormat } from './intl-cache.ts';
 
   interface Props extends HTMLTimeAttributes {
     /** A calendar year, or an instant (its UTC year is used). */
@@ -54,7 +55,7 @@ A `<time>` element carrying just a year, for dates whose precision really is a y
     return date;
   });
   const format = $derived(
-    new Intl.DateTimeFormat(locales, { year: representation, era, timeZone: 'UTC' }),
+    dateTimeFormat(locales, { year: representation, era, timeZone: 'UTC' }),
   );
   const formatted = $derived(format.format(instant));
   const year = $derived(instant.getUTCFullYear());

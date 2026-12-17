@@ -77,13 +77,28 @@ function asSequence(trigger: HotkeyTrigger): readonly string[] | undefined {
   return trigger;
 }
 
+/**
+ * The key part of a chord a key press makes, shared by the recorder and the
+ * matcher. A Latin letter or digit comes from `key`, so the layout decides;
+ * any other character with a letter or digit `code` comes from the physical
+ * key, since Alt or Shift composes it (Option+K is `˚` on a Mac, Shift+1 is
+ * `!`). Everything else is `key` itself, lower-cased when it is one character.
+ */
+export function chordKeyOf(event: KeyboardEvent): string {
+  const { key } = event;
+  if (/^[a-z0-9]$/i.test(key)) return key.toLowerCase();
+  const physical = /^Key([A-Z])$|^Digit(\d)$/.exec(event.code);
+  if (physical) return (physical[1] ?? physical[2] ?? '').toLowerCase();
+  return key.length === 1 ? key.toLowerCase() : key;
+}
+
 /** Whether the event matches a `'$mod+key'` chord. */
 // Modifier matching is a flat run of guard comparisons (mod / alt / shift /
 // cross-platform exclusion); each early return is one rule of the chord
 // grammar, and extracting them would obscure the contract.
 function eventMatchesChord(event: KeyboardEvent, chord: string): boolean {
   const parts = chord.split('+');
-  const key = parts.at(-1) ?? '';
+  const key = (parts.at(-1) ?? '').toLowerCase();
   // A plain array, not a `Set`: a chord carries at most three modifiers, so
   // three `includes` scans beat building a hashed collection on every
   // keystroke.
@@ -101,8 +116,13 @@ function eventMatchesChord(event: KeyboardEvent, chord: string): boolean {
 
   if (wantsMod !== modPressed || otherModPressed) return false;
   if (wantsAlt !== event.altKey) return false;
-  if (wantsShift && !event.shiftKey) return false;
-  return event.key.toLowerCase() === key.toLowerCase();
+  const pressed = chordKeyOf(event);
+  if (pressed !== key && event.key.toLowerCase() !== key) return false;
+  // Shift is part of the chord, so `$mod+k` stays clear of `$mod+shift+k`.
+  // The exception is a punctuation key, whose character already carries
+  // Shift: `$mod+?` is Shift+/ on a US layout.
+  if (wantsShift) return event.shiftKey;
+  return !event.shiftKey || (key.length === 1 && !/^[a-z0-9]$/.test(key));
 }
 
 /** Whether an event carries a chord modifier (⌘ / Ctrl / Alt). */
