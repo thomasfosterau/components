@@ -150,11 +150,11 @@
       {selected}
       width={640}
       height={360}
-      onchange={change}
+      onDocChange={change}
       onselect={(ids: ReadonlySet<string>) => {
         selected = ids;
       }}
-      onviewportchange={(viewport: Viewport) => {
+      onViewportChange={(viewport: Viewport) => {
         doc = { ...doc, viewport };
       }}
     />
@@ -221,11 +221,11 @@
       {newShape}
       width={640}
       height={360}
-      onchange={change}
+      onDocChange={change}
       onselect={(ids: ReadonlySet<string>) => {
         selected = ids;
       }}
-      onviewportchange={(viewport: Viewport) => {
+      onViewportChange={(viewport: Viewport) => {
         doc = { ...doc, viewport };
       }}
     />

@@ -17,7 +17,7 @@ A `type="search"` field with a leading icon, a clear button while there is text,
   visually-hidden name rather than a bare glyph; the spinner is `aria-hidden`,
   because a busy state must not change the field's accessible name.
 
-  `onInput` fires on every keystroke (feed it to whatever debounce the app
+  `onQueryChange` fires on every keystroke (feed it to whatever debounce the app
   uses) and `onSubmit` on Enter.
 -->
 <script lang="ts">
@@ -37,7 +37,7 @@ A `type="search"` field with a leading icon, a clear button while there is text,
      */
     value?: string | undefined;
     /** Fires on every change with the current text. */
-    onInput?: ((query: string) => void) | undefined;
+    onQueryChange?: ((query: string) => void) | undefined;
     /** Fires on Enter with the current text. */
     onSubmit?: ((query: string) => void) | undefined;
     /** Fires after the clear button empties the field. */
@@ -59,7 +59,7 @@ A `type="search"` field with a leading icon, a clear button while there is text,
   let {
     label,
     value = $bindable(''),
-    onInput,
+    onQueryChange,
     onSubmit,
     onClear,
     pending = false,
@@ -73,7 +73,7 @@ A `type="search"` field with a leading icon, a clear button while there is text,
 
   const clear = (): void => {
     value = '';
-    onInput?.('');
+    onQueryChange?.('');
     onClear?.();
   };
 </script>
@@ -105,7 +105,7 @@ A `type="search"` field with a leading icon, a clear button while there is text,
   trailing={status}
   oninput={(event) => {
     rest.oninput?.(event);
-    onInput?.(value);
+    onQueryChange?.(value);
   }}
   onkeydown={(event) => {
     rest.onkeydown?.(event);

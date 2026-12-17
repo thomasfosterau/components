@@ -6,7 +6,7 @@
 
   The editor mutates nothing (see its header), so without a caller like this one
   a drag would report and then visibly do nothing — which is also what would
-  happen to a page that forgot to wire `onchange`. Recording history only on
+  happen to a page that forgot to wire `onDocChange`. Recording history only on
   `edit.committed` is the contract that makes one drag one undo; a page that got
   that wrong would record one entry per pointer move, and `data-history` is what
   would show it.
@@ -135,7 +135,7 @@
     {tool}
     width={300}
     height={220}
-    onchange={change}
+    onDocChange={change}
     onselect={(ids: ReadonlySet<string>) => {
       selected = ids;
     }}

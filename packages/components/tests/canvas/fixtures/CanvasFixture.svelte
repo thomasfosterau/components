@@ -90,17 +90,17 @@
     {tool}
     width={200}
     height={200}
-    onviewportchange={(viewport: Viewport) => {
+    onViewportChange={(viewport: Viewport) => {
       doc = { ...doc, viewport };
     }}
     onkey={(event: KeyboardEvent) => {
       keys = [...keys, `${event.type}:${event.key}`];
       if (event.key === claim) event.preventDefault();
     }}
-    onfocuschange={(next: boolean) => {
+    onFocusChange={(next: boolean) => {
       focused = next;
     }}
-    oninteract={(event) => {
+    onInteract={(event) => {
       gestures = [...gestures, { phase: event.phase, point: event.point }];
     }}
   >

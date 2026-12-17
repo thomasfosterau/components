@@ -155,7 +155,7 @@ A settings table of every registered command and its shortcut, each re-recordabl
               value={binding.trigger}
               forId={binding.id}
               {requireModifier}
-              onchange={(next) => change(binding.id, next)}
+              onValueChange={(next) => change(binding.id, next)}
               size="sm"
             />
           </td>

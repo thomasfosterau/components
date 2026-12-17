@@ -85,7 +85,7 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
      * Called once, when the map has first painted or when it has failed and
      * shows `unavailableLabel` instead, so a placeholder over it can go.
      */
-    onsettle?: (() => void) | undefined;
+    onSettle?: (() => void) | undefined;
     /** Extra classes, merged last. */
     class?: string | undefined;
   }
@@ -100,7 +100,7 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
     zoomHintLabel = 'Use ctrl + scroll to zoom the map',
     zoomHintMacLabel = 'Use ⌘ + scroll to zoom the map',
     unavailableLabel = 'Map unavailable',
-    onsettle,
+    onSettle,
     class: className,
     ...rest
   }: Props = $props();
@@ -144,13 +144,13 @@ The interactive Mapbox GL map, panned and zoomed, with a fallback when WebGL is 
           },
         });
         map.addControl(new mapbox.NavigationControl({ showCompass: true, showZoom: true }));
-        map.once('load', () => onsettle?.());
+        map.once('load', () => onSettle?.());
         dispose = () => map.remove();
       } catch {
         // The optional peer is not installed, or WebGL is unavailable. Either
         // way the reader gets a sentence, not an empty rectangle.
         failed = true;
-        onsettle?.();
+        onSettle?.();
       }
     })();
 

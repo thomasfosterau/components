@@ -28,7 +28,7 @@
 </script>
 
 <MapEditor {doc} {selected} tool="draw-polygon" label="Site plan"
-  onchange={(next, edit) => {
+  onDocChange={(next, edit) => {
     doc = next;
     if (edit.committed) history = recordEdit(history, edit.transform, edit.transform.type);
   }}
