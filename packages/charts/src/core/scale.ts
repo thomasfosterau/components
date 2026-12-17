@@ -58,12 +58,26 @@ export type PositionalScale =
   | { readonly kind: 'point'; readonly resolved: ResolvedScale; readonly d3: ScalePoint<string> };
 
 /**
+ * One source of a positional scale's domain: a layer's channel, mark and
+ * rows. Every layer of a layered document (spec 1.2) shares its scales.
+ */
+export interface ScaleSource {
+  readonly channel: Channel;
+  readonly mark: Mark;
+  readonly data: DataRows;
+  /** The range end channel (`x2` / `y2`), whose values the domain covers too. */
+  readonly rangeEnd?: Channel | undefined;
+  /** A stacked mark's cumulative starts and ends, replacing the channel's values. */
+  readonly extent?: ReadonlyArray<number> | undefined;
+}
+
+/**
  * Resolves a positional (x or y) scale from a channel's declared type.
  *
  * - `quantitative` → linear
  * - `temporal` → UTC time (UTC for cross-platform determinism)
- * - `ordinal`/`nominal` → band for bar marks (bars need bandwidth),
- *   point for line/point/area marks (single positions)
+ * - `ordinal`/`nominal` → band for bar and rect marks (they need bandwidth),
+ *   point for the others (single positions)
  *
  * Band padding is 0.1 and point padding 0.5. A continuous `hint.domain` with
  * at least two entries supplies its first and last as the domain (otherwise
@@ -83,25 +97,42 @@ export function resolvePositionalScale(
   rangeEnd?: Channel,
   extent?: ReadonlyArray<number>,
 ): PositionalScale {
-  switch (channel.type) {
+  return resolveSharedPositionalScale(
+    [{ channel, mark, data, rangeEnd, extent }],
+    pixelRange,
+    hint,
+  );
+}
+
+/**
+ * Resolves one positional scale shared by several layers, as
+ * {@link resolvePositionalScale} does for one: the domain covers every
+ * source's values, categories in first-seen order across the sources; a
+ * categorical scale is a band when any source is a `bar` or `rect`; a linear
+ * one includes zero by default when any source is a bar from the baseline.
+ * The first source's channel type picks the scale kind (`parseSpec` makes the
+ * layers agree).
+ */
+export function resolveSharedPositionalScale(
+  sources: readonly [ScaleSource, ...ScaleSource[]],
+  pixelRange: readonly [number, number],
+  hint?: ScaleHint,
+): PositionalScale {
+  switch (sources[0].channel.type) {
     case 'quantitative':
-      return resolveLinear(channel, mark, pixelRange, data, hint, rangeEnd, extent);
+      return resolveLinear(sources, pixelRange, hint);
     case 'temporal':
-      return resolveUtc(channel, pixelRange, data, hint, rangeEnd);
+      return resolveUtc(sources, pixelRange, hint);
     case 'ordinal':
     case 'nominal':
-      return resolveCategorical(channel, mark, pixelRange, data, hint);
+      return resolveCategorical(sources, pixelRange, hint);
   }
 }
 
 function resolveLinear(
-  channel: Channel,
-  mark: Mark,
+  sources: ReadonlyArray<ScaleSource>,
   pixelRange: readonly [number, number],
-  data: DataRows,
   hint?: ScaleHint,
-  rangeEnd?: Channel,
-  extent?: ReadonlyArray<number>,
 ): PositionalScale {
   let domain: [number, number];
 
@@ -109,18 +140,21 @@ function resolveLinear(
   if (hintDomain) {
     domain = hintDomain;
   } else {
-    const values =
-      extent ??
-      valuesOf(data, channel, rangeEnd).filter(
-        (value): value is number => typeof value === 'number',
-      );
+    const values = sources.flatMap(
+      (source) =>
+        source.extent ??
+        valuesOf(source.data, source.channel, source.rangeEnd).filter(
+          (value): value is number => typeof value === 'number',
+        ),
+    );
     domain = values.length > 0 ? [Math.min(...values), Math.max(...values)] : [0, 1];
   }
 
   // Bars are drawn from a zero baseline, so their quantitative axis must
   // include zero; a range bar has its own start, so it does not. Otherwise
   // zero is opt-in via the spec hint.
-  const includeZero = hint?.zero ?? (mark === 'bar' && rangeEnd === undefined);
+  const includeZero =
+    hint?.zero ?? sources.some((source) => source.mark === 'bar' && source.rangeEnd === undefined);
   if (includeZero) {
     domain = [Math.min(domain[0], 0), Math.max(domain[1], 0)];
   }
@@ -151,11 +185,9 @@ function resolveLinear(
 }
 
 function resolveUtc(
-  channel: Channel,
+  sources: ReadonlyArray<ScaleSource>,
   pixelRange: readonly [number, number],
-  data: DataRows,
   hint?: ScaleHint,
-  rangeEnd?: Channel,
 ): PositionalScale {
   let domain: [Date, Date];
 
@@ -163,7 +195,8 @@ function resolveUtc(
   if (hintDomain) {
     domain = hintDomain;
   } else {
-    const times = valuesOf(data, channel, rangeEnd)
+    const times = sources
+      .flatMap((source) => valuesOf(source.data, source.channel, source.rangeEnd))
       .filter((value): value is Date => value instanceof Date)
       .map((value) => value.getTime());
     domain =
@@ -207,16 +240,17 @@ function valuesOf(data: DataRows, channel: Channel, rangeEnd?: Channel): FieldVa
   return data.flatMap((datum) => accessors.map((accessor) => accessor(datum)));
 }
 
+/** The marks that fill a categorical band rather than sit at a point. */
+const BAND_MARKS: ReadonlySet<Mark> = new Set(['bar', 'rect']);
+
 function resolveCategorical(
-  channel: Channel,
-  mark: Mark,
+  sources: ReadonlyArray<ScaleSource>,
   pixelRange: readonly [number, number],
-  data: DataRows,
   hint?: ScaleHint,
 ): PositionalScale {
-  const domain = categoricalDomain(channel, data, hint);
+  const domain = sharedCategoricalDomain(sources, hint);
 
-  if (mark === 'bar') {
+  if (sources.some((source) => BAND_MARKS.has(source.mark))) {
     const d3Scale = scaleBand<string>().domain(domain).range(pixelRange).padding(0.1);
     return {
       kind: 'band',
@@ -245,18 +279,61 @@ function resolveCategorical(
   };
 }
 
+/** The categories of every source, in first-seen order, or the hint's whole domain. */
+function sharedCategoricalDomain(
+  sources: ReadonlyArray<{ readonly channel: Channel; readonly data: DataRows }>,
+  hint?: ScaleHint,
+): string[] {
+  if (hint?.domain && hint.domain.length > 0) {
+    return hint.domain.map((value) => String(value));
+  }
+  return [...new Set(sources.flatMap((source) => categoricalDomain(source.channel, source.data)))];
+}
+
+/**
+ * The default sequential ramp for a quantitative or temporal colour channel,
+ * from low to high (a light to a dark blue). Interpreters may override.
+ */
+export const SEQUENTIAL_RAMP: readonly [string, string] = ['#c6dbef', '#08519c'];
+
+const sequential = scaleLinear<string>()
+  .domain([0, 1])
+  .range([...SEQUENTIAL_RAMP])
+  .clamp(true);
+
+/** A normalised [0, 1] colour value as a colour on {@link SEQUENTIAL_RAMP}. */
+export function sequentialColor(value: number): string {
+  return sequential(value);
+}
+
 /**
  * Resolves the colour scale for a colour channel.
  *
  * - `ordinal`/`nominal` → categorical palette
- * - `quantitative`/`temporal` → normalised [0, 1] linear scale; interpreters
- *   map the normalised value onto their own gradient
+ * - `quantitative`/`temporal` → normalised [0, 1] linear scale; the geometry
+ *   builders colour marks along {@link SEQUENTIAL_RAMP}, and interpreters
+ *   may map the normalised value onto their own gradient
  *
  * Categories take palette colours in first-seen order.
  */
 export function resolveColorScale(channel: Channel, data: DataRows): ResolvedScale {
-  if (channel.type === 'ordinal' || channel.type === 'nominal') {
-    const domain = categoricalDomain(channel, data);
+  return resolveSharedColorScale([{ channel, data }]);
+}
+
+/**
+ * Resolves one colour scale shared by several layers (spec 1.2): the domain
+ * covers every source's values, categories in first-seen order across the
+ * sources. The first source's channel type picks the scale kind.
+ */
+export function resolveSharedColorScale(
+  sources: readonly [
+    { readonly channel: Channel; readonly data: DataRows },
+    ...Array<{ readonly channel: Channel; readonly data: DataRows }>,
+  ],
+): ResolvedScale {
+  const { type } = sources[0].channel;
+  if (type === 'ordinal' || type === 'nominal') {
+    const domain = sharedCategoricalDomain(sources);
     const d3Scale = scaleOrdinal<string, string>()
       .domain(domain)
       .range(CATEGORICAL_PALETTE.slice(0, Math.max(domain.length, 1)));
@@ -269,12 +346,14 @@ export function resolveColorScale(channel: Channel, data: DataRows): ResolvedSca
     };
   }
 
-  const accessor = makeAccessor(channel);
   const values: number[] = [];
-  for (const datum of data) {
-    const value = accessor(datum);
-    if (typeof value === 'number') values.push(value);
-    else if (value instanceof Date) values.push(value.getTime());
+  for (const { channel, data } of sources) {
+    const accessor = makeAccessor(channel);
+    for (const datum of data) {
+      const value = accessor(datum);
+      if (typeof value === 'number') values.push(value);
+      else if (value instanceof Date) values.push(value.getTime());
+    }
   }
   const domain: [number, number] =
     values.length > 0 ? [Math.min(...values), Math.max(...values)] : [0, 1];

@@ -4,9 +4,10 @@
  * rows with their parents.
  */
 import { describe, expect, it } from 'vite-plus/test';
+import { parseChartSpec as parseSpec } from '../spec/single.ts';
 import { taxonomy } from '../fixtures/taxonomy.ts';
 import { buildDataTable } from '../../src/core/index.ts';
-import { isInlineData, parseSpec, validateSpec, type ChartSpec } from '../../src/spec/index.ts';
+import { isInlineData, validateSpec, type ChartSpec } from '../../src/spec/index.ts';
 
 /** The inline rows of a test spec. */
 function valuesOf(spec: ChartSpec) {
@@ -124,7 +125,7 @@ describe('buildDataTable', () => {
 
   it('builds a table for an unsupported mark from its known channels', () => {
     const result = validateSpec({
-      specVersion: '1.2',
+      specVersion: '1.3',
       mark: 'sankey',
       encoding: {
         x: { field: 'from', type: 'nominal' },

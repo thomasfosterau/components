@@ -3,7 +3,7 @@
  * coloured by whether the garden grows them. Depth-first order:
  * Solanaceae, Solanum, S. lycopersicum, S. melongena, Capsicum, C. annuum.
  */
-import { parseSpec } from '../../src/spec/index.ts';
+import { parseChartSpec as parseSpec } from '../spec/single.ts';
 
 export const TAXONOMY_ORDER = [
   'Solanaceae',

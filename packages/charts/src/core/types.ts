@@ -84,7 +84,10 @@ export interface ChartTicks {
 export interface ChartContext {
   readonly dimensions: Dimensions;
   readonly scales: ChartScales;
+  /** The geometry of the first (or only) mark. */
   readonly geometry: Geometry;
+  /** One geometry per mark, in drawing order: the first is `geometry`; more for a layered document (spec 1.2). */
+  readonly layers: ReadonlyArray<Geometry>;
   readonly ticks: ChartTicks;
 }
 

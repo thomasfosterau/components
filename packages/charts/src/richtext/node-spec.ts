@@ -1,4 +1,4 @@
-import { encodeSpec, validateSpec, type ChartSpec } from '../spec/index.ts';
+import { encodeSpec, validateSpec, type ChartDocument } from '../spec/index.ts';
 import type { Attrs, NodeSpec } from '@thomasfosterau/effect-richtext/Model';
 
 /** The canonical name for the chart node in an effect-richtext schema. */
@@ -24,7 +24,7 @@ export interface ChartNodeSpecOptions {
 /** The attrs shape of a chart node. */
 export interface ChartNodeAttrs {
   /** The portable chart spec, or null for an empty/placeholder chart. */
-  readonly spec: ChartSpec | null;
+  readonly spec: ChartDocument | null;
 }
 
 /**
@@ -39,7 +39,7 @@ export interface ChartNodeSpec extends NodeSpec {
 
 /** The chart attrs of a node's `attrs`, which an untyped schema types as `any` values. */
 export function chartNodeAttrs(attrs: Attrs): ChartNodeAttrs {
-  const spec: ChartSpec | null = attrs['spec'];
+  const spec: ChartDocument | null = attrs['spec'];
   return { spec };
 }
 

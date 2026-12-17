@@ -25,9 +25,11 @@ describe('JSON Schema artifact', () => {
     expect(emitted.$schema).toBe('https://json-schema.org/draft/2020-12/schema');
   });
 
-  it('roots at the ChartSpec definition', () => {
-    expect(emitted.$ref).toBe('#/$defs/ChartSpec');
+  it('roots at the ChartDocument union of a single chart and a layered one', () => {
+    expect(emitted.$ref).toBe('#/$defs/ChartDocument');
     expect(emitted.$defs['ChartSpec']).toBeDefined();
+    expect(emitted.$defs['LayerSpec']?.['required']).toEqual(['specVersion', 'layer']);
+    expect(emitted.$defs['LayerSpec']?.['additionalProperties']).toBe(false);
   });
 
   it('requires specVersion, mark, encoding, and data', () => {
@@ -66,7 +68,7 @@ describe('JSON Schema artifact', () => {
     it('mark and field type are plain string enums', () => {
       expect(emitted.$defs['Mark']).toMatchObject({
         type: 'string',
-        enum: ['bar', 'line', 'point', 'area', 'tree'],
+        enum: ['bar', 'line', 'point', 'area', 'tree', 'rule', 'rect', 'sector'],
       });
       expect(emitted.$defs['FieldType']).toMatchObject({
         type: 'string',

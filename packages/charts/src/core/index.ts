@@ -15,7 +15,9 @@ export { resolveChart, type ResolveChartOptions, type ResolvedChart } from './re
 
 export {
   buildDataTable,
+  DEFAULT_LAYER_LABEL,
   DEFAULT_RANGE_SEPARATOR,
+  tableCaption,
   type DataTable,
   type DataTableColumn,
   type DataTableOptions,
@@ -31,8 +33,13 @@ export {
   DEFAULT_RADIUS_RANGE,
   resolveColorScale,
   resolvePositionalScale,
+  resolveSharedColorScale,
+  resolveSharedPositionalScale,
   resolveSizeScale,
+  SEQUENTIAL_RAMP,
+  sequentialColor,
   type PositionalScale,
+  type ScaleSource,
 } from './scale.ts';
 
 export { computeTicks, DEFAULT_TICK_COUNT } from './ticks.ts';
@@ -43,6 +50,9 @@ export { buildLineGeometry } from './geometry/line.ts';
 export { buildAreaGeometry } from './geometry/area.ts';
 export { buildBarGeometry } from './geometry/bar.ts';
 export { buildPointGeometry } from './geometry/point.ts';
+export { buildRuleGeometry } from './geometry/rule.ts';
+export { buildRectGeometry } from './geometry/rect.ts';
+export { buildSectorGeometry } from './geometry/sector.ts';
 export { buildTreeGeometry, outlineText, VISUALLY_HIDDEN_STYLE } from './geometry/tree.ts';
 
 export type {
@@ -67,6 +77,11 @@ export type {
   Geometry,
   LineGeometry,
   PointCircle,
+  RectGeometry,
+  RuleGeometry,
+  RuleLine,
+  SectorGeometry,
+  SectorSlice,
   TreeGeometry,
   TreeLink,
   TreeNodeBox,

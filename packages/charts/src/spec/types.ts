@@ -23,16 +23,18 @@
  */
 
 /** The current portable chart spec version; what a new spec should declare. */
-export const SPEC_VERSION = '1.1';
+export const SPEC_VERSION = '1.2';
 
 /**
  * The spec versions this interpreter knows. `'1.1'` adds the `x2` / `y2`
- * range channels and the `tree` mark; every `'1'` spec is a valid `'1.1'`
- * spec. A newer `'1.N'` document is parsed as `'1.1'`, its unknown keys
- * ignored (`validateSpec` reports them). See https://github.com/thomasfosterau/components/blob/trunk/packages/charts/docs/spec.md#spec-versioning
+ * range channels and the `tree` mark; `'1.2'` adds the `rule`, `rect` and
+ * `sector` marks, the `theta` channel, the `stack` offset and layered
+ * documents. Every earlier spec is a valid later one. A newer `'1.N'`
+ * document is parsed as `'1.2'`, its unknown keys ignored (`validateSpec`
+ * reports them). See https://github.com/thomasfosterau/components/blob/trunk/packages/charts/docs/spec.md#spec-versioning
  * for the minor-version rule.
  */
-export type SpecVersion = '1' | '1.1';
+export type SpecVersion = '1' | '1.1' | '1.2';
 
 /**
  * The mark (geometric primitive) used to render the chart.
@@ -43,8 +45,28 @@ export type SpecVersion = '1' | '1.1';
  * out by the core. It is the first mark outside the intersection, allowed
  * because the core lays it out with no renderer dependency and every
  * interpreter column has a normative degradation (https://github.com/thomasfosterau/components/blob/trunk/packages/charts/docs/capability-matrix.md).
+ *
+ * Spec 1.2 adds `rule` (a reference line: Swift Charts `RuleMark`, Vega-Lite
+ * `rule`), `rect` (a rectangle spanning two ranges or two bands, as in a
+ * heatmap: `RectangleMark`, `rect`) and `sector` (a pie or donut slice:
+ * `SectorMark`, `arc`).
  */
-export type Mark = 'bar' | 'line' | 'point' | 'area' | 'tree';
+export type Mark = 'bar' | 'line' | 'point' | 'area' | 'tree' | 'rule' | 'rect' | 'sector';
+
+/**
+ * The marks a layer may use (spec 1.2): those drawn on shared x and y
+ * scales. `tree` and `sector` lay out their own space, so they stand alone.
+ */
+export type LayerMark = 'bar' | 'line' | 'point' | 'area' | 'rule' | 'rect';
+
+/** Options of the `sector` mark (spec 1.2). Grammar-level only: no pixels. */
+export interface SectorOptions {
+  /**
+   * The hole in the middle, as a fraction of the radius, from 0 up to (not
+   * including) 1: 0 (the default) draws a pie, anything above a donut.
+   */
+  readonly innerRadius?: number;
+}
 
 /** Layout options of the `tree` mark (spec 1.1). Grammar-level only: no pixels. */
 export interface TreeOptions {
@@ -65,6 +87,19 @@ export interface TreeOptions {
 export type FieldType = 'quantitative' | 'ordinal' | 'nominal' | 'temporal';
 
 /**
+ * Spec 1.2: how bars or areas that share a position combine on the measure
+ * axis. One-to-one with Vega-Lite's `stack` and Swift Charts'
+ * `MarkStackingMethod`:
+ *
+ * - `zero` — stack from zero, negatives below it (Vega-Lite `"zero"`, Swift
+ *   `.standard`); the default for a `bar` or `area` with a `color` channel
+ * - `normalize` — stack to fractions of each position's total (`"normalize"`, `.normalized`)
+ * - `center` — stack, then centre each stack on zero (`"center"`, `.center`)
+ * - `none` — draw them over one another (`null`, `.unstacked`)
+ */
+export type StackOffset = 'zero' | 'normalize' | 'center' | 'none';
+
+/**
  * A mapping from a data field to a visual channel, with an explicit type.
  * Interpreters read values by the declared `type`, never by sniffing.
  */
@@ -73,6 +108,11 @@ export interface Channel {
   readonly field: string;
   /** The declared type of the field. Interpreters must respect this, never sniff values. */
   readonly type: FieldType;
+  /**
+   * Spec 1.2: how marks sharing a position combine. Only on the
+   * quantitative measure channel (`x` or `y`) of a `bar` or `area`.
+   */
+  readonly stack?: StackOffset;
 }
 
 /**
@@ -98,6 +138,12 @@ export interface Encoding {
   readonly parent?: Channel;
   /** Spec 1.1, mark `tree`: the text of each node; defaults to its id. */
   readonly label?: Channel;
+  /**
+   * Spec 1.2, mark `sector`: the quantitative field giving each row its
+   * share of the circle. Sectors run clockwise from twelve o'clock in data
+   * order.
+   */
+  readonly theta?: Channel;
   readonly color?: Channel;
   readonly size?: Channel;
   readonly opacity?: Channel;
@@ -190,7 +236,38 @@ export interface ChartSpec {
   readonly extensions?: Extensions;
   /** Spec 1.1: layout options of the `tree` mark; only valid with it. */
   readonly tree?: TreeOptions;
+  /** Spec 1.2: options of the `sector` mark; only valid with it. */
+  readonly sector?: SectorOptions;
 }
+
+/** One layer of a {@link LayerSpec} (spec 1.2). */
+export interface Layer {
+  readonly mark: LayerMark;
+  readonly encoding: Encoding;
+  /** The layer's own data; absent, it draws the document's. */
+  readonly data?: Data;
+}
+
+/**
+ * A layered chart (spec 1.2): several marks over the same x and y scales,
+ * drawn in order, so later layers sit on top. A target line over bars, a
+ * line with its points, a band behind a series. Every layer's `x` (and
+ * every `y`) has the same declared type; scales are shared, and the scale
+ * hints are the document's. Each layer has its own data, or draws the
+ * document's.
+ */
+export interface LayerSpec {
+  readonly specVersion: '1.2';
+  readonly layer: readonly [Layer, ...Layer[]];
+  /** The data of every layer that has none of its own. */
+  readonly data?: Data;
+  readonly scales?: Scales;
+  readonly config?: Config;
+  readonly extensions?: Extensions;
+}
+
+/** A chart document: a single-mark {@link ChartSpec}, or (spec 1.2) a {@link LayerSpec}. */
+export type ChartDocument = ChartSpec | LayerSpec;
 
 /**
  * A newer `1.N` document (N above the newest minor this interpreter knows)
@@ -199,8 +276,8 @@ export interface ChartSpec {
  * fallback; `validateSpec` returns it as `unsupported` on a failed result,
  * and `parseSpec` throws it on an `UnsupportedMarkError`. `specVersion` is
  * the newest version this interpreter knows; the version the document
- * declared is in its `SpecDegradation`. It has no `tree` options, which
- * belong to the `tree` mark.
+ * declared is in its `SpecDegradation`. It has no `tree` or `sector`
+ * options, which belong to their marks.
  */
 export interface UnsupportedMarkSpec {
   readonly specVersion: SpecVersion;

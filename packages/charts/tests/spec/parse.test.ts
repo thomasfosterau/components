@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import { errorsOf } from './errors-of.ts';
 import {
   encodeSpec,
+  isLayerSpec,
   parseSpec,
   SpecValidationError,
   validateSpec,
@@ -28,6 +29,7 @@ const validSpec = {
 describe('parseSpec', () => {
   it('parses a valid spec', () => {
     const spec = parseSpec(validSpec);
+    if (isLayerSpec(spec)) throw new Error('expected a single-mark spec');
     expect(spec.specVersion).toBe('1');
     expect(spec.mark).toBe('line');
     expect(spec.encoding.x).toEqual({ field: 'date', type: 'temporal' });
