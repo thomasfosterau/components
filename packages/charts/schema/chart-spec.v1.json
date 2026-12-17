@@ -1,13 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/thomasfosterau/components/blob/trunk/packages/charts/schema/chart-spec.v1.json",
-  "$ref": "#/$defs/ChartSpec",
+  "$ref": "#/$defs/ChartDocument",
   "$defs": {
     "SpecVersion": {
       "type": "string",
       "enum": [
         "1",
-        "1.1"
+        "1.1",
+        "1.2"
       ],
       "description": "The portable chart spec version this document conforms to."
     },
@@ -18,9 +19,12 @@
         "line",
         "point",
         "area",
-        "tree"
+        "tree",
+        "rule",
+        "rect",
+        "sector"
       ],
-      "description": "The mark (geometric primitive) used to render the chart. The native-charting intersection, plus \"tree\" (spec 1.1): a hierarchy laid out by the interpreter."
+      "description": "The mark (geometric primitive) used to render the chart. The native-charting intersection, plus \"tree\" (spec 1.1): a hierarchy laid out by the interpreter, and \"rule\", \"rect\" and \"sector\" (spec 1.2)."
     },
     "FieldType": {
       "type": "string",
@@ -32,6 +36,16 @@
       ],
       "description": "The declared type of an encoded field. Interpreters reconstruct typed values from this declaration, never by sniffing JSON values."
     },
+    "StackOffset": {
+      "type": "string",
+      "enum": [
+        "zero",
+        "normalize",
+        "center",
+        "none"
+      ],
+      "description": "Spec 1.2: only on the quantitative measure channel of a \"bar\" or \"area\" (x or y)."
+    },
     "Channel": {
       "type": "object",
       "properties": {
@@ -41,6 +55,9 @@
         },
         "type": {
           "$ref": "#/$defs/FieldType"
+        },
+        "stack": {
+          "$ref": "#/$defs/StackOffset"
         }
       },
       "required": [
@@ -59,6 +76,9 @@
         },
         "type": {
           "$ref": "#/$defs/FieldType"
+        },
+        "stack": {
+          "$ref": "#/$defs/StackOffset"
         }
       },
       "required": [
@@ -66,7 +86,7 @@
         "type"
       ],
       "additionalProperties": false,
-      "description": "Spec 1.1: the end of a range on x. With mark \"bar\", each bar spans x to x2. Same type as x, quantitative or temporal."
+      "description": "Spec 1.1: the end of a range on x. With mark \"bar\", each bar spans x to x2 (marks \"rule\" and \"rect\" take it too, spec 1.2). Same type as x, quantitative or temporal."
     },
     "Channel_2": {
       "type": "object",
@@ -77,6 +97,9 @@
         },
         "type": {
           "$ref": "#/$defs/FieldType"
+        },
+        "stack": {
+          "$ref": "#/$defs/StackOffset"
         }
       },
       "required": [
@@ -84,7 +107,7 @@
         "type"
       ],
       "additionalProperties": false,
-      "description": "Spec 1.1: the end of a range on y. With mark \"bar\", each bar spans y to y2. Same type as y, quantitative or temporal."
+      "description": "Spec 1.1: the end of a range on y. With mark \"bar\", each bar spans y to y2 (marks \"rule\" and \"rect\" take it too, spec 1.2). Same type as y, quantitative or temporal."
     },
     "Channel_3": {
       "type": "object",
@@ -95,6 +118,9 @@
         },
         "type": {
           "$ref": "#/$defs/FieldType"
+        },
+        "stack": {
+          "$ref": "#/$defs/StackOffset"
         }
       },
       "required": [
@@ -113,6 +139,9 @@
         },
         "type": {
           "$ref": "#/$defs/FieldType"
+        },
+        "stack": {
+          "$ref": "#/$defs/StackOffset"
         }
       },
       "required": [
@@ -131,6 +160,9 @@
         },
         "type": {
           "$ref": "#/$defs/FieldType"
+        },
+        "stack": {
+          "$ref": "#/$defs/StackOffset"
         }
       },
       "required": [
@@ -139,6 +171,27 @@
       ],
       "additionalProperties": false,
       "description": "Spec 1.1, mark \"tree\": the text of each node; defaults to its id."
+    },
+    "Channel_6": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string",
+          "description": "The name of the field in each datum that this channel reads."
+        },
+        "type": {
+          "$ref": "#/$defs/FieldType"
+        },
+        "stack": {
+          "$ref": "#/$defs/StackOffset"
+        }
+      },
+      "required": [
+        "field",
+        "type"
+      ],
+      "additionalProperties": false,
+      "description": "Spec 1.2, mark \"sector\": the quantitative field giving each sector its share of the circle."
     },
     "Encoding": {
       "type": "object",
@@ -163,6 +216,9 @@
         },
         "label": {
           "$ref": "#/$defs/Channel_5"
+        },
+        "theta": {
+          "$ref": "#/$defs/Channel_6"
         },
         "color": {
           "$ref": "#/$defs/Channel"
@@ -351,6 +407,19 @@
       "additionalProperties": false,
       "description": "Spec 1.1: layout options of the \"tree\" mark. Only valid with mark \"tree\"."
     },
+    "SectorOptions": {
+      "type": "object",
+      "properties": {
+        "innerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 1,
+          "description": "The hole in the middle, as a fraction of the radius: 0 (the default) is a pie, above 0 a donut."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Spec 1.2: options of the \"sector\" mark. Only valid with mark \"sector\"."
+    },
     "ChartSpec": {
       "type": "object",
       "properties": {
@@ -377,6 +446,9 @@
         },
         "tree": {
           "$ref": "#/$defs/TreeOptions"
+        },
+        "sector": {
+          "$ref": "#/$defs/SectorOptions"
         }
       },
       "required": [
@@ -388,6 +460,115 @@
       "additionalProperties": false,
       "title": "Portable Chart Specification",
       "description": "A renderer-agnostic, framework-agnostic, language-neutral chart description. Grammar-of-graphics level: mark + encodings + declared data types + data reference."
+    },
+    "LayerMark": {
+      "type": "string",
+      "enum": [
+        "bar",
+        "line",
+        "point",
+        "area",
+        "rule",
+        "rect"
+      ],
+      "description": "Spec 1.2: the marks a layer may use, those drawn on shared x and y scales (\"tree\" and \"sector\" stand alone)."
+    },
+    "Data_1": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/InlineData"
+        },
+        {
+          "$ref": "#/$defs/DataRef"
+        }
+      ],
+      "description": "The layer's own data; absent, it draws the document's."
+    },
+    "Layer": {
+      "type": "object",
+      "properties": {
+        "mark": {
+          "$ref": "#/$defs/LayerMark"
+        },
+        "encoding": {
+          "$ref": "#/$defs/Encoding"
+        },
+        "data": {
+          "$ref": "#/$defs/Data_1"
+        }
+      },
+      "required": [
+        "mark",
+        "encoding"
+      ],
+      "additionalProperties": false,
+      "description": "Spec 1.2: one layer, drawn on the document's shared scales."
+    },
+    "Data_2": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/InlineData"
+        },
+        {
+          "$ref": "#/$defs/DataRef"
+        }
+      ],
+      "description": "The data of every layer that has none of its own."
+    },
+    "LayerSpec": {
+      "type": "object",
+      "properties": {
+        "specVersion": {
+          "type": "string",
+          "enum": [
+            "1.2"
+          ],
+          "description": "Layers need spec 1.2 or later."
+        },
+        "layer": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/Layer"
+            }
+          ],
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Layer"
+          }
+        },
+        "data": {
+          "$ref": "#/$defs/Data_2"
+        },
+        "scales": {
+          "$ref": "#/$defs/Scales"
+        },
+        "config": {
+          "$ref": "#/$defs/Config"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "specVersion",
+        "layer"
+      ],
+      "additionalProperties": false,
+      "title": "Layered chart",
+      "description": "Spec 1.2: several marks over shared x and y scales, drawn in order. Each layer has its own data or draws the document's."
+    },
+    "ChartDocument": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ChartSpec"
+        },
+        {
+          "$ref": "#/$defs/LayerSpec"
+        }
+      ],
+      "title": "Portable Chart Document",
+      "description": "A portable chart: a single-mark ChartSpec, or (spec 1.2) a LayerSpec of several marks over shared scales."
     }
   }
 }

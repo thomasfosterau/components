@@ -109,7 +109,7 @@ describe('createChartNodeSpec', () => {
 
     it('does not parse a newer 1.N spec, so pasting never rewrites it', () => {
       const container = document.createElement('div');
-      const future = JSON.stringify({ ...chartSpec, specVersion: '1.2' });
+      const future = JSON.stringify({ ...chartSpec, specVersion: '1.3' });
       container.innerHTML = `<div ${CHART_SPEC_ATTRIBUTE}='${future}'><p>fallback</p></div>`;
 
       const parsed = DOMParser.fromSchema(schema).parseUnsafe(container);

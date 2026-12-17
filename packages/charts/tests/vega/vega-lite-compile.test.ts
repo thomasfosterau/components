@@ -3,8 +3,9 @@
  * every emitted spec must compile with the *real* Vega-Lite compiler
  * without errors or warnings.
  */
-import { parseSpec } from '../../src/spec/index.ts';
 import { describe, expect, it } from 'vite-plus/test';
+import { parseChartSpec as parseSpec } from '../spec/single.ts';
+import { parseSpec as parseDocument } from '../../src/spec/index.ts';
 import { compile } from 'vega-lite';
 import { emitVegaLite } from '../../src/vega/index.ts';
 import type { TopLevelSpec } from 'vega-lite';
@@ -16,7 +17,11 @@ import type { TopLevelSpec } from 'vega-lite';
  * agreement is checked by `compile()` itself, not by the type system.
  */
 function isTopLevelSpec(value: unknown): value is TopLevelSpec {
-  return typeof value === 'object' && value !== null && 'mark' in value && 'encoding' in value;
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (('mark' in value && 'encoding' in value) || 'layer' in value)
+  );
 }
 
 function compileEmitted(
@@ -163,5 +168,93 @@ describe('range bars (spec 1.1)', () => {
     // A nominal y without a height is a discrete (step) height, which the
     // default container width's fit cannot honour; a Gantt passes a height.
     expect(() => compileEmitted(spec, { height: 200 })).not.toThrow();
+  });
+});
+
+describe('spec 1.2 marks and layers', () => {
+  const size = { width: 400, height: 300 };
+
+  it.each([
+    ['rule', { y: { field: 'v', type: 'quantitative' } }, [{ v: 1 }, { v: 2 }]],
+    [
+      'rect',
+      {
+        x: { field: 'col', type: 'nominal' },
+        y: { field: 'row', type: 'nominal' },
+        color: { field: 'v', type: 'quantitative' },
+      },
+      [
+        { col: 'a', row: 'p', v: 1 },
+        { col: 'b', row: 'q', v: 2 },
+      ],
+    ],
+    [
+      'sector',
+      { theta: { field: 'v', type: 'quantitative' }, color: { field: 'k', type: 'nominal' } },
+      [
+        { k: 'a', v: 1 },
+        { k: 'b', v: 2 },
+      ],
+    ],
+  ])('%s compiles', (mark, encoding, values) => {
+    const spec = parseSpec({ specVersion: '1.2', mark, encoding, data: { values } });
+    expect(() => compileEmitted(spec, size)).not.toThrow();
+  });
+
+  it('a donut compiles', () => {
+    const spec = parseSpec({
+      specVersion: '1.2',
+      mark: 'sector',
+      sector: { innerRadius: 0.5 },
+      encoding: { theta: { field: 'v', type: 'quantitative' } },
+      data: { values: [{ v: 1 }, { v: 2 }] },
+    });
+    expect(() => compileEmitted(spec, size)).not.toThrow();
+  });
+
+  it('a normalized stack compiles', () => {
+    const spec = parseSpec({
+      specVersion: '1.2',
+      mark: 'bar',
+      encoding: {
+        x: { field: 'm', type: 'nominal' },
+        y: { field: 'v', type: 'quantitative', stack: 'normalize' },
+        color: { field: 'k', type: 'nominal' },
+      },
+      data: {
+        values: [
+          { m: 'a', k: 'x', v: 1 },
+          { m: 'a', k: 'y', v: 3 },
+        ],
+      },
+    });
+    expect(() => compileEmitted(spec, size)).not.toThrow();
+  });
+
+  it('a layered document compiles', () => {
+    const doc = parseDocument({
+      specVersion: '1.2',
+      data: {
+        values: [
+          { d: 1, p: 10 },
+          { d: 2, p: 12 },
+        ],
+      },
+      layer: [
+        {
+          mark: 'line',
+          encoding: {
+            x: { field: 'd', type: 'quantitative' },
+            y: { field: 'p', type: 'quantitative' },
+          },
+        },
+        {
+          mark: 'rule',
+          encoding: { y: { field: 't', type: 'quantitative' } },
+          data: { values: [{ t: 11 }] },
+        },
+      ],
+    });
+    expect(() => compileEmitted(doc, size)).not.toThrow();
   });
 });

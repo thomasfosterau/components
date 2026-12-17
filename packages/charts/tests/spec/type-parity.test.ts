@@ -19,12 +19,15 @@ import type {
 import type {
   FieldType as SchemaFieldType,
   Channel as SchemaChannel,
+  StackOffset as SchemaStackOffset,
   Encoding as SchemaEncoding,
 } from '../../src/spec/internal/encoding.ts';
 import type { Extensions as SchemaExtensions } from '../../src/spec/internal/extensions.ts';
 import type {
   Mark as SchemaMark,
   TreeOptions as SchemaTreeOptions,
+  LayerMark as SchemaLayerMark,
+  SectorOptions as SchemaSectorOptions,
 } from '../../src/spec/internal/mark.ts';
 import type {
   ScaleHint as SchemaScaleHint,
@@ -33,6 +36,9 @@ import type {
 import type {
   SpecVersion as SchemaSpecVersion,
   ChartSpec as SchemaChartSpec,
+  Layer as SchemaLayer,
+  LayerSpec as SchemaLayerSpec,
+  ChartDocument as SchemaChartDocument,
   UnsupportedMarkSpec as SchemaUnsupportedMarkSpec,
 } from '../../src/spec/internal/spec.ts';
 import type * as Public from '../../src/spec/types.ts';
@@ -60,6 +66,12 @@ type _ConfigParity = Assert<Equals<Public.Config, SchemaConfig>>;
 type _ExtensionsParity = Assert<Equals<Public.Extensions, SchemaExtensions>>;
 type _SpecVersionParity = Assert<Equals<Public.SpecVersion, SchemaSpecVersion>>;
 type _ChartSpecParity = Assert<Equals<Public.ChartSpec, SchemaChartSpec>>;
+type _LayerMarkParity = Assert<Equals<Public.LayerMark, SchemaLayerMark>>;
+type _SectorOptionsParity = Assert<Equals<Public.SectorOptions, SchemaSectorOptions>>;
+type _StackOffsetParity = Assert<Equals<Public.StackOffset, SchemaStackOffset>>;
+type _LayerParity = Assert<Equals<Public.Layer, SchemaLayer>>;
+type _LayerSpecParity = Assert<Equals<Public.LayerSpec, SchemaLayerSpec>>;
+type _ChartDocumentParity = Assert<Equals<Public.ChartDocument, SchemaChartDocument>>;
 type _UnsupportedMarkSpecParity = Assert<
   Equals<Public.UnsupportedMarkSpec, SchemaUnsupportedMarkSpec>
 >;
@@ -86,7 +98,19 @@ describe('type parity', () => {
       _SpecVersionParity,
       _ChartSpecParity,
       _UnsupportedMarkSpecParity,
+      _LayerMarkParity,
+      _SectorOptionsParity,
+      _StackOffsetParity,
+      _LayerParity,
+      _LayerSpecParity,
+      _ChartDocumentParity,
     ] = [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
       true,
       true,
       true,

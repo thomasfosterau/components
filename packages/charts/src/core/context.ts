@@ -1,18 +1,31 @@
-import { isInlineData, type Channel, type ChartSpec } from '../spec/index.ts';
+import {
+  isInlineData,
+  isLayerSpec,
+  layerAsSpec,
+  type Channel,
+  type ChartDocument,
+  type ChartSpec,
+  type Data,
+  type ScaleHint,
+} from '../spec/index.ts';
 import { buildAreaGeometry } from './geometry/area.ts';
 import { buildBarGeometry } from './geometry/bar.ts';
 import { buildLineGeometry } from './geometry/line.ts';
 import { buildPointGeometry } from './geometry/point.ts';
+import { buildRectGeometry } from './geometry/rect.ts';
+import { buildRuleGeometry } from './geometry/rule.ts';
+import { buildSectorGeometry } from './geometry/sector.ts';
 import { buildTreeGeometry } from './geometry/tree.ts';
 import type { Geometry } from './geometry/types.ts';
 import { computeDimensions } from './layout.ts';
 import {
-  resolveColorScale,
-  resolvePositionalScale,
+  resolveSharedColorScale,
+  resolveSharedPositionalScale,
   resolveSizeScale,
   type PositionalScale,
+  type ScaleSource,
 } from './scale.ts';
-import { stackAxisOf, stackExtent, stackRows, type Stacking } from './stack.ts';
+import { stackExtent, stackOf, stackRows, type Stacking } from './stack.ts';
 import { computeTicks } from './ticks.ts';
 import type {
   Box,
@@ -23,6 +36,12 @@ import type {
   DataRows,
   ResolvedScale,
 } from './types.ts';
+
+/** One mark of a chart, with its rows: the whole spec, or one layer of a layered one. */
+interface Unit {
+  readonly spec: ChartSpec;
+  readonly rows: DataRows;
+}
 
 /**
  * The Layer 2 entry point: turns (spec, measured box, resolved data) into
@@ -37,11 +56,17 @@ import type {
  * `temporal`) maps onto `[plot.height, 0]`, so larger values sit higher; a
  * categorical y (`nominal`, `ordinal`) maps onto `[0, plot.height]`, so the
  * first category is the top band or point, as in Vega-Lite.
- * Without both `x` and `y` encodings the geometry is empty. Geometry is in
+ * Without both `x` and `y` encodings the geometry is empty (a `rule` needs
+ * one of them; `tree` and `sector` lay themselves out). Geometry is in
  * plot coordinates: translate by `dimensions.margins.left` / `.top` to place
  * it in the outer box. `data`, when passed, replaces the spec's inline values.
  *
- * @param spec - A parsed portable chart spec.
+ * A layered document (spec 1.2) draws each layer in order over shared x, y
+ * and colour scales: `layers` holds one geometry per layer, and `geometry`
+ * is the first. A layer with its own `data` uses its own inline rows;
+ * `data` replaces the document's.
+ *
+ * @param spec - A parsed portable chart document.
  * @param box - The measured outer pixel box available to the chart.
  * @param data - Resolved data rows. Optional when the spec carries inline values.
  * @param options - Layout options (margins).
@@ -50,73 +75,124 @@ import type {
  * @throws {TypeError} when a datum value contradicts its channel's declared type.
  */
 export function computeContext(
-  spec: ChartSpec,
+  spec: ChartDocument,
   box: Box,
   data?: DataRows,
   options?: ComputeContextOptions,
 ): ChartContext {
-  const rows = resolveRows(spec, data);
+  const units = unitsOf(spec, data);
   const dimensions = computeDimensions(box, options?.margins);
 
-  // Positional scales: x → [0, plot width]. A continuous y (quantitative,
-  // temporal) → [plot height, 0], inverted so larger values sit higher on
-  // screen; a categorical y (nominal, ordinal) → [0, plot height], so the
-  // first category is the top band, as in Vega-Lite.
-  const colorScale = spec.encoding.color ? resolveColorScale(spec.encoding.color, rows) : undefined;
-  const stacking = stackingOf(spec, rows, colorScale);
-  const extentOf = (axis: 'x' | 'y'): number[] | undefined =>
-    stacking?.axis === axis ? stackExtent(stacking) : undefined;
+  const colorSources = units.flatMap(({ spec: unit, rows }) =>
+    unit.encoding.color === undefined ? [] : [{ channel: unit.encoding.color, data: rows }],
+  );
+  const colorScale = nonEmpty(colorSources) ? resolveSharedColorScale(colorSources) : undefined;
+  const stackings = units.map((unit) => stackingOf(unit, colorScale));
 
-  const xPositional = spec.encoding.x
-    ? resolvePositionalScale(
-        spec.encoding.x,
-        spec.mark,
-        [0, dimensions.plot.width],
-        rows,
-        spec.scales?.x,
-        spec.encoding.x2,
-        extentOf('x'),
-      )
-    : undefined;
-  const yPositional = spec.encoding.y
-    ? resolvePositionalScale(
-        spec.encoding.y,
-        spec.mark,
-        yPixelRange(spec.encoding.y, dimensions.plot.height),
-        rows,
-        spec.scales?.y,
-        spec.encoding.y2,
-        extentOf('y'),
-      )
-    : undefined;
-  const sizeScale = spec.encoding.size ? resolveSizeScale(spec.encoding.size, rows) : undefined;
+  const xPositional = sharedScale(
+    units,
+    stackings,
+    'x',
+    [0, dimensions.plot.width],
+    spec.scales?.x,
+  );
+  const firstY = units.find((unit) => positional(unit.spec) && unit.spec.encoding.y)?.spec.encoding
+    .y;
+  const yPositional =
+    firstY === undefined
+      ? undefined
+      : sharedScale(
+          units,
+          stackings,
+          'y',
+          yPixelRange(firstY, dimensions.plot.height),
+          spec.scales?.y,
+        );
+  const sizeUnit = units.find((unit) => unit.spec.encoding.size !== undefined);
+  const sizeScale =
+    sizeUnit?.spec.encoding.size === undefined
+      ? undefined
+      : resolveSizeScale(sizeUnit.spec.encoding.size, sizeUnit.rows);
 
+  const layers = units.map((unit, index) =>
+    buildGeometry(
+      unit,
+      dimensions.plot,
+      xPositional,
+      yPositional,
+      colorScale,
+      sizeScale,
+      stackings[index],
+    ),
+  );
+  const [geometry = emptyGeometry('point')] = layers;
   return {
     dimensions,
     scales: buildScales(xPositional, yPositional, colorScale, sizeScale),
-    geometry:
-      spec.mark === 'tree'
-        ? buildTreeMark(spec, rows, dimensions.plot, colorScale)
-        : buildGeometry(spec, rows, xPositional, yPositional, colorScale, sizeScale, stacking),
+    geometry,
+    layers,
     ticks: buildTicks(xPositional, yPositional),
   };
 }
 
+/** Whether an array has at least one element, typed as such. */
+function nonEmpty<A>(array: ReadonlyArray<A>): array is readonly [A, ...A[]] {
+  return array.length > 0;
+}
+
+/** Whether a spec's mark sits on the x / y scales (`tree` and `sector` lay themselves out). */
+function positional(spec: ChartSpec): boolean {
+  return spec.mark !== 'tree' && spec.mark !== 'sector';
+}
+
+/** The marks of a document with their rows: one, or one per layer. */
+function unitsOf(spec: ChartDocument, data: DataRows | undefined): ReadonlyArray<Unit> {
+  if (!isLayerSpec(spec)) return [{ spec, rows: resolveRows(spec.data, data) }];
+  return spec.layer.map((layer, index) => ({
+    spec: layerAsSpec(spec, index),
+    rows:
+      layer.data === undefined
+        ? resolveRows(spec.data ?? { values: [] }, data)
+        : resolveRows(layer.data, undefined),
+  }));
+}
+
+/** One positional scale over every layer that encodes `axis`, or undefined when none does. */
+function sharedScale(
+  units: ReadonlyArray<Unit>,
+  stackings: ReadonlyArray<Stacking | undefined>,
+  axis: 'x' | 'y',
+  pixelRange: readonly [number, number],
+  hint: ScaleHint | undefined,
+): PositionalScale | undefined {
+  const sources: ScaleSource[] = units.flatMap((unit, index) => {
+    const channel = unit.spec.encoding[axis];
+    if (channel === undefined || !positional(unit.spec)) return [];
+    const stacking = stackings[index];
+    return [
+      {
+        channel,
+        mark: unit.spec.mark,
+        data: unit.rows,
+        rangeEnd: unit.spec.encoding[axis === 'x' ? 'x2' : 'y2'],
+        extent: stacking?.axis === axis ? stackExtent(stacking) : undefined,
+      },
+    ];
+  });
+  return nonEmpty(sources) ? resolveSharedPositionalScale(sources, pixelRange, hint) : undefined;
+}
+
 /** How a stacked `bar` or `area` stacks its rows, or undefined when it doesn't stack. */
-function stackingOf(
-  spec: ChartSpec,
-  rows: DataRows,
-  colorScale: ResolvedScale | undefined,
-): Stacking | undefined {
-  const axis = stackAxisOf(spec);
-  const { x, y, color } = spec.encoding;
-  if (axis === undefined || x === undefined || y === undefined || color === undefined)
-    return undefined;
+function stackingOf(unit: Unit, colorScale: ResolvedScale | undefined): Stacking | undefined {
+  const stack = stackOf(unit.spec);
+  const { x, y, color } = unit.spec.encoding;
+  if (stack === undefined || x === undefined || y === undefined) return undefined;
   return stackRows({
-    data: rows,
-    axis,
-    measure: axis === 'y' ? y : x,
-    position: axis === 'y' ? x : y,
+    data: unit.rows,
+    axis: stack.axis,
+    offset: stack.offset,
+    measure: stack.axis === 'y' ? y : x,
+    position: stack.axis === 'y' ? x : y,
     color,
     colorScale,
   });
@@ -127,11 +203,11 @@ function yPixelRange(channel: Channel, height: number): readonly [number, number
   return channel.type === 'nominal' || channel.type === 'ordinal' ? [0, height] : [height, 0];
 }
 
-function resolveRows(spec: ChartSpec, data?: DataRows): DataRows {
+function resolveRows(source: Data, data: DataRows | undefined): DataRows {
   if (data) return data;
-  if (isInlineData(spec.data)) return spec.data.values;
+  if (isInlineData(source)) return source.values;
   throw new Error(
-    `Chart data is a ${spec.data.ref.kind} reference ("${spec.data.ref.id}"); the host must resolve it and pass rows to computeContext`,
+    `Chart data is a ${source.ref.kind} reference ("${source.ref.id}"); the host must resolve it and pass rows to computeContext`,
   );
 }
 
@@ -179,29 +255,33 @@ function buildTreeMark(
 }
 
 function buildGeometry(
-  spec: ChartSpec,
-  rows: DataRows,
+  unit: Unit,
+  plot: Box,
   xScale: PositionalScale | undefined,
   yScale: PositionalScale | undefined,
   colorScale: ResolvedScale | undefined,
   sizeScale: ResolvedScale | undefined,
   stacking: Stacking | undefined,
 ): Geometry {
+  const { spec, rows } = unit;
+  const { x, y, x2, y2, color, theta } = spec.encoding;
+  if (spec.mark === 'tree') return buildTreeMark(spec, rows, plot, colorScale);
+  if (spec.mark === 'sector') {
+    return theta === undefined
+      ? emptyGeometry('sector')
+      : buildSectorGeometry({ data: rows, plot, theta, color, colorScale, options: spec.sector });
+  }
+  if (spec.mark === 'rule') {
+    return buildRuleGeometry({ data: rows, plot, x, y, x2, y2, xScale, yScale, color, colorScale });
+  }
+
   // Both positional encodings are required to produce geometry; without them
   // the chart renders as an empty plot (see the capability matrix).
-  if (!spec.encoding.x || !spec.encoding.y || !xScale || !yScale) {
+  if (!x || !y || !xScale || !yScale) {
     return emptyGeometry(spec.mark);
   }
 
-  const args = {
-    data: rows,
-    x: spec.encoding.x,
-    y: spec.encoding.y,
-    xScale,
-    yScale,
-    color: spec.encoding.color,
-    colorScale,
-  };
+  const args = { data: rows, x, y, xScale, yScale, color, colorScale };
 
   switch (spec.mark) {
     case 'line':
@@ -209,25 +289,26 @@ function buildGeometry(
     case 'area':
       return buildAreaGeometry({ ...args, stacking });
     case 'bar':
-      return buildBarGeometry({ ...args, x2: spec.encoding.x2, y2: spec.encoding.y2, stacking });
+      return buildBarGeometry({ ...args, x2, y2, stacking });
+    case 'rect':
+      return buildRectGeometry({ ...args, x2, y2 });
     case 'point':
       return buildPointGeometry({ ...args, size: spec.encoding.size, sizeScale });
-    case 'tree':
-      return emptyGeometry('tree');
   }
 }
 
-function emptyGeometry(mark: ChartSpec['mark']): Geometry {
-  switch (mark) {
-    case 'line':
-      return { mark: 'line', series: [] };
-    case 'area':
-      return { mark: 'area', series: [] };
-    case 'bar':
-      return { mark: 'bar', bars: [] };
-    case 'point':
-      return { mark: 'point', points: [] };
-    case 'tree':
-      return { mark: 'tree', nodes: [], links: [], outline: [] };
-  }
-}
+/** Each mark's geometry with nothing to draw. */
+const EMPTY_GEOMETRY: {
+  readonly [M in Geometry['mark']]: Extract<Geometry, { readonly mark: M }>;
+} = {
+  line: { mark: 'line', series: [] },
+  area: { mark: 'area', series: [] },
+  bar: { mark: 'bar', bars: [] },
+  point: { mark: 'point', points: [] },
+  tree: { mark: 'tree', nodes: [], links: [], outline: [] },
+  rule: { mark: 'rule', rules: [] },
+  rect: { mark: 'rect', rects: [] },
+  sector: { mark: 'sector', center: { x: 0, y: 0 }, radius: 0, innerRadius: 0, sectors: [] },
+};
+
+const emptyGeometry = (mark: ChartSpec['mark']): Geometry => EMPTY_GEOMETRY[mark];

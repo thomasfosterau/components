@@ -1,8 +1,16 @@
 <!--
-  @component A chart's marks as SVG: one path per series for lines and areas, a rect per bar, a circle per point, a labelled box per tree node with its links.
+  @component A chart's marks as SVG: one path per series for lines and areas, a rect per bar or rect, a circle per point, a line per rule, a path per sector slice, a labelled box per tree node with its links.
 -->
 <script lang="ts">
-  import type { BarRect, Geometry, PointCircle, Series, TreeGeometry } from '@thomasfosterau/charts/core';
+  import type {
+    BarRect,
+    Geometry,
+    PointCircle,
+    RuleLine,
+    SectorGeometry,
+    Series,
+    TreeGeometry,
+  } from '@thomasfosterau/charts/core';
   import { CATEGORICAL_PALETTE } from '@thomasfosterau/charts/core';
 
   interface Props {
@@ -15,6 +23,7 @@
   const DEFAULT_COLOR = CATEGORICAL_PALETTE[0];
   const LINK_COLOR = '#9ca3af';
   const NODE_TEXT_COLOR = '#111827';
+  const RULE_COLOR = '#374151';
 </script>
 
 {#snippet seriesPaths(series: ReadonlyArray<Series>, filled: boolean)}
@@ -37,6 +46,24 @@
   {#each circles as point, index (index)}
     <circle cx={point.cx} cy={point.cy} r={point.r} fill={point.color ?? DEFAULT_COLOR} />
   {/each}
+{/snippet}
+
+{#snippet rules(lines: ReadonlyArray<RuleLine>)}
+  {#each lines as rule, index (index)}
+    <line x1={rule.x1} y1={rule.y1} x2={rule.x2} y2={rule.y2} stroke={rule.color ?? RULE_COLOR} stroke-width="1.5" />
+  {/each}
+{/snippet}
+
+{#snippet sectors(shape: SectorGeometry)}
+  <g transform="translate({shape.center.x},{shape.center.y})">
+    {#each shape.sectors as slice, index (index)}
+      <path
+        d={slice.path}
+        fill={slice.color ?? CATEGORICAL_PALETTE[index % CATEGORICAL_PALETTE.length]}
+        stroke="#ffffff"
+      />
+    {/each}
+  </g>
 {/snippet}
 
 {#snippet tree(shape: TreeGeometry)}
@@ -76,6 +103,12 @@
     {@render seriesPaths(geometry.series, true)}
   {:else if geometry.mark === 'bar'}
     {@render bars(geometry.bars)}
+  {:else if geometry.mark === 'rect'}
+    {@render bars(geometry.rects)}
+  {:else if geometry.mark === 'rule'}
+    {@render rules(geometry.rules)}
+  {:else if geometry.mark === 'sector'}
+    {@render sectors(geometry)}
   {:else if geometry.mark === 'tree'}
     {@render tree(geometry)}
   {:else}

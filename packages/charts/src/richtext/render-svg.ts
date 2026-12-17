@@ -1,9 +1,12 @@
 import {
   CATEGORICAL_PALETTE,
   outlineText,
+  tableCaption,
   VISUALLY_HIDDEN_STYLE,
   type ChartContext,
   type DataTable,
+  type Geometry,
+  type SectorGeometry,
   type Tick,
   type TreeGeometry,
   type TreeOutlineNode,
@@ -60,13 +63,22 @@ export function renderContextToSvg(context: ChartContext, options?: RenderSvgOpt
 
   // Plot group: geometry and axes are in plot coordinates.
   parts.push(`<g transform="translate(${margins.left},${margins.top})">`);
-  if (context.geometry.mark !== 'tree') parts.push(renderAxes(context));
+  if (hasAxes(context)) parts.push(renderAxes(context));
   // Colour is data, so forced colours (Windows High Contrast) must not repaint the marks.
-  parts.push('<g style="forced-color-adjust:none">', renderGeometry(context), '</g>');
+  parts.push(
+    '<g style="forced-color-adjust:none">',
+    ...context.layers.map((geometry) => renderGeometry(geometry)),
+    '</g>',
+  );
   parts.push('</g>');
 
   parts.push('</svg>');
   return parts.filter((part) => part.length > 0).join('');
+}
+
+/** Whether a chart draws axes: any layer on the x / y scales (`tree` and `sector` lay themselves out). */
+function hasAxes(context: ChartContext): boolean {
+  return context.layers.some((geometry) => geometry.mark !== 'tree' && geometry.mark !== 'sector');
 }
 
 function renderAxes(context: ChartContext): string {
@@ -109,8 +121,7 @@ function renderYTick(tick: Tick): string {
   );
 }
 
-function renderGeometry(context: ChartContext): string {
-  const geometry = context.geometry;
+function renderGeometry(geometry: Geometry): string {
   switch (geometry.mark) {
     case 'line':
       return geometry.series
@@ -135,6 +146,22 @@ function renderGeometry(context: ChartContext): string {
             `<rect x="${bar.x}" y="${bar.y}" width="${bar.width}" height="${bar.height}" fill="${bar.color ?? DEFAULT_COLOR}"/>`,
         )
         .join('');
+    case 'rect':
+      return geometry.rects
+        .map(
+          (rect) =>
+            `<rect x="${rect.x}" y="${rect.y}" width="${rect.width}" height="${rect.height}" fill="${rect.color ?? DEFAULT_COLOR}"/>`,
+        )
+        .join('');
+    case 'rule':
+      return geometry.rules
+        .map(
+          (rule) =>
+            `<line x1="${rule.x1}" y1="${rule.y1}" x2="${rule.x2}" y2="${rule.y2}" stroke="${rule.color ?? RULE_COLOR}" stroke-width="1.5"/>`,
+        )
+        .join('');
+    case 'sector':
+      return renderSectors(geometry);
     case 'tree':
       return renderTree(geometry);
     case 'point':
@@ -148,6 +175,16 @@ function renderGeometry(context: ChartContext): string {
 }
 
 const LINK_COLOR = '#9ca3af';
+const RULE_COLOR = '#374151';
+
+/** A `sector` mark (spec 1.2): its slices around the pie's centre, each edged in white. */
+function renderSectors(geometry: SectorGeometry): string {
+  const slices = geometry.sectors.map(
+    (slice, index) =>
+      `<path d="${slice.path}" fill="${slice.color ?? CATEGORICAL_PALETTE[index % CATEGORICAL_PALETTE.length]}" stroke="#ffffff"/>`,
+  );
+  return `<g transform="translate(${geometry.center.x},${geometry.center.y})">${slices.join('')}</g>`;
+}
 
 /** A `tree` mark (spec 1.1): links under the node boxes, each box labelled. */
 function renderTree(geometry: TreeGeometry): string {
@@ -191,6 +228,11 @@ export interface RenderDataTableOptions {
    * @defaultValue false
    */
   readonly hidden?: boolean | undefined;
+  /**
+   * The word naming a layer in a layered chart's table captions (spec 1.2).
+   * @defaultValue 'Layer'
+   */
+  readonly layerLabel?: string | undefined;
 }
 
 /**
@@ -202,8 +244,8 @@ export interface RenderDataTableOptions {
  */
 export function renderDataTable(table: DataTable, options?: RenderDataTableOptions): string {
   const style = options?.hidden ? ` style="${VISUALLY_HIDDEN_STYLE}"` : '';
-  const caption =
-    table.caption === undefined ? '' : `<caption>${escapeXml(table.caption)}</caption>`;
+  const captionText = tableCaption(table, options?.layerLabel);
+  const caption = captionText === undefined ? '' : `<caption>${escapeXml(captionText)}</caption>`;
   const head = table.columns.map((column) => `<th scope="col">${escapeXml(column.header)}</th>`);
   const body = table.rows.map(
     (row) => `<tr>${row.map((cell) => `<td>${escapeXml(cell)}</td>`).join('')}</tr>`,
