@@ -7,38 +7,16 @@
  */
 
 import { afterEach, expect, test, vi } from 'vite-plus/test';
-import { cdp } from 'vite-plus/test/browser';
-import type { CDPSession } from 'vite-plus/test/browser-playwright';
 import { render } from 'vitest-browser-svelte';
 import { barFrame, nextHidden } from '../../src/lib/layout/scroll-behavior.ts';
 import ScrollChromeFixture from './fixtures/ScrollChromeFixture.svelte';
-
-/** `cdp()` is typed without the Playwright provider's `send`, which this suite runs on. */
-const playwrightSession = (session: object): session is CDPSession => 'send' in session;
-
-/** Emulate media features in CSS as well as script. */
-const emulateMedia = async (features: { name: string; value: string }[]): Promise<void> => {
-  const session = cdp();
-  if (!playwrightSession(session)) throw new Error('This suite needs the Playwright provider');
-  await session.send('Emulation.setEmulatedMedia', { features });
-};
+import { emulateMedia, reduceMotion } from '../a11y/reduced-motion.ts';
 
 afterEach(async () => {
   vi.restoreAllMocks();
   await emulateMedia([]);
   window.scrollTo({ top: 0, behavior: 'instant' });
 });
-
-/** Make `prefers-reduced-motion: reduce` match for this test, in script and in CSS. */
-const reduceMotion = async (): Promise<void> => {
-  await emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-  const original = window.matchMedia.bind(window);
-  vi.spyOn(window, 'matchMedia').mockImplementation((query) => {
-    const list = original(query);
-    if (!query.includes('prefers-reduced-motion')) return list;
-    return Object.defineProperty(list, 'matches', { value: true });
-  });
-};
 
 const scrollTo = async (top: number): Promise<void> => {
   window.scrollTo({ top, behavior: 'instant' });

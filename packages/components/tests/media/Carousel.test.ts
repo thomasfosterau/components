@@ -5,10 +5,12 @@ import { render } from 'vitest-browser-svelte';
 import Carousel from '../../src/lib/media/Carousel.svelte';
 import CarouselFixture from './fixtures/CarouselFixture.svelte';
 import CarouselStaleFixture from './fixtures/CarouselStaleFixture.svelte';
+import { emulateMedia, reduceMotion } from '../a11y/reduced-motion.ts';
 import { elapse } from '../timing.ts';
 
-afterEach(() => {
+afterEach(async () => {
   vi.restoreAllMocks();
+  await emulateMedia([]);
 });
 
 /**
@@ -20,14 +22,7 @@ afterEach(() => {
  * carousel leaves the index where the strip really is, the start.
  * Call before `render`: the carousel reads the query when it mounts.
  */
-const scrollInstantly = (): void => {
-  const original = window.matchMedia.bind(window);
-  vi.spyOn(window, 'matchMedia').mockImplementation((query) => {
-    const list = original(query);
-    if (!query.includes('prefers-reduced-motion')) return list;
-    return Object.defineProperty(list, 'matches', { value: true });
-  });
-};
+const scrollInstantly = (): Promise<void> => reduceMotion();
 
 test('is a region named by label, with the carousel role description', async () => {
   const screen = await render(CarouselFixture);
@@ -46,7 +41,7 @@ test('each slide is a group named by its position', async () => {
 });
 
 test('Next and Previous move the bound index and the current picker, and are disabled at the ends', async () => {
-  scrollInstantly();
+  await scrollInstantly();
   const screen = await render(CarouselFixture, { count: 2 });
   const previous = screen.getByRole('button', { name: 'Previous slide' });
   const next = screen.getByRole('button', { name: 'Next slide' });
@@ -71,7 +66,7 @@ test('Next and Previous move the bound index and the current picker, and are dis
 });
 
 test('a picker scrolls to its slide', async () => {
-  scrollInstantly();
+  await scrollInstantly();
   const screen = await render(CarouselFixture);
 
   await screen.getByRole('button', { name: 'Slide 4' }).click();

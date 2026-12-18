@@ -7,6 +7,7 @@
   under `dir="rtl"` the row reverses to keep each at the end it names.
 -->
 <script lang="ts">
+  import { prefersReducedMotion } from 'svelte/motion';
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
   import { tick, type Snippet } from 'svelte';
   import type { ClassValue } from 'svelte/elements';
@@ -62,10 +63,9 @@
 
   function scrollTabs(direction: -1 | 1): void {
     if (list === null) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     list.scrollBy({
       left: direction * list.clientWidth * 0.8,
-      behavior: reduce ? 'auto' : 'smooth',
+      behavior: prefersReducedMotion.current ? 'auto' : 'smooth',
     });
   }
 

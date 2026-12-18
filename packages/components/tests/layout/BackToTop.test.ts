@@ -2,22 +2,13 @@ import { afterEach, expect, test, vi } from 'vite-plus/test';
 import { userEvent } from 'vite-plus/test/browser';
 import { render } from 'vitest-browser-svelte';
 import BackToTopPage from './fixtures/BackToTopPage.svelte';
+import { emulateMedia, reduceMotion } from '../a11y/reduced-motion.ts';
 
-afterEach(() => {
+afterEach(async () => {
   vi.restoreAllMocks();
+  await emulateMedia([]);
   window.scrollTo({ top: 0, behavior: 'instant' });
 });
-
-/** Make `prefers-reduced-motion: reduce` match (or not) for this test. */
-const reduceMotion = (reduce: boolean): void => {
-  const original = window.matchMedia.bind(window);
-  vi.spyOn(window, 'matchMedia').mockImplementation((query) => {
-    const list = original(query);
-    if (!query.includes('prefers-reduced-motion')) return list;
-    // An own `matches` shadows the prototype getter on this one instance.
-    return Object.defineProperty(list, 'matches', { value: reduce });
-  });
-};
 
 test('at the top of the page it is out of the accessibility tree; past the threshold it appears', async () => {
   const screen = await render(BackToTopPage);
@@ -55,7 +46,7 @@ test('activating it scrolls to the top and moves focus to main, so the next Tab 
 });
 
 test('it scrolls smoothly, or instantly under prefers-reduced-motion', async () => {
-  reduceMotion(true);
+  await reduceMotion(true);
   const scrollTo = vi.spyOn(window, 'scrollTo');
   const screen = await render(BackToTopPage);
   window.scrollTo({ top: 1000, behavior: 'instant' });
@@ -64,7 +55,7 @@ test('it scrolls smoothly, or instantly under prefers-reduced-motion', async () 
   expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
 
   vi.restoreAllMocks();
-  reduceMotion(false);
+  await reduceMotion(false);
   const smooth = vi.spyOn(window, 'scrollTo');
   window.scrollTo({ top: 1000, behavior: 'instant' });
   await expect.element(link).toBeVisible();
@@ -73,7 +64,7 @@ test('it scrolls smoothly, or instantly under prefers-reduced-motion', async () 
 });
 
 test('with scrollContainer it watches and scrolls that container, not the window', async () => {
-  reduceMotion(true);
+  await reduceMotion(true);
   const windowScroll = vi.spyOn(window, 'scrollTo');
   const screen = await render(BackToTopPage, { contained: true });
   const scroller = screen.getByTestId('scroller').element();

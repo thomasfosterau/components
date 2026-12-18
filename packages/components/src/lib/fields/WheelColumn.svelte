@@ -7,6 +7,7 @@ One column of a `WheelPicker`: a `role="spinbutton"` over a scroll-snapping list
   minutes. The list snaps with CSS scroll-snap and commits on `scrollend`.
 -->
 <script lang="ts">
+  import { prefersReducedMotion } from 'svelte/motion';
   import type { HTMLAttributes } from 'svelte/elements';
   import { chain } from '../ui/chain.ts';
   import {
@@ -56,8 +57,6 @@ One column of a `WheelPicker`: a `role="spinbutton"` over a scroll-snapping list
   const selected = $derived(column.options[index]);
   const range = $derived(numericRange(column.options, selected?.value ?? ''));
 
-  const reducedMotion = (): boolean =>
-    typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const measure = (): number => {
     const row = list?.querySelector<HTMLElement>('[data-index]');
@@ -69,7 +68,7 @@ One column of a `WheelPicker`: a `role="spinbutton"` over a scroll-snapping list
     if (!list) return;
     const top = target * measure();
     if (Math.abs(list.scrollTop - top) < 1) return;
-    list.scrollTo({ top, behavior: smooth && !reducedMotion() ? 'smooth' : 'auto' });
+    list.scrollTo({ top, behavior: smooth && !prefersReducedMotion.current ? 'smooth' : 'auto' });
   };
 
   const commit = (target: number, smooth = true): void => {

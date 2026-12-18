@@ -8,6 +8,7 @@ Pull-to-refresh around a scrolling list, with a Refresh button and an optional h
   touch, for screen-reader users who can't pull.
 -->
 <script lang="ts">
+  import { prefersReducedMotion } from 'svelte/motion';
   import { onMount, untrack, type Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import type { HTMLAttributes } from 'svelte/elements';
@@ -80,7 +81,6 @@ Pull-to-refresh around a scrolling list, with a Refresh button and an optional h
 
   const uid = $props.id();
   const finePointer = new MediaQuery('pointer: fine', true);
-  const reducedMotion = new MediaQuery('prefers-reduced-motion: reduce', false);
   const buttonVisible = $derived(showButton === 'auto' ? finePointer.current : showButton);
 
   /** The settled height of the indicator while a refresh runs. */
@@ -95,7 +95,7 @@ Pull-to-refresh around a scrolling list, with a Refresh button and an optional h
   const indicatorHeight = $derived.by(() => {
     if (refreshing) return REFRESHING_HEIGHT;
     // Under reduced motion the indicator appears at the threshold instead of following the finger.
-    if (reducedMotion.current) return pull >= threshold ? REFRESHING_HEIGHT : 0;
+    if (prefersReducedMotion.current) return pull >= threshold ? REFRESHING_HEIGHT : 0;
     return Math.min(pull, threshold * 1.5);
   });
 

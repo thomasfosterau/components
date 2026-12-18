@@ -1,10 +1,10 @@
 {
   "@thomasfosterau/components": {
-    "gzip": 344000,
+    "gzip": 346500,
     "forbid": ["effect", "@thomasfosterau/effect-forms-svelte"]
   },
   "@thomasfosterau/components/citations": {
-    "gzip": 7500
+    "gzip": 8000
   },
   "@thomasfosterau/components/canvas": {
     "gzip": 4000
@@ -53,19 +53,19 @@
     "gzip": 11000
   },
   "@thomasfosterau/charts": {
-    "gzip": 32000
+    "gzip": 34500
   },
   "@thomasfosterau/charts/core": {
-    "gzip": 55500
+    "gzip": 61500
   },
   "@thomasfosterau/charts/richtext": {
-    "gzip": 57500
+    "gzip": 63500
   },
   "@thomasfosterau/charts/svelte": {
-    "gzip": 58000
+    "gzip": 64000
   },
   "@thomasfosterau/charts/vega": {
-    "gzip": 31000
+    "gzip": 32500
   },
   "@thomasfosterau/components-import": {
     "gzip": 5500

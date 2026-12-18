@@ -33,7 +33,7 @@ An APG carousel: a named, scroll-snapped strip of slides with Previous / Next bu
   import type { Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import type { HTMLAttributes } from 'svelte/elements';
-  import { MediaQuery } from 'svelte/reactivity';
+  import { prefersReducedMotion } from 'svelte/motion';
   import IconButtonCore from '../ui/IconButtonCore.svelte';
   import { carouselAlign, type CarouselAlign } from '../ui/tones.ts';
 
@@ -117,8 +117,7 @@ An APG carousel: a named, scroll-snapped strip of slides with Previous / Next bu
   let pending: number | undefined;
 
   // Reduced until the client says otherwise, so the server never starts rotation.
-  const motionQuery = new MediaQuery('(prefers-reduced-motion: reduce)', true);
-  const reducedMotion = $derived(motionQuery.current);
+  const reducedMotion = $derived(prefersReducedMotion.current);
   /** The reader's (or the default's) choice; turning reduced motion on stops it, and only the rotation control starts it again. */
   let playing = $derived(autoplay !== undefined && !reducedMotion);
   let hovered = $state(false);
