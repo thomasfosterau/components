@@ -1,5 +1,33 @@
 # @thomasfosterau/components
 
+## 0.12.0
+
+### Minor Changes
+
+- b3ddbdb: Breaking: callback props follow one naming rule. Lower case is kept for real DOM events; component callbacks are camelCase. Rename at call sites:
+
+  - `Switch`: `onChange` → `onCheckedRequest` (it still returns the accepted value)
+  - `HotkeyInput`: `onchange` → `onValueChange`
+  - `SearchInput`: `onInput` → `onQueryChange` (the native `oninput` is unchanged)
+  - `VectorCanvas`: `onfocuschange` → `onFocusChange`, `onviewportchange` → `onViewportChange`, `oninteract` → `onInteract`
+  - `MapEditor`: `onchange` → `onDocChange`, `onviewportchange` → `onViewportChange`
+  - `DynamicMap`: `onsettle` → `onSettle`
+
+- 08f1d76: Add `LinkCard`: a block preview card for a link on its own line (site name, title, description, image, favicon), from metadata the app has already fetched. The whole card is one link named by its title, the image is lazy in a fixed-ratio box, and it has `large` and `compact` variants.
+- 0567637: `TabOverview` and `TabCard`: a Safari-style overview of an app's open tabs, a grid of cards the current page zooms out into and back out of (a view transition, or a fade without one), with two-dimensional arrow keys, Delete and swipe to close, a New tab card and Close all. `withTabZoom`, `canZoom`, `TAB_ZOOM_NAME` and the `AppTabCard` type come with them.
+- 492019a: `TabSwitcherBar`: a bottom toolbar for an app's own tabs. A sideways swipe on the title strip, or the previous and next buttons, moves to the neighbouring tab with a sliding view transition (`withTabSlide`); the count button opens the overview, and a long press, right click or ↓ opens New tab and Close tab. Under a `HotkeyProvider` it registers `g t` / `g T`, `t o`, `t n` and `t x`, which `shortcuts` rebinds or turns off.
+- d11c7e7: `Tabs` gains `indicator`, a sliding underline (`border`) or pill (`box`) placed by the `--active-tab-*` properties it measures onto the strip, and puts `data-activation-direction` on every part of a panels strip for directional transitions. A disabled tab is now `aria-disabled` rather than `disabled`: the arrow keys reach it, so a screen reader finds it, but it is never selected. `ActivationDirection` is exported from the layout types.
+
+### Patch Changes
+
+- 99b80bd: `Combobox` and `TagsInput` show their pending state from the first keystroke, through the debounce, and clearing the query also clears a previous search error. Map style ids are URL-encoded in static map URLs and in the live map's style URL, and `DynamicMap` documents `accessToken`, `style` and `camera` as read once, at mount. `OverflowItemAttributes`' optional members accept `undefined`.
+- d266baf: `DataGrid` filters and sorts faster: each row's text is lower-cased once per change to the rows, not on every keystroke; sorting reads each row's value once and compares with one `Intl.Collator`, rather than `localeCompare` per comparison, which is slow with a list of locales. The order is unchanged.
+- 30864c3: Focus and selection survive forced-colours mode (Windows High Contrast): focus targets use `outline-hidden` instead of `outline-none`, so date segments, splitter handles and the toaster keep a focus outline; colour swatches and chart marks keep their colours with a system-colour edge; the checked swatch and choice card get a `Highlight` border.
+- 20747e9: Every animated component now reads reduced motion from Svelte's shared `prefersReducedMotion`, so they all agree and update when the setting changes while the page is open. `NavigationProgress`, `TabsScroller`, `BackToTop`, `TableOfContents`, `PullToRefresh`, `SwipeActions`, `WheelColumn`, `Carousel` and the scroll helpers no longer read `matchMedia` once on their own.
+- ec421b8: `Combobox` and `Autocomplete` filter faster: the text filter folds the query once per keystroke, remembers each label it has folded, and passes a string locale to `toLocaleLowerCase` as a string, which V8 folds far faster than a one-element list. Matches are unchanged.
+- cbb9f2b: Every context now comes from one typed helper with a private object key, so each setter and getter share one type. `Accordion`, `Toolbar` and `TooltipProvider` no longer use global `Symbol.for` keys: like every other context, they now match only within one copy of the package. Error messages for a missing provider are unchanged.
+- e882bb1: A measured `VirtualList` (and the virtual `DataGrid`) no longer re-reads every row's key and size each frame new rows report their height: it patches its offsets from the first resized row. Long measured lists scroll with much less work per frame. Rows' keys must stay unique, as before.
+
 ## 0.11.1
 
 ### Patch Changes
