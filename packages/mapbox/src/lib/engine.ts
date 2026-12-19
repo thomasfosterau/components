@@ -9,7 +9,12 @@ import type {
   MapCamera,
 } from '@thomasfosterau/components/maps';
 import { MapEngineEventTarget } from '@thomasfosterau/components/maps';
-import type { Map as MapboxMap } from 'mapbox-gl';
+import type {
+  AnyLayer,
+  CanvasSourceSpecification,
+  Map as MapboxMap,
+  SourceSpecification,
+} from 'mapbox-gl';
 
 export interface MapboxEngineOptions {
   readonly accessToken: string;
@@ -18,6 +23,47 @@ export interface MapboxEngineOptions {
 export interface MapboxEngine extends MapEngine {
   snapshot(): MapEngineState;
 }
+
+type MapboxSource = SourceSpecification | CanvasSourceSpecification;
+
+const SOURCE_TYPES: ReadonlySet<string> = new Set([
+  'vector',
+  'raster',
+  'raster-dem',
+  'raster-array',
+  'geojson',
+  'video',
+  'image',
+  'model',
+  'batched-model',
+  'canvas',
+]);
+const LAYER_TYPES: ReadonlySet<string> = new Set([
+  'fill',
+  'line',
+  'symbol',
+  'circle',
+  'heatmap',
+  'fill-extrusion',
+  'building',
+  'raster',
+  'raster-particle',
+  'hillshade',
+  'model',
+  'background',
+  'sky',
+  'slot',
+  'placement-group',
+  'clip',
+]);
+
+const isMapboxSource = (data: unknown): data is MapboxSource => {
+  if (typeof data !== 'object' || data === null || !('type' in data)) return false;
+  return typeof data.type === 'string' && SOURCE_TYPES.has(data.type);
+};
+
+const isMapboxLayer = (layer: MapLayer): layer is MapLayer & AnyLayer =>
+  LAYER_TYPES.has(layer.type);
 
 const cameraOf = (map: MapboxMap): MapCamera => {
   const centre = map.getCenter();
@@ -43,12 +89,14 @@ export const createMapboxEngine = (options: MapboxEngineOptions): MapboxEngine =
   };
 
   const insertSource = (target: MapboxMap, source: MapSource): void => {
-    target.addSource(source.id, source.data as Parameters<MapboxMap['addSource']>[1]);
+    if (!isMapboxSource(source.data)) throw new Error('Invalid Mapbox source');
+    target.addSource(source.id, source.data);
     sources.add(source.id);
   };
 
   const insertLayer = (target: MapboxMap, layer: MapLayer): void => {
-    target.addLayer(layer as unknown as Parameters<MapboxMap['addLayer']>[0]);
+    if (!isMapboxLayer(layer)) throw new Error('Invalid Mapbox layer');
+    target.addLayer(layer);
     layers.add(layer.id);
   };
 

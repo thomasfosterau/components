@@ -5,6 +5,19 @@ import { createMapboxEngine } from '../src/lib/engine.ts';
 vi.mock('mapbox-gl', () => {
   type Listener = (event: { readonly error: unknown }) => void;
 
+  const centerOf = (options: Record<string, unknown>): [number, number] | undefined => {
+    const center = options['center'];
+    if (
+      !Array.isArray(center) ||
+      center.length !== 2 ||
+      typeof center[0] !== 'number' ||
+      typeof center[1] !== 'number'
+    ) {
+      return undefined;
+    }
+    return [center[0], center[1]];
+  };
+
   class Map {
     readonly #listeners = new globalThis.Map<string, Set<Listener>>();
     #center = { lng: 0, lat: 0 };
@@ -13,9 +26,9 @@ vi.mock('mapbox-gl', () => {
     #pitch = 0;
 
     constructor(options: Record<string, unknown>) {
-      const center = options['center'] as [number, number] | undefined;
+      const center = centerOf(options);
       if (center !== undefined) {
-        const [longitude = 0, latitude = 0] = center;
+        const [longitude, latitude] = center;
         this.#center = { lng: longitude, lat: latitude };
       }
       this.#zoom = typeof options['zoom'] === 'number' ? options['zoom'] : 0;
@@ -43,9 +56,9 @@ vi.mock('mapbox-gl', () => {
     }
 
     jumpTo(options: Record<string, unknown>): void {
-      const center = options['center'] as [number, number] | undefined;
+      const center = centerOf(options);
       if (center !== undefined) {
-        const [longitude = 0, latitude = 0] = center;
+        const [longitude, latitude] = center;
         this.#center = { lng: longitude, lat: latitude };
       }
       this.#zoom = typeof options['zoom'] === 'number' ? options['zoom'] : this.#zoom;
