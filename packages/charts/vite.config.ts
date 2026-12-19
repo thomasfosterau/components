@@ -106,6 +106,25 @@ export default defineConfig({
   },
 
   test: {
-    include: ['tests/**/*.test.ts'],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'node',
+          include: ['tests/**/*.test.ts'],
+          exclude: ['tests/svelte/interaction.test.ts'],
+          environment: 'node',
+        },
+      },
+      {
+        extends: true,
+        resolve: { conditions: ['browser'] },
+        test: {
+          name: 'svelte-dom',
+          include: ['tests/svelte/interaction.test.ts'],
+          environment: 'happy-dom',
+        },
+      },
+    ],
   },
 });
