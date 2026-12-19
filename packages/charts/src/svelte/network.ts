@@ -1,4 +1,15 @@
-import type { NetworkEdge, NetworkNode } from './types.ts';
+export interface NetworkNode {
+  readonly id: string;
+  readonly label: string;
+  readonly kind: string;
+  readonly href: string;
+}
+
+export interface NetworkEdge {
+  readonly source: string;
+  readonly target: string;
+  readonly kind: string;
+}
 
 export interface NetworkData {
   readonly nodes: readonly NetworkNode[];
@@ -28,6 +39,42 @@ export interface NetworkLayout {
   readonly nodes: readonly NetworkLayoutNode[];
   readonly edges: readonly NetworkLayoutEdge[];
 }
+
+export interface NetworkPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface NetworkViewport {
+  readonly offsetX: number;
+  readonly offsetY: number;
+  readonly zoom: number;
+}
+
+export const panNetworkViewport = (
+  viewport: NetworkViewport,
+  dx: number,
+  dy: number,
+): NetworkViewport => ({
+  ...viewport,
+  offsetX: viewport.offsetX + dx,
+  offsetY: viewport.offsetY + dy,
+});
+
+export const zoomNetworkViewport = (
+  viewport: NetworkViewport,
+  point: NetworkPoint,
+  factor: number,
+): NetworkViewport => {
+  const zoom = Math.max(0.25, Math.min(4, viewport.zoom * factor));
+  const anchorX = (point.x - viewport.offsetX) / viewport.zoom;
+  const anchorY = (point.y - viewport.offsetY) / viewport.zoom;
+  return {
+    zoom,
+    offsetX: point.x - anchorX * zoom,
+    offsetY: point.y - anchorY * zoom,
+  };
+};
 
 const uniqueNodes = (nodes: readonly NetworkNode[]): NetworkNode[] => {
   const byId = new Map<string, NetworkNode>();

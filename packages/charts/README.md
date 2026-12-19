@@ -62,10 +62,39 @@ Formatter functions remain renderer props so the spec stays JSON. Format values 
 | --- | --- | --- |
 | `@thomasfosterau/charts` | The portable spec: types, `parseSpec` / `validateSpec` / `encodeSpec`, `ganttSpec`, `seriesSpec` | none |
 | `@thomasfosterau/charts/core` | Pure geometry core: `computeContext`, `resolveChart`, scales, ticks, data tables | none |
-| `@thomasfosterau/charts/svelte` | Svelte 5 `Chart` component, SSR-compatible, shipped as `.svelte` source | `svelte` |
+| `@thomasfosterau/charts/svelte` | Svelte 5 `Chart` and `NetworkGraph` components, SSR-compatible, shipped as `.svelte` source | `svelte` |
 | `@thomasfosterau/charts/richtext` | Chart node, edit-time NodeView and a DOM-free SVG string renderer for effect-richtext | `@thomasfosterau/effect-richtext` |
 | `@thomasfosterau/charts/vega` | Spec to Vega-Lite emitter | none |
 | `@thomasfosterau/charts/schema.json` | The JSON Schema (draft 2020-12) | none |
+
+## Network graphs
+
+`NetworkGraph` takes `nodes` (`id`, `label`, `kind`, `href`) and `edges` (`source`, `target`, `kind`). Links are undirected for layout and neighbourhood selection. `kindColours` maps either kind to a CSS colour token; an unmapped kind uses `--color-neutral`. Caller-supplied URLs are restricted to relative URLs and the `http`, `https`, `mailto`, and `tel` schemes.
+
+```svelte
+<script lang="ts">
+  import { NetworkGraph, type NetworkEdge, type NetworkNode } from '@thomasfosterau/charts/svelte';
+
+  const nodes: NetworkNode[] = [
+    { id: 'ada', label: 'Ada Lovelace', kind: 'person', href: '/people/ada' },
+    { id: 'engine', label: 'Analytical Engine', kind: 'project', href: '/projects/engine' },
+  ];
+  const edges: NetworkEdge[] = [{ source: 'ada', target: 'engine', kind: 'works on' }];
+</script>
+
+<NetworkGraph
+  {nodes}
+  {edges}
+  title="Ada’s collaborators"
+  kindColours={{ person: 'var(--color-chart-1)', project: 'var(--color-chart-2)', 'works on': 'var(--color-neutral)' }}
+/>
+```
+
+The force layout starts deterministically and settles after a bounded number of frames. Drag the background or use arrow keys to pan; scroll or press `+` / `-` to zoom; drag a node to reposition it. `animate={false}` settles immediately, and reduced-motion preferences also select the settled layout. `showLabels={false}` hides visible labels without removing node names or links.
+
+Set `focusId` and `hops` to render only that node’s neighbourhood, with the focus pinned at the centre. The default is one hop; omit `focusId` for the whole graph. Edges with missing endpoints are ignored.
+
+An always-present list gives every visible node, its kind, and its linked nodes with edge kinds. It is visually hidden by default; `showList` reveals it. Hidden-list links stay out of the Tab order because the SVG nodes are the keyboard links. `listLabel`, `legendLabel`, and `instructions` localise the alternative’s name, legend, and control description.
 
 ## Docs
 

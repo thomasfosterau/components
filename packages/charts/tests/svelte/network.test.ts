@@ -4,10 +4,13 @@ import {
   buildNetworkNeighbours,
   createNetworkLayout,
   moveNetworkNode,
+  panNetworkViewport,
   selectNetwork,
   settleNetworkLayout,
-} from '../../src/lib/charts/network.ts';
-import type { NetworkEdge, NetworkNode } from '../../src/lib/charts/types.ts';
+  zoomNetworkViewport,
+} from '../../src/svelte/network.ts';
+import type { NetworkEdge, NetworkNode } from '../../src/svelte/network.ts';
+import { safeNetworkHref } from '../../src/svelte/safe-href.ts';
 
 const node = (id: string): NetworkNode => ({
   id,
@@ -119,5 +122,74 @@ describe('force layout', () => {
           Number.isFinite(entry.vy),
       ),
     ).toBe(true);
+  });
+});
+
+describe('network viewport', () => {
+  const viewport = { offsetX: 100, offsetY: 50, zoom: 2 };
+
+  it('pans one-for-one in screen coordinates', () => {
+    expect(panNetworkViewport(viewport, 10, -4)).toEqual({
+      offsetX: 110,
+      offsetY: 46,
+      zoom: 2,
+    });
+  });
+
+  it('keeps the point under the pointer fixed while zooming', () => {
+    const point = { x: 300, y: 150 };
+    const before = {
+      x: (point.x - viewport.offsetX) / viewport.zoom,
+      y: (point.y - viewport.offsetY) / viewport.zoom,
+    };
+    const zoomed = zoomNetworkViewport(viewport, point, 1.1);
+    const after = {
+      x: (point.x - zoomed.offsetX) / zoomed.zoom,
+      y: (point.y - zoomed.offsetY) / zoomed.zoom,
+    };
+
+    expect(zoomed.zoom).toBeCloseTo(2.2);
+    expect(after.x).toBeCloseTo(before.x);
+    expect(after.y).toBeCloseTo(before.y);
+  });
+
+  it('clamps zoom at both ends', () => {
+    const point = { x: 0, y: 0 };
+    expect(zoomNetworkViewport({ ...viewport, zoom: 3.5 }, point, 4).zoom).toBe(4);
+    expect(zoomNetworkViewport({ ...viewport, zoom: 0.5 }, point, 0.1).zoom).toBe(0.25);
+  });
+});
+
+describe('safeNetworkHref', () => {
+  it.each([
+    '#alpha',
+    '/people/ada',
+    './ada',
+    '../ada',
+    'people/ada',
+    '?q=ada',
+    '//example.com/ada',
+  ])('keeps relative URL %s', (href) => {
+    expect(safeNetworkHref(href)).toBe(href);
+  });
+
+  it.each(['https://example.com/ada', 'mailto:ada@example.com', 'tel:+123456789'])(
+    'keeps safe scheme %s',
+    (href) => {
+      expect(safeNetworkHref(href)).toBe(href);
+    },
+  );
+
+  it.each([
+    'javascript:alert(1)',
+    'data:text/html,hello',
+    'vbscript:msgbox(1)',
+    ' \tJaVaScRiPt:alert(1)',
+  ])('drops unsafe URL %s', (href) => {
+    expect(safeNetworkHref(href)).toBeUndefined();
+  });
+
+  it('cleans browser-ignored whitespace before checking the scheme', () => {
+    expect(safeNetworkHref(' \n/people/ada\t ')).toBe('/people/ada');
   });
 });

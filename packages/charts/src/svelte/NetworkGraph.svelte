@@ -1,16 +1,21 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { safeHref } from '../links/safe-href.ts';
   import {
     advanceNetworkLayout,
     buildNetworkNeighbours,
     createNetworkLayout,
     moveNetworkNode,
+    panNetworkViewport,
     selectNetwork,
     settleNetworkLayout,
+    zoomNetworkViewport,
+    type NetworkEdge,
     type NetworkLayout,
+    type NetworkNode,
+    type NetworkPoint,
+    type NetworkViewport,
   } from './network.ts';
-  import type { NetworkEdge, NetworkNode } from './types.ts';
+  import { safeNetworkHref } from './safe-href.ts';
 
   interface Props {
     nodes: readonly NetworkNode[];
@@ -50,16 +55,8 @@
     class: className,
   }: Props = $props();
 
-  interface Point {
-    readonly x: number;
-    readonly y: number;
-  }
-
-  interface Viewport {
-    readonly offsetX: number;
-    readonly offsetY: number;
-    readonly zoom: number;
-  }
+  type Point = NetworkPoint;
+  type Viewport = NetworkViewport;
 
   type DragState = {
     readonly pointerId: number;
@@ -141,13 +138,7 @@
   });
 
   const zoomAt = (point: Point, factor: number): void => {
-    const anchor = graphPoint(point);
-    const zoom = Math.max(0.25, Math.min(4, viewport.zoom * factor));
-    viewport = {
-      zoom,
-      offsetX: point.x - anchor.x * zoom,
-      offsetY: point.y - anchor.y * zoom,
-    };
+    viewport = zoomNetworkViewport(viewport, point, factor);
   };
 
   const panStart = (event: PointerEvent): void => {
@@ -163,7 +154,9 @@
       last: point,
       moved: false,
     };
-    capture.setPointerCapture(event.pointerId);
+    if (typeof capture.setPointerCapture === 'function') {
+      capture.setPointerCapture(event.pointerId);
+    }
     event.preventDefault();
   };
 
@@ -183,7 +176,9 @@
       last: point,
       moved: false,
     };
-    capture.setPointerCapture(event.pointerId);
+    if (typeof capture.setPointerCapture === 'function') {
+      capture.setPointerCapture(event.pointerId);
+    }
     const node = layout.nodes.find((entry) => entry.id === nodeId);
     if (node !== undefined) {
       layout = moveNetworkNode(layout, nodeId, node.x, node.y, true);
@@ -197,11 +192,7 @@
     const dx = point.x - drag.last.x;
     const dy = point.y - drag.last.y;
     if (drag.kind === 'pan') {
-      viewport = {
-        ...viewport,
-        offsetX: viewport.offsetX + dx,
-        offsetY: viewport.offsetY + dy,
-      };
+      viewport = panNetworkViewport(viewport, dx, dy);
     } else {
       const position = graphPoint(point);
       layout = moveNetworkNode(layout, drag.nodeId, position.x, position.y, true);
@@ -213,7 +204,11 @@
     if (drag === undefined || drag.pointerId !== event.pointerId) return;
     const current = drag;
     drag = undefined;
-    if (current.capture.hasPointerCapture(event.pointerId)) {
+    if (
+      typeof current.capture.hasPointerCapture === 'function' &&
+      current.capture.hasPointerCapture(event.pointerId) &&
+      typeof current.capture.releasePointerCapture === 'function'
+    ) {
       current.capture.releasePointerCapture(event.pointerId);
     }
     if (current.kind === 'node') {
@@ -257,11 +252,7 @@
     const direction = panDirections.get(event.key);
     if (direction === undefined) return;
     const step = event.shiftKey ? 4 : 1;
-    viewport = {
-      ...viewport,
-      offsetX: viewport.offsetX + direction.x * step,
-      offsetY: viewport.offsetY + direction.y * step,
-    };
+    viewport = panNetworkViewport(viewport, direction.x * step, direction.y * step);
     event.preventDefault();
   };
 </script>
@@ -345,7 +336,7 @@
         <g class="forced-color-adjust-none">
           {#each layout.nodes as node (node.id)}
             <a
-              href={safeHref(node.href)}
+              href={safeNetworkHref(node.href)}
               aria-label={node.label}
               class="focus-visible:outline-primary cursor-pointer focus:outline-hidden focus-visible:outline-2"
               onpointerdown={(event) => nodeStart(event, node.id)}
@@ -385,7 +376,7 @@
       {#each selected.nodes as node (node.id)}
         {@const links = neighbours.get(node.id) ?? []}
         <li>
-          <a class="link font-medium" href={safeHref(node.href)} tabindex={showList ? undefined : -1}>
+          <a class="link font-medium" href={safeNetworkHref(node.href)} tabindex={showList ? undefined : -1}>
             {node.label}
           </a>
           <span class="text-base-content/70 text-sm"> ({node.kind})</span>
@@ -396,7 +387,7 @@
                   <span class="text-base-content/70 text-sm">{link.edge.kind}:</span>
                   <a
                     class="link"
-                    href={safeHref(link.node.href)}
+                    href={safeNetworkHref(link.node.href)}
                     tabindex={showList ? undefined : -1}
                   >
                     {link.node.label}

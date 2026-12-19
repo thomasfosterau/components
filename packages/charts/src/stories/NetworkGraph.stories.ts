@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import NetworkGraph from '../../lib/charts/NetworkGraph.svelte';
-import type { NetworkEdge, NetworkNode } from '../../lib/charts/types.ts';
+import NetworkGraph from '../svelte/NetworkGraph.svelte';
+import type { NetworkEdge, NetworkNode } from '../svelte/network.ts';
 
 const kindColours = {
   person: 'var(--color-chart-1)',
