@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
+  import { safeHref } from '../links/safe-href.ts';
   import {
     advanceNetworkLayout,
     buildNetworkNeighbours,
@@ -344,7 +345,7 @@
         <g class="forced-color-adjust-none">
           {#each layout.nodes as node (node.id)}
             <a
-              href={node.href}
+              href={safeHref(node.href)}
               aria-label={node.label}
               class="focus-visible:outline-primary cursor-pointer focus:outline-hidden focus-visible:outline-2"
               onpointerdown={(event) => nodeStart(event, node.id)}
@@ -384,7 +385,7 @@
       {#each selected.nodes as node (node.id)}
         {@const links = neighbours.get(node.id) ?? []}
         <li>
-          <a class="link font-medium" href={node.href} tabindex={showList ? undefined : -1}>
+          <a class="link font-medium" href={safeHref(node.href)} tabindex={showList ? undefined : -1}>
             {node.label}
           </a>
           <span class="text-base-content/70 text-sm"> ({node.kind})</span>
@@ -395,7 +396,7 @@
                   <span class="text-base-content/70 text-sm">{link.edge.kind}:</span>
                   <a
                     class="link"
-                    href={link.node.href}
+                    href={safeHref(link.node.href)}
                     tabindex={showList ? undefined : -1}
                   >
                     {link.node.label}

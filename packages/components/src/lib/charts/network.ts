@@ -48,7 +48,7 @@ const validEdges = (
 export const selectNetwork = (
   nodes: readonly NetworkNode[],
   edges: readonly NetworkEdge[],
-  focusId?: string | undefined,
+  focusId?: string,
   hops = 1,
 ): NetworkData => {
   const selectedNodes = uniqueNodes(nodes);
@@ -108,7 +108,7 @@ export const createNetworkLayout = (
   edges: readonly NetworkEdge[],
   width: number,
   height: number,
-  centerId?: string | undefined,
+  centerId?: string,
 ): NetworkLayout => {
   const selectedNodes = uniqueNodes(nodes);
   const indexes = new Map(selectedNodes.map((node, index) => [node.id, index]));
