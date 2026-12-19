@@ -7,9 +7,8 @@
  * from `formatToParts` on a sample number, so "1.234,5 cm" in `de-DE` and
  * "1,234.5 cm" in `en-AU` both read back as `1234.5`.
  *
- * Only ASCII digits are parsed. A locale whose formatter writes other digits
- * (Arabic-Indic, Devanagari) formats correctly but does not read its own
- * output back; widening the parser is a later decision.
+ * Decimal digits are normalised using the locale's numbering system, so
+ * formatted output reads back even when it uses non-ASCII digits.
  *
  * Pure functions, no module-level state, so the file stays tree-shakeable.
  *
@@ -36,6 +35,16 @@ function formatter(locales: NumberLocales, options?: Intl.NumberFormatOptions): 
   return new Intl.NumberFormat(
     typeof locales === 'string' || locales === undefined ? locales : [...locales],
     options,
+  );
+}
+
+function localizedDigits(
+  locales: NumberLocales,
+  options?: Intl.NumberFormatOptions,
+): readonly string[] {
+  const numberingSystem = formatter(locales, options).resolvedOptions().numberingSystem;
+  return Array.from(
+    formatter(locales, { numberingSystem, useGrouping: false }).format(9_876_543_210),
   );
 }
 
@@ -90,6 +99,12 @@ export function parseNumber(
   if (group.trim() === '') rest = rest.replace(SPACES, '');
   else rest = rest.split(group).join('').replace(SPACES, '');
   rest = rest.split(decimal).join('.').replace(/[−‒–]/g, '-');
+  const digits = localizedDigits(locales, options);
+  if (digits.length === 10) {
+    digits.forEach((digit, index) => {
+      rest = rest.split(digit).join(String(9 - index));
+    });
+  }
   if (!/^-?(\d+\.?\d*|\.\d+)$/.test(rest)) return Number.NaN;
   const parsed = Number(rest);
   return options?.style === 'percent' ? roundTo(parsed / 100, 15) : parsed;
