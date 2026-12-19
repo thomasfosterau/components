@@ -1,7 +1,8 @@
 name: Release
 
-# Changesets, split so only publishing holds `id-token: write` and runs in the
-# protected `release` environment. See docs/PUBLISHING.md.
+# Changesets, with build, npm OIDC publishing, and tag writes isolated.
+# The build job packs the release; the protected publish job verifies and
+# publishes those exact tarballs; the tag job alone can write contents.
 
 on:
   push:
@@ -15,10 +16,14 @@ jobs:
     if: github.repository == 'thomasfosterau/components' && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency:
+      group: release-select-${{ github.ref }}
+      cancel-in-progress: true
     permissions:
       contents: read
     outputs:
       mode: ${{ steps.mode.outputs.mode }}
+      publish-plan-artifact-id: ${{ steps.mode.outputs.publish-plan-artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,9 +78,43 @@ jobs:
           PR_NUMBER: ${{ steps.version.outputs.pr-number }}
         run: gh pr edit "$PR_NUMBER" --add-assignee thomasfosterau
 
-  publish:
-    name: Publish to npm
+  build:
+    name: Build and pack release
     needs: select
+    if: needs.select.outputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: release-publish-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    env:
+      NPM_CONFIG_IGNORE_SCRIPTS: 'true'
+    outputs:
+      pack-dir-artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+        with:
+          version-file: pnpm-workspace.yaml
+          node-version: lts
+          cache: false
+          run-install: |
+            - args: ['--frozen-lockfile', '--ignore-scripts']
+      - name: Build every package
+        run: vp run -r build
+      - name: Pack release tarballs and record SHA-256 integrity
+        id: pack
+        uses: changesets/action/pack@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        with:
+          publish-plan-artifact-id: ${{ needs.select.outputs.publish-plan-artifact-id }}
+
+  publish:
+    name: Publish verified tarballs to npm
+    needs: [select, build]
     if: needs.select.outputs.mode == 'publish'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -84,15 +123,17 @@ jobs:
       cancel-in-progress: false
     environment: release
     permissions:
-      contents: write
+      contents: read # Read-only checkout for the Changesets CLI; never contents: write.
       id-token: write
+    # Changesets invokes pnpm itself, so use its config equivalent of
+    # `--ignore-scripts` for the artifact publish as well as installation.
+    env:
+      NPM_CONFIG_IGNORE_SCRIPTS: 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0
       # No `registry-url`: its `.npmrc` token would be tried instead of OIDC.
-      # pnpm (`vp pm publish`) does trusted publishing and provenance itself; no npm.
       - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:
           version-file: pnpm-workspace.yaml
@@ -100,12 +141,55 @@ jobs:
           cache: false
           run-install: |
             - args: ['--frozen-lockfile', '--ignore-scripts']
-      # `vp run release` (vite.config.ts): builds every package on this commit,
-      # publishes each unpublished version with `vp pm publish -r` (pnpm, which
-      # exchanges the OIDC token itself), then `changeset git-tag` reports the
-      # new tags through CHANGESETS_OUTPUT, and the action pushes them and
-      # creates the releases.
-      - name: Publish to npm
+      - name: Create a fresh artifact directory
+        id: artifact-dir
+        run: |
+          echo "path=$(mktemp -d "$RUNNER_TEMP/release-publish-XXXXXX")" >> "$GITHUB_OUTPUT"
+      - name: Download the packed release
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          artifact-ids: ${{ needs.build.outputs.pack-dir-artifact-id }}
+          path: ${{ steps.artifact-dir.outputs.path }}
+      - name: Verify every tarball against its SHA-256 integrity
+        env:
+          RELEASE_PACK_DIR: ${{ steps.artifact-dir.outputs.path }}
+        run: node scripts/verify-release-artifact.ts "$RELEASE_PACK_DIR"
+      - name: Publish the verified tarballs with OIDC
+        env:
+          RELEASE_MODE: publish
+          RELEASE_PACK_DIR: ${{ steps.artifact-dir.outputs.path }}
+        run: vp run release
+
+  tag:
+    name: Push release tags and create releases
+    needs: [select, publish]
+    if: needs.publish.result == 'success' && needs.select.outputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: release-publish-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    env:
+      NPM_CONFIG_IGNORE_SCRIPTS: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+        with:
+          version-file: pnpm-workspace.yaml
+          node-version: lts
+          cache: false
+          run-install: |
+            - args: ['--frozen-lockfile', '--ignore-scripts']
+      - name: Create and push tags and GitHub releases
         uses: changesets/action/publish@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           script: vp run release
+          push-git-tags: true
+          create-github-releases: true
+        env:
+          RELEASE_MODE: tag
