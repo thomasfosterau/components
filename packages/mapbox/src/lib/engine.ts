@@ -62,8 +62,10 @@ const isMapboxSource = (data: unknown): data is MapboxSource => {
   return typeof data.type === 'string' && SOURCE_TYPES.has(data.type);
 };
 
-const isMapboxLayer = (layer: MapLayer): layer is MapLayer & AnyLayer =>
-  LAYER_TYPES.has(layer.type);
+const isMapboxLayer = (layer: unknown): layer is AnyLayer => {
+  if (typeof layer !== 'object' || layer === null || !('type' in layer)) return false;
+  return typeof layer.type === 'string' && LAYER_TYPES.has(layer.type);
+};
 
 const cameraOf = (map: MapboxMap): MapCamera => {
   const centre = map.getCenter();
