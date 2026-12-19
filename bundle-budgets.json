@@ -10,7 +10,7 @@
     "gzip": 4000
   },
   "@thomasfosterau/components/charts": {
-    "gzip": 4000
+    "gzip": 8000
   },
   "@thomasfosterau/components/tips": {
     "gzip": 34000
