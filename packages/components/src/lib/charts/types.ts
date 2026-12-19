@@ -12,8 +12,7 @@ export interface ChartPoint {
 }
 
 /**
- * One series. `key` is stable identity, and identity is what picks the colour —
- * so a filter that removes a series never repaints the survivors.
+ * One series. `key` is stable identity; series order picks the colour.
  */
 export interface ChartSeries {
   readonly key: string;

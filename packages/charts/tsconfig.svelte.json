@@ -16,5 +16,5 @@
       "@thomasfosterau/charts/core": ["./src/core/index.ts"]
     }
   },
-  "include": ["src/svelte", "tests/svelte"]
+  "include": ["src/svelte", "src/stories", "tests/svelte"]
 }

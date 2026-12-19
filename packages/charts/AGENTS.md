@@ -6,7 +6,7 @@ A durable chart spec and its JSON Schema, a pure geometry core, and interpreters
 
 - Plain TypeScript, built with `vp pack`; then `svelte-package` copies `src/svelte` alone into `dist/svelte` as `.svelte` source for the consumer to compile.
 - `check` is TS7 `tsc` over `tsconfig.json`, again over `tsconfig.pure.json` (`src/spec` and `src/core` with no DOM or Node types), then `svelte-check` over the Svelte entry.
-- Tests run under Node (parsing, geometry, Vega-Lite output, SSR strings); a suite that mounts into a DOM opts into happy-dom per file. No Storybook.
+- Tests run under Node (parsing, geometry, Vega-Lite output, SSR strings); a suite that mounts into a DOM opts into happy-dom per file. Stories live in `src/stories` and run in the workspace Storybook.
 - Framework peers (`svelte`, `@thomasfosterau/effect-richtext`) are optional, each imported only by its own entry.
 - The JSON-document types (`spec/types.ts`, `vega/types.ts`) use present-or-absent keys (`Schema.optionalKey`), not `| undefined`, so the JSON Schema never admits `null`.
 

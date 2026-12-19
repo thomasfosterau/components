@@ -78,6 +78,7 @@ export default defineConfig({
         dependsOn: [
           'sync',
           'build',
+          '@thomasfosterau/charts#build',
           '@thomasfosterau/components-mapbox#sync',
           '@thomasfosterau/components-import#build',
         ],
@@ -88,6 +89,7 @@ export default defineConfig({
         dependsOn: [
           'sync',
           'build',
+          '@thomasfosterau/charts#build',
           '@thomasfosterau/components-mapbox#sync',
           '@thomasfosterau/components-import#build',
         ],
