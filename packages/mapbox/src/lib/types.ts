@@ -1,22 +1,13 @@
 /**
- * The shapes the map components share.
+ * Mapbox style forms and the shared geographic types re-exported from core.
  *
  * @module @thomasfosterau/components-mapbox/types
  */
 
-/** A WGS 84 position. */
-export interface LngLat {
-  /** −180…180. */
-  readonly longitude: number;
-  /** −85.0511…85.0511 (the Web Mercator limit). */
-  readonly latitude: number;
-}
+import type { MapStyle as NeutralMapStyle } from '@thomasfosterau/components/maps';
 
-/** A geographic box, given by its south-west (`min`) and north-east (`max`) corners. */
-export interface BoundingBox {
-  readonly min: LngLat;
-  readonly max: LngLat;
-}
+export type { BoundingBox, LngLat, MapCamera } from '@thomasfosterau/components/maps';
+export type { NeutralMapStyle };
 
 /** Which Mapbox style to draw, and who owns it. */
 export interface MapStyle {
@@ -26,13 +17,12 @@ export interface MapStyle {
   readonly styleId: string;
 }
 
-/** A map camera: where it is centred, how far it is zoomed, and optionally its bearing and pitch. */
-export interface MapCamera {
-  readonly centre: LngLat;
-  /** 0…22; fractional levels are rounded to two places by the static API. */
-  readonly zoom: number;
-  /** Degrees clockwise from north. */
-  readonly bearing?: number | undefined;
-  /** Degrees of tilt, 0…60. */
-  readonly pitch?: number | undefined;
-}
+export type DynamicMapStyle = MapStyle | NeutralMapStyle;
+
+export const normalizeMapStyle = (style: DynamicMapStyle): NeutralMapStyle =>
+  'kind' in style
+    ? style
+    : {
+        kind: 'url',
+        url: `mapbox://styles/${encodeURIComponent(style.username)}/${encodeURIComponent(style.styleId)}`,
+      };

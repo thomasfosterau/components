@@ -64,6 +64,8 @@ Every component's props, defaults and accessibility contract are in its doc comm
 | `@thomasfosterau/components/menubar` | `Menubar` and `MenubarMenu`, a desktop-app menu bar, kept out of the barrel for the same reason. | [ui](https://github.com/thomasfosterau/components/blob/trunk/packages/components/docs/ui.md) |
 | `@thomasfosterau/components/citations` | `Citation`, `Footnote`, reference lists and the CSL-type renderers. | [Citations](https://github.com/thomasfosterau/components/blob/trunk/packages/components/docs/citations.md) |
 | `@thomasfosterau/components/canvas` | `VectorCanvas`, pan and zoom, undo and redo, geometry. | [Canvas](https://github.com/thomasfosterau/components/blob/trunk/packages/components/docs/canvas.md) |
+| `@thomasfosterau/components/maps` | Engine-neutral live maps, plan editing, shapes and the GeoJSON seam. No map engine is installed by this entry. | [Maps](https://github.com/thomasfosterau/components/blob/trunk/packages/components/docs/maps.md) |
+| `@thomasfosterau/components/testing` | The map-engine test double and shared engine contract suite. | [Maps](https://github.com/thomasfosterau/components/blob/trunk/packages/components/docs/maps.md#testing-an-engine) |
 | `@thomasfosterau/components/charts` | `Chart`: line, area and bar in plain SVG. | [Charts](https://github.com/thomasfosterau/components/blob/trunk/packages/components/docs/charts.md) |
 | `@thomasfosterau/components/tips` | `Tip`, `PopoverTip` and their store. | [Tips](https://github.com/thomasfosterau/components/blob/trunk/packages/components/docs/tips.md) |
 | `@thomasfosterau/components/seo` | `Head`, `JsonLd` and the share-card URL builder. | [SEO](https://github.com/thomasfosterau/components/blob/trunk/packages/components/docs/seo.md) |
@@ -73,7 +75,7 @@ Every component's props, defaults and accessibility contract are in its doc comm
 ## Links
 
 - [Guides](https://github.com/thomasfosterau/components/blob/trunk/docs)
-- [Maps: `@thomasfosterau/components-mapbox`](https://github.com/thomasfosterau/components/blob/trunk/packages/mapbox/README.md)
+- [Engine-neutral maps](https://github.com/thomasfosterau/components/blob/trunk/packages/components/docs/maps.md), [Mapbox engine: `@thomasfosterau/components-mapbox`](https://github.com/thomasfosterau/components/blob/trunk/packages/mapbox/README.md)
 - [Chart spec: `@thomasfosterau/charts`](https://github.com/thomasfosterau/components/blob/trunk/packages/charts/README.md)
 - [Source and issues](https://github.com/thomasfosterau/components)
 

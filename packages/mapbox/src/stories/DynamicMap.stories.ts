@@ -3,7 +3,7 @@ import DynamicMap from '../lib/DynamicMap.svelte';
 
 /**
  * `mapbox-gl` is this package's REQUIRED peer, loaded by a dynamic `import()`
- * inside the mount effect, and it IS installed here — so Mapbox GL itself
+ * inside `MapboxEngine.create`, and it IS installed here — so Mapbox GL itself
  * initialises in these stories. What it cannot do is fetch a style: the token
  * is deliberately a placeholder, because a story is published with the static
  * Storybook build and a real token would be published with it.

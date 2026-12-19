@@ -116,9 +116,9 @@ A plan-drawing surface for areas, paths and points on a snapping grid: select, d
 
   Every string is a prop with an English default (`keysDescription`, the
   `…Label` names, the `…Message` announcements). Coordinates in them are
-  formatted with `locales`; this package cannot reach the core's
-  `getComponentsContext()` (it consumes only `/canvas`), so there is no
-  context fallback, and an absent `locales` means the runtime's default.
+  formatted with `locales`; the locale is explicit rather than read from
+  `getComponentsContext()`, so it can follow the plan rather than the page
+  chrome. An absent `locales` means the runtime's default.
 -->
 <script lang="ts">
   import {
@@ -130,7 +130,7 @@ A plan-drawing surface for areas, paths and points on a snapping grid: select, d
     type Point,
     type VectorDocument,
     type Viewport,
-  } from '@thomasfosterau/components/canvas';
+  } from '../canvas/index.ts';
   import { untrack } from 'svelte';
   import MapShapeView from './MapShapeView.svelte';
   import type { MapEdit, MapShape } from './shapes.ts';

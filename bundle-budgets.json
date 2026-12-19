@@ -9,6 +9,14 @@
   "@thomasfosterau/components/canvas": {
     "gzip": 4000
   },
+  "@thomasfosterau/components/maps": {
+    "gzip": 11000,
+    "forbid": ["mapbox-gl", "maplibre-gl"]
+  },
+  "@thomasfosterau/components/testing": {
+    "gzip": 2000,
+    "forbid": ["mapbox-gl", "maplibre-gl"]
+  },
   "@thomasfosterau/components/charts": {
     "gzip": 4000
   },
@@ -50,7 +58,7 @@
     "forbid": ["effect", "@thomasfosterau/effect-forms-svelte", "bits-ui"]
   },
   "@thomasfosterau/components-mapbox": {
-    "gzip": 11000
+    "gzip": 4500
   },
   "@thomasfosterau/charts": {
     "gzip": 34500

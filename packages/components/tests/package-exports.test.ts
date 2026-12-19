@@ -19,3 +19,9 @@ test('every JS entry resolves to a source module that svelte-package will emit',
     expect(target.types, key).toBe(target.default.replace(/\.js$/, '.d.ts'));
   }
 });
+
+test('the package has no map-engine dependency or peer', () => {
+  const dependencies = { ...pkg.dependencies, ...pkg.peerDependencies };
+  expect(dependencies).not.toHaveProperty('mapbox-gl');
+  expect(dependencies).not.toHaveProperty('maplibre-gl');
+});

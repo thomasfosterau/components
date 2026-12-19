@@ -15,10 +15,9 @@
  * `EntityForm` (`@thomasfosterau/components/entity-form`, which needs the
  * optional peer `@thomasfosterau/effect-forms-svelte`); none is re-exported
  * here. `hotkeys` is both: re-exported here and its own
- * `@thomasfosterau/components/hotkeys` entry, for a lazily loaded help dialog. The maps family lives one package over, in
- * `@thomasfosterau/components-mapbox`: its behaviour needs a specific
- * third-party engine (`mapbox-gl`), and a component that needs one lives in
- * its own package so this one stays free of it.
+ * `@thomasfosterau/components/hotkeys` entry, for a lazily loaded help dialog. The engine-neutral maps family is
+ * `@thomasfosterau/components/maps`; concrete engines such as Mapbox live in
+ * their own packages and are supplied to its components as props.
  *
  * @module @thomasfosterau/components
  */

@@ -4,14 +4,13 @@ Maps and the plan editor. It is its own package because `mapbox-gl` is its requi
 
 ## Boundary
 
-- Reaches `@thomasfosterau/components` only through its published `/canvas` entry, resolved via `exports` to the sibling's built `dist/`, so `check` and `test:unit` depend on the sibling's `build`. `fallow-rules.json` and a lint rule ban the other paths.
+- Reaches `@thomasfosterau/components` only through its published `/canvas` and `/maps` entries, resolved via `exports` to the sibling's built `dist/`, so `check` and `test:unit` depend on the sibling's `build`. `fallow-rules.json` and a lint rule ban the other paths.
 - Reads no Mapbox token.
 
 ## Invariants
 
-- `DynamicMap`'s mount effect is the only `import('mapbox-gl')` (and the only CSS import) in the package.
+- `MapboxEngine.create` is the only runtime `import('mapbox-gl')` (and the only CSS import) in the package.
 - `src/lib/index.ts` is the only entry point.
-- `tests/pointer.ts` copies `packages/components/tests/canvas/pointer.ts`; change both together.
 
 ## Testing
 

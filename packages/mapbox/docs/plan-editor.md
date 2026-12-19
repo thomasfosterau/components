@@ -1,6 +1,6 @@
 # The plan editor
 
-`MapEditor` is a plan-drawing surface: areas, paths and points on a snapping grid, selected, dragged, reshaped and drawn. It keeps no document, no history and no selection; the page owns all three. Props, callbacks, keyboard table and ARIA are in the component's doc comment; this guide is the vocabulary and a worked page.
+`MapEditor` is a plan-drawing surface: areas, paths and points on a snapping grid, selected, dragged, reshaped and drawn. It lives in `@thomasfosterau/components/maps` and needs no map engine; `@thomasfosterau/components-mapbox` re-exports it for existing imports. It keeps no document, no history and no selection; the page owns all three. Props, callbacks, keyboard table and ARIA are in the component's doc comment; this guide is the vocabulary and a worked page.
 
 ## Vocabulary
 
@@ -14,7 +14,7 @@
 ```svelte
 <script lang="ts">
   import { emptyHistory, recordEdit, type VectorDocument } from '@thomasfosterau/components/canvas';
-  import { MapEditor, blankShape, type MapShape } from '@thomasfosterau/components-mapbox';
+  import { MapEditor, blankShape, type MapShape } from '@thomasfosterau/components/maps';
 
   let doc = $state<VectorDocument<MapShape>>({
     version: '1',
@@ -44,4 +44,4 @@ The pointer gestures per tool, the keyboard path (one Tab stop, `]` / `[` betwee
 
 ## Building your own tools
 
-The geometry `MapEditor` uses (`shapeAt`, `vertexAt`, `midpointAt`, `dragShape`, `dragVertex`, `insertVertex`, `removeVertex`, `isDrawable`, `shapePath`, `shapeBounds` and friends) is exported from the package root so a page can build its own tools or tests on the same rules. All take and return canvas coordinates, every edit returns a new document, and a `locked` shape is left untouched.
+The geometry `MapEditor` uses (`shapeAt`, `vertexAt`, `midpointAt`, `dragShape`, `dragVertex`, `insertVertex`, `removeVertex`, `isDrawable`, `shapePath`, `shapeBounds` and friends) is exported from `@thomasfosterau/components/maps` so a page can build its own tools or tests on the same rules. All take and return canvas coordinates, every edit returns a new document, and a `locked` shape is left untouched.

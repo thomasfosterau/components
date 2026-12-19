@@ -10,7 +10,7 @@
  */
 
 import { describe, expect, it } from 'vite-plus/test';
-import type { VectorDocument } from '@thomasfosterau/components/canvas';
+import type { VectorDocument } from '../../src/lib/canvas/index.ts';
 import {
   blankShape,
   dragShape,
@@ -26,7 +26,7 @@ import {
   shapeVertices,
   vertexAt,
   type MapShape,
-} from '../src/lib/shapes.ts';
+} from '../../src/lib/maps/shapes.ts';
 
 describe('map shapes', () => {
   const area: MapShape = {

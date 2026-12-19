@@ -17,7 +17,7 @@
  * (a pointer gesture) never converts, and the conversion is in one place
  * rather than at every call site.
  *
- * @module @thomasfosterau/components-mapbox/shapes
+ * @module @thomasfosterau/components/maps/shapes
  */
 
 import {
@@ -30,7 +30,7 @@ import {
   type Rect,
   type Transform,
   type VectorDocument,
-} from '@thomasfosterau/components/canvas';
+} from '../canvas/index.ts';
 
 /**
  * One shape of a plan: an area (`polygon`, a closed outline), a path (`line`,
