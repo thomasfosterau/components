@@ -34,6 +34,16 @@
   </div>
 </Story>
 
+<Story name="Custom vertical meter" asChild>
+  <Meter label="Soil moisture" value={0.34} showValue>
+    {#snippet children(percentage)}
+      <div class="bg-base-300 flex h-32 w-4 items-end overflow-hidden rounded-full">
+        <div class="bg-info w-full rounded-full" style={`height: ${percentage}%`}></div>
+      </div>
+    {/snippet}
+  </Meter>
+</Story>
+
 <Story name="Radial: soil moisture (meter)" asChild>
   <div class="flex gap-6">
     <RadialProgress label="Bed 1 soil moisture" kind="meter" value={0.34} max={1} tone="info" />
