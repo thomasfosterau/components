@@ -53,3 +53,16 @@ export {
 } from './parse.ts';
 
 export { ganttSpec, type GanttFields, type GanttOptions } from './gantt.ts';
+
+export {
+  SERIES_CHART_EXTENSION,
+  seriesChartExtension,
+  seriesLabelMap,
+  seriesSpec,
+  type ChartKind,
+  type ChartPoint,
+  type ChartSeries,
+  type SeriesChartExtension,
+  type SeriesChartLabel,
+  type SeriesSpecOptions,
+} from './series.ts';

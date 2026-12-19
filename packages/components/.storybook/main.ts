@@ -16,6 +16,7 @@ const config: StorybookConfig = {
     '../src/**/*.stories.@(ts|svelte)',
     '../../mapbox/src/stories/**/*.stories.@(ts|svelte)',
     '../../import/src/stories/**/*.stories.@(ts|svelte)',
+    '../../charts/src/stories/**/*.stories.@(ts|svelte)',
   ],
   addons: ['@storybook/addon-svelte-csf', '@storybook/addon-a11y'],
   framework: {

@@ -26,7 +26,7 @@ Vitest browser mode in headless Chromium: focus order, keyboard handling and the
 
 ## Storybook
 
-The one Storybook for the workspace; its `stories` glob also covers `packages/mapbox/src/stories`. It depends on this package's `build`, because the maps stories import `@thomasfosterau/components/canvas`. Stories use no app state, network or `localStorage`, and should have no outstanding a11y-panel violations.
+The one Storybook for the workspace; its `stories` glob also covers the `mapbox`, `import` and `charts` package stories. It depends on this package's `build`, because the maps stories import `@thomasfosterau/components/canvas`. Stories use no app state, network or `localStorage`, and should have no outstanding a11y-panel violations.
 
 ## Terms
 

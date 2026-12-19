@@ -39,7 +39,9 @@ The v1 mark set is deliberately the intersection of the native charting vocabula
 
 | Feature | TS core | Vega-Lite | Swift Charts | Compose | Media | Degradation when unsupported |
 | --- | --- | --- | --- | --- | --- | --- |
-| Data table | ✅ `buildDataTable` (in `resolveChart`'s `table`); the Svelte and rich-text interpreters render it visually hidden beside every chart, and visible in place of a newer `1.N` mark they do not know | ⛔ (Vega-Lite has its own `description` / ARIA; an unknown mark is rendered by a TS interpreter) | 🔵 the same model through `accessibilityChildren`, and as the fallback view | 🔵 | 🔵 | **Normative** for an unknown mark: render the table, never an empty plot |
+| Data table | ✅ `buildDataTable` (in `resolveChart`'s `table`); the Svelte and rich-text interpreters render it visually hidden beside every chart, and visible in place of a newer `1.N` mark they do not know. Svelte's `showTable` reveals it. `seriesSpec` tables pivot categories into row headers and series into column headers | ⛔ (Vega-Lite has its own `description` / ARIA; an unknown mark is rendered by a TS interpreter) | 🔵 the same model through `accessibilityChildren`, and as the fallback view | 🔵 | 🔵 | **Normative** for an unknown mark: render the table, never an empty plot |
+
+| Series legend and direct labels | ✅ the Svelte interpreter renders a named legend outside the SVG for a colour channel and direct line/area end labels for one to four series; `seriesSpec` metadata maps stable keys to display labels | ⛔ | 🔵 | 🔵 | 🔵 | The data table names every series without relying on colour |
 
 ### Encoding channels
 
@@ -102,7 +104,7 @@ The TS core never resolves references itself: `computeContext` takes already-res
 | --- | --- | --- | --- | --- | --- | --- |
 | `scales.x.domain` / `scales.y.domain` | ✅ | ✅ `scale.domain` | 🟡 `chartXScale(domain:)` | 🟡 | 🔵 | Ignored → inferred from data extent |
 | `scales.*.nice` | ✅ | ✅ `scale.nice` | ⛔ ignored (Swift Charts nices automatically) | 🟡 | 🔵 | Ignored → interpreter default |
-| `scales.*.zero` | ✅ | ✅ `scale.zero` | ⛔ ignored | 🟡 | 🔵 | Ignored → interpreter default (the TS core defaults `zero` to `true` on a bar chart's quantitative axes and `false` elsewhere; an explicit hint wins) |
+| `scales.*.zero` | ✅ | ✅ `scale.zero` | ⛔ ignored | 🟡 | 🔵 | Ignored → interpreter default (the TS core defaults `zero` to `true` on a bar chart's quantitative axes and `false` elsewhere; Svelte defaults quantitative y axes to zero unless they are range axes; an explicit hint wins) |
 
 ### Config
 
@@ -116,6 +118,8 @@ The TS core never resolves references itself: `computeContext` takes already-res
 | Field | TS core | Vega-Lite | Swift Charts | Compose | Media | Degradation when unsupported |
 | --- | --- | --- | --- | --- | --- | --- |
 | `extensions.*` | 🟡 passed through untouched | ⛔ ignored | ⛔ ignored | ⛔ ignored | 🟡 | **Normative:** native interpreters must ignore the whole object. Web interpreters must render correctly when it is absent. |
+
+| `extensions.seriesChart` | ✅ `seriesSpec` writes JSON series labels and presentation metadata; the TS core uses series order for the colour domain and projects the wide data table, while Svelte reads descriptions and caption/legend labels | ⛔ ignored | ⛔ ignored | ⛔ ignored | 🟡 | Absent → ordinary long-form table and detected colour order; native interpreters ignore the extension |
 
 ### Spec versioning
 

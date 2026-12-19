@@ -1,4 +1,12 @@
-import type { Channel, ChartSpec, Datum, Encoding, UnsupportedMarkSpec } from '../spec/index.ts';
+import {
+  seriesChartExtension,
+  type Channel,
+  type ChartSpec,
+  type Datum,
+  type Encoding,
+  type SeriesChartExtension,
+  type UnsupportedMarkSpec,
+} from '../spec/index.ts';
 import { makeAccessor, type FieldValue } from './accessor.ts';
 import { stackOf } from './stack.ts';
 import type { DataRows } from './types.ts';
@@ -31,6 +39,7 @@ export interface DataTable {
   readonly rows: ReadonlyArray<ReadonlyArray<string>>;
   /** Present on a layer's table (spec 1.2): its place among the document's layers, from 0. */
   readonly layer?: { readonly index: number; readonly count: number };
+  readonly rowHeader?: boolean;
 }
 
 /** Options for {@link buildDataTable}. */
@@ -50,6 +59,7 @@ export interface DataTableOptions {
    * @defaultValue 'Percent'
    */
   readonly percentHeader?: string | undefined;
+  readonly formatValue?: ((value: number) => string) | undefined;
 }
 
 /** The default {@link DataTableOptions.rangeSeparator}. */
@@ -102,8 +112,9 @@ interface DerivedColumn {
 }
 
 /** A number as table text, without floating-point noise (`0.1 + 0.2` reads `0.3`). */
-function formatNumber(value: number): string {
-  return String(Number(value.toPrecision(12)));
+function formatNumber(value: number, options?: DataTableOptions): string {
+  const rounded = Number(value.toPrecision(12));
+  return options?.formatValue?.(rounded) ?? String(rounded);
 }
 
 /** A stacked bar's total column: each row's stack total, the sum of its position's measures; none when no stack has two rows. */
@@ -111,13 +122,14 @@ function totalColumn(
   spec: ChartSpec | UnsupportedMarkSpec,
   rows: DataRows,
   header: string,
+  options?: DataTableOptions,
 ): DerivedColumn | undefined {
   const stack = spec.mark === 'bar' ? stackOf(spec) : undefined;
   const { x, y } = spec.encoding;
   if (stack === undefined || x === undefined || y === undefined) return undefined;
   const measureOf = makeAccessor(stack.axis === 'y' ? y : x);
   const positionOf = makeAccessor(stack.axis === 'y' ? x : y);
-  const keys = rows.map((datum) => formatValue(positionOf(datum)));
+  const keys = rows.map((datum) => formatCell(positionOf(datum)));
   const totals = new Map<string, number>();
   const counts = new Map<string, number>();
   rows.forEach((datum, index) => {
@@ -133,7 +145,7 @@ function totalColumn(
     column: { channels: [], header, derived: 'total' },
     cells: keys.map((key) => {
       const total = totals.get(key);
-      return total === undefined ? '' : formatNumber(total);
+      return total === undefined ? '' : formatNumber(total, options);
     }),
   };
 }
@@ -161,11 +173,21 @@ function percentColumn(
 }
 
 /** A cell's text: dates as ISO 8601 (the date alone at UTC midnight), everything else as written. */
-function formatValue(value: FieldValue): string {
+function formatCell(value: FieldValue): string {
   if (value === null) return '';
   if (!(value instanceof Date)) return String(value);
   const iso = value.toISOString();
   return iso.endsWith('T00:00:00.000Z') ? iso.slice(0, 10) : iso;
+}
+
+function formatDatum(
+  value: FieldValue,
+  channel: Channel,
+  options: DataTableOptions | undefined,
+): string {
+  return typeof value === 'number' && channel.type === 'quantitative' && options?.formatValue
+    ? options.formatValue(value)
+    : formatCell(value);
 }
 
 /** The encoded channels of each group, dropping a group whose fields an earlier column already shows. */
@@ -195,7 +217,92 @@ function parentLabels(
   if (spec.mark !== 'tree' || id === undefined || label === undefined) return new Map();
   const idOf = makeAccessor(id);
   const labelOf = makeAccessor(label);
-  return new Map(rows.map((datum) => [formatValue(idOf(datum)), formatValue(labelOf(datum))]));
+  return new Map(rows.map((datum) => [formatCell(idOf(datum)), formatCell(labelOf(datum))]));
+}
+
+function buildSeriesTable(
+  spec: ChartSpec | UnsupportedMarkSpec,
+  rows: DataRows,
+  options: DataTableOptions | undefined,
+  extension: SeriesChartExtension,
+): DataTable | undefined {
+  const { x, y, color } = spec.encoding;
+  if (
+    x === undefined ||
+    y === undefined ||
+    color === undefined ||
+    (spec.mark !== 'line' && spec.mark !== 'area' && spec.mark !== 'bar')
+  )
+    return undefined;
+  const categoryOf = makeAccessor(x);
+  const valueOf = makeAccessor(y);
+  const seriesOf = makeAccessor(color);
+  const detected = [
+    ...new Set(
+      rows
+        .map((row) => categoryOf(row))
+        .filter((value) => value !== null)
+        .map(String),
+    ),
+  ];
+  const categories = spec.scales?.x?.domain?.map(String) ?? detected;
+  const points = new Map<string, Array<{ readonly index: number; readonly value: number }>>();
+  rows.forEach((row, rowIndex) => {
+    const key = seriesOf(row);
+    const value = valueOf(row);
+    if (key === null || typeof value !== 'number') return;
+    const index = typeof row['index'] === 'number' ? row['index'] : rowIndex;
+    const entries = points.get(String(key)) ?? [];
+    entries.push({ index, value });
+    points.set(String(key), entries);
+  });
+  const values = extension.series.map(({ key }) =>
+    categories.map((_, categoryIndex) => {
+      const point = points
+        .get(key)
+        ?.filter((entry) => entry.index === categoryIndex)
+        .at(0);
+      return point?.value ?? 0;
+    }),
+  );
+  const formatted = (value: number): string =>
+    options?.formatValue === undefined ? formatCell(value) : options.formatValue(value);
+  const total = spec.mark === 'bar' && stackOf(spec) !== undefined && extension.series.length > 1;
+  return {
+    caption: spec.config?.title,
+    columns: [
+      { channels: ['x'], header: extension.categoryLabel ?? x.field },
+      ...extension.series.map(({ label }) => ({
+        channels: ['y'] as const,
+        header: label,
+      })),
+      ...(total
+        ? [
+            {
+              channels: [] as const,
+              header: options?.totalHeader ?? 'Total',
+              derived: 'total' as const,
+            },
+          ]
+        : []),
+    ],
+    rows: categories.map((category, categoryIndex) => {
+      const row = values.map((series) => series[categoryIndex] ?? 0);
+      return [
+        category,
+        ...row.map(formatted),
+        ...(total
+          ? [
+              formatNumber(
+                row.reduce((sum, value) => sum + value, 0),
+                options,
+              ),
+            ]
+          : []),
+      ];
+    }),
+    rowHeader: true,
+  };
 }
 
 /**
@@ -219,6 +326,11 @@ export function buildDataTable(
   rows: DataRows,
   options?: DataTableOptions,
 ): DataTable {
+  const extension = seriesChartExtension(spec);
+  if (extension !== undefined) {
+    const table = buildSeriesTable(spec, rows, options, extension);
+    if (table !== undefined) return table;
+  }
   const separator = options?.rangeSeparator ?? DEFAULT_RANGE_SEPARATOR;
   const sources = columnSources(
     spec.encoding,
@@ -229,16 +341,17 @@ export function buildDataTable(
         : CHANNEL_GROUPS,
   );
   const derived = [
-    totalColumn(spec, rows, options?.totalHeader ?? 'Total'),
+    totalColumn(spec, rows, options?.totalHeader ?? 'Total', options),
     percentColumn(spec, rows, options?.percentHeader ?? 'Percent'),
   ].filter((column): column is DerivedColumn => column !== undefined);
   const labels = parentLabels(spec, rows);
   const readers = sources.map((source) =>
     source.map(([name, channel]) => {
       const read = makeAccessor(channel);
-      if (name !== 'parent' || labels.size === 0) return (datum: Datum) => formatValue(read(datum));
+      if (name !== 'parent' || labels.size === 0)
+        return (datum: Datum) => formatDatum(read(datum), channel, options);
       return (datum: Datum) => {
-        const parent = formatValue(read(datum));
+        const parent = formatDatum(read(datum), channel, options);
         return labels.get(parent) ?? parent;
       };
     }),

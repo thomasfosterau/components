@@ -14,9 +14,11 @@
     title: string | undefined;
     /** The SVG's accessible name. */
     label: string;
+    labels: ReadonlyMap<string, string>;
+    formatValue: (value: number) => string;
   }
 
-  let { context, title, label, ...rest }: Props = $props();
+  let { context, title, label, labels, formatValue, ...rest }: Props = $props();
 
   const TITLE_COLOR = '#111827';
   const FONT_FAMILY = 'system-ui, sans-serif';
@@ -31,6 +33,7 @@
   xmlns="http://www.w3.org/2000/svg"
   role="img"
   aria-label={label}
+  overflow="visible"
   {...rest}
   viewBox="0 0 {dimensions.outer.width} {dimensions.outer.height}"
 >
@@ -47,7 +50,14 @@
     >
   {/if}
   <g transform="translate({dimensions.margins.left},{dimensions.margins.top})">
-    {#if hasAxes}<ChartAxes ticks={context.ticks} plot={dimensions.plot} />{/if}
-    {#each context.layers as layer, index (index)}<ChartMarks geometry={layer} />{/each}
+    {#if hasAxes}
+      <ChartAxes
+        ticks={context.ticks}
+        plot={dimensions.plot}
+        yScale={context.scales.y}
+        {formatValue}
+      />
+    {/if}
+    {#each context.layers as layer, index (index)}<ChartMarks geometry={layer} {labels} />{/each}
   </g>
 </svg>

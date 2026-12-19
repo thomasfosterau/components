@@ -95,6 +95,9 @@ export interface ChartContext {
 export interface ComputeContextOptions {
   /** Margin overrides. Defaults: top 20, right 20, bottom 40, left 48. */
   readonly margins?: Partial<Margins> | undefined;
+  readonly colorPalette?: ReadonlyArray<string> | undefined;
+  readonly overflowColor?: string | undefined;
+  readonly defaultZero?: boolean | undefined;
 }
 
 /** Resolved data rows: what the host passes after resolving any data ref. */
