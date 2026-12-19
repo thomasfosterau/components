@@ -9,6 +9,7 @@
 
 import { expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
+import DynamicMap from '../src/lib/DynamicMap.svelte';
 import Map from '../src/lib/Map.svelte';
 
 const loaded = vi.hoisted(() => ({
@@ -22,12 +23,11 @@ vi.mock('mapbox-gl', () => ({
       loaded.options.push(options);
     }
     addControl() {}
-    on() {}
-    off() {}
-    remove() {}
-    once(event: string, listener: () => void) {
+    on(event: string, listener: () => void) {
       if (event === 'load') loaded.listeners.push(listener);
     }
+    off() {}
+    remove() {}
   },
   NavigationControl: class {},
 }));
@@ -45,6 +45,7 @@ test('keeps the raster over the live map until it has painted', async () => {
   const screen = await render(Map, props);
 
   await expect.element(screen.getByRole('application')).toHaveAccessibleName(props.alt);
+  await expect.element(screen.getByRole('application')).toHaveAttribute('tabindex', '0');
   // The engine is a dynamic import, which can be slow on a cold module graph.
   await expect.poll(() => loaded.listeners.length, { timeout: 10_000 }).toBe(1);
   const raster = screen.container.querySelector('img');
@@ -56,6 +57,17 @@ test('keeps the raster over the live map until it has painted', async () => {
 
   await expect.poll(() => screen.container.querySelector('img')).toBeNull();
   await expect.element(screen.getByRole('application')).toBeInTheDocument();
+});
+
+test('moves focus to the live region after an explore press', async () => {
+  loaded.options.length = 0;
+  loaded.listeners.length = 0;
+  const screen = await render(Map, { ...props, upgrade: 'interaction' });
+
+  await screen.getByRole('button', { name: 'Explore the map' }).click();
+
+  await expect.element(screen.getByRole('application')).toHaveFocus();
+  await expect.poll(() => loaded.options.length, { timeout: 10_000 }).toBe(1);
 });
 
 test('loads the raster eagerly when asked', async () => {
@@ -78,6 +90,8 @@ test('the live map leaves the page scroll alone, with its hints from props', asy
   await expect.poll(() => loaded.options.length, { timeout: 10_000 }).toBe(1);
   expect(loaded.options[0]).toMatchObject({
     cooperativeGestures: true,
+    keyboard: false,
+    style: 'mapbox://styles/mapbox/outdoors-v12',
     locale: {
       'TouchPanBlocker.Message': 'Deux doigts pour déplacer la carte',
       'ScrollZoomBlocker.CtrlMessage': 'Ctrl + molette pour zoomer',
@@ -85,4 +99,16 @@ test('the live map leaves the page scroll alone, with its hints from props', asy
     },
   });
   expect(loaded.options[0]).not.toHaveProperty('scrollZoom');
+});
+
+test('accepts the engine-neutral style form', async () => {
+  loaded.options.length = 0;
+  await render(DynamicMap, {
+    accessToken: props.accessToken,
+    style: { kind: 'url', url: 'https://example.test/style.json' },
+    camera: props.camera,
+  });
+
+  await expect.poll(() => loaded.options.length, { timeout: 10_000 }).toBe(1);
+  expect(loaded.options[0]).toMatchObject({ style: 'https://example.test/style.json' });
 });

@@ -59,10 +59,10 @@
  * could not take and the page decides; the same goes for a position carrying an
  * altitude, which the editor has no third axis for.
  *
- * @module @thomasfosterau/components-mapbox/geojson
+ * @module @thomasfosterau/components/maps/geojson
  */
 
-import { generateId, type Point } from '@thomasfosterau/components/canvas';
+import { generateId, type Point } from '../canvas/index.ts';
 import { blankShape, isDrawable, shapeVertices, type MapShape } from './shapes.ts';
 import type { LngLat } from './types.ts';
 

@@ -1,6 +1,6 @@
 # The GeoJSON seam
 
-How a stored GeoJSON geometry becomes shapes `MapEditor` can edit, and back. Exports: `geoFrame`, `geometryFrame`, `canvasFromGeo`, `geoFromCanvas`, `geometryShapes`, `shapesGeometry` and `DEFAULT_SCALE_EXPONENT`. Signatures and edge cases are in their doc comments; the reasoning is in the module comment of `packages/mapbox/src/lib/geojson.ts`.
+How a stored GeoJSON geometry becomes shapes `MapEditor` can edit, and back. Exports: `geoFrame`, `geometryFrame`, `canvasFromGeo`, `geoFromCanvas`, `geometryShapes`, `shapesGeometry` and `DEFAULT_SCALE_EXPONENT`, from `@thomasfosterau/components/maps`. Signatures and edge cases are in their doc comments; the reasoning is in the module comment of `packages/components/src/lib/maps/geojson.ts`. `@thomasfosterau/components-mapbox` re-exports the same functions for existing imports.
 
 ## The frame
 
@@ -20,7 +20,7 @@ import {
   geometryShapes,
   shapesGeometry,
   type GeoGeometry,
-} from '@thomasfosterau/components-mapbox';
+} from '@thomasfosterau/components/maps';
 
 declare const stored: GeoGeometry;
 

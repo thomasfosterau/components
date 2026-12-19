@@ -48,7 +48,7 @@ Draws one area, path or point of a plan, with grips or indicators when selected.
   makes no decisions.
 -->
 <script lang="ts">
-  import type { Point } from '@thomasfosterau/components/canvas';
+  import type { Point } from '../canvas/index.ts';
   import type { MapShape } from './shapes.ts';
   import { edgeMidpoints, shapePath } from './shapes.ts';
 

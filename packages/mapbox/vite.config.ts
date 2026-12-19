@@ -98,7 +98,7 @@ export default defineConfig({
   plugins: [svelte()],
 
   // Pre-bundle every dependency the browser suite reaches, `mapbox-gl` included
-  // (`DynamicMap` imports it late): one Vite discovers mid-run reloads the page.
+  // (`MapboxEngine` imports it late): one Vite discovers mid-run reloads the page.
   optimizeDeps: {
     include: [
       '@testing-library/jest-dom/vitest',

@@ -5,6 +5,8 @@
     "packages/components/src/lib/index.ts",
     "packages/components/src/lib/citations/index.ts",
     "packages/components/src/lib/canvas/index.ts",
+    "packages/components/src/lib/maps/index.ts",
+    "packages/components/src/lib/testing/index.ts",
     "packages/components/src/lib/charts/index.ts",
     "packages/components/src/lib/tips/index.ts",
     "packages/components/src/lib/hotkeys/index.ts",
@@ -88,9 +90,7 @@
     ]
   },
   "duplicates": {
-    // A deliberate copy of packages/components/tests/canvas/pointer.ts.
     "ignore": [
-      "packages/mapbox/tests/pointer.ts",
       // Vendored: kept as close to upstream as the build allows.
       "packages/components/src/lib/media/qr/qrcodegen.ts"
     ]

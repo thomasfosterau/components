@@ -10,9 +10,9 @@ pnpm add @thomasfosterau/components-mapbox @thomasfosterau/components mapbox-gl
 
 | Package | Range | Why |
 | --- | --- | --- |
-| `mapbox-gl` | `^3.33.0`, **required** | The engine `DynamicMap` (and therefore `Map`) renders with. It is reached only through a dynamic `import()` inside `DynamicMap`'s mount effect, so it lands in the chunk for the route that renders a live map and nowhere else. |
+| `mapbox-gl` | `^3.33.0`, **required** | The engine `DynamicMap` (and therefore `Map`) renders with. It is reached only through a dynamic `import()` inside `MapboxEngine.create`, so it lands in the chunk for the route that renders a live map and nowhere else. |
 | `svelte` | `^5.40.0` | A declared peer. The components are compiled by your build, not pre-compiled. |
-| `@thomasfosterau/components` | the minor released alongside it (`^0.x.0`), **required** | A peer, so the map shares your app's copy and its context (`getComponentsContext()`): `MapEditor` is built on its `/canvas` entry point. |
+| `@thomasfosterau/components` | the minor released alongside it (`^0.x.0`), **required** | A peer, so the map shares your app's copy: the adapter and re-exported editor use its `/maps` and `/canvas` entries. |
 | `tailwindcss` | `^4.0.0` | Not a declared peer, but **required**: the components emit Tailwind classes and ship none. |
 | `daisyui` | `^5.0.0` | Same: the class vocabulary is daisyUI's (`bg-neutral`, `text-base-content`, `rounded-box`). |
 
@@ -34,9 +34,9 @@ The core library's line can be narrowed to the families your app uses, as in its
 
 ## Mapbox's stylesheet and token
 
-`DynamicMap` imports `mapbox-gl/dist/mapbox-gl.css` for its side effect, inside the mount effect. You do not import it yourself, and it does not arrive on a page with no live map.
+`MapboxEngine.create` imports `mapbox-gl/dist/mapbox-gl.css` for its side effect. You do not import it yourself, and it does not arrive on a page with no live map.
 
-`StaticMap`, `DynamicMap` and `Map` take a public-scope `accessToken` prop. `MapEditor` reads no token at all, so it works on a build with no Mapbox credential.
+`StaticMap`, `DynamicMap` and `Map` take a public-scope `accessToken` prop. `MapEditor` reads no token at all, so it works on a build with no Mapbox credential. To use the core `DynamicMap` directly, pass `createMapboxEngine({ accessToken })` as its `engine` prop; the engine-supply rationale and lifecycle are in the [maps guide](../../components/docs/maps.md#supplying-an-engine). `DynamicMap` accepts both the original Mapbox `{ username, styleId }` style and the core `{ kind: 'url', url }` form.
 
 ## House rules
 
