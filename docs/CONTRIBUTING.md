@@ -28,7 +28,7 @@
 | `vp run bundle:budgets` | Compiles every public entry as a consumer would and checks it against `bundle-budgets.json` (gzip ceiling, forbidden packages). `-- --write` resets the ceilings to today's sizes plus 10%. |
 | `vp run -r publint` | publint over each packed package. |
 | `vp run --filter ./packages/components storybook` | Storybook on port 6006 (`storybook:build` for the static build). |
-| `vp run ci` | Everything CI runs, in order. |
+| `vp run ci` | The package CI gates, in order; CI also runs zizmor separately over `.github`. |
 | `vp run release:dry-run` | Builds every package and shows what `vp run release` would publish. |
 
 ## Coding guidelines
@@ -70,7 +70,7 @@ Follow the shared [testing policy](https://github.com/thomasfosterau/create/blob
 
 ## Before pushing
 
-CI runs `vp run ci` on Node `lts` and `vp run ci:node` (the suites and builds) on `latest`; the dev container builds only when its inputs change. Run `vp run ci` (or the gates one by one: `vp check`, `vp run check`, `vp run -r test:unit`, `vp run -r build`, `vp run --filter ./packages/components storybook:build`, `pnpm audit --audit-level high`). Say in the PR body which gates you couldn't run and why.
+CI runs `vp run ci` on Node `lts` and `vp run ci:node` (the suites and builds) on `latest`; the dev container builds only when its inputs change. Run `vp run ci` and `uvx zizmor@1.33.1 --offline .github` (or the gates one by one: `vp check`, `vp run check`, `vp run -r test:unit`, `vp run -r build`, `vp run --filter ./packages/components storybook:build`, `pnpm audit --audit-level high`). Say in the PR body which gates you couldn't run and why.
 
 ## Dependencies
 

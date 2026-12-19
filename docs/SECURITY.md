@@ -7,6 +7,7 @@ These are UI, chart and data-import libraries that run in your app and hold no c
 ## Supply chain
 
 - Publishing uses `pnpm publish` with npm trusted publishing from a protected environment, so there is no long-lived token, and pnpm attaches provenance.
-- The publishing job installs with `--ignore-scripts`; elsewhere dependency build scripts run only if listed in `allowBuilds`.
-- Actions are pinned to full commit SHAs; workflows default to `permissions: {}`.
+- The read-only build job packs tarballs and records SHA-256 digests. The isolated publish job verifies those digests before publishing the exact artifacts with `id-token: write`; tag pushing is a separate `contents: write` job.
+- Release install and publish steps ignore lifecycle scripts. Elsewhere dependency build scripts run only if listed in `allowBuilds`.
+- Actions are pinned to full commit SHAs; workflows default to `permissions: {}`. CI runs zizmor over the workflow configuration.
 - pnpm waits 24 hours (`minimumReleaseAge`) before installing a new third-party release, and CI fails on a high-severity `pnpm audit` finding.
