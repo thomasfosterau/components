@@ -4,8 +4,8 @@
   into a `<div>`.
 -->
 <script lang="ts">
-  import MapShapeView from '../../src/lib/MapShapeView.svelte';
-  import type { MapShape } from '../../src/lib/shapes.ts';
+  import MapShapeView from '../../../src/lib/maps/MapShapeView.svelte';
+  import type { MapShape } from '../../../src/lib/maps/shapes.ts';
 
   interface Props {
     shape: MapShape;

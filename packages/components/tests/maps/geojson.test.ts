@@ -24,9 +24,9 @@ import {
   type GeoFrame,
   type GeoGeometry,
   type GeoPosition,
-} from '../src/lib/geojson.ts';
-import { dragShape, type MapShape } from '../src/lib/shapes.ts';
-import type { VectorDocument } from '@thomasfosterau/components/canvas';
+} from '../../src/lib/maps/geojson.ts';
+import { dragShape, type MapShape } from '../../src/lib/maps/shapes.ts';
+import type { VectorDocument } from '../../src/lib/canvas/index.ts';
 
 /** The ring's first corner, which a closed ring repeats. */
 const FIRST_CORNER: GeoPosition = [144.963321, -37.8141079];

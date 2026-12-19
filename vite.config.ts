@@ -250,7 +250,7 @@ export default defineConfig({
                 {
                   name: '@thomasfosterau/components',
                   message:
-                    'Import a family by relative path inside packages/components; packages/mapbox reaches the core only through @thomasfosterau/components/canvas.',
+                    'Import a family by relative path inside packages/components; packages/mapbox reaches the core only through its published /canvas and /maps entries.',
                 },
                 {
                   name: '@thomasfosterau/charts',

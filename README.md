@@ -9,8 +9,8 @@ Accessible Svelte 5 components on Tailwind CSS 4, daisyUI 5 and bits-ui, plus a 
 
 | Package | What it is |
 | --- | --- |
-| [`@thomasfosterau/components`](packages/components/README.md) | Accessible UI primitives: daisyUI for styling, bits-ui for interaction, every string a prop. |
-| [`@thomasfosterau/components-mapbox`](packages/mapbox/README.md) | Mapbox GL maps and a plan editor. `mapbox-gl` is a required peer. |
+| [`@thomasfosterau/components`](packages/components/README.md) | Accessible UI primitives, engine-neutral maps and plan editing: daisyUI for styling, bits-ui for interaction, every string a prop. |
+| [`@thomasfosterau/components-mapbox`](packages/mapbox/README.md) | The Mapbox GL engine, static maps and compatibility exports. `mapbox-gl` is a required peer. |
 | [`@thomasfosterau/charts`](packages/charts/README.md) | A renderer-agnostic chart spec, its JSON Schema, and Svelte, ProseMirror and Vega-Lite interpreters. |
 | [`@thomasfosterau/components-import`](packages/import/README.md) | Maps a user's table onto an app's Effect Schema, headless or through a Svelte `ImportMapper`. |
 

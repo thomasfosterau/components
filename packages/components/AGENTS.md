@@ -7,7 +7,8 @@ The core library. `svelte-package` copies `src/lib/` into `dist/` uncompiled; th
 - **`@thomasfosterau/effect-forms-svelte` is reachable only from the `./entity-form` entry**, which no barrel re-exports: it is an optional peer, and importing it anywhere else would make every consumer install it. `fallow-rules.json` enforces it.
 - **`effect` is an optional peer**, today reached only from `./entity-form`, `./toaster-service` and `./dates` (through `fields/date-value.ts`; `DataGrid`'s date editor uses `DateSegmentField`, which doesn't convert, so the root barrel stays free of it). Other code may use it internally, but that makes it a required peer of that entry (say so in the changeset), and no Effect type reaches a prop or export (docs/CONTRIBUTING.md § Effect).
 - **Nothing heavy on the root barrel.** `src/lib/index.ts` is loaded on every page of every consumer. `vp run bundle:budgets` (in CI) measures each entry and fails when one outgrows `bundle-budgets.json` or reaches a `forbid` package.
-- **The public surface is `exports`**: the root barrel, `src/lib/<family>/index.ts` for `citations`, `canvas`, `charts`, `calendar`, `tips`, `seo` and `hotkeys`, `forms/entity-form.ts`, `feedback/toaster-service.ts` and `theme.css`. Changing anything reachable from them needs a changeset.
+- **The public surface is `exports`**: the root barrel, `src/lib/<family>/index.ts` for `citations`, `canvas`, `maps`, `charts`, `calendar`, `tips`, `seo` and `hotkeys`, `testing/index.ts`, `forms/entity-form.ts`, `feedback/toaster-service.ts` and `theme.css`. Changing anything reachable from them needs a changeset.
+- **`./maps` and `./testing` have no map-engine dependency or peer.** Engines are supplied through the `engine` prop; `mapbox-gl` and `maplibre-gl` stay in engine packages.
 
 ## Invariants
 
@@ -26,7 +27,7 @@ Vitest browser mode in headless Chromium: focus order, keyboard handling and the
 
 ## Storybook
 
-The one Storybook for the workspace; its `stories` glob also covers the `mapbox`, `import` and `charts` package stories. It depends on this package's `build`, because the maps stories import `@thomasfosterau/components/canvas`. Stories use no app state, network or `localStorage`, and should have no outstanding a11y-panel violations.
+The one Storybook for the workspace; its `stories` glob also covers the `mapbox`, `import` and `charts` package stories. It depends on this package's `build`, because the Mapbox stories import `@thomasfosterau/components/canvas` and `/maps`. Stories use no app state, network or `localStorage`, and should have no outstanding a11y-panel violations.
 
 ## Terms
 

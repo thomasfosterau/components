@@ -28,9 +28,9 @@
     type History,
     type Point,
     type VectorDocument,
-  } from '@thomasfosterau/components/canvas';
-  import MapEditor from '../../src/lib/MapEditor.svelte';
-  import { blankShape, type MapEdit, type MapShape } from '../../src/lib/shapes.ts';
+  } from '../../../src/lib/canvas/index.ts';
+  import MapEditor from '../../../src/lib/maps/MapEditor.svelte';
+  import { blankShape, type MapEdit, type MapShape } from '../../../src/lib/maps/shapes.ts';
 
   interface Props {
     locked?: boolean;

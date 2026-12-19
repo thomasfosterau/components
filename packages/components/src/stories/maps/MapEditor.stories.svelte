@@ -9,9 +9,9 @@
     type Point,
     type VectorDocument,
     type Viewport,
-  } from '@thomasfosterau/components/canvas';
-  import MapEditor from '../lib/MapEditor.svelte';
-  import { blankShape, type MapEdit, type MapShape } from '../lib/shapes.ts';
+  } from '../../lib/canvas/index.ts';
+  import MapEditor from '../../lib/maps/MapEditor.svelte';
+  import { blankShape, type MapEdit, type MapShape } from '../../lib/maps/shapes.ts';
 
   const area = (
     id: string,
