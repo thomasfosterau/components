@@ -1,5 +1,5 @@
 /**
- * The shapes `Chart` renders.
+ * The shapes the chart components render.
  *
  * @module @thomasfosterau/components/charts/types
  */
@@ -29,3 +29,16 @@ export interface ChartSeries {
 
 /** How a `Chart` draws its values: as a line, a filled area, or bars. */
 export type ChartKind = 'line' | 'area' | 'bar';
+
+export interface NetworkNode {
+  readonly id: string;
+  readonly label: string;
+  readonly kind: string;
+  readonly href: string;
+}
+
+export interface NetworkEdge {
+  readonly source: string;
+  readonly target: string;
+  readonly kind: string;
+}

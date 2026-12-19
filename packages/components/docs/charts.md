@@ -1,6 +1,6 @@
 # Charts
 
-`@thomasfosterau/components/charts`. One component, `Chart`, over a declarative series spec, drawn as plain SVG with no charting dependency. Its props, defaults and ARIA contract are in its doc comments. For the portable, renderer-agnostic spec and its other interpreters, see the separate `@thomasfosterau/charts` package.
+`@thomasfosterau/components/charts`. Two plain-SVG components with no charting dependency: `Chart` over a declarative series spec, and `NetworkGraph` over linked nodes. For the portable, renderer-agnostic spec and its other interpreters, see the separate `@thomasfosterau/charts` package.
 
 ```svelte
 <script lang="ts">
@@ -29,3 +29,32 @@ Series colours come from four validated custom properties in [`theme.css`](../pa
 - **The data table is always in the DOM.** `Chart`'s `sr-only` table is present regardless of `showTable`: colour is the fast path, never the only one.
 
 A consumer replacing `theme.css`'s two themes must replace all four chart slots with their own measured set, in the same order.
+
+## Network graphs
+
+`NetworkGraph` takes `nodes` (`id`, `label`, `kind`, `href`) and `edges` (`source`, `target`, `kind`). Links are undirected for layout and neighbourhood selection. `kindColours` maps either kind to a CSS colour token; an unmapped kind uses `--color-neutral`.
+
+```svelte
+<script lang="ts">
+  import { NetworkGraph, type NetworkEdge, type NetworkNode } from '@thomasfosterau/components/charts';
+
+  const nodes: NetworkNode[] = [
+    { id: 'ada', label: 'Ada Lovelace', kind: 'person', href: '/people/ada' },
+    { id: 'engine', label: 'Analytical Engine', kind: 'project', href: '/projects/engine' },
+  ];
+  const edges: NetworkEdge[] = [{ source: 'ada', target: 'engine', kind: 'works on' }];
+</script>
+
+<NetworkGraph
+  {nodes}
+  {edges}
+  title="Ada’s collaborators"
+  kindColours={{ person: 'var(--color-chart-1)', project: 'var(--color-chart-2)', 'works on': 'var(--color-neutral)' }}
+/>
+```
+
+The force layout starts deterministically and settles after a bounded number of frames. Drag the background or use arrow keys to pan; scroll or press `+` / `-` to zoom; drag a node to reposition it. `animate={false}` settles immediately, and reduced-motion preferences also select the settled layout. `showLabels={false}` hides visible labels without removing node names or links.
+
+Set `focusId` and `hops` to render only that node’s neighbourhood, with the focus pinned at the centre. The default is one hop; omit `focusId` for the whole graph. Edges with missing endpoints are ignored.
+
+An always-present list gives every visible node, its kind, and its linked nodes with edge kinds. It is visually hidden by default; `showList` reveals it. Hidden-list links stay out of the Tab order because the SVG nodes are the keyboard links. `listLabel`, `legendLabel`, and `instructions` localise the alternative’s name, legend, and control description.
