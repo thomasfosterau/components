@@ -14,6 +14,7 @@ const effectFiles = [
   // packages/charts: Effect Schema parses the spec and emits its JSON Schema.
   'packages/charts/src/spec/parse.ts',
   'packages/charts/src/spec/internal/**',
+  'packages/charts/tests/**/*.property.test.ts',
   // packages/import: the core, its `@effect/vitest` suite, and the UI's
   // `session.ts`, which runs the core. The UI components stay plain Svelte.
   'packages/import/src/*.ts',
@@ -32,6 +33,7 @@ const effectFiles = [
   'packages/components/src/lib/fields/date-value.ts',
   'packages/components/tests/fields/date-value.test.ts',
   'packages/components/tests/fields/DateKinds.test.ts',
+  'packages/components/tests/**/*.property.test.ts',
 ];
 
 // eslint-plugin-svelte's `recommended` rules. oxlint lints only the `<script>`
@@ -311,6 +313,8 @@ export default defineConfig({
         files: [
           'packages/import/tests/*.ts',
           'packages/components/tests/feedback/toaster-service.test.ts',
+          'packages/charts/tests/**/*.property.test.ts',
+          'packages/components/tests/**/*.property.test.ts',
         ],
         plugins: effectTsgoRecommended.plugins,
         rules: { 'effecttsgo/unstable-api-usage': 'off' },

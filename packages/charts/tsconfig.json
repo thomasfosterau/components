@@ -8,12 +8,16 @@
   "compilerOptions": {
     "types": ["node"],
     // The Effect Language Service, run by the Effect-patched native `tsc`
-    // (the root `prepare`: `effect-tsgo patch --typescript`). Only `src/spec`
-    // imports Effect, so its diagnostics land there. Warnings fail the
-    // exit code.
+    // (the root `prepare`: `effect-tsgo patch --typescript`). Warnings fail
+    // the exit code; the property suite uses Effect's unstable arbitrary API.
     "plugins": [
       {
-        "name": "@effect/language-service"
+        "name": "@effect/language-service",
+        "allowedUnstableApis": [
+          "@effect/vitest#it",
+          "effect/Arbitrary#schema",
+          "effect/Arbitrary#map"
+        ]
       }
     ]
   },
