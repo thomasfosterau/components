@@ -4,9 +4,9 @@
   Pure rendering: the geometry comes from
   `resolveChart` in a `$derived`, so the component renders the same under
   `svelte/server` and on the client. The SVG uses a viewBox, so it scales to
-  its container with CSS. Colours are the core palette's and the shared
-  interpreter greys, not daisyUI tokens: the chart must look the same as the
-  spec's other renderers, which have no theme.
+  its container with CSS. Categorical colours use the theme's four chart
+  slots in domain order, then its neutral slot without cycling; axes and text
+  use the shared interpreter greys.
 
   Output: `<svg role="img" viewBox="0 0 {width} {height}">`, named by
   `aria-label` from `config.title` (also drawn above the plot), else
@@ -23,18 +23,18 @@
   `.svelte` source, so the consumer's Svelte compiles it.
 -->
 <script lang="ts">
-  import type { ChartDocument } from '@thomasfosterau/charts';
-  import type { DataRows, DataTable, Margins } from '@thomasfosterau/charts/core';
   import {
-    outlineText,
-    resolveChart,
-    tableCaption,
-    VISUALLY_HIDDEN_STYLE,
-  } from '@thomasfosterau/charts/core';
-  import type { TreeOutlineNode } from '@thomasfosterau/charts/core';
+    seriesChartExtension,
+    seriesLabelMap,
+    type ChartDocument,
+  } from '@thomasfosterau/charts';
+  import type { DataRows, Margins } from '@thomasfosterau/charts/core';
+  import { resolveChart } from '@thomasfosterau/charts/core';
   import type { Snippet } from 'svelte';
   import type { SVGAttributes } from 'svelte/elements';
-  import ChartPlot from './ChartPlot.svelte';
+  import ChartReady from './ChartReady.svelte';
+  import ChartTable from './ChartTable.svelte';
+  import { NEUTRAL_CHART_COLOR, THEME_CHART_COLORS } from './palette.ts';
 
   interface Props extends Omit<SVGAttributes<SVGSVGElement>, 'viewBox'> {
     /** The portable chart spec. Validated again at render time, since specs come from documents. */
@@ -53,10 +53,14 @@
     height?: number | undefined;
     /** Margin overrides, merged over the core's `DEFAULT_MARGINS`. */
     margins?: Partial<Margins> | undefined;
+    description?: string | undefined;
+    showTable?: boolean | undefined;
+    legendLabel?: string | undefined;
+    formatValue?: ((value: number) => string) | undefined;
     /** Rendered instead of the chart when the spec is invalid, its data is missing or the geometry fails; receives the message. */
     fallback?: Snippet<[message: string]> | undefined;
     /**
-     * The data table's caption, and the SVG's accessible name, when the spec has no `config.title`.
+     * The data table's caption. Also the SVG's accessible name when the spec has no `config.title`.
      * @defaultValue 'Chart data'
      */
     tableLabel?: string | undefined;
@@ -93,8 +97,12 @@
     width = 640,
     height = 360,
     margins,
+    description: descriptionProp,
+    showTable = false,
+    legendLabel: legendLabelProp,
+    formatValue = (value: number) => String(value),
     fallback,
-    tableLabel = 'Chart data',
+    tableLabel: tableLabelProp,
     rangeSeparator = ' to ',
     layerLabel = 'Layer',
     totalHeader = 'Total',
@@ -110,8 +118,18 @@
       rangeSeparator,
       totalHeader,
       percentHeader,
+      formatValue,
+      colorPalette: THEME_CHART_COLORS,
+      overflowColor: NEUTRAL_CHART_COLOR,
+      defaultZero: true,
     }),
   );
+  const migration = $derived(seriesChartExtension(spec));
+  const labels = $derived(seriesLabelMap(migration));
+  const description = $derived(descriptionProp ?? migration?.description ?? '');
+  const captionOverride = $derived(tableLabelProp ?? migration?.tableLabel);
+  const tableLabel = $derived(captionOverride ?? 'Chart data');
+  const legendLabel = $derived(legendLabelProp ?? migration?.legendLabel ?? 'Series');
 </script>
 
 {#if state.kind === 'error'}
@@ -123,56 +141,28 @@
 {:else if state.kind === 'unsupported'}
   <div class={className} data-chart-unsupported="">
     <p>{unsupportedMessage}</p>
-    {@render dataTable(state.table, undefined)}
+    <ChartTable
+      table={state.table}
+      style={undefined}
+      label={tableLabel}
+      {layerLabel}
+      {captionOverride}
+    />
   </div>
 {:else}
-  {@const { geometry } = state.context}
-  {@const title = state.spec.config?.title}
-  <ChartPlot
+  <ChartReady
+    spec={state.spec}
     context={state.context}
-    {title}
-    label={title || tableLabel}
+    tables={state.tables}
+    {description}
+    {legendLabel}
+    {labels}
+    {formatValue}
+    {showTable}
+    {tableLabel}
+    {layerLabel}
+    {captionOverride}
     {...rest}
     class={className}
   />
-  {#if geometry.mark === 'tree'}
-    <!-- A tree's children are presentational inside role="img", so its text
-         alternative (the nested outline) is a sibling of the SVG. -->
-    <div style={VISUALLY_HIDDEN_STYLE} data-chart-outline="">{@render outlineList(geometry.outline)}</div>
-  {/if}
-  <!-- The data as a table, for the same reason a sibling of the SVG. -->
-  {#each state.tables as table, index (index)}{@render dataTable(table, VISUALLY_HIDDEN_STYLE)}{/each}
 {/if}
-
-{#snippet dataTable(table: DataTable, style: string | undefined)}
-  <table {style} data-chart-table="">
-    <caption>{tableCaption(table, layerLabel) ?? tableLabel}</caption>
-    <thead>
-      <tr>
-        {#each table.columns as column (column.derived ?? column.channels.join())}
-          <th scope="col">{column.header}</th>
-        {/each}
-      </tr>
-    </thead>
-    <tbody>
-      {#each table.rows as row, index (index)}
-        <tr>
-          {#each row as cell, column (column)}
-            <td>{cell}</td>
-          {/each}
-        </tr>
-      {/each}
-    </tbody>
-  </table>
-{/snippet}
-
-{#snippet outlineList(nodes: ReadonlyArray<TreeOutlineNode>)}
-  <ul>
-    {#each nodes as node (node.id)}
-      <li>
-        {outlineText(node)}
-        {#if node.children.length > 0}{@render outlineList(node.children)}{/if}
-      </li>
-    {/each}
-  </ul>
-{/snippet}

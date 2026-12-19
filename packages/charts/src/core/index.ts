@@ -38,6 +38,7 @@ export {
   resolveSizeScale,
   SEQUENTIAL_RAMP,
   sequentialColor,
+  type ColorScaleOptions,
   type PositionalScale,
   type ScaleSource,
 } from './scale.ts';

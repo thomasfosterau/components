@@ -11,16 +11,17 @@
     Series,
     TreeGeometry,
   } from '@thomasfosterau/charts/core';
-  import { CATEGORICAL_PALETTE } from '@thomasfosterau/charts/core';
+  import { themeChartColor } from './palette.ts';
 
   interface Props {
     /** The mark geometry from `computeContext`. */
     geometry: Geometry;
+    labels: ReadonlyMap<string, string>;
   }
 
-  let { geometry }: Props = $props();
+  let { geometry, labels }: Props = $props();
 
-  const DEFAULT_COLOR = CATEGORICAL_PALETTE[0];
+  const DEFAULT_COLOR = themeChartColor(0);
   const LINK_COLOR = '#9ca3af';
   const NODE_TEXT_COLOR = '#111827';
   const RULE_COLOR = '#374151';
@@ -34,6 +35,25 @@
       <path d={line.path} fill="none" stroke={line.color ?? DEFAULT_COLOR} stroke-width="2" />
     {/if}
   {/each}
+{/snippet}
+
+{#snippet directLabels(series: ReadonlyArray<Series>)}
+  {#if series.length > 0 && series.length <= 4}
+    {#each series as line, index (line.key ?? index)}
+      {@const last = line.points.at(-1)}
+      {#if last !== undefined && line.key !== null}
+        <text
+          data-direct-label=""
+          x={last.x + 6}
+          y={last.y + 3}
+          font-family="system-ui, sans-serif"
+          font-size="11"
+          fill={NODE_TEXT_COLOR}
+          style="forced-color-adjust: auto">{labels.get(line.key) ?? line.key}</text
+        >
+      {/if}
+    {/each}
+  {/if}
 {/snippet}
 
 {#snippet bars(rects: ReadonlyArray<BarRect>)}
@@ -59,7 +79,7 @@
     {#each shape.sectors as slice, index (index)}
       <path
         d={slice.path}
-        fill={slice.color ?? CATEGORICAL_PALETTE[index % CATEGORICAL_PALETTE.length]}
+        fill={slice.color ?? themeChartColor(index)}
         stroke="#ffffff"
       />
     {/each}
@@ -99,8 +119,10 @@
 <g data-mark={geometry.mark} style="forced-color-adjust: none">
   {#if geometry.mark === 'line'}
     {@render seriesPaths(geometry.series, false)}
+    {@render directLabels(geometry.series)}
   {:else if geometry.mark === 'area'}
     {@render seriesPaths(geometry.series, true)}
+    {@render directLabels(geometry.series)}
   {:else if geometry.mark === 'bar'}
     {@render bars(geometry.bars)}
   {:else if geometry.mark === 'rect'}

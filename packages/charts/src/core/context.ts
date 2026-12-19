@@ -2,6 +2,7 @@ import {
   isInlineData,
   isLayerSpec,
   layerAsSpec,
+  seriesChartExtension,
   type Channel,
   type ChartDocument,
   type ChartSpec,
@@ -86,7 +87,13 @@ export function computeContext(
   const colorSources = units.flatMap(({ spec: unit, rows }) =>
     unit.encoding.color === undefined ? [] : [{ channel: unit.encoding.color, data: rows }],
   );
-  const colorScale = nonEmpty(colorSources) ? resolveSharedColorScale(colorSources) : undefined;
+  const colorScale = nonEmpty(colorSources)
+    ? resolveSharedColorScale(colorSources, {
+        domain: seriesChartExtension(spec)?.series.map(({ key }) => key),
+        palette: options?.colorPalette,
+        overflowColor: options?.overflowColor,
+      })
+    : undefined;
   const stackings = units.map((unit) => stackingOf(unit, colorScale));
 
   const xPositional = sharedScale(
@@ -107,6 +114,7 @@ export function computeContext(
           'y',
           yPixelRange(firstY, dimensions.plot.height),
           spec.scales?.y,
+          options?.defaultZero,
         );
   const sizeUnit = units.find((unit) => unit.spec.encoding.size !== undefined);
   const sizeScale =
@@ -164,6 +172,7 @@ function sharedScale(
   axis: 'x' | 'y',
   pixelRange: readonly [number, number],
   hint: ScaleHint | undefined,
+  defaultZero?: boolean,
 ): PositionalScale | undefined {
   const sources: ScaleSource[] = units.flatMap((unit, index) => {
     const channel = unit.spec.encoding[axis];
@@ -179,7 +188,9 @@ function sharedScale(
       },
     ];
   });
-  return nonEmpty(sources) ? resolveSharedPositionalScale(sources, pixelRange, hint) : undefined;
+  return nonEmpty(sources)
+    ? resolveSharedPositionalScale(sources, pixelRange, hint, defaultZero)
+    : undefined;
 }
 
 /** How a stacked `bar` or `area` stacks its rows, or undefined when it doesn't stack. */

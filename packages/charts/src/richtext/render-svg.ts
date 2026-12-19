@@ -248,7 +248,14 @@ export function renderDataTable(table: DataTable, options?: RenderDataTableOptio
   const caption = captionText === undefined ? '' : `<caption>${escapeXml(captionText)}</caption>`;
   const head = table.columns.map((column) => `<th scope="col">${escapeXml(column.header)}</th>`);
   const body = table.rows.map(
-    (row) => `<tr>${row.map((cell) => `<td>${escapeXml(cell)}</td>`).join('')}</tr>`,
+    (row) =>
+      `<tr>${row
+        .map((cell, index) =>
+          table.rowHeader === true && index === 0
+            ? `<th scope="row">${escapeXml(cell)}</th>`
+            : `<td>${escapeXml(cell)}</td>`,
+        )
+        .join('')}</tr>`,
   );
   return (
     `<table${style} data-chart-table="">${caption}` +

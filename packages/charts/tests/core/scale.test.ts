@@ -158,6 +158,18 @@ describe('resolveColorScale', () => {
     expect(scale.apply('b')).toBe(CATEGORICAL_PALETTE[1]);
   });
 
+  it('assigns a custom palette by domain order without cycling', () => {
+    const scale = resolveColorScale(
+      { field: 'kind', type: 'nominal' },
+      [{ kind: 'a' }, { kind: 'b' }, { kind: 'c' }, { kind: 'd' }, { kind: 'e' }, { kind: 'f' }],
+      {
+        palette: ['one', 'two', 'three', 'four'],
+        overflowColor: 'neutral',
+      },
+    );
+    expect(scale.range).toEqual(['one', 'two', 'three', 'four', 'neutral', 'neutral']);
+  });
+
   it('maps quantitative values onto a normalised [0, 1] scale', () => {
     const scale = resolveColorScale({ field: 'v', type: 'quantitative' }, [{ v: 0 }, { v: 10 }]);
     expect(scale.kind).toBe('linear');

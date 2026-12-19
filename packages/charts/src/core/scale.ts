@@ -84,7 +84,7 @@ export interface ScaleSource {
  * the data extent is used); a categorical one is used whole. `hint.zero`
  * (default `true` on a `bar` mark, else `false`) extends a linear domain to
  * include zero, and `hint.nice` rounds linear and UTC domains. A single-value
- * domain is padded (±1, or ±1 day). `extent`, when given, replaces a
+ * domain is padded (±1, or ±1 day), except a zero baseline uses [0, 1]. `extent`, when given, replaces a
  * quantitative channel's data values in the domain: a stacked mark's
  * cumulative starts and ends.
  */
@@ -104,6 +104,12 @@ export function resolvePositionalScale(
   );
 }
 
+export interface ColorScaleOptions {
+  readonly domain?: ReadonlyArray<string> | undefined;
+  readonly palette?: ReadonlyArray<string> | undefined;
+  readonly overflowColor?: string | undefined;
+}
+
 /**
  * Resolves one positional scale shared by several layers, as
  * {@link resolvePositionalScale} does for one: the domain covers every
@@ -117,10 +123,11 @@ export function resolveSharedPositionalScale(
   sources: readonly [ScaleSource, ...ScaleSource[]],
   pixelRange: readonly [number, number],
   hint?: ScaleHint,
+  defaultZero?: boolean,
 ): PositionalScale {
   switch (sources[0].channel.type) {
     case 'quantitative':
-      return resolveLinear(sources, pixelRange, hint);
+      return resolveLinear(sources, pixelRange, hint, defaultZero);
     case 'temporal':
       return resolveUtc(sources, pixelRange, hint);
     case 'ordinal':
@@ -133,6 +140,7 @@ function resolveLinear(
   sources: ReadonlyArray<ScaleSource>,
   pixelRange: readonly [number, number],
   hint?: ScaleHint,
+  defaultZero?: boolean,
 ): PositionalScale {
   let domain: [number, number];
 
@@ -153,15 +161,20 @@ function resolveLinear(
   // Bars are drawn from a zero baseline, so their quantitative axis must
   // include zero; a range bar has its own start, so it does not. Otherwise
   // zero is opt-in via the spec hint.
+  const onlyRanges = sources.every((source) => source.rangeEnd !== undefined);
   const includeZero =
-    hint?.zero ?? sources.some((source) => source.mark === 'bar' && source.rangeEnd === undefined);
+    hint?.zero ??
+    (onlyRanges
+      ? false
+      : (defaultZero ??
+        sources.some((source) => source.mark === 'bar' && source.rangeEnd === undefined)));
   if (includeZero) {
     domain = [Math.min(domain[0], 0), Math.max(domain[1], 0)];
   }
 
   // Degenerate domain (single distinct value): pad so the scale is usable.
   if (domain[0] === domain[1]) {
-    domain = [domain[0] - 1, domain[1] + 1];
+    domain = includeZero && domain[0] === 0 ? [0, 1] : [domain[0] - 1, domain[1] + 1];
   }
 
   let d3Scale = scaleLinear().domain(domain).range(pixelRange);
@@ -316,8 +329,12 @@ export function sequentialColor(value: number): string {
  *
  * Categories take palette colours in first-seen order.
  */
-export function resolveColorScale(channel: Channel, data: DataRows): ResolvedScale {
-  return resolveSharedColorScale([{ channel, data }]);
+export function resolveColorScale(
+  channel: Channel,
+  data: DataRows,
+  options?: ColorScaleOptions,
+): ResolvedScale {
+  return resolveSharedColorScale([{ channel, data }], options);
 }
 
 /**
@@ -330,13 +347,22 @@ export function resolveSharedColorScale(
     { readonly channel: Channel; readonly data: DataRows },
     ...Array<{ readonly channel: Channel; readonly data: DataRows }>,
   ],
+  options?: ColorScaleOptions,
 ): ResolvedScale {
   const { type } = sources[0].channel;
   if (type === 'ordinal' || type === 'nominal') {
-    const domain = sharedCategoricalDomain(sources);
-    const d3Scale = scaleOrdinal<string, string>()
-      .domain(domain)
-      .range(CATEGORICAL_PALETTE.slice(0, Math.max(domain.length, 1)));
+    const detected = sharedCategoricalDomain(sources);
+    const domain = options?.domain ? [...new Set([...options.domain, ...detected])] : detected;
+    const palette =
+      options?.palette !== undefined && options.palette.length > 0
+        ? options.palette
+        : CATEGORICAL_PALETTE;
+    const range = domain.map((_, index) => {
+      const color = palette[index];
+      if (color !== undefined) return color;
+      return options?.overflowColor ?? palette[index % palette.length]!;
+    });
+    const d3Scale = scaleOrdinal<string, string>().domain(domain).range(range);
     return {
       kind: 'ordinal',
       domain,
