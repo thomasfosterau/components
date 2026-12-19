@@ -1,16 +1,25 @@
 <script lang="ts">
   import type { ChartDocument } from '@thomasfosterau/charts';
-  import type { ChartContext, DataTable, TreeOutlineNode } from '@thomasfosterau/charts/core';
+  import type {
+    ChartContext,
+    DataRows,
+    DataTable,
+    TreeOutlineNode,
+  } from '@thomasfosterau/charts/core';
   import { outlineText, VISUALLY_HIDDEN_STYLE } from '@thomasfosterau/charts/core';
   import type { SVGAttributes } from 'svelte/elements';
   import ChartLegend from './ChartLegend.svelte';
   import ChartPlot from './ChartPlot.svelte';
   import ChartTable from './ChartTable.svelte';
+  import { chartPoints, hasColorChannel, legendItems } from './interaction.ts';
+
+  type Datum = DataRows[number];
 
   interface Props extends Omit<SVGAttributes<SVGSVGElement>, 'viewBox'> {
     spec: ChartDocument;
     context: ChartContext;
     tables: ReadonlyArray<DataTable>;
+    data: DataRows | undefined;
     description: string;
     legendLabel: string;
     labels: ReadonlyMap<string, string>;
@@ -19,12 +28,15 @@
     tableLabel: string;
     layerLabel: string;
     captionOverride: string | undefined;
+    interactive: boolean;
+    onSelect: ((datum: Datum) => void) | undefined;
   }
 
   let {
     spec,
     context,
     tables,
+    data,
     description,
     legendLabel,
     labels,
@@ -33,22 +45,65 @@
     tableLabel,
     layerLabel,
     captionOverride,
+    interactive,
+    onSelect,
     class: className,
     ...rest
   }: Props = $props();
 
+  let activeIndex = $state(-1);
+  let focused = $state(false);
+
   const title = $derived(spec.config?.title);
   const geometry = $derived(context.geometry);
+  const interaction = $derived({
+    points: interactive ? chartPoints(spec, data, context, tables) : [],
+    legend: legendItems(spec, data, context, tables),
+    legendEnabled: hasColorChannel(spec),
+    tooltip: spec.config?.tooltip !== false,
+  });
+
+  function hover(index: number): void {
+    if (!interactive) return;
+    if (index >= 0) activeIndex = index;
+    else if (!focused) activeIndex = -1;
+  }
+
+  function focusChange(value: boolean): void {
+    if (!interactive) return;
+    focused = value;
+    if (value) {
+      if (activeIndex < 0) activeIndex = 0;
+    } else {
+      activeIndex = -1;
+    }
+  }
+
+  function select(datum: Datum): void {
+    if (interactive) onSelect?.(datum);
+  }
 </script>
 
 {#if description !== ''}<p data-chart-description="">{description}</p>{/if}
-<ChartLegend scale={context.scales.color} label={legendLabel} {labels} />
+<ChartLegend
+  label={legendLabel}
+  {labels}
+  entries={interaction.legend}
+  enabled={interaction.legendEnabled}
+/>
 <ChartPlot
   {context}
   {title}
   label={title || tableLabel}
   {labels}
   {formatValue}
+  {interactive}
+  tooltip={interaction.tooltip}
+  interactionPoints={interaction.points}
+  {activeIndex}
+  onHover={hover}
+  onSelect={select}
+  onFocusChange={focusChange}
   {...rest}
   class={className}
 />

@@ -154,6 +154,55 @@ describe('Chart SSR', () => {
   });
 });
 
+describe('legend and interactive SSR', () => {
+  it('renders a named legend outside the SVG with the mark palette', () => {
+    const html = ssr({ spec: lineSpec, legendLabel: 'Shops' });
+    expect(html).toContain('<ul aria-label="Shops" data-chart-legend="">');
+    expect(html.indexOf('data-chart-legend')).toBeLessThan(html.indexOf('<svg'));
+    expect(html).toContain('var(--color-chart-1)');
+    expect(html).toContain('var(--color-chart-2)');
+    expect(html).toContain('AAPL');
+    expect(html).toContain('GOOG');
+  });
+
+  it('renders no legend without a color channel', () => {
+    expect(ssr({ spec: refSpec, data: [{ cat: 'a', v: 1 }] })).not.toContain('data-chart-legend');
+  });
+
+  it('renders a named empty legend when a color channel has no rows', () => {
+    const empty = parseSpec({
+      specVersion: '1',
+      mark: 'point',
+      encoding: {
+        x: { field: 'x', type: 'quantitative' },
+        y: { field: 'y', type: 'quantitative' },
+        color: { field: 'series', type: 'nominal' },
+      },
+      data: { values: [] },
+    });
+    const html = ssr({ spec: empty, legendLabel: 'Series' });
+    expect(html).toContain('<ul aria-label="Series" data-chart-legend="">');
+    expect(html).not.toContain('<li>');
+  });
+
+  it('makes only an interactive SVG a focusable chart group', () => {
+    const staticRoot = /<svg\b[^>]*>/.exec(ssr({ spec: lineSpec }))?.[0] ?? '';
+    const interactiveRoot =
+      /<svg\b[^>]*>/.exec(ssr({ spec: lineSpec, interactive: true }))?.[0] ?? '';
+    expect(staticRoot).toContain('role="img"');
+    expect(staticRoot).not.toContain('tabindex');
+    expect(staticRoot).not.toContain('aria-roledescription');
+    expect(interactiveRoot).toContain('role="group"');
+    expect(interactiveRoot).toContain('tabindex="0"');
+    expect(interactiveRoot).toContain('aria-roledescription="chart"');
+  });
+
+  it('keeps an explicit non-interactive render identical to the default', () => {
+    const props = { spec: refSpec, data: [{ cat: 'a', v: 1 }] } as const;
+    expect(ssr({ ...props, interactive: false })).toBe(ssr(props));
+  });
+});
+
 describe('tree mark (spec 1.1) in SSR', () => {
   it('draws boxes and links beside a nested list in depth-first order', async () => {
     const { taxonomy, TAXONOMY_ORDER } = await import('../fixtures/taxonomy.ts');
