@@ -52,10 +52,8 @@ describe('seriesSpec', () => {
     const spec = seriesSpec([entry('a', 'Same', [1]), entry('b', 'Same', [2])]);
     const context = computeContext(spec, { width: 640, height: 360 });
     expect(context.scales.color?.domain).toEqual(['a', 'b']);
-    expect(context.geometry.mark).toBe('line');
-    if (context.geometry.mark === 'line') {
-      expect(context.geometry.series.map((series) => series.key)).toEqual(['a', 'b']);
-    }
+    if (context.geometry.mark !== 'line') throw new Error('expected a line chart');
+    expect(context.geometry.series.map((series) => series.key)).toEqual(['a', 'b']);
   });
 
   it('projects categories as row headers and series as column headers', () => {

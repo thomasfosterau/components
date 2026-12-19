@@ -37,6 +37,11 @@ export interface SeriesSpecOptions {
 
 export const SERIES_CHART_EXTENSION = 'seriesChart';
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isUnknownArray = (value: unknown): value is unknown[] => Array.isArray(value);
+
 const optionalString = (
   value: Record<string, unknown>,
   key: keyof Omit<SeriesChartExtension, 'series'>,
@@ -48,22 +53,21 @@ export function seriesChartExtension(
 ): SeriesChartExtension | undefined {
   const extensions: Extensions | undefined = spec.extensions;
   const value: unknown = extensions?.[SERIES_CHART_EXTENSION];
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
-  const record = value as Record<string, unknown>;
-  if (!Array.isArray(record['series'])) return undefined;
+  if (!isRecord(value)) return undefined;
+  const entries: unknown = value['series'];
+  if (!isUnknownArray(entries)) return undefined;
   const series: SeriesChartLabel[] = [];
-  for (const entry of record['series'] as unknown[]) {
-    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) return undefined;
-    const label = entry as Record<string, unknown>;
-    if (typeof label['key'] !== 'string' || typeof label['label'] !== 'string') return undefined;
-    series.push({ key: label['key'], label: label['label'] });
+  for (const entry of entries) {
+    if (!isRecord(entry)) return undefined;
+    if (typeof entry['key'] !== 'string' || typeof entry['label'] !== 'string') return undefined;
+    series.push({ key: entry['key'], label: entry['label'] });
   }
   return {
     series,
-    ...optionalString(record, 'description'),
-    ...optionalString(record, 'categoryLabel'),
-    ...optionalString(record, 'tableLabel'),
-    ...optionalString(record, 'legendLabel'),
+    ...optionalString(value, 'description'),
+    ...optionalString(value, 'categoryLabel'),
+    ...optionalString(value, 'tableLabel'),
+    ...optionalString(value, 'legendLabel'),
   };
 }
 

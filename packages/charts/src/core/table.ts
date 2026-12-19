@@ -258,10 +258,7 @@ function buildSeriesTable(
   });
   const values = extension.series.map(({ key }) =>
     categories.map((_, categoryIndex) => {
-      const point = points
-        .get(key)
-        ?.filter((entry) => entry.index === categoryIndex)
-        .at(0);
+      const point = points.get(key)?.find((entry) => entry.index === categoryIndex);
       return point?.value ?? 0;
     }),
   );
@@ -288,21 +285,28 @@ function buildSeriesTable(
     ],
     rows: categories.map((category, categoryIndex) => {
       const row = values.map((series) => series[categoryIndex] ?? 0);
-      return [
-        category,
-        ...row.map(formatted),
-        ...(total
-          ? [
-              formatNumber(
-                row.reduce((sum, value) => sum + value, 0),
-                options,
-              ),
-            ]
-          : []),
-      ];
+      const cells = [category].concat(row.map(formatted));
+      if (total) {
+        cells.push(
+          formatNumber(
+            row.reduce((sum, value) => sum + value, 0),
+            options,
+          ),
+        );
+      }
+      return cells;
     }),
     rowHeader: true,
   };
+}
+
+function migratedTable(
+  spec: ChartSpec | UnsupportedMarkSpec,
+  rows: DataRows,
+  options: DataTableOptions | undefined,
+): DataTable | undefined {
+  const extension = seriesChartExtension(spec);
+  return extension === undefined ? undefined : buildSeriesTable(spec, rows, options, extension);
 }
 
 /**
@@ -326,11 +330,8 @@ export function buildDataTable(
   rows: DataRows,
   options?: DataTableOptions,
 ): DataTable {
-  const extension = seriesChartExtension(spec);
-  if (extension !== undefined) {
-    const table = buildSeriesTable(spec, rows, options, extension);
-    if (table !== undefined) return table;
-  }
+  const migrated = migratedTable(spec, rows, options);
+  if (migrated !== undefined) return migrated;
   const separator = options?.rangeSeparator ?? DEFAULT_RANGE_SEPARATOR;
   const sources = columnSources(
     spec.encoding,

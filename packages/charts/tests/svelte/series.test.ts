@@ -24,6 +24,17 @@ const ssr = (spec: ChartSeries[] | ReturnType<typeof seriesSpec>, kind: ChartKin
 
 const count = (html: string, pattern: RegExp): number => html.match(pattern)?.length ?? 0;
 
+const makeSpec = (values: ReadonlyArray<number>) =>
+  parseSpec({
+    specVersion: '1.2',
+    mark: 'line',
+    encoding: {
+      x: { field: 'category', type: 'nominal' },
+      y: { field: 'value', type: 'quantitative' },
+    },
+    data: { values: values.map((value, index) => ({ category: String(index), value })) },
+  });
+
 describe('migrated series charts in SSR', () => {
   it.each(['line', 'area', 'bar'] as const)(
     'round-trips %s marks and tables for one, four and five series',
@@ -114,16 +125,6 @@ describe('migrated series charts in SSR', () => {
     expect(count(html, /data-y-axis/g)).toBe(1);
     expect(count(html, /data-zero-line/g)).toBe(1);
 
-    const makeSpec = (values: ReadonlyArray<number>) =>
-      parseSpec({
-        specVersion: '1.2',
-        mark: 'line',
-        encoding: {
-          x: { field: 'category', type: 'nominal' },
-          y: { field: 'value', type: 'quantitative' },
-        },
-        data: { values: values.map((value, index) => ({ category: String(index), value })) },
-      });
     const positive = resolveChart(makeSpec([2, 4]), { width: 640, height: 360 }, undefined, {
       defaultZero: true,
     });
@@ -133,12 +134,12 @@ describe('migrated series charts in SSR', () => {
     const zero = resolveChart(makeSpec([0]), { width: 640, height: 360 }, undefined, {
       defaultZero: true,
     });
-    expect(positive.kind).toBe('ready');
-    expect(negative.kind).toBe('ready');
-    expect(zero.kind).toBe('ready');
-    if (positive.kind === 'ready') expect(positive.context.scales.y?.domain).toEqual([0, 4]);
-    if (negative.kind === 'ready') expect(negative.context.scales.y?.domain).toEqual([-4, 0]);
-    if (zero.kind === 'ready') expect(zero.context.scales.y?.domain).toEqual([0, 1]);
+    if (positive.kind !== 'ready') throw new Error(positive.message);
+    if (negative.kind !== 'ready') throw new Error(negative.message);
+    if (zero.kind !== 'ready') throw new Error(zero.message);
+    expect(positive.context.scales.y?.domain).toEqual([0, 4]);
+    expect(negative.context.scales.y?.domain).toEqual([-4, 0]);
+    expect(zero.context.scales.y?.domain).toEqual([0, 1]);
   });
 
   it('does not mark a range axis that excludes zero as a zero baseline', () => {
