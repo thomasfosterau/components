@@ -11,7 +11,7 @@ export interface MapLayer {
   readonly type: string;
   readonly layout?: Readonly<Record<string, unknown>> | undefined;
   readonly paint?: Readonly<Record<string, unknown>> | undefined;
-  readonly filter?: unknown | undefined;
+  readonly filter?: unknown;
 }
 
 export interface MapEngineOptions {
@@ -54,6 +54,11 @@ export interface MapEngine extends MapEngineEvents {
   removeLayer(id: string): void;
 }
 
+const isEventFor = <E extends MapEngineEventName>(
+  candidate: MapEngineEvent,
+  event: E,
+): candidate is MapEngineEventFor<E> => candidate.type === event;
+
 export class MapEngineEventTarget implements MapEngineEvents {
   readonly #listeners = new Set<(event: MapEngineEvent) => void>();
 
@@ -62,14 +67,14 @@ export class MapEngineEventTarget implements MapEngineEvents {
     listener: (event: MapEngineEventFor<E>) => void,
   ): () => void {
     const registered = (candidate: MapEngineEvent): void => {
-      if (candidate.type === event) listener(candidate as MapEngineEventFor<E>);
+      if (isEventFor(candidate, event)) listener(candidate);
     };
     this.#listeners.add(registered);
     return () => this.#listeners.delete(registered);
   }
 
   emit(event: MapEngineEvent): void {
-    for (const listener of [...this.#listeners]) listener(event);
+    this.#listeners.forEach((listener) => listener(event));
   }
 }
 

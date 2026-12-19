@@ -168,7 +168,7 @@ export const testMapEngineContract = (
     };
     const source: MapSource = {
       id: 'site',
-      data: { type: 'Point', coordinates: [144.963, -37.814] },
+      data: { type: 'geojson', data: { type: 'Point', coordinates: [144.963, -37.814] } },
     };
     const layer: MapLayer = { id: 'site-point', source: source.id, type: 'circle' };
     const options: MapEngineOptions = {
@@ -212,7 +212,10 @@ export const testMapEngineContract = (
 
     engine.panBy(40, -20);
     engine.zoomBy(1);
-    const extraSource: MapSource = { id: 'extra-source', data: null };
+    const extraSource: MapSource = {
+      id: 'extra-source',
+      data: { type: 'geojson', data: { type: 'Point', coordinates: [0, 0] } },
+    };
     const extraLayer: MapLayer = { id: 'extra-layer', source: extraSource.id, type: 'line' };
     engine.addSource(extraSource);
     engine.addLayer(extraLayer);

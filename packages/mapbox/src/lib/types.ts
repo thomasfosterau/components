@@ -4,10 +4,12 @@
  * @module @thomasfosterau/components-mapbox/types
  */
 
-import type { MapStyle as NeutralMapStyle } from '@thomasfosterau/components/maps';
-
 export type { BoundingBox, LngLat, MapCamera } from '@thomasfosterau/components/maps';
-export type { NeutralMapStyle };
+
+export interface NeutralMapStyle {
+  readonly kind: 'url';
+  readonly url: string;
+}
 
 /** Which Mapbox style to draw, and who owns it. */
 export interface MapStyle {
