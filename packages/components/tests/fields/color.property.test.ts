@@ -1,4 +1,5 @@
 import { assert, describe, it } from '@effect/vitest';
+import * as Arr from 'effect/Array';
 import * as Arbitrary from 'effect/Arbitrary';
 import * as Schema from 'effect/Schema';
 import { formatColor, hsvToRgb, parseColor, rgbToHsv } from '../../src/lib/fields/color.ts';
@@ -24,12 +25,12 @@ describe('colour conversion properties', () => {
     [Rgba],
     ([colour]) => {
       const roundTripped = hsvToRgb(rgbToHsv(colour));
-      for (const channel of ['r', 'g', 'b', 'alpha'] as const) {
+      Arr.forEach(['r', 'g', 'b', 'alpha'] as const, (channel) => {
         assert.ok(
           Math.abs(roundTripped[channel] - colour[channel]) <= 1e-12,
           `${channel}: ${colour[channel]} became ${roundTripped[channel]}`,
         );
-      }
+      });
     },
     propertyOptions,
   );
@@ -42,12 +43,12 @@ describe('colour conversion properties', () => {
       assert.ok(parsed !== undefined);
       if (parsed === undefined) return;
       const tolerance = { hex: 0, rgb: 0, hsl: 0.02, oklch: 0.001 }[format];
-      for (const channel of ['r', 'g', 'b'] as const) {
+      Arr.forEach(['r', 'g', 'b'] as const, (channel) => {
         assert.ok(
           Math.abs(parsed[channel] - colour[channel]) <= tolerance,
           `${format} ${channel}: ${colour[channel]} became ${parsed[channel]}`,
         );
-      }
+      });
       const expectedAlpha = withAlpha ? colour.alpha : 1;
       const alphaTolerance = withAlpha && format !== 'hex' ? 0.005_000_001 : 0;
       assert.ok(Math.abs(parsed.alpha - expectedAlpha) <= alphaTolerance);

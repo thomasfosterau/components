@@ -346,6 +346,10 @@ export default defineConfig({
           'no-useless-constructor': 'off',
         },
       },
+      {
+        files: ['packages/charts/tests/spec/parse.property.test.ts'],
+        rules: { 'effect/avoid-direct-json': 'off' },
+      },
     ],
   },
 

@@ -1,4 +1,5 @@
 import { assert, describe, it } from '@effect/vitest';
+import * as Arr from 'effect/Array';
 import * as Arbitrary from 'effect/Arbitrary';
 import { ChartDocument as ChartDocumentSchema } from '../../src/spec/internal/spec.ts';
 import {
@@ -30,12 +31,12 @@ const copyChannels = (
   keys: ReadonlyArray<keyof Encoding>,
   type?: FieldType,
 ): void => {
-  for (const key of keys) {
+  Arr.forEach(keys, (key) => {
     const channel = source[key];
     if (channel !== undefined) {
       target[key] = { field: channel.field, type: type ?? channel.type };
     }
-  }
+  });
 };
 
 const continuous = (channel: Channel): boolean =>
@@ -103,19 +104,22 @@ const validSingle = (spec: ChartSpec): ChartSpec => {
 
   copyChannels(spec.encoding, encoding, ['x', 'y', 'color', 'size', 'opacity']);
   if (spec.mark === 'bar' && spec.specVersion !== '1') {
-    for (const [end, start] of [
-      ['x2', 'x'],
-      ['y2', 'y'],
-    ] as const) {
-      const startChannel = encoding[start];
-      if (
-        startChannel !== undefined &&
-        continuous(startChannel) &&
-        spec.encoding[end] !== undefined
-      ) {
-        encoding[end] = readChannel(spec.encoding, end, end, startChannel.type);
-      }
-    }
+    Arr.forEach(
+      [
+        ['x2', 'x'],
+        ['y2', 'y'],
+      ] as const,
+      ([end, start]) => {
+        const startChannel = encoding[start];
+        if (
+          startChannel !== undefined &&
+          continuous(startChannel) &&
+          spec.encoding[end] !== undefined
+        ) {
+          encoding[end] = readChannel(spec.encoding, end, end, startChannel.type);
+        }
+      },
+    );
   }
   if (
     (spec.mark === 'bar' || spec.mark === 'area') &&
@@ -170,11 +174,11 @@ const validLayered = (spec: LayerSpec): LayerSpec => {
   };
 };
 
-const validShape = (document: ChartDocument): ChartDocument =>
+const toValidDocument = (document: ChartDocument): ChartDocument =>
   isLayerSpec(document) ? validLayered(document) : validSingle(document);
 
 const validDocument = Arbitrary.schema(ChartDocumentSchema).pipe(
-  Arbitrary.map((document) => parseSpec(validShape(document))),
+  Arbitrary.map((document) => parseSpec(toValidDocument(document))),
 );
 
 const propertyOptions = { arbitrary: { runs: 50, seed: 834, size: 6 } };

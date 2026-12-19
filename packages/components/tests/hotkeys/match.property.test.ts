@@ -8,9 +8,9 @@ import type { RegisteredAction } from '../../src/lib/hotkeys/types.ts';
 const RawEvent = Schema.Struct({
   key: Schema.Literals(['a', 'K', 'k', '1', 'Enter', 'ArrowUp']),
   code: Schema.Literals(['KeyA', 'KeyK', 'KeyQ', 'Digit1', 'Enter', 'ArrowUp', '']),
-  apple: Schema.Boolean,
+  isApple: Schema.Boolean,
   modifier: Schema.Literals(['mod', 'alt', 'mod+alt']),
-  shift: Schema.Boolean,
+  isShift: Schema.Boolean,
   toggle: Schema.Literals(['ctrl', 'meta', 'alt', 'shift']),
 });
 
@@ -18,11 +18,14 @@ const input = Arbitrary.schema(RawEvent).pipe(
   Arbitrary.map((raw) => {
     const mod = raw.modifier !== 'alt';
     return {
-      ...raw,
-      ctrlKey: raw.apple ? false : mod,
-      metaKey: raw.apple ? mod : false,
+      key: raw.key,
+      code: raw.code,
+      isApple: raw.isApple,
+      toggle: raw.toggle,
+      ctrlKey: raw.isApple ? false : mod,
+      metaKey: raw.isApple ? mod : false,
       altKey: raw.modifier !== 'mod',
-      shiftKey: raw.shift,
+      shiftKey: raw.isShift,
     };
   }),
 );
@@ -44,7 +47,7 @@ describe('recorded hotkey chord properties', () => {
     [input],
     ([raw]) => {
       Object.defineProperty(globalThis.navigator, 'platform', {
-        value: raw.apple ? 'MacIntel' : 'Win32',
+        value: raw.isApple ? 'MacIntel' : 'Win32',
         configurable: true,
       });
       const event = new KeyboardEvent('keydown', {
@@ -55,7 +58,7 @@ describe('recorded hotkey chord properties', () => {
         altKey: raw.altKey,
         shiftKey: raw.shiftKey,
       });
-      const chord = chordOf(event, raw.apple);
+      const chord = chordOf(event, raw.isApple);
       assert.ok(chord !== undefined && chord.includes('+'));
       const action: RegisteredAction = {
         scope: 'global',
