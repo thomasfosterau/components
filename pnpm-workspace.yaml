@@ -12,7 +12,7 @@ catalog:
   'mapbox-gl': ^3.35.2
   '@changesets/cli': ^3.0.3
   # Optional peer of `/entity-form`; a devDependency for its suite and story.
-  '@thomasfosterau/effect-forms-svelte': ^0.6.0
+  '@thomasfosterau/effect-forms-svelte': ^0.8.1
   effect: 4.1.6
   # Loaded by oxlint as a JS plugin: only its script-level rules run there.
   eslint-plugin-svelte: 3.24.1
@@ -84,7 +84,7 @@ catalog:
 catalogs:
   peers:
     svelte: ^5.40.0
-    '@thomasfosterau/effect-forms-svelte': ^0.4.2 || ^0.6.0 || ^0.7.0
+    '@thomasfosterau/effect-forms-svelte': ^0.4.2 || ^0.6.0 || ^0.7.0 || ^0.8.0
     effect: ^4.0.0
     '@thomasfosterau/effect-document': ^0.3.0
     '@thomasfosterau/effect-richtext': ^0.3.0
