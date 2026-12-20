@@ -60,7 +60,7 @@ describe('network selection', () => {
   });
 
   it('lists both sides of a link and a self-link only once', () => {
-    const data = selectNetwork([nodes[0]!, nodes[1]!], [edge('a', 'b'), edge('a', 'a')]);
+    const data = selectNetwork([node('a'), node('b')], [edge('a', 'b'), edge('a', 'a')]);
     const neighbours = buildNetworkNeighbours(data);
 
     expect(neighbours.get('a')?.map((entry) => entry.node.id)).toEqual(['b', 'a']);
