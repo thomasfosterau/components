@@ -1,5 +1,12 @@
 # @thomasfosterau/components-mapbox
 
+## 0.13.1
+
+### Patch Changes
+
+- Updated dependencies [75846c7]
+  - @thomasfosterau/components@0.13.1
+
 ## 0.13.0
 
 ### Minor Changes
