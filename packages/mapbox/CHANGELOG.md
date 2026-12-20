@@ -1,5 +1,19 @@
 # @thomasfosterau/components-mapbox
 
+## 0.13.0
+
+### Minor Changes
+
+- 9db40f1: Add an engine-neutral `/maps` entry with an explicit `MapEngine` prop, neutral URL styles, keyboard and accessibility behavior, plan editing, and the GeoJSON seam. Add `/testing` with a map-engine double and shared contract suite. Implement the contract in `@thomasfosterau/components-mapbox` while preserving its existing components, exports, access-token prop, and Mapbox style form.
+
+### Patch Changes
+
+- Updated dependencies [9db40f1]
+- Updated dependencies [1b350d8]
+- Updated dependencies [df12a1e]
+- Updated dependencies [8b84b74]
+  - @thomasfosterau/components@0.13.0
+
 ## 0.12.0
 
 ### Minor Changes

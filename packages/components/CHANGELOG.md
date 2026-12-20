@@ -1,5 +1,20 @@
 # @thomasfosterau/components
 
+## 0.13.0
+
+### Minor Changes
+
+- 9db40f1: Add an engine-neutral `/maps` entry with an explicit `MapEngine` prop, neutral URL styles, keyboard and accessibility behavior, plan editing, and the GeoJSON seam. Add `/testing` with a map-engine double and shared contract suite. Implement the contract in `@thomasfosterau/components-mapbox` while preserving its existing components, exports, access-token prop, and Mapbox style form.
+- df12a1e: Add `seriesSpec` for migrating `ChartSeries[]` and `ChartKind` to a portable spec, and bring the theme palette, legends, direct labels, zero baseline and revealable data table to `@thomasfosterau/charts/svelte`.
+
+  Deprecate `@thomasfosterau/components/charts` in 0.13.0. It will be removed in **0.14.0**, one minor release later; migrate with `seriesSpec` and `Chart` from `@thomasfosterau/charts/svelte` before upgrading to 0.14.0.
+
+- 8b84b74: Add a `Meter` rendering snippet that receives the unrounded percentage while preserving the native meter's accessible semantics.
+
+### Patch Changes
+
+- 1b350d8: Parse decimal digits produced by the locale's numbering system, so `parseNumber` reads localized output such as `ar-EG` back into a number.
+
 ## 0.12.0
 
 ### Minor Changes

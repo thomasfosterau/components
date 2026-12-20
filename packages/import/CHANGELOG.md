@@ -1,5 +1,15 @@
 # @thomasfosterau/components-import
 
+## 0.13.0
+
+### Patch Changes
+
+- Updated dependencies [9db40f1]
+- Updated dependencies [1b350d8]
+- Updated dependencies [df12a1e]
+- Updated dependencies [8b84b74]
+  - @thomasfosterau/components@0.13.0
+
 ## 0.12.0
 
 ### Patch Changes
