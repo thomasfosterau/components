@@ -1,5 +1,19 @@
 # @thomasfosterau/charts
 
+## 0.13.0
+
+### Minor Changes
+
+- df12a1e: Add `seriesSpec` for migrating `ChartSeries[]` and `ChartKind` to a portable spec, and bring the theme palette, legends, direct labels, zero baseline and revealable data table to `@thomasfosterau/charts/svelte`.
+
+  Deprecate `@thomasfosterau/components/charts` in 0.13.0. It will be removed in **0.14.0**, one minor release later; migrate with `seriesSpec` and `Chart` from `@thomasfosterau/charts/svelte` before upgrading to 0.14.0.
+
+- 20e34ae: Add `NetworkGraph` to the Svelte entry: force-directed node-link layouts with pan, zoom, dragging, hop-limited local views, kind colour tokens, safe node links, and an accessible linked-list fallback.
+
+### Patch Changes
+
+- 84eb2bf: Add Svelte chart legends, keyboard-reachable data points, formatted tooltips, and datum selection.
+
 ## 0.12.0
 
 ### Minor Changes
