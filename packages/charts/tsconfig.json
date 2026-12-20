@@ -7,10 +7,6 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "types": ["node"],
-    "paths": {
-      "@thomasfosterau/charts": ["./src/spec/index.ts"],
-      "@thomasfosterau/charts/core": ["./src/core/index.ts"]
-    },
     // The Effect Language Service, run by the Effect-patched native `tsc`
     // (the root `prepare`: `effect-tsgo patch --typescript`). Warnings fail
     // the exit code; the property suite uses Effect's unstable arbitrary API.

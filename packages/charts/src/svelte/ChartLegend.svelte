@@ -11,7 +11,11 @@
   let { label, labels, entries, enabled }: Props = $props();
 
   const labelledEntries = $derived(
-    entries.map((entry) => ({ ...entry, label: labels.get(entry.label) ?? entry.label })),
+    entries.map((entry) => ({
+      key: entry.key,
+      label: labels.get(entry.label) ?? entry.label,
+      color: entry.color,
+    })),
   );
 </script>
 

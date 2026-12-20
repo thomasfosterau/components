@@ -61,7 +61,7 @@ interface Unit {
   readonly table: DataTable;
 }
 
-function resolveRows(source: Data | undefined, rows: DataRows | undefined): DataRows {
+function resolveRows(source?: Data, rows?: DataRows): DataRows {
   if (rows !== undefined) return rows;
   if (source === undefined || isDataRef(source)) return [];
   return source.values;
@@ -69,8 +69,8 @@ function resolveRows(source: Data | undefined, rows: DataRows | undefined): Data
 
 function unitsOf(
   document: ChartDocument,
-  data: DataRows | undefined,
   tables: ReadonlyArray<DataTable>,
+  data?: DataRows,
 ): Unit[] {
   if (!isLayerSpec(document)) {
     const table = tables[0];
@@ -120,9 +120,9 @@ export function hasColorChannel(document: ChartDocument): boolean {
 
 export function legendItems(
   document: ChartDocument,
-  data: DataRows | undefined,
   context: ChartContext,
   tables: ReadonlyArray<DataTable>,
+  data?: DataRows,
 ): LegendItem[] {
   const scale = context.scales.color;
   if (scale === undefined) return [];
@@ -138,7 +138,7 @@ export function legendItems(
     });
   }
   const items = new Map<string, LegendItem>();
-  for (const unit of unitsOf(document, data, tables)) {
+  for (const unit of unitsOf(document, tables, data)) {
     const channel = unit.spec.encoding.color;
     if (channel === undefined) continue;
     const read = makeAccessor(channel);
@@ -165,11 +165,11 @@ export function legendItems(
 
 export function chartPoints(
   document: ChartDocument,
-  data: DataRows | undefined,
   context: ChartContext,
   tables: ReadonlyArray<DataTable>,
+  data?: DataRows,
 ): ChartPoint[] {
-  const units = unitsOf(document, data, tables);
+  const units = unitsOf(document, tables, data);
   const points: ChartPoint[] = [];
   context.layers.forEach((geometry, layerIndex) => {
     const unit = units[layerIndex];

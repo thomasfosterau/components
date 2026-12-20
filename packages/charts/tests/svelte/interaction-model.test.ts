@@ -17,7 +17,7 @@ function ready(spec: ChartDocument): Extract<ResolvedChart, { kind: 'ready' }> {
 
 function expectCellsToMatchRows(spec: ChartDocument, values: ReadonlyArray<Datum>): void {
   const resolved = ready(spec);
-  const points = chartPoints(resolved.spec, undefined, resolved.context, resolved.tables);
+  const points = chartPoints(resolved.spec, resolved.context, resolved.tables);
   if (isLayerSpec(resolved.spec) || isDataRef(resolved.spec.data))
     throw new Error('expected a single-mark spec with inline data');
   const rows = new Map(
@@ -44,7 +44,7 @@ describe('Chart interaction model', () => {
     });
     expectCellsToMatchRows(spec, values);
     const resolved = ready(spec);
-    const points = chartPoints(resolved.spec, undefined, resolved.context, resolved.tables);
+    const points = chartPoints(resolved.spec, resolved.context, resolved.tables);
     expect(points.map((point) => point.cells)).toEqual([
       ['a', '1', '25%'],
       ['b', '3', '75%'],
@@ -69,7 +69,7 @@ describe('Chart interaction model', () => {
     });
     expectCellsToMatchRows(spec, values);
     const resolved = ready(spec);
-    const points = chartPoints(resolved.spec, undefined, resolved.context, resolved.tables);
+    const points = chartPoints(resolved.spec, resolved.context, resolved.tables);
     expect(points.map((point) => point.cells.at(-1))).toEqual(['3', '3', '3']);
   });
 
@@ -102,7 +102,7 @@ describe('Chart interaction model', () => {
       ],
     });
     const resolved = ready(spec);
-    const points = chartPoints(resolved.spec, undefined, resolved.context, resolved.tables);
+    const points = chartPoints(resolved.spec, resolved.context, resolved.tables);
     expect(points).toHaveLength(3);
     expect(points.slice(0, 2).map((point) => point.cells)).toEqual(resolved.tables[0]?.rows);
     expect(points[2]?.cells).toEqual(resolved.tables[1]?.rows[0]);
@@ -125,12 +125,10 @@ describe('Chart interaction model', () => {
     });
     const resolved = ready(spec);
     expect(
-      legendItems(resolved.spec, undefined, resolved.context, resolved.tables).map(
-        ({ label, color }) => ({
-          label,
-          color,
-        }),
-      ),
+      legendItems(resolved.spec, resolved.context, resolved.tables).map(({ label, color }) => ({
+        label,
+        color,
+      })),
     ).toEqual([
       { label: '0', color: sequentialColor(0) },
       { label: '10', color: sequentialColor(1) },

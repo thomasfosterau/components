@@ -57,8 +57,8 @@
   const title = $derived(spec.config?.title);
   const geometry = $derived(context.geometry);
   const interaction = $derived({
-    points: interactive ? chartPoints(spec, data, context, tables) : [],
-    legend: legendItems(spec, data, context, tables),
+    points: interactive ? chartPoints(spec, context, tables, data) : [],
+    legend: legendItems(spec, context, tables, data),
     legendEnabled: hasColorChannel(spec),
     tooltip: spec.config?.tooltip !== false,
   });
