@@ -257,10 +257,12 @@ An APG carousel: a named, scroll-snapped strip of slides with Previous / Next bu
 {/snippet}
 
 {#snippet strip()}
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
     bind:this={scroller}
     {@attach followStrip}
     id={slidesId}
+    tabindex="0"
     class={['carousel rounded-box w-full', carouselAlign[align]]}
     aria-live={rotating ? 'off' : 'polite'}
   >

@@ -18,7 +18,7 @@
   <caption>{caption}</caption>
   <thead>
     <tr>
-      {#each table.columns as column (column.derived ?? column.channels.join())}
+      {#each table.columns as column, index (index)}
         <th scope="col">{column.header}</th>
       {/each}
     </tr>

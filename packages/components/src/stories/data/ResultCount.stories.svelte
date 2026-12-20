@@ -28,6 +28,6 @@
   <!-- Renders nothing: "Showing 0 of 0" beside an empty state is noise. -->
   <div class="border-base-300 border border-dashed p-4">
     <ResultCount shown={0} total={0} />
-    <p class="text-base-content/50 text-sm italic">(the dashed box is empty)</p>
+    <p class="text-base-content/70 text-sm italic">(the dashed box is empty)</p>
   </div>
 </Story>

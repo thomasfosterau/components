@@ -97,6 +97,30 @@ export default defineConfig({
           output: ['storybook-static/**'],
         },
       },
+      'storybook:test': {
+        command: [
+          'vp test run --config .storybook/vitest.config.ts --project=storybook-light --maxWorkers=1',
+          'vp test run --config .storybook/vitest.config.ts --project=storybook-dark --maxWorkers=1',
+        ],
+        dependsOn: [
+          'sync',
+          'build',
+          '@thomasfosterau/charts#build',
+          '@thomasfosterau/components-mapbox#sync',
+          '@thomasfosterau/components-import#build',
+          '@thomasfosterau/monorepo#browser:install',
+        ],
+        cache: {
+          env: [
+            'VITEST_MAX_WORKERS',
+            'NODE_OPTIONS',
+            'PLAYWRIGHT_BROWSERS_PATH',
+            'PLAYWRIGHT_CHROMIUM_EXECUTABLE',
+          ],
+          input: cacheInputs,
+          output: [],
+        },
+      },
     },
   },
 

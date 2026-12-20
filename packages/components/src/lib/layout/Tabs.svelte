@@ -229,7 +229,12 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
       'data-orientation': panelsOrientation,
       'data-disabled': item.disabled === true ? '' : undefined,
       'data-activation-direction': activationDirection,
-      class: ['tab', active && 'tab-active', item.disabled === true && 'tab-disabled', indicated && indicatedTabClass[variant]],
+      class: [
+        'tab text-base-content!',
+        active && 'tab-active',
+        item.disabled === true && 'tab-disabled',
+        indicated && indicatedTabClass[variant],
+      ],
     };
   }
 
@@ -345,7 +350,7 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
     <a
       {...attributes}
       href={resolveSafeHref(item.href ?? '', false, (path) => context.href(path))}
-      class={['tab', current && 'tab-active']}
+      class={['tab text-base-content!', current && 'tab-active']}
       aria-current={current ? 'page' : undefined}
     >
       {item.label}

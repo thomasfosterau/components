@@ -41,7 +41,8 @@
 <Story name="Collapse on scroll" asChild>
   <!-- Scroll the list: the label folds away going down and returns going up. -->
   <div class="relative">
-    <ul class="divide-base-300 h-96 divide-y overflow-auto pb-24">
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <ul tabindex="0" aria-label="Planting log" class="divide-base-300 h-96 divide-y overflow-auto pb-24">
       {#each Array.from({ length: 40 }, (_, index) => index + 1) as row (row)}
         <li class="px-4 py-3">Planting {row}</li>
       {/each}

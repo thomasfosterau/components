@@ -21,6 +21,7 @@ Marks the element a `Tour` step points at; the step's dialog floats beside it wh
   const tour = getTourContext();
   const uid = $props.id();
   let nextButton = $state<HTMLButtonElement | null>(null);
+  let anchor = $state<HTMLSpanElement | null>(null);
 
   onMount(() => tour.mount(step));
 
@@ -48,16 +49,13 @@ Marks the element a `Tour` step points at; the step's dialog floats beside it wh
 </script>
 
 <Popover.Root {open}>
-  <Popover.Trigger>
-    {#snippet child({ props })}
-      <span {...props} onclick={undefined} onkeydown={undefined} class="contents">
-        {@render children()}
-      </span>
-    {/snippet}
-  </Popover.Trigger>
+  <span bind:this={anchor} class="contents">
+    {@render children()}
+  </span>
   {#if open && current !== undefined}
     <Popover.Portal>
       <Popover.Content
+        customAnchor={anchor}
         side={placementSide[current.placement ?? 'bottom']}
         sideOffset={8}
         trapFocus={false}

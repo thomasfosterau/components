@@ -84,9 +84,11 @@
       <Card as="li" shadow={false} size="sm"><p>Bed 1 — brassicas</p></Card>
       <Card as="li" shadow={false} size="sm"><p>Bed 2 — alliums</p></Card>
     </ul>
-    <Card as="dl" shadow={false} size="sm">
-      <div class="flex justify-between"><dt>Sown</dt><dd>14 September</dd></div>
-      <div class="flex justify-between"><dt>Transplanted</dt><dd>12 October</dd></div>
+    <Card shadow={false} size="sm">
+      <dl>
+        <div class="flex justify-between"><dt>Sown</dt><dd>14 September</dd></div>
+        <div class="flex justify-between"><dt>Transplanted</dt><dd>12 October</dd></div>
+      </dl>
     </Card>
   </div>
 </Story>

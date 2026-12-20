@@ -28,6 +28,11 @@ Pull-to-refresh around a scrolling list, with a Refresh button and an optional h
     /** The list. */
     children: Snippet<[]>;
     /**
+     * The scrollable content's accessible name.
+     * @defaultValue `'Refreshable content'`
+     */
+    label?: string | undefined;
+    /**
      * Pull distance, in CSS pixels, that triggers a refresh.
      * @defaultValue `72`
      */
@@ -67,6 +72,7 @@ Pull-to-refresh around a scrolling list, with a Refresh button and an optional h
   let {
     onRefresh,
     children,
+    label = 'Refreshable content',
     threshold = 72,
     showButton = 'auto',
     refreshLabel = 'Refresh',
@@ -218,12 +224,16 @@ Pull-to-refresh around a scrolling list, with a Refresh button and an optional h
     {/if}
   </div>
   <!-- Structural styles are inline: they are the behaviour, not the look. -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
+    role="group"
+    aria-label={label}
     style:flex="1 1 0"
     style:min-height="0"
     style:overflow-y="auto"
     style:overscroll-behavior-y="contain"
     style:touch-action={atTop && !disabled ? 'pan-x pan-down' : 'auto'}
+    tabindex="0"
     aria-busy={refreshing}
     onscroll={(event) => (atTop = isAtTop(event.currentTarget))}
     {@attach pullGesture}

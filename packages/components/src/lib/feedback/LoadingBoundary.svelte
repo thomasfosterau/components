@@ -86,7 +86,7 @@ The loading and error chrome around one read.
     <p
       role="status"
       class={[
-        tone === 'section' ? 'text-base-content/50 mt-3 text-sm' : 'text-base-content/50',
+        tone === 'section' ? 'text-base-content/70 mt-3 text-sm' : 'text-base-content/70',
         className,
       ]}
     >

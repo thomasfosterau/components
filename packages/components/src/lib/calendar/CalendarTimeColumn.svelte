@@ -101,7 +101,8 @@ One day of `EventCalendar`'s time grid: its heading, a "New event" button, the a
   );
 </script>
 
-<section
+<div
+  role="group"
   aria-labelledby={uid}
   aria-current={isToday ? 'date' : undefined}
   class="border-base-300 border-s"
@@ -197,4 +198,4 @@ One day of `EventCalendar`'s time grid: its heading, a "New event" button, the a
       {/each}
     </ul>
   </div>
-</section>
+</div>

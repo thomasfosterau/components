@@ -192,10 +192,14 @@ A table of thousands of rows that mounts only the rows in or near the viewport, 
   }
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
   {...rest}
   bind:this={viewport}
   {@attach track}
+  role="group"
+  aria-label={label}
+  tabindex="0"
   class={className}
   style:overflow="auto"
   style:overflow-anchor="none"

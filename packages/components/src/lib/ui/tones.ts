@@ -253,6 +253,18 @@ export const backgroundTone: Record<Tone, string> = {
   error: 'bg-error',
 };
 
+/** Text colour classes for content rendered on each {@link backgroundTone} fill. */
+export const contentTone: Record<Tone, string> = {
+  neutral: 'text-neutral-content',
+  primary: 'text-primary-content',
+  secondary: 'text-secondary-content',
+  accent: 'text-accent-content',
+  info: 'text-info-content',
+  success: 'text-success-content',
+  warning: 'text-warning-content',
+  error: 'text-error-content',
+};
+
 /** Text colour classes, the foreground half of {@link backgroundTone}. */
 export const textTone: Record<Tone, string> = {
   neutral: 'text-neutral',
@@ -273,9 +285,9 @@ export type LinkVariant = 'primary' | 'muted' | 'plain';
 
 /** Literal daisyUI class per `LinkVariant` for `Link`; a lookup table so Tailwind's scanner sees every class. */
 export const linkVariant: Record<LinkVariant, string> = {
-  primary: 'link link-primary link-hover',
-  muted: 'link link-hover',
-  plain: 'link link-hover text-base-content/70',
+  primary: 'link link-primary link-hover underline',
+  muted: 'link link-hover underline',
+  plain: 'link link-hover text-base-content/70 underline',
 };
 
 /** The daisyUI `card` border styles. */

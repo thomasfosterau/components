@@ -27,7 +27,7 @@ Vitest browser mode in headless Chromium: focus order, keyboard handling and the
 
 ## Storybook
 
-The one Storybook for the workspace; its `stories` glob also covers the `mapbox`, `import` and `charts` package stories. It depends on this package's `build`, because the Mapbox stories import `@thomasfosterau/components/canvas` and `/maps`. Stories use no app state, network or `localStorage`, and should have no outstanding a11y-panel violations.
+The one Storybook for the workspace; its `stories` glob also covers the `mapbox`, `import` and `charts` package stories. It depends on this package's `build`, because the Mapbox stories import `@thomasfosterau/components/canvas` and `/maps`. Stories use no app state, network or `localStorage`, and should have no outstanding a11y-panel violations. `vp run --filter ./packages/components storybook:test` runs every story with axe in Chromium in both `light` and `dark`; `parameters.a11y.test = 'error'` makes violations fail this gate in CI.
 
 ## Terms
 

@@ -138,7 +138,7 @@ A set of toggle buttons answering one question, exclusively or independently.
     'aria-describedby': describedBy === '' ? undefined : describedBy,
     'aria-invalid': invalid ? 'true' : undefined,
     'aria-required': type === 'single' && required ? 'true' : undefined,
-    'aria-orientation': orientation,
+    'aria-orientation': type === 'single' ? orientation : undefined,
     'data-orientation': orientation,
     'data-disabled': disabled ? '' : undefined,
   } as const);

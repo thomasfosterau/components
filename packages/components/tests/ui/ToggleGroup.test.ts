@@ -68,6 +68,7 @@ test('multiple: a group of toggle buttons; two pressed at once; both post', asyn
 
   const group = screen.getByRole('group', { name: 'Formatting' });
   await expect.element(group).toBeInTheDocument();
+  await expect.element(group).not.toHaveAttribute('aria-orientation');
   await screen.getByRole('button', { name: 'Bold', pressed: false }).click();
   await screen.getByRole('button', { name: 'Italic' }).click();
   await expect

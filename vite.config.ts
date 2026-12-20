@@ -62,7 +62,7 @@ export default defineConfig({
       // read it. The browser suites install Chromium through `browser:install`.
       ci: {
         command:
-          'vp run -r sync && vp check && vp run fallow:ci && vp run check && vp run -r test:unit && vp run -r build && vp run bundle:budgets && vp run -r publint && vp run --filter ./packages/components storybook:build && pnpm audit --audit-level high',
+          'vp run -r sync && vp check && vp run fallow:ci && vp run check && vp run -r test:unit && vp run -r build && vp run bundle:budgets && vp run -r publint && vp run --filter ./packages/components storybook:build && vp run --filter ./packages/components storybook:test && pnpm audit --audit-level high',
         cache: false,
       },
       // The `latest` CI leg: only what runs on Node, so the Node-independent
