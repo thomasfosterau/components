@@ -1,5 +1,11 @@
 # @thomasfosterau/components
 
+## 0.13.1
+
+### Patch Changes
+
+- 75846c7: Widen the optional `@thomasfosterau/effect-forms-svelte` peer range to include 0.8.x, update its test dependency to 0.8.1, and add Node SSR import and render coverage for every public component export.
+
 ## 0.13.0
 
 ### Minor Changes
