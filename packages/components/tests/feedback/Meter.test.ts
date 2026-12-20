@@ -1,3 +1,4 @@
+import { createRawSnippet } from 'svelte';
 import { expect, test } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import Meter from '../../src/lib/feedback/Meter.svelte';
@@ -44,4 +45,18 @@ test('an out-of-range value is clamped', async () => {
   const screen = await render(Meter, { label: 'Battery', value: 1.4 });
 
   await expect.element(screen.getByRole('meter')).toHaveAttribute('aria-valuetext', '100%');
+});
+
+test('children receives the unrounded percentage without replacing the accessible meter', async () => {
+  const children = createRawSnippet((percentage: () => number) => ({
+    render: () => `<span data-testid="custom-meter">${percentage()}</span>`,
+  }));
+  const screen = await render(Meter, { label: 'Storage', value: 1, max: 3, children });
+
+  const meter = screen.getByRole('meter', { name: 'Storage' });
+  await expect.element(meter).toHaveClass('sr-only');
+  await expect.element(meter).toHaveAttribute('aria-valuetext', '33.3%');
+  const custom = screen.getByTestId('custom-meter');
+  await expect.element(custom).toHaveTextContent('33.33333333333333');
+  expect(custom.element().parentElement?.getAttribute('aria-hidden')).toBe('true');
 });
