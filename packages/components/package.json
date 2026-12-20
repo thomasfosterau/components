@@ -45,6 +45,16 @@
       "svelte": "./dist/canvas/index.js",
       "default": "./dist/canvas/index.js"
     },
+    "./maps": {
+      "types": "./dist/maps/index.d.ts",
+      "svelte": "./dist/maps/index.js",
+      "default": "./dist/maps/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "svelte": "./dist/testing/index.js",
+      "default": "./dist/testing/index.js"
+    },
     "./charts": {
       "types": "./dist/charts/index.d.ts",
       "svelte": "./dist/charts/index.js",

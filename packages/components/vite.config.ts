@@ -71,7 +71,7 @@ export default defineConfig({
         },
       },
       // Outside the `check` graph. Both need `build` (the mapbox stories import
-      // `/canvas` from this package's `dist/`), mapbox's `sync`, and
+      // `/canvas` and `/maps` from this package's `dist/`), mapbox's `sync`, and
       // packages/import's `build` (its UI imports its core from `dist/`).
       storybook: {
         command: 'storybook dev -p 6006 --no-open',

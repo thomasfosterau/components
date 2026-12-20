@@ -18,8 +18,8 @@
 import { expect, test } from 'vite-plus/test';
 import { userEvent } from 'vite-plus/test/browser';
 import { render } from 'vitest-browser-svelte';
-import { altPress, doublePress, drag, press } from './pointer.ts';
-import { instanceOf } from './dom.ts';
+import { altPress, doublePress, drag, press } from '../canvas/pointer.ts';
+import { instanceOf } from '../dom.ts';
 import MapEditorFixture from './fixtures/MapEditorFixture.svelte';
 
 /**

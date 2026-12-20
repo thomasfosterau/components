@@ -1,6 +1,6 @@
 # @thomasfosterau/components-mapbox
 
-Maps for [`@thomasfosterau/components`](https://github.com/thomasfosterau/components/blob/trunk/packages/components/README.md): a static raster, the interactive [Mapbox GL](https://docs.mapbox.com/mapbox-gl-js/) surface, the one that upgrades from the first to the second, a plan editor, and the seam between the editor's shapes and a stored GeoJSON geometry.
+The [Mapbox GL](https://docs.mapbox.com/mapbox-gl-js/) engine for [`@thomasfosterau/components/maps`](https://github.com/thomasfosterau/components/blob/trunk/packages/components/docs/maps.md): a static raster, the interactive surface, the one that upgrades from the first to the second, and compatibility re-exports of the engine-neutral plan editor and GeoJSON seam.
 
 It is a separate package so that an application that renders no map never installs `mapbox-gl`.
 
@@ -10,7 +10,7 @@ It is a separate package so that an application that renders no map never instal
 pnpm add @thomasfosterau/components-mapbox @thomasfosterau/components mapbox-gl
 ```
 
-`mapbox-gl` (`^3.33.0`) is a required peer. Its stylesheet is imported by `DynamicMap` itself; you do not import it. Add this package's `dist/` to Tailwind's `@source` beside the core library's. Peers and the CSS are in the [setup guide](https://github.com/thomasfosterau/components/blob/trunk/packages/mapbox/docs/setup.md).
+`mapbox-gl` (`^3.33.0`) is a required peer. Its stylesheet is imported by `MapboxEngine.create`; you do not import it. Add this package's `dist/` to Tailwind's `@source` beside the core library's. Peers and the CSS are in the [setup guide](https://github.com/thomasfosterau/components/blob/trunk/packages/mapbox/docs/setup.md).
 
 ## Example
 
@@ -38,17 +38,19 @@ Everything comes from the package root. Props, snippets and ARIA are in each com
 | Export | What it is |
 | --- | --- |
 | `StaticMap` | One raster from the Mapbox Static Images API; no JavaScript, renders on the server |
-| `DynamicMap` | The interactive WebGL map, with a fallback when WebGL is unavailable |
+| `DynamicMap` | The core interactive map wired to a Mapbox engine, with a fallback when WebGL is unavailable; accepts Mapbox and neutral style forms |
+| `MapboxEngine`, `createMapboxEngine` | The Mapbox implementation of the core `MapEngine` contract, for use with `@thomasfosterau/components/maps` directly |
 | `Map` | The raster first, the live map on hydration, in view, or when the reader asks (`upgrade`) |
 | `MapEditor` | A plan-drawing surface for areas, paths and points |
 | `MapShapeView` | How one plan shape is drawn (`<g>` inside an `<svg>`) |
 | `staticMapUrl` | The Static Images API URL as a plain function |
 | `blankShape`, `shapeAt`, `vertexAt`, `dragShape`, `insertVertex`, `removeVertex`, and the rest of the shape geometry | Pure functions over `MapShape` |
 | `geoFrame`, `geometryFrame`, `geometryShapes`, `shapesGeometry`, `canvasFromGeo`, `geoFromCanvas` | The GeoJSON seam |
-| `LngLat`, `BoundingBox`, `MapStyle`, `MapCamera`, `MapShape`, `MapEdit`, `GeoGeometry`, `GeoFrame` and related types | Types |
+| `LngLat`, `BoundingBox`, `MapStyle`, `DynamicMapStyle`, `NeutralMapStyle`, `MapCamera`, `MapEngine`, `MapShape`, `MapEdit`, `GeoGeometry`, `GeoFrame` and related types | Types |
 
 ## Guides
 
+- [Engine-neutral maps and the engine contract](https://github.com/thomasfosterau/components/blob/trunk/packages/components/docs/maps.md)
 - [Setup and peers](https://github.com/thomasfosterau/components/blob/trunk/packages/mapbox/docs/setup.md)
 - [The plan editor](https://github.com/thomasfosterau/components/blob/trunk/packages/mapbox/docs/plan-editor.md)
 - [The GeoJSON seam](https://github.com/thomasfosterau/components/blob/trunk/packages/mapbox/docs/geojson.md)
