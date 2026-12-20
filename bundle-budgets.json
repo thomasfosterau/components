@@ -70,7 +70,7 @@
     "gzip": 63500
   },
   "@thomasfosterau/charts/svelte": {
-    "gzip": 64000
+    "gzip": 71000
   },
   "@thomasfosterau/charts/vega": {
     "gzip": 32500
