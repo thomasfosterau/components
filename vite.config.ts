@@ -114,23 +114,19 @@ export default defineConfig({
         dependsOn: [{ from: 'dependencies', task: 'check' }],
         cache: false,
       },
-      // The release job's publish script (.github/workflows/release.yml),
-      // after every package's `build` on the same commit: pnpm packs
-      // (rewriting `catalog:` and `workspace:*`) and publishes every public
-      // package whose version is not on npm yet, in dependency order, under
-      // OIDC trusted publishing with provenance; then `changeset git-tag` tags
-      // each version not tagged yet and reports the new tags to
-      // `changesets/action` through `CHANGESETS_OUTPUT`, which pushes them and
-      // creates the GitHub releases. A failed publish stops before tagging; a
-      // re-run publishes only what is missing. Uncached, so the OIDC request
-      // variables reach pnpm. Depends only on builds: this runs with
-      // `id-token: write`.
+      // The default mode builds and publishes locally, then tags. Actions uses
+      // `RELEASE_MODE=publish` with a verified Changesets pack directory: the
+      // read-only build job already built and packed the release, and this mode
+      // never creates tags. `RELEASE_MODE=tag` only runs `changeset git-tag`,
+      // whose output lets the separate contents:write job push tags and create
+      // GitHub releases. Both Actions modes omit the build dependency; the
+      // default retains it. Unknown modes fail closed. Uncached so OIDC
+      // variables reach pnpm.
       release: {
         command: [
-          'vp pm publish -r --access public --no-git-checks -- --ignore-scripts',
-          'changeset git-tag',
+          'case "${RELEASE_MODE:-}" in tag) changeset git-tag ;; publish) test -n "${RELEASE_PACK_DIR:-}" && changeset publish --from-pack-dir "$RELEASE_PACK_DIR" --no-git-tag ;; "") vp pm publish -r --access public --no-git-checks -- --ignore-scripts && changeset git-tag ;; *) echo "Unknown RELEASE_MODE: ${RELEASE_MODE}" >&2; exit 2 ;; esac',
         ],
-        dependsOn: [{ from: 'dependencies', task: 'build' }],
+        dependsOn: process.env.RELEASE_MODE ? [] : [{ from: 'dependencies', task: 'build' }],
         cache: false,
       },
       // What `release` would publish, without publishing or tagging.

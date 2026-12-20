@@ -1,6 +1,7 @@
 name: CI
 
-# The pipeline is the `ci` task in vite.config.ts, so a local `vp run ci` is the same run.
+# The package pipeline is the `ci` task in vite.config.ts, so a local `vp run ci`
+# runs the same package gates. The separate zizmor job audits workflow files.
 
 on:
   pull_request:
@@ -16,6 +17,23 @@ concurrency:
 permissions: {}
 
 jobs:
+  zizmor:
+    name: zizmor
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.13'
+          enable-cache: false
+      - name: Audit workflow security
+        run: uvx zizmor@1.33.1 --offline .github
+
   ci:
     name: ci (node ${{ matrix.node }})
     runs-on: ubuntu-latest
