@@ -1,7 +1,7 @@
 /** Verify the packed release before the OIDC job publishes any tarball. */
 
 import { createHash } from 'node:crypto';
-import { lstat, readFile, readdir } from 'node:fs/promises';
+import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 interface TarballMetadata {
@@ -21,17 +21,32 @@ interface PublishPlan {
   plan: Release[][];
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const isTarballMetadata = (value: unknown): value is TarballMetadata =>
+  isRecord(value) && typeof value.path === 'string' && typeof value.integrity === 'string';
+
+const isRelease = (value: unknown): value is Release =>
+  isRecord(value) &&
+  typeof value.kind === 'string' &&
+  typeof value.name === 'string' &&
+  typeof value.version === 'string' &&
+  (value.tarball === undefined || isTarballMetadata(value.tarball));
+
+const isPublishPlan = (value: unknown): value is PublishPlan =>
+  isRecord(value) &&
+  value.version === 1 &&
+  Array.isArray(value.plan) &&
+  value.plan.every((group) => Array.isArray(group) && group.every((release) => isRelease(release)));
+
 const packDir = process.argv[2];
 if (packDir === undefined)
   throw new Error('Usage: node scripts/verify-release-artifact.ts <pack-dir>');
 
 const root = path.resolve(packDir);
-const plan = JSON.parse(
-  await readFile(path.join(root, 'publish-plan.json'), 'utf8'),
-) as PublishPlan;
-if (plan.version !== 1 || !Array.isArray(plan.plan)) {
-  throw new Error('Invalid packed release publish plan');
-}
+const plan: unknown = JSON.parse(readFileSync(path.join(root, 'publish-plan.json'), 'utf8'));
+if (!isPublishPlan(plan)) throw new Error('Invalid packed release publish plan');
 
 const releases = plan.plan.flat().filter((release) => release.kind === 'publish');
 if (releases.length === 0) throw new Error('The packed release contains no tarballs to verify');
@@ -44,8 +59,6 @@ for (const release of releases) {
   }
   const relativePath = tarball.path;
   if (
-    typeof relativePath !== 'string' ||
-    typeof tarball.integrity !== 'string' ||
     !relativePath.startsWith('packages/') ||
     path.posix.isAbsolute(relativePath) ||
     path.posix.normalize(relativePath) !== relativePath ||
@@ -65,11 +78,11 @@ for (const release of releases) {
   ) {
     throw new Error(`Tarball escapes the artifact directory: ${relativePath}`);
   }
-  if (!(await lstat(absolutePath)).isFile())
+  if (!lstatSync(absolutePath).isFile())
     throw new Error(`Tarball is not a regular file: ${relativePath}`);
 
   const actualIntegrity = `sha256-${createHash('sha256')
-    .update(await readFile(absolutePath))
+    .update(readFileSync(absolutePath))
     .digest('base64')}`;
   if (actualIntegrity !== tarball.integrity) {
     throw new Error(`SHA-256 mismatch for ${release.name}@${release.version}: ${relativePath}`);
@@ -77,7 +90,7 @@ for (const release of releases) {
   expected.add(relativePath);
 }
 
-const entries = await readdir(path.join(root, 'packages'), { withFileTypes: true });
+const entries = readdirSync(path.join(root, 'packages'), { withFileTypes: true });
 const actual = entries
   .filter((entry) => entry.name.endsWith('.tgz'))
   .map((entry) => `packages/${entry.name}`);
