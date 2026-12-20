@@ -424,7 +424,16 @@ A panel that rises from the bottom edge and rests at one of several heights (det
     {#if description !== undefined}
       <p id={descriptionId} class="text-base-content/70 mt-1 px-4 text-sm leading-6">{description}</p>
     {/if}
-    <div data-dialog-body class="min-h-0 flex-1 overflow-y-auto p-4">{@render children()}</div>
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <div
+      data-dialog-body
+      role="group"
+      aria-label={title}
+      tabindex="0"
+      class="min-h-0 flex-1 overflow-y-auto p-4"
+    >
+      {@render children()}
+    </div>
     {#if actions}
       <div class="border-base-300 flex justify-end gap-2 border-t p-4">{@render actions({ close })}</div>
     {/if}

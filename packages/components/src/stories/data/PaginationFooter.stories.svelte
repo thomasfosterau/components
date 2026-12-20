@@ -46,6 +46,6 @@
   <!-- Both halves render nothing; the page's own empty state speaks instead. -->
   <div class="border-base-300 border border-dashed p-4">
     <PaginationFooter shown={0} offset={0} limit={20} total={0} {href} />
-    <p class="text-base-content/50 text-sm italic">(the dashed box is empty)</p>
+    <p class="text-base-content/70 text-sm italic">(the dashed box is empty)</p>
   </div>
 </Story>

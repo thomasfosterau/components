@@ -199,7 +199,16 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
               {description}
             </Dialog.Description>
           {/if}
-          <div data-dialog-body class={sheet ? 'min-h-0 flex-1 overflow-y-auto p-4' : 'py-4'}>{@render children()}</div>
+          <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+          <div
+            data-dialog-body
+            role={sheet ? 'group' : undefined}
+            aria-label={sheet ? title : undefined}
+            tabindex={sheet ? 0 : undefined}
+            class={sheet ? 'min-h-0 flex-1 overflow-y-auto p-4' : 'py-4'}
+          >
+            {@render children()}
+          </div>
           {#if actions}
             <div class={sheet ? 'border-base-300 flex justify-end gap-2 border-t p-4' : 'modal-action'}>
               {@render actions({ close })}

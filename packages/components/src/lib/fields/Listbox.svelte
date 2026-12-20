@@ -364,7 +364,7 @@ An always-visible list of options to choose one or several from, as a form field
   bind:this={listbox}
   {id}
   role="listbox"
-  tabindex={disabled ? -1 : 0}
+  tabindex="0"
   aria-labelledby={labelId}
   aria-describedby={describedBy === '' ? undefined : describedBy}
   aria-multiselectable={multiple ? 'true' : undefined}

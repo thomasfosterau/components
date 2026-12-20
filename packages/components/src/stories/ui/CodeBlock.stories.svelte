@@ -29,7 +29,7 @@
 <Story name="Pre-highlighted markup" asChild>
   <!-- A highlighter's output goes in `children`; the copy button still copies `code`. -->
   <CodeBlock code={'const answer = 42;'} language="ts">
-    <span class="text-info">const</span> answer = <span class="text-warning">42</span>;
+    <span class="font-semibold">const</span> answer = <span class="underline">42</span>;
   </CodeBlock>
 </Story>
 

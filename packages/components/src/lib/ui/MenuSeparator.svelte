@@ -31,5 +31,7 @@ A rule between groups of `MenuItem`s.
 {#if parts}
   <parts.separator class={className} />
 {:else}
-  <li role="separator" class={['divider my-1 h-px', className]}></li>
+  <li>
+    <div role="separator" class={['divider my-1 h-px', className]}></div>
+  </li>
 {/if}

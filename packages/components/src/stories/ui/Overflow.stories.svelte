@@ -64,7 +64,7 @@
     <div class="flex flex-col gap-6">
       {#each widths as width (width)}
         <div style="width: {width}px;">
-          <Tabs mode="links" items={sections} value="photos" label="Bed sections" overflow />
+          <Tabs mode="links" items={sections} value="photos" label="Bed sections, {width}px" overflow />
         </div>
       {/each}
     </div>
@@ -76,7 +76,7 @@
     <div class="flex flex-col gap-6">
       {#each widths as width (width)}
         <div style="width: {width}px;">
-          <Breadcrumbs items={trail} overflow />
+          <Breadcrumbs items={trail} label="Breadcrumb, {width}px" overflow />
         </div>
       {/each}
     </div>

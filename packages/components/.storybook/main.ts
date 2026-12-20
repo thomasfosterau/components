@@ -18,7 +18,7 @@ const config: StorybookConfig = {
     '../../import/src/stories/**/*.stories.@(ts|svelte)',
     '../../charts/src/stories/**/*.stories.@(ts|svelte)',
   ],
-  addons: ['@storybook/addon-svelte-csf', '@storybook/addon-a11y'],
+  addons: ['@storybook/addon-svelte-csf', '@storybook/addon-a11y', '@storybook/addon-vitest'],
   framework: {
     name: '@storybook/sveltekit',
     options: {},

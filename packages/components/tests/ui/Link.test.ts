@@ -21,6 +21,7 @@ test('each variant carries the daisyUI link classes', async () => {
   const link = screen.getByRole('link');
   await expect.element(link).toHaveClass('link');
   await expect.element(link).toHaveClass('link-hover');
+  await expect.element(link).toHaveClass('underline');
   await expect.element(link).toHaveClass('text-base-content/70');
 });
 

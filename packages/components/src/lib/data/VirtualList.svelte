@@ -429,9 +429,13 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
   }
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
   {...rest}
   bind:this={viewport}
+  role="group"
+  aria-label={label}
+  tabindex={scroller === 'element' ? 0 : undefined}
   class={[scroller === 'element' && 'overflow-y-auto', className]}
   style:overflow-anchor="none"
 >

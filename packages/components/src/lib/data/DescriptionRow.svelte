@@ -55,7 +55,7 @@ One label and its value inside a `DescriptionList`.
   const ddClass = $derived([
     'text-sm',
     style().mono && 'font-mono break-all',
-    !hasValue && 'text-base-content/50 italic',
+    !hasValue && 'text-base-content/70 italic',
     valueClass,
   ]);
 </script>

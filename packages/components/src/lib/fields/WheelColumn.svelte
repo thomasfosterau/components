@@ -153,7 +153,7 @@ One column of a `WheelPicker`: a `role="spinbutton"` over a scroll-snapping list
         data-index={at}
         class={[
           'grid cursor-default place-items-center px-3 tabular-nums select-none',
-          at === index ? 'text-base-content font-medium' : 'text-base-content/50',
+          at === index ? 'text-base-content font-medium' : 'text-base-content/70',
           option.disabled && 'line-through opacity-40',
         ]}
         style:height="var(--wheel-row)"

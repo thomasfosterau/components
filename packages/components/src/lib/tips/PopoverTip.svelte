@@ -11,20 +11,19 @@ A `Tip` anchored beside the trigger it is about, which renders inside it.
   `Popover.Content` computes and keeps that position via Floating UI, and
   handles focus containment and outside-click dismissal for free.
 
-  ARIA contract: the trigger carries bits-ui `Popover`'s dialog wiring
-  (`aria-haspopup="dialog"`, `aria-expanded`, `aria-controls`); the bubble
-  holds a `Tip`, so it keeps `Tip`'s `role="status"` with
-  `aria-live="polite"` and the dismiss button named by `dismissLabel`.
+  ARIA contract: the caller's trigger keeps its native semantics. The plain
+  positioning wrapper is not a `Popover.Trigger`, and `Popover.Content` uses
+  it as `customAnchor`, so no toggle attributes or handlers leak onto the
+  caller's element. The bubble holds a `Tip`, so it keeps `Tip`'s
+  `role="status"` with `aria-live="polite"` and the dismiss button named by
+  `dismissLabel`.
 
   `open` is NOT bound: it is a pure function of the tip's own state
   (`available` and not yet dismissed/completed), read back from the store. A
   tip shows because the store's rules say it may, never because the reader
-  clicked the trigger — so the trigger element has its bits-ui click/keydown
-  toggle handlers stripped (the `onclick`/`onkeydown` overrides below); it
-  keeps only the id/ref wiring `Popover.Content` needs to float against it.
-  Otherwise a click on an ordinary anchor button could pop open an EMPTY
-  bubble for a tip the store has not decided to show yet (`Tip`'s own
-  `{#if visible}` gate would render nothing inside).
+  clicked the trigger. Otherwise a click on an ordinary anchor button could
+  pop open an EMPTY bubble for a tip the store has not decided to show yet
+  (`Tip`'s own `{#if visible}` gate would render nothing inside).
 
   Escape closing is arbitrated by the shared `TipStack`, not by bits-ui's own
   (unrelated) escape-layer stacking order: `onEscapeKeydown` blocks the
@@ -96,6 +95,7 @@ A `Tip` anchored beside the trigger it is about, which renders inside it.
 
   /** True exactly when `Tip` would render itself, read back from the store. */
   const open = $derived(store.getState(config.id).status === 'available');
+  let anchor = $state<HTMLSpanElement | null>(null);
 
   const handleOpenChange = (next: boolean): void => {
     if (!next) store.dismiss(config.id);
@@ -107,15 +107,12 @@ A `Tip` anchored beside the trigger it is about, which renders inside it.
 </script>
 
 <Popover.Root {open} onOpenChange={handleOpenChange}>
-  <Popover.Trigger>
-    {#snippet child({ props })}
-      <span {...props} onclick={undefined} onkeydown={undefined} class="contents">
-        {@render children()}
-      </span>
-    {/snippet}
-  </Popover.Trigger>
+  <span bind:this={anchor} class="contents">
+    {@render children()}
+  </span>
   <Popover.Portal>
     <Popover.Content
+      customAnchor={anchor}
       forceMount
       side={placementSide[placement]}
       sideOffset={8}

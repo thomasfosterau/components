@@ -25,7 +25,7 @@ One horizontal bar split into proportional, coloured segments: a vote share, a s
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext } from '../context.svelte.ts';
-  import { backgroundTone, type Tone } from '../ui/tones.ts';
+  import { backgroundTone, contentTone, type Tone } from '../ui/tones.ts';
   import { colourTokenStyle } from '../ui/colour-token.ts';
   import { barSize, type BarSize } from './sizes.ts';
   import { numberFormat } from '../formatting/intl-cache.ts';
@@ -115,8 +115,8 @@ One horizontal bar split into proportional, coloured segments: a vote share, a s
       class={[
         'flex h-full items-center justify-center overflow-hidden text-xs font-medium whitespace-nowrap',
         segment.colourToken === undefined
-          ? [backgroundTone[segment.tone ?? 'neutral'], 'text-neutral-content']
-          : 'text-base-100 bg-(--segment-colour)',
+          ? [backgroundTone[segment.tone ?? 'neutral'], contentTone[segment.tone ?? 'neutral']]
+          : '[color:contrast-color(var(--segment-colour))] bg-(--segment-colour)',
       ]}
       style={[
         `width: ${(fraction * 100).toFixed(2)}%`,

@@ -112,7 +112,8 @@ export function leaveFeed(event: KeyboardEvent, feed: HTMLElement): boolean {
   const direction = feedEscape(event);
   if (direction === undefined) return false;
   const outside = [...document.querySelectorAll(FOCUSABLE)].filter(
-    (element): element is HTMLElement => !feed.contains(element) && reachable(element),
+    (element): element is HTMLElement =>
+      !feed.contains(element) && !element.contains(feed) && reachable(element),
   );
   const side =
     direction === 'after' ? Node.DOCUMENT_POSITION_FOLLOWING : Node.DOCUMENT_POSITION_PRECEDING;

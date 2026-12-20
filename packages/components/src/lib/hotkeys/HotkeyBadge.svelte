@@ -66,7 +66,7 @@ A hotkey trigger as daisyUI `kbd` chips: ⌘ K for `'$mod+k'`, G then P for `['g
 <span {...rest} class={['inline-flex shrink-0 items-center gap-1', className]}>
   {#each display.keys as key, index (index)}
     {#if index > 0 && display.sequential}
-      <span class="text-base-content/50 text-xs">{thenLabel}</span>
+      <span class="text-base-content/70 text-xs">{thenLabel}</span>
     {/if}
     <kbd class="kbd kbd-sm">{key === '$mod' ? modLabel : key}</kbd>
   {/each}

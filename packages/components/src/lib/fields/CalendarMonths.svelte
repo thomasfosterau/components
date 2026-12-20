@@ -72,7 +72,7 @@ The header, month grids and day cells `Calendar` and `RangeCalendar` share; inte
   ];
 </script>
 
-<P.Header class="flex items-center justify-between gap-2 pb-2">
+<P.Header role="presentation" class="flex items-center justify-between gap-2 pb-2">
   <!-- bits-ui writes its own English aria-label after the caller's props, so
        the button is rendered through `child` to put `previousLabel` last. -->
   <P.PrevButton>

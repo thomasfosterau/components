@@ -580,7 +580,16 @@ A grid of tiles the reader can rearrange: in edit mode each tile moves by its ha
           onMove={(where) => onMove(tile.id, where)}
           onRemove={() => onRemove(tile.id)}
         />
-        <div class="min-h-0 flex-1 overflow-auto" style:min-height="0" style:flex="1" style:overflow="auto">
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+        <div
+          role="group"
+          aria-label={def.title}
+          tabindex="0"
+          class="min-h-0 flex-1 overflow-auto"
+          style:min-height="0"
+          style:flex="1"
+          style:overflow="auto"
+        >
           {@render def.content()}
         </div>
       </section>

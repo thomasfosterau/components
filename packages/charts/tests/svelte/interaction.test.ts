@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
-import { parseSpec, type Datum } from '../../src/spec/index.ts';
+import { parseSpec, seriesSpec, type Datum } from '../../src/spec/index.ts';
 import { Chart } from '../../src/svelte/index.ts';
 import { instanceOf } from '../dom.ts';
 
@@ -126,5 +126,23 @@ describe('interactive Chart', () => {
     expect(target.querySelector('[data-chart-focus-marker]')).not.toBeNull();
     key(svg, 'Enter');
     expect(onSelect).toHaveBeenCalledExactlyOnceWith(values[0]);
+  });
+});
+
+describe('Chart data tables', () => {
+  it('renders migrated series columns whose channel keys repeat', () => {
+    const target = mountChart({
+      spec: seriesSpec(
+        [
+          { key: 'a', label: 'A', points: [{ label: 'Sep', value: 1 }] },
+          { key: 'b', label: 'B', points: [{ label: 'Sep', value: 2 }] },
+        ],
+        'line',
+        { title: 'Observations' },
+      ),
+    });
+
+    expect(target.querySelectorAll('[data-chart-table] thead th')).toHaveLength(3);
+    expect(dataRows(target)).toEqual([['1', '2']]);
   });
 });

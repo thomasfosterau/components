@@ -18,6 +18,9 @@ test('is nested details/summary inside nested lists', async () => {
   // Nesting is real nesting, so it is announced as nesting.
   expect(document.querySelectorAll('details')).toHaveLength(2);
   expect(document.querySelectorAll('ul').length).toBeGreaterThan(1);
+  expect(
+    [...document.querySelectorAll('li')].every((item) => item.parentElement?.tagName === 'UL'),
+  ).toBe(true);
   await expect.element(screen.getByRole('group').first()).toBeInTheDocument();
 });
 

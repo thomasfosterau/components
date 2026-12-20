@@ -150,7 +150,7 @@ A line-by-line diff of two texts, unified or side by side, with word highlights 
     table?.querySelector<HTMLElement>(`[data-revealed="${key}"]`)?.focus();
   }
 
-  const numberCell = 'text-base-content/50 w-px px-2 text-right align-top tabular-nums select-none';
+  const numberCell = 'text-base-content/70 w-px px-2 text-right align-top tabular-nums select-none';
   const textCell = 'px-2 align-top break-words whitespace-pre-wrap';
 </script>
 

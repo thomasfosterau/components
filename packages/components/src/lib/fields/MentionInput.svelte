@@ -8,10 +8,11 @@ A text field where a trigger character (`@`, `#`, `:`) opens suggestions at the 
   `value`. Editing inside a mention turns it back into text; Backspace right
   after one removes it whole.
 
-  APG combobox with a listbox popup, applied to the token being typed: focus
-  never leaves the field (the highlighted option is `aria-activedescendant`),
-  so there is no focus management to hand to bits-ui, and its Combobox owns
-  the whole value. The popup is placed at the caret by a mirror measurement.
+  A single-line input is an APG combobox; a multiline textarea keeps its native
+  textbox role and uses `aria-haspopup`, `aria-controls` and
+  `aria-activedescendant` for the listbox popup. Focus never leaves the field,
+  so there is no focus management to hand to bits-ui. The popup is placed at
+  the caret by a mirror measurement, and result counts are announced politely.
 -->
 <script lang="ts">
   import { onMount, tick, type Snippet } from 'svelte';
@@ -283,9 +284,10 @@ A text field where a trigger character (`@`, `#`, `:`) opens suggestions at the 
 
   const shared = $derived({
     ...rest,
-    role: 'combobox',
+    role: singleLine ? 'combobox' : 'textbox',
     'aria-autocomplete': 'list' as const,
-    'aria-expanded': open,
+    'aria-expanded': singleLine ? open : undefined,
+    'aria-haspopup': 'listbox' as const,
     'aria-controls': listId,
     'aria-activedescendant': open && results && results.length > 0 ? optionId(active) : undefined,
     'aria-invalid': invalid ? ('true' as const) : undefined,

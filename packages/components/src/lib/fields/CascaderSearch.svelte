@@ -107,7 +107,7 @@
       }}
     >
       {#each path as node, depth (node.value)}
-        {#if depth > 0}<span class="text-base-content/50 px-1" aria-hidden="true">/</span>{/if}
+        {#if depth > 0}<span class="text-base-content/70 px-1" aria-hidden="true">/</span>{/if}
         <Highlight text={node.label} {query} />
       {/each}
     </div>

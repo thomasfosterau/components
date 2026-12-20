@@ -158,7 +158,7 @@
             aria-selected={cell.focused}
             class={[
               'border-base-300 focus-visible:outline-primary h-24 border p-1 align-top focus-visible:outline-2 focus-visible:-outline-offset-2',
-              cell.outside && 'bg-base-200/50 text-base-content/50',
+              cell.outside && 'bg-base-200/50 text-base-content/70',
             ]}
             onclick={(event) => {
               if (event.target === event.currentTarget) void moveTo(day);

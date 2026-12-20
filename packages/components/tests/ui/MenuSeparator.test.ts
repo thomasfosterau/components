@@ -7,7 +7,9 @@ import MenuNavFixture from './fixtures/MenuNavFixture.svelte';
 test('in nav mode the grouping is a real separator, not a styled line', async () => {
   const screen = await render(MenuNavFixture, {});
 
-  await expect.element(screen.getByRole('separator')).toBeInTheDocument();
+  const separator = screen.getByRole('separator');
+  await expect.element(separator).toBeInTheDocument();
+  expect(separator.element().parentElement?.tagName).toBe('LI');
 });
 
 test('in dropdown mode the separator comes from bits-ui inside a role="none" item', async () => {
