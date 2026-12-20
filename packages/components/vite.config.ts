@@ -114,6 +114,7 @@ export default defineConfig({
       '@lucide/svelte',
       '@testing-library/jest-dom/vitest',
       '@thomasfosterau/effect-forms-svelte',
+      'effect/Array',
       'effect/Schema',
       'bits-ui',
       'clsx',
