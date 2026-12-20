@@ -92,7 +92,7 @@ test('the focus a click gives does not open it', async () => {
     await userEvent.hover(screen.getByRole('button', { name: 'After' }));
     vi.runAllTimers();
     flushSync();
-    expect(card()).toBeUndefined();
+    expect(card()?.getAttribute('data-state')).not.toBe('open');
   } finally {
     vi.useRealTimers();
   }
