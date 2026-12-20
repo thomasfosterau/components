@@ -1,33 +1,27 @@
 <script lang="ts">
-  import type { ResolvedScale } from '@thomasfosterau/charts/core';
-  import { NEUTRAL_CHART_COLOR } from './palette.ts';
+  import type { LegendItem } from './interaction.ts';
 
   interface Props {
-    scale: ResolvedScale | undefined;
     label: string;
     labels: ReadonlyMap<string, string>;
+    entries: ReadonlyArray<LegendItem>;
+    enabled: boolean;
   }
 
-  let { scale, label, labels }: Props = $props();
+  let { label, labels, entries, enabled }: Props = $props();
 
-  const entries = $derived(
-    scale?.kind === 'ordinal'
-      ? scale.domain.map((value) => {
-          const key = String(value);
-          const color = scale.apply(value);
-          return {
-            key,
-            label: labels.get(key) ?? key,
-            color: typeof color === 'string' ? color : NEUTRAL_CHART_COLOR,
-          };
-        })
-      : [],
+  const labelledEntries = $derived(
+    entries.map((entry) => ({
+      key: entry.key,
+      label: labels.get(entry.label) ?? entry.label,
+      color: entry.color,
+    })),
   );
 </script>
 
-{#if entries.length > 0}
+{#if enabled}
   <ul aria-label={label} data-chart-legend="">
-    {#each entries as entry (entry.key)}
+    {#each labelledEntries as entry (entry.key)}
       <li>
         <span
           aria-hidden="true"
