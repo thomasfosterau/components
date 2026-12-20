@@ -136,11 +136,7 @@ describe('Chart interaction model', () => {
       { label: '10', color: sequentialColor(1) },
     ]);
     expect(resolved.context.geometry.mark).toBe('rect');
-    if (resolved.context.geometry.mark === 'rect') {
-      expect(resolved.context.geometry.rects.map((rect) => rect.color)).toEqual([
-        sequentialColor(0),
-        sequentialColor(1),
-      ]);
-    }
+    const rects = resolved.context.geometry.mark === 'rect' ? resolved.context.geometry.rects : [];
+    expect(rects.map((rect) => rect.color)).toEqual([sequentialColor(0), sequentialColor(1)]);
   });
 });

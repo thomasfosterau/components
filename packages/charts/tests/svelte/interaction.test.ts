@@ -102,7 +102,7 @@ describe('interactive Chart', () => {
   });
 
   it('selects the active datum with Enter', () => {
-    const onSelect = vi.fn();
+    const onSelect = vi.fn<(datum: Datum) => void>();
     const target = mountChart({ spec, interactive: true, onSelect });
     const svg = svgOf(target);
     svg.focus();
@@ -112,7 +112,7 @@ describe('interactive Chart', () => {
   });
 
   it('honours config.tooltip false without disabling keyboard selection', () => {
-    const onSelect = vi.fn();
+    const onSelect = vi.fn<(datum: Datum) => void>();
     const target = mountChart({
       spec: parseSpec({ ...spec, config: { title: 'Prices', tooltip: false } }),
       interactive: true,
