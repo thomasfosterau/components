@@ -117,6 +117,8 @@ test.each(renderable)('$exportName renders under Node', async (component) => {
   const props: Record<string, unknown> = { ...fixture.props };
   if (fixture.children !== false && !('children' in props)) props.children = children;
   const result = render(exported, { props });
-  const markup = `${result.head}${result.body}`.replace(/<!--[\s\S]*?-->/g, '').trim();
-  expect(markup.length > 0 || fixture.allowEmpty !== undefined, component.exportName).toBe(true);
+  const markup = `${result.head}${result.body}`;
+  expect(/<[a-z]/i.test(markup) || fixture.allowEmpty !== undefined, component.exportName).toBe(
+    true,
+  );
 });
