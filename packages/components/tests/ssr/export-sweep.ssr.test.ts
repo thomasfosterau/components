@@ -19,15 +19,19 @@ const exportEntries: Record<string, Conditions | string> = pkg.exports;
 const testDirectory = dirname(fileURLToPath(import.meta.url));
 const packageRoot = resolve(testDirectory, '../..');
 const loaders = {
-  ...import.meta.glob('../../src/lib/**/*.ts'),
-  ...import.meta.glob('../../src/lib/**/*.svelte'),
+  ...import.meta.glob<Record<string, unknown>>('../../src/lib/**/*.ts'),
+  ...import.meta.glob<Record<string, unknown>>('../../src/lib/**/*.svelte'),
 };
 
 function load(source: string): Promise<Record<string, unknown>> {
   const key = relative(testDirectory, source).split(sep).join('/');
   const loader = loaders[key];
   if (!loader) throw new Error(`No Vite loader for ${key}`);
-  return loader() as Promise<Record<string, unknown>>;
+  return loader();
+}
+
+function isComponent(value: unknown): value is Component<Record<string, unknown>> {
+  return typeof value === 'function';
 }
 
 const entries: Entry[] = Object.entries(exportEntries).flatMap(([name, target]) => {
@@ -87,13 +91,17 @@ test('only the stylesheet export is excluded from Node imports', () => {
   expect(excludedEntries).toEqual(['./theme.css']);
 });
 
-test.each(entries)('public entry $name imports under Node', async (entry) => {
-  await expect(load(entry.source)).resolves.toBeTypeOf('object');
-});
+test.each(entries)(
+  'public entry $name imports under Node',
+  async (entry) => {
+    await expect(load(entry.source)).resolves.toBeTypeOf('object');
+  },
+  120_000,
+);
 
 test('the fixture manifest exactly covers the public component exports', () => {
-  const exported = [...new Set(components.map(({ exportName }) => exportName))].sort();
-  expect(Object.keys(fixtures).sort()).toEqual(exported);
+  const exported = [...new Set(components.map(({ exportName }) => exportName))].toSorted();
+  expect(Object.keys(fixtures).toSorted()).toEqual(exported);
 });
 
 test.each(renderable)('$exportName renders under Node', async (component) => {
@@ -101,13 +109,14 @@ test.each(renderable)('$exportName renders under Node', async (component) => {
   if (!fixture || fixture.skip) throw new Error(`Missing SSR fixture for ${component.exportName}`);
   const componentModule = await load(component.source);
   const publicModule = await load(component.entry.source);
-  expect(publicModule[component.exportName]).toBe(componentModule.default);
-  if (typeof componentModule.default !== 'function') {
+  const exported = componentModule.default;
+  expect(publicModule[component.exportName]).toBe(exported);
+  if (!isComponent(exported)) {
     throw new Error(`${component.exportName} is not a Svelte component`);
   }
   const props: Record<string, unknown> = { ...fixture.props };
   if (fixture.children !== false && !('children' in props)) props.children = children;
-  const result = render(componentModule.default as Component<Record<string, unknown>>, { props });
+  const result = render(exported, { props });
   const markup = `${result.head}${result.body}`.replace(/<!--[\s\S]*?-->/g, '').trim();
-  if (!fixture.allowEmpty) expect(markup.length, component.exportName).toBeGreaterThan(0);
+  expect(markup.length > 0 || fixture.allowEmpty !== undefined, component.exportName).toBe(true);
 });

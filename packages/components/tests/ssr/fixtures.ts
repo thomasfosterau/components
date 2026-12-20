@@ -124,7 +124,10 @@ export const fixtures: Record<string, Fixture> = {
   ContextMenu: { props: { label: 'Actions', trigger: markup } },
   ContextualHelp: { props: {} },
   CopyButton: { props: {} },
-  Countdown: { props: {} },
+  Countdown: {
+    props: { until: Date.now() + 60_000, label: 'Countdown', locales: 'en' },
+    children: false,
+  },
   CreditList: { props: { credits: [{ name: 'Ada' }] }, children: false },
   DOILink: { props: {} },
   DashboardGrid: {
@@ -172,7 +175,10 @@ export const fixtures: Record<string, Fixture> = {
     props: { value: 'Name', label: 'Name', onSubmit: async (next: string) => next },
     children: false,
   },
-  ElapsedTime: { props: {} },
+  ElapsedTime: {
+    props: { since: 0, stoppedAt: 60_000, label: 'Elapsed', locales: 'en' },
+    children: false,
+  },
   EmailLink: { props: {} },
   Embed: { props: {} },
   EmptyState: { props: {} },
