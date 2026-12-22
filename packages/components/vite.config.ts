@@ -180,6 +180,10 @@ export default defineConfig({
           name: 'ssr',
           include: ['tests/**/*.ssr.test.ts'],
           environment: 'node',
+          // Its `*.svelte.ts` runes need the Svelte plugin. The plugin finds such
+          // packages from the root it runs in, so a run from the repository root
+          // leaves this one to Node, uncompiled.
+          server: { deps: { inline: ['@thomasfosterau/effect-forms-svelte'] } },
         },
       },
     ],
