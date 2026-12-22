@@ -7,6 +7,14 @@ packages:
 catalogMode: strict
 
 catalog:
+  # alchemy.run.ts only. Each `@alchemy.run/*` peers on the exact `alchemy`, so they move together.
+  '@alchemy.run/cloudflare': 2.0.0-beta.87
+  '@alchemy.run/github': 2.0.0-beta.87
+  # alchemy.run.ts's security settings.
+  '@thomasfosterau/alchemy-github': ^0.1.0
+  alchemy: 2.0.0-beta.87
+  # The alchemy CLI's peer for alchemy.run.ts; moves with `effect`.
+  '@effect/platform-node': 4.1.6
   # A required peer of bits-ui, made a dependency of packages/components so consumers needn't know it.
   '@internationalized/date': ^3.8.1
   'mapbox-gl': ^3.35.2
@@ -94,6 +102,9 @@ catalogs:
 
 # Singletons whose duplication would break at runtime, not in any gate.
 overrides:
+  # One copy, at the release `@alchemy.run/github` beta.87 uses. Move it with
+  # alchemy; beta.88 uses the one alchemy-github asks for, so drop it then.
+  '@thomasfosterau/alchemy-github>@distilled.cloud/github': 1.0.0-rc.20
   svelte: 'catalog:'
   '@sveltejs/kit': 'catalog:'
   effect: 'catalog:'
@@ -104,6 +115,8 @@ nodeLinker: hoisted
 
 # `playwright` is absent on purpose: its browser is installed explicitly.
 allowBuilds:
+  # Under `@alchemy.run/cloudflare`; its binary is an optional dependency.
+  workerd: false
   '@tailwindcss/oxide': true
   esbuild: true
   fallow: true

@@ -12,10 +12,19 @@ Releases use [Changesets](https://github.com/changesets/changesets) and `vp pm p
 
 ## One-time setup
 
-1. A `release` environment, deployable from `trunk` only, with the owner as a required reviewer. The environment approval is the human gate before npm OIDC publishing.
+1. Deploy [`alchemy.run.ts`](../alchemy.run.ts) for the `release` environment, the rulesets and the security settings (below).
 2. _Settings → Actions → General_: allow GitHub Actions to create pull requests.
 3. A trusted publisher on npmjs.com for each package (repository `thomasfosterau/components`, workflow `release.yml`, environment `release`). For a package not yet on npm, follow **First publish / new package** below, including the required **Allowed actions** setting and deadline.
-4. A `Release tags` tag ruleset protecting `v*` tags from overwrite and deletion, and removal or equivalent protection of the unguarded `copilot` environment. These repository settings require owner administration.
+4. Removal or equivalent protection of the unguarded `copilot` environment, by the owner.
+
+[`alchemy.run.ts`](../alchemy.run.ts) declares the `release` environment (deployments from `trunk` only, the owner as a required reviewer), the `trunk` and release-tag rulesets, immutable releases, Dependabot alerts, private vulnerability reporting and secret scanning with push protection. The live `Default` ruleset stays beside the declared `Trunk protection` one, because it holds the Copilot code review rule, which Alchemy can't declare. The owner runs it, never CI or an agent:
+
+```sh
+vp run github:plan     # what differs from the live settings
+vp run github:deploy   # applies it
+```
+
+Both need a `GITHUB_TOKEN` with admin access to this repository, and `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` for the state store, from the environment or an untracked `.env`. A later plan shows any setting changed by hand.
 
 ## First publish / new package
 

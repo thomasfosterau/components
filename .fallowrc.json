@@ -1,5 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+  "supportEntry": ["alchemy.run.ts"],
   // Published entries fallow can't infer, plus files tools load by convention.
   "entry": [
     "packages/components/src/lib/index.ts",
