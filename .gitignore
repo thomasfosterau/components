@@ -33,3 +33,6 @@ npm-debug.log*
 pnpm-debug.log*
 
 .vitest/
+
+# Alchemy's local cache (alchemy.run.ts).
+.alchemy/
