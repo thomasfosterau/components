@@ -21,6 +21,18 @@ export const dialogSize: Record<DialogSize, string> = {
   xl: 'max-w-4xl',
 };
 
+/**
+ * daisyUI's `modal-box` as a `<dialog>` in the top layer. daisyUI only shows a
+ * `modal-box` inside an open `.modal`, so it opens itself, fading in from
+ * `@starting-style` and out while the browser still holds it there. The body
+ * scrolls rather than the box, whose popups may be wider than it is.
+ */
+export const modalBox = [
+  'modal-box fixed inset-0 z-50 m-auto flex h-fit max-h-[calc(100svh-2rem)] w-[calc(100vw-2rem)] flex-col overflow-visible',
+  '[transition:translate_.3s_ease-out,scale_.3s_ease-out,opacity_.2s_ease-out,display_.3s_allow-discrete,overlay_.3s_allow-discrete] motion-reduce:transition-none',
+  'data-[state=open]:scale-100 data-[state=open]:opacity-100 starting:data-[state=open]:scale-95 starting:data-[state=open]:opacity-0',
+];
+
 /** Where a `Toaster` stacks its notifications. */
 export type ToastPosition =
   | 'top-start'
@@ -78,10 +90,10 @@ export type DrawerSide = 'start' | 'end' | 'top' | 'bottom';
 
 /** Literal placement classes per `DrawerSide`; a lookup table so Tailwind's scanner sees every class. */
 export const drawerSide: Record<DrawerSide, string> = {
-  start: 'inset-y-0 start-0 h-full max-w-[calc(100vw-2rem)]',
-  end: 'inset-y-0 end-0 h-full max-w-[calc(100vw-2rem)]',
-  top: 'inset-x-0 top-0 max-h-[85dvh] rounded-b-box',
-  bottom: 'inset-x-0 bottom-0 max-h-[85dvh] rounded-t-box',
+  start: 'inset-y-0 start-0 end-auto h-full max-h-none max-w-[calc(100vw-2rem)]',
+  end: 'inset-y-0 start-auto end-0 h-full max-h-none max-w-[calc(100vw-2rem)]',
+  top: 'inset-x-0 top-0 bottom-auto w-full max-w-none max-h-[85dvh] rounded-b-box',
+  bottom: 'inset-x-0 top-auto bottom-0 w-full max-w-none max-h-[85dvh] rounded-t-box',
 };
 
 /** Size steps of a `Drawer`: its width at `start` / `end`, its height at `top` / `bottom`. */

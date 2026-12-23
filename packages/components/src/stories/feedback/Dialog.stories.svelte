@@ -10,7 +10,7 @@
       docs: {
         description: {
           component:
-            'A modal on bits-ui’s `Dialog` wearing daisyUI’s `modal-box`. The focus trap, the `aria-labelledby` / `aria-describedby` wiring, Escape, the scroll lock and the focus return are all bits-ui’s. `trigger` receives the props to spread onto the caller’s own control; `actions` receives `close`.',
+            'A modal on the native `<dialog>`, wearing daisyUI’s `modal-box`. It opens in the browser’s top layer and the page behind is inert until it closes. `trigger` receives the props to spread onto the caller’s own control; `actions` receives `close`.',
         },
       },
     },

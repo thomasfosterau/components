@@ -1,6 +1,5 @@
 /**
- * `Dialog` — the modal contract that is bits-ui's, asserted here because it is
- * what a call site is promised: a named and described `dialog`, a focus trap,
+ * `Dialog` — the modal contract a call site is promised: a named and described `dialog`, a focus trap,
  * Escape, and focus back on the trigger afterwards. Real key presses in
  * Chromium; a DOM shim models none of this faithfully.
  */
@@ -95,7 +94,7 @@ test('opens from a bound `open`, and carries no description when given none', as
   expect(dialog.element().getAttribute('aria-describedby')).toBeNull();
 });
 
-/** Press outside the panel by hand: Playwright won't click through bits-ui's `pointer-events: none` body. */
+/** Press outside the panel by hand: Playwright won't click a page that is inert. */
 const pressOutside = async (): Promise<void> => {
   const point = { clientX: innerWidth - 1, clientY: innerHeight - 1 };
   for (const type of ['pointerdown', 'pointerup', 'click'] as const) {

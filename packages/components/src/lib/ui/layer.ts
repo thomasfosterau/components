@@ -6,7 +6,7 @@
  * bits-ui keeps that order in two maps on `globalThis`, and each of its layers
  * acts only while it is the last entry. Joining the same maps is what lets a
  * bits-ui `Select` open inside one of these, and one of these inside a bits-ui
- * dialog, without both closing on one key.
+ * dialog of an app's own, without both closing on one key.
  *
  * @module
  */
@@ -57,6 +57,34 @@ export function isTopLayer(panel: Element): boolean {
   return topmost(solid) === panels.get(panel);
 }
 
+/** Add a layer on top of the open ones: Escape calls `onEscape` while it is the top one, until `signal` aborts. */
+function join(self: Layer, onEscape: () => void, signal: AbortSignal): void {
+  const maps = layerMaps();
+  const [escapes] = maps;
+  panels.set(self.panel, self);
+  for (const map of maps) map.set(self, { current: 'close' });
+
+  // Before the browser's own handling, which would close a layer that isn't on top.
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      // An IME uses Escape to cancel composition.
+      if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
+      if (topmost(escapes) !== self) return;
+      event.preventDefault();
+      onEscape();
+    },
+    { signal },
+  );
+  signal.addEventListener('abort', () => {
+    for (const map of maps) map.delete(self);
+  });
+}
+
+/** `join` for a panel that shows and hides itself. */
+export const joinLayers = (panel: HTMLElement, onEscape: () => void, signal: AbortSignal): void =>
+  join({ kind: 'manual', panel, dismiss: onEscape }, onEscape, signal);
+
 let openHint: Layer | undefined;
 
 /** What a popup is opened from is what it closes with, and what keeps it out of an `inert` page. */
@@ -66,11 +94,11 @@ const HOST = 'dialog, [popover], [role="dialog"], [role="alertdialog"]';
 export const layerHost = (trigger: Element | null | undefined): Element =>
   trigger?.closest(HOST) ?? document.body;
 
-/** Move the element to `layerHost(trigger())`, and take it out again with the component. */
+/** Move the element to its `layerHost`, going by `trigger` or else by where it was rendered, and take it out again with the component. */
 export const portal =
-  (trigger: () => Element | null | undefined): Attachment<HTMLElement> =>
+  (trigger?: () => Element | null | undefined): Attachment<HTMLElement> =>
   (panel) => {
-    layerHost(trigger()).append(panel);
+    layerHost(trigger === undefined ? panel.parentElement : trigger()).append(panel);
     return () => panel.remove();
   };
 
@@ -88,7 +116,7 @@ export interface LayerOptions {
 export const layer =
   ({ kind, trigger, onDismiss, onEscape = onDismiss }: LayerOptions): Attachment<HTMLElement> =>
   (panel) => {
-    const [escapes, presses] = layerMaps();
+    const [, presses] = layerMaps();
     const self: Layer = { kind, panel, dismiss: onDismiss };
     const listening = new AbortController();
     const { signal } = listening;
@@ -98,22 +126,7 @@ export const layer =
       openHint = self;
       hints.add(self);
     }
-    panels.set(panel, self);
-    escapes.set(self, { current: 'close' });
-    presses.set(self, { current: 'close' });
-
-    // Before the browser's own handling, which would close a layer that isn't on top.
-    document.addEventListener(
-      'keydown',
-      (event) => {
-        // An IME uses Escape to cancel composition.
-        if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
-        if (topmost(escapes) !== self) return;
-        event.preventDefault();
-        onEscape();
-      },
-      { signal },
-    );
+    join(self, onEscape, signal);
 
     const pressOutside = (event: MouseEvent): void => {
       if (topmost(presses) !== self) return;
@@ -160,8 +173,6 @@ export const layer =
 
     return () => {
       listening.abort();
-      escapes.delete(self);
-      presses.delete(self);
       if (openHint === self) openHint = undefined;
       if (panel.isConnected && panel.matches(':popover-open')) panel.hidePopover();
     };

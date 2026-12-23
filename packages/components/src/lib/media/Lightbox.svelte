@@ -2,7 +2,7 @@
 A full-screen viewer for one image or a set: zoom (pinch, Ctrl+wheel, double-click, buttons), pan when zoomed, and previous/next by swipe, arrow keys or buttons, with a caption and an "n of m" counter.
 -->
 <!--
-  The modal is bits-ui's `Dialog`: focus trap, Escape, scroll lock and focus
+  The modal is a native `<dialog>`: focus trap, Escape, scroll lock and focus
   return to the thumbnail that opened it. Zoom and pan are hand-rolled, since
   no primitive covers them; the maths is `zoom.ts`. Every gesture has a
   button: Previous, Next, Zoom in, Zoom out, Reset zoom and Close.
@@ -40,9 +40,9 @@ A full-screen viewer for one image or a set: zoom (pinch, Ctrl+wheel, double-cli
 
 <script lang="ts">
   import { ChevronLeft, ChevronRight, RotateCcw, X, ZoomIn, ZoomOut } from '@lucide/svelte';
-  import { Dialog } from 'bits-ui';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
+  import NativeDialog from '../feedback/NativeDialog.svelte';
   import IconButtonCore from '../ui/IconButtonCore.svelte';
   import LightboxThumbnails from './LightboxThumbnails.svelte';
   import {
@@ -248,11 +248,11 @@ A full-screen viewer for one image or a set: zoom (pinch, Ctrl+wheel, double-cli
     return true;
   }
 
-  function onEscapeKeydown(event: KeyboardEvent): void {
-    if (!zoomed) return;
-    event.preventDefault();
-    zoom = unzoomed;
+  function onEscape(): void {
+    if (zoomed) zoom = unzoomed;
+    else close();
   }
+
 
   // Pointer gestures: one pointer pans when zoomed or swipes when fitted; two pinch.
   const pointers = new Map<number, Point>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- bookkeeping that nothing renders or derives from.
@@ -328,110 +328,98 @@ A full-screen viewer for one image or a set: zoom (pinch, Ctrl+wheel, double-cli
     node.addEventListener('wheel', onwheel, { passive: false });
     return () => node.removeEventListener('wheel', onwheel);
   }
+
+  const captionId = $props.id();
 </script>
 
 {#if thumbnails}
   <LightboxThumbnails {...rest} class={className} {images} label={thumbnailLabel} onOpen={goTo} />
 {/if}
 
-<Dialog.Root
-  open={open}
-  onOpenChange={(next: boolean) => {
-    if (!next) close();
-  }}
+<NativeDialog
+  {open}
+  {onEscape}
+  onPressOutside={close}
+  onClosed={close}
+  {dir}
+  {onkeydown}
+  aria-label={dialogLabel}
+  aria-describedby={captionId}
+  class="text-neutral-content backdrop:bg-neutral/90 z-50 bg-transparent"
+  style="position: fixed; inset: 0; width: auto; max-width: none; height: auto; max-height: none; display: flex; flex-direction: column;"
 >
-  <Dialog.Portal>
-    <Dialog.Overlay class="bg-neutral/90 fixed inset-0 z-40" />
-    <Dialog.Content
-      {dir}
-      {onkeydown}
-      {onEscapeKeydown}
-      class="text-neutral-content z-50"
-      style="position: fixed; inset: 0; display: flex; flex-direction: column;"
-    >
-      <Dialog.Title class="sr-only">{dialogLabel}</Dialog.Title>
-      <div class="flex items-center gap-1 p-2">
-        <IconButtonCore label={zoomOutLabel} size="sm" class={onDark} disabled={!zoomed} onclick={() => zoomTo(zoom.scale - zoomStep)}>
-          {#snippet icon()}<ZoomOut class="size-5" />{/snippet}
-        </IconButtonCore>
-        <IconButtonCore label={zoomInLabel} size="sm" class={onDark} disabled={zoom.scale >= maxZoom} onclick={() => zoomTo(zoom.scale + zoomStep)}>
-          {#snippet icon()}<ZoomIn class="size-5" />{/snippet}
-        </IconButtonCore>
-        <IconButtonCore label={resetZoomLabel} size="sm" class={onDark} disabled={!zoomed} onclick={() => (zoom = unzoomed)}>
-          {#snippet icon()}<RotateCcw class="size-5" />{/snippet}
-        </IconButtonCore>
-        <Dialog.Close>
-          {#snippet child({ props })}
-            <IconButtonCore {...props} label={closeLabel} size="sm" class={[onDark, 'ms-auto']}>
-              {#snippet icon()}<X class="size-5" />{/snippet}
-            </IconButtonCore>
-          {/snippet}
-        </Dialog.Close>
+  <div class="flex items-center gap-1 p-2">
+    <IconButtonCore label={zoomOutLabel} size="sm" class={onDark} disabled={!zoomed} onclick={() => zoomTo(zoom.scale - zoomStep)}>
+      {#snippet icon()}<ZoomOut class="size-5" />{/snippet}
+    </IconButtonCore>
+    <IconButtonCore label={zoomInLabel} size="sm" class={onDark} disabled={zoom.scale >= maxZoom} onclick={() => zoomTo(zoom.scale + zoomStep)}>
+      {#snippet icon()}<ZoomIn class="size-5" />{/snippet}
+    </IconButtonCore>
+    <IconButtonCore label={resetZoomLabel} size="sm" class={onDark} disabled={!zoomed} onclick={() => (zoom = unzoomed)}>
+      {#snippet icon()}<RotateCcw class="size-5" />{/snippet}
+    </IconButtonCore>
+    <IconButtonCore label={closeLabel} size="sm" class={[onDark, 'ms-auto']} onclick={close}>
+      {#snippet icon()}<X class="size-5" />{/snippet}
+    </IconButtonCore>
+  </div>
+  {#if current !== undefined}
+    <figure style="position: relative; display: flex; flex: 1 1 0; min-height: 0; flex-direction: column; margin: 0;">
+      <!-- Pointer gestures only: every one has a button above or beside the image. -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <div
+        bind:this={stage}
+        {@attach wheelZoom}
+        data-lightbox-stage
+        class={zoomed ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'}
+        style="position: relative; display: grid; flex: 1 1 0; min-height: 0; place-items: center; overflow: hidden; touch-action: none;"
+        {onpointerdown}
+        {onpointermove}
+        {onpointerup}
+        onpointercancel={onpointerup}
+        {ondblclick}
+      >
+        <img
+          bind:this={picture}
+          src={current.src}
+          srcset={current.srcset}
+          sizes={current.srcset === undefined ? undefined : '100vw'}
+          alt={current.alt}
+          width={current.width}
+          height={current.height}
+          draggable="false"
+          class={['select-none', gesture === undefined && 'motion-safe:transition-transform motion-safe:duration-150']}
+          style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; transform: translate({zoom.x}px, {zoom.y}px) scale({zoom.scale});"
+        />
       </div>
-      {#if current !== undefined}
-        <figure style="position: relative; display: flex; flex: 1 1 0; min-height: 0; flex-direction: column; margin: 0;">
-          <!-- Pointer gestures only: every one has a button above or beside the image. -->
-          <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <div
-            bind:this={stage}
-            {@attach wheelZoom}
-            data-lightbox-stage
-            class={zoomed ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'}
-            style="position: relative; display: grid; flex: 1 1 0; min-height: 0; place-items: center; overflow: hidden; touch-action: none;"
-            {onpointerdown}
-            {onpointermove}
-            {onpointerup}
-            onpointercancel={onpointerup}
-            {ondblclick}
-          >
-            <img
-              bind:this={picture}
-              src={current.src}
-              srcset={current.srcset}
-              sizes={current.srcset === undefined ? undefined : '100vw'}
-              alt={current.alt}
-              width={current.width}
-              height={current.height}
-              draggable="false"
-              class={['select-none', gesture === undefined && 'motion-safe:transition-transform motion-safe:duration-150']}
-              style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; transform: translate({zoom.x}px, {zoom.y}px) scale({zoom.scale});"
-            />
-          </div>
-          <IconButtonCore
-            label={previousLabel}
-            variant="soft"
-            shape="circle"
-            class="absolute start-2 top-1/2 -translate-y-1/2"
-            disabled={atStart}
-            onclick={previous}
-          >
-            {#snippet icon()}<PreviousIcon class="size-5" />{/snippet}
-          </IconButtonCore>
-          <IconButtonCore
-            label={nextLabel}
-            variant="soft"
-            shape="circle"
-            class="absolute end-2 top-1/2 -translate-y-1/2"
-            disabled={atEnd}
-            onclick={next}
-          >
-            {#snippet icon()}<NextIcon class="size-5" />{/snippet}
-          </IconButtonCore>
-          <Dialog.Description>
-            {#snippet child({ props })}
-              <figcaption {...props} class="bg-neutral/70 flex gap-3 p-3 text-sm">
-                <span class="tabular-nums">{counter}</span>
-                {#if typeof current.caption === 'string'}
-                  <span>{current.caption}</span>
-                {:else if current.caption !== undefined}
-                  <span>{@render current.caption()}</span>
-                {/if}
-              </figcaption>
-            {/snippet}
-          </Dialog.Description>
-        </figure>
-        <p class="sr-only" aria-live="polite">{counter}: {current.alt}</p>
-      {/if}
-    </Dialog.Content>
-  </Dialog.Portal>
-</Dialog.Root>
+      <IconButtonCore
+        label={previousLabel}
+        variant="soft"
+        shape="circle"
+        class="absolute start-2 top-1/2 -translate-y-1/2"
+        disabled={atStart}
+        onclick={previous}
+      >
+        {#snippet icon()}<PreviousIcon class="size-5" />{/snippet}
+      </IconButtonCore>
+      <IconButtonCore
+        label={nextLabel}
+        variant="soft"
+        shape="circle"
+        class="absolute end-2 top-1/2 -translate-y-1/2"
+        disabled={atEnd}
+        onclick={next}
+      >
+        {#snippet icon()}<NextIcon class="size-5" />{/snippet}
+      </IconButtonCore>
+      <figcaption id={captionId} class="bg-neutral/70 flex gap-3 p-3 text-sm">
+        <span class="tabular-nums">{counter}</span>
+        {#if typeof current.caption === 'string'}
+          <span>{current.caption}</span>
+        {:else if current.caption !== undefined}
+          <span>{@render current.caption()}</span>
+        {/if}
+      </figcaption>
+    </figure>
+    <p class="sr-only" aria-live="polite">{counter}: {current.alt}</p>
+  {/if}
+</NativeDialog>

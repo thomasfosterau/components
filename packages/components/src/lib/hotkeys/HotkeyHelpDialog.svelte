@@ -12,7 +12,7 @@ The `?` overlay listing every hotkey the viewer can press right now, grouped int
   page. Opening and closing is the registry's `helpOpen`, which is what a
   registered action toggles.
 
-  ARIA contract: it is this library's `Dialog`, so bits-ui owns the modal —
+  ARIA contract: `Dialog` owns the modal —
   `aria-modal`, the focus trap, Escape, the focus return — and `title` is the
   dialog's accessible name. Each section is a `<section>` with a heading, and
   each hotkey a list item pairing the action's label with its `HotkeyBadge`,
