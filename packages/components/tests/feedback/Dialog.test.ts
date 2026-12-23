@@ -64,7 +64,7 @@ test('Escape closes it and returns focus to the trigger', async () => {
   await userEvent.keyboard('{Escape}');
 
   await expect.element(screen.getByTestId('open-state')).toHaveTextContent('closed');
-  expect(screen.getByRole('dialog').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('dialog').elements()).toHaveLength(0);
   await expect.element(trigger).toHaveFocus();
 });
 
@@ -75,7 +75,7 @@ test('the actions snippet closes through its close callback', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
   await expect.element(screen.getByTestId('open-state')).toHaveTextContent('closed');
-  expect(screen.getByRole('dialog').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('dialog').elements()).toHaveLength(0);
 });
 
 test('the corner close button is labelled, and its label is a prop', async () => {
@@ -84,7 +84,7 @@ test('the corner close button is labelled, and its label is a prop', async () =>
   await userEvent.click(screen.getByRole('button', { name: 'Move plant' }));
   await userEvent.click(screen.getByRole('button', { name: 'Close the mover' }));
 
-  expect(screen.getByRole('dialog').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('dialog').elements()).toHaveLength(0);
 });
 
 test('opens from a bound `open`, and carries no description when given none', async () => {

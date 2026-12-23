@@ -384,7 +384,7 @@ test('bulk actions sit in a toolbar named by the count, only while something is 
   expect([...(onArchive.mock.lastCall?.[0] ?? [])]).toEqual(['basil', 'garlic']);
   // The action cleared the selection, so the toolbar is gone and the count empty.
   expect(selectedKeys()).toBe('');
-  expect(screen.getByRole('toolbar').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('toolbar').elements()).toHaveLength(0);
   await expect.element(screen.getByRole('status')).toHaveTextContent('');
 });
 
@@ -454,7 +454,9 @@ test('the columns menu hides and shows a column and updates the bound set', asyn
   await userEvent.click(count);
 
   await expect.element(hiddenKeys).toHaveTextContent('count');
-  expect(screen.getByRole('columnheader', { name: 'Count' }).elements()).toHaveLength(0);
+  await expect
+    .poll(() => screen.getByRole('columnheader', { name: 'Count' }).elements())
+    .toHaveLength(0);
   expect(screen.getByRole('cell').elements()).toHaveLength(3);
 
   await userEvent.click(screen.getByRole('button', { name: 'Columns' }));
@@ -510,7 +512,9 @@ test('no second step when the total fits on the page', async () => {
 
   await userEvent.click(screen.getByRole('checkbox', { name: 'Select all on this page' }));
   await expect.element(screen.getByRole('status')).toHaveTextContent('3 selected');
-  expect(screen.getByRole('button', { name: /Select all/ }).elements()).toHaveLength(0);
+  await expect
+    .poll(() => screen.getByRole('button', { name: /Select all/ }).elements())
+    .toHaveLength(0);
 });
 
 test("pinRows='page' scrolls the table only sideways, so its pinned header sticks to the page", async () => {
@@ -525,7 +529,13 @@ test("pinRows='page' scrolls the table only sideways, so its pinned header stick
 
   const table = screen.getByRole('table', { name: 'Plants' }).element();
   const wrapper = instanceOf(table.parentElement, HTMLElement);
-  expect(getComputedStyle(wrapper)).toMatchObject({ overflowX: 'auto', overflowY: 'clip' });
+  // Without the feature the table scrolls both ways, and its header can only stick to that.
+  const sticksToPage = CSS.supports('named-feature(single-axis-scroll-container)');
+  expect(getComputedStyle(wrapper)).toMatchObject({
+    overflowX: 'auto',
+    overflowY: sticksToPage ? 'clip' : 'auto',
+  });
+  if (!sticksToPage) return;
 
   const head = instanceOf(table.querySelector('thead'), HTMLElement);
   window.scrollTo({

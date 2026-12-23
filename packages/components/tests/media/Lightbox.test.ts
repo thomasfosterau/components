@@ -28,7 +28,7 @@ test('thumbnails are named buttons in a list', async () => {
 test('a thumbnail opens the named dialog on its image, with focus inside and the position announced', async () => {
   await openThird();
 
-  expect(dialog().element().contains(document.activeElement)).toBe(true);
+  await expect.poll(() => dialog().element().contains(document.activeElement)).toBe(true);
   expect(shown().alt).toBe('Bed 3 in March');
   expect(live().textContent).toBe('Image 3 of 5: Bed 3 in March');
   await expect.element(dialog()).toHaveAccessibleDescription(/Image 3 of 5\s*Tomatoes staked/);
@@ -75,7 +75,7 @@ test('zooming in twice scales 2×, arrows then pan instead of navigating, and 0 
 
   await userEvent.keyboard('{ArrowRight}');
   await expect.element(page.getByTestId('index')).toHaveTextContent('2');
-  await expect.poll(() => shown().style.transform).toMatch(/^translate\(-40px, 0px\)/);
+  await expect.poll(() => shown().style.transform).toMatch(/^translate\(-40px(, 0px)?\)/);
 
   await userEvent.keyboard('0');
   await expect.poll(() => shown().style.transform).toBe('translate(0px, 0px) scale(1)');

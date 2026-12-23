@@ -243,7 +243,7 @@ describe('saveBar', () => {
   it('renders no bar unless asked', async () => {
     const screen = await render(EntityForm, { definition: thingForm, mode: 'create' });
     await userEvent.type(screen.getByRole('textbox', { name: /Title/ }), 'x');
-    expect(screen.getByRole('region').elements()).toHaveLength(0);
+    await expect.poll(() => screen.getByRole('region').elements()).toHaveLength(0);
   });
 
   it('shows the bar after a field edit, and Discard resets the form', async () => {

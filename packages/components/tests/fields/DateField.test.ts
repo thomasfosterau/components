@@ -9,6 +9,7 @@ import { userEvent } from 'vite-plus/test/browser';
 import { expect, test } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import SegmentedFieldFixture from './fixtures/SegmentedFieldFixture.svelte';
+import { clipboardEvent } from '../dom.ts';
 
 const partsOf = (container: HTMLElement): string[] =>
   [...container.querySelectorAll('[role="spinbutton"]')].map(
@@ -109,13 +110,7 @@ test('TimeField binds and posts the ISO time', async () => {
 
 /** Paste `text` into `target` as the clipboard would. */
 const paste = (target: Element, text: string): boolean => {
-  const data = new DataTransfer();
-  data.setData('text', text);
-  const event = new ClipboardEvent('paste', {
-    clipboardData: data,
-    bubbles: true,
-    cancelable: true,
-  });
+  const { event } = clipboardEvent('paste', text);
   target.dispatchEvent(event);
   return event.defaultPrevented;
 };

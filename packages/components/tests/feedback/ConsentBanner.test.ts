@@ -81,7 +81,7 @@ test('Hide removes the confirmation and moves focus to main', async () => {
     .toHaveAttribute('href', '/cookies');
   await screen.getByRole('button', { name: 'Hide this message' }).click();
 
-  expect(screen.getByRole('region').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('region').elements()).toHaveLength(0);
   await expect.element(screen.getByRole('main')).toHaveFocus();
 });
 

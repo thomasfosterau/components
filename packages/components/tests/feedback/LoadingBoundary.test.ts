@@ -78,7 +78,7 @@ test('a first read after a refresh tears the children down again', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Count up' }));
   await screen.rerender({ state: 'loading' });
 
-  expect(screen.getByTestId('count').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByTestId('count').elements()).toHaveLength(0);
 });
 
 test('the loading and failed snippets replace the default chrome', async () => {

@@ -13,3 +13,18 @@ export function instanceOf<T>(value: unknown, type: abstract new (...args: never
   if (!(value instanceof type)) throw new Error(`expected an instance of ${type.name}`);
   return value;
 }
+
+/**
+ * A clipboard event carrying `text`. Firefox ignores the constructor's
+ * `clipboardData`, so it is set on the event itself.
+ */
+export function clipboardEvent(
+  type: 'copy' | 'paste',
+  text = '',
+): { readonly event: ClipboardEvent; readonly data: DataTransfer } {
+  const data = new DataTransfer();
+  if (type === 'paste') data.setData('text/plain', text);
+  const event = new ClipboardEvent(type, { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'clipboardData', { value: data });
+  return { event, data };
+}

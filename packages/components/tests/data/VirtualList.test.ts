@@ -85,7 +85,8 @@ test('the focused row stays mounted and focused when scrolled far away', async (
 
   const tenth = screen.getByRole('link', { name: 'Observation 10', exact: true });
   await expect.element(tenth).toBeInTheDocument();
-  tenth.element().focus();
+  // WebKit reveals a focused element a moment later, which would undo the scroll below.
+  tenth.element().focus({ preventScroll: true });
   await scrollTo(scroller, 8000 * 40);
   await expect.poll(() => positions(screen, 'listitem')).toContain(8001);
 

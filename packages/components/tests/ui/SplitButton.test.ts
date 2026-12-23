@@ -10,7 +10,7 @@ test('the main part runs the default action and opens no menu', async () => {
   await screen.getByRole('button', { name: 'Save', exact: true }).click();
 
   expect(onSave).toHaveBeenCalledOnce();
-  expect(screen.getByRole('menu').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('menu').elements()).toHaveLength(0);
 });
 
 test('the chevron is a named menu button that opens on Enter', async () => {

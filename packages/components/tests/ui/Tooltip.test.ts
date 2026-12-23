@@ -42,11 +42,13 @@ test('closes on Escape', async () => {
 
   await userEvent.keyboard('{Escape}');
 
-  expect(screen.getByText('Hello').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByText('Hello').elements()).toHaveLength(0);
 });
 
 test('activating the trigger closes it', async () => {
   const screen = await render(TooltipFixture, { text: 'Hello', triggerLabel: 'Trigger' });
+  // Off the trigger, where an earlier test may have left the pointer to open it again.
+  await userEvent.hover(document.documentElement, { position: { x: 300, y: 500 } });
 
   await userEvent.tab();
   await expect.element(screen.getByText('Hello')).toBeVisible();
@@ -63,5 +65,5 @@ test('inside a TooltipProvider, the next tooltip opens without the delay once on
 
   await userEvent.hover(screen.getByRole('button', { name: 'Copy' }));
   await expect.element(screen.getByText('Copy the selection'), { timeout: 1000 }).toBeVisible();
-  expect(screen.getByText('Cut the selection').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByText('Cut the selection').elements()).toHaveLength(0);
 });

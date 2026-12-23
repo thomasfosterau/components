@@ -4,6 +4,7 @@ import { createRawSnippet } from 'svelte';
 import { render } from 'vitest-browser-svelte';
 import type { FieldOption } from '../../src/lib/fields/field-types.ts';
 import Select from '../../src/lib/fields/Select.svelte';
+import { instanceOf } from '../dom.ts';
 
 const RANKS = [
   { value: 'family', label: 'Family' },
@@ -97,11 +98,10 @@ test('option content renders inside each option, which keeps its label as its na
     option,
   });
 
-  // The content of a closed select has no box, so the option is found with hidden content included.
-  const genus = screen.getByRole('option', { name: 'Genus', exact: true, includeHidden: true });
-  await expect.element(genus).toBeInTheDocument();
-  expect(genus.element().querySelector('.rank')).not.toBeNull();
   const select = screen.getByRole('combobox', { name: 'Rank' });
+  const genus = instanceOf(select.element(), HTMLSelectElement).options[1];
+  expect(genus).toMatchObject({ label: 'Genus', value: 'genus' });
+  expect(genus?.querySelector('.rank')).not.toBeNull();
   await userEvent.selectOptions(select, 'family');
   await expect.element(select).toHaveValue('family');
 });

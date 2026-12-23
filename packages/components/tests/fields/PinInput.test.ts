@@ -2,6 +2,7 @@ import { userEvent } from 'vite-plus/test/browser';
 import { expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import PinInput from '../../src/lib/fields/PinInput.svelte';
+import { clipboardEvent } from '../dom.ts';
 import PinInputFormFixture from './fixtures/PinInputFormFixture.svelte';
 
 test('is one textbox named by the FormField label, set up for one-time codes', async () => {
@@ -32,13 +33,7 @@ test('pasting "123 456" yields 123456', async () => {
 
   const input = screen.getByLabelText('Sign-in code');
   await userEvent.click(input);
-  const data = new DataTransfer();
-  data.setData('text/plain', '123 456');
-  input
-    .element()
-    .dispatchEvent(
-      new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
-    );
+  input.element().dispatchEvent(clipboardEvent('paste', '123 456').event);
 
   await expect.element(screen.getByTestId('bound')).toHaveTextContent('123456');
 });
@@ -115,13 +110,7 @@ test('onReject hears a typed or pasted character the charset refuses', async () 
   await userEvent.keyboard('1a');
   expect(onReject).toHaveBeenLastCalledWith('a');
 
-  const data = new DataTransfer();
-  data.setData('text/plain', '12 3x5');
-  input
-    .element()
-    .dispatchEvent(
-      new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
-    );
+  input.element().dispatchEvent(clipboardEvent('paste', '12 3x5').event);
   expect(onReject).toHaveBeenLastCalledWith('123x5');
   expect(onReject).toHaveBeenCalledTimes(2);
   await expect.element(input).toHaveValue('1');

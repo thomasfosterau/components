@@ -43,7 +43,7 @@ test('the close button is labelled and closes the panel', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
   await userEvent.click(screen.getByRole('button', { name: 'Close this panel' }));
 
-  expect(screen.getByRole('dialog').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('dialog').elements()).toHaveLength(0);
 });
 
 test('Escape closes it and returns focus to the trigger', async () => {
@@ -58,7 +58,7 @@ test('Escape closes it and returns focus to the trigger', async () => {
 
   await userEvent.keyboard('{Escape}');
 
-  expect(screen.getByRole('dialog').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('dialog').elements()).toHaveLength(0);
   await expect.element(trigger).toHaveFocus();
 });
 

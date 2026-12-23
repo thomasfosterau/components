@@ -61,7 +61,7 @@ test('vertical: a menu trigger leaves ↓ to the toolbar and opens with Enter', 
   focus('Insert');
   await userEvent.keyboard('{ArrowDown}');
   await expect.element(page.getByRole('button', { name: 'Bold' })).toHaveFocus();
-  expect(page.getByRole('menu').elements()).toHaveLength(0);
+  await expect.poll(() => page.getByRole('menu').elements()).toHaveLength(0);
 
   focus('Insert');
   await userEvent.keyboard('{Enter}');

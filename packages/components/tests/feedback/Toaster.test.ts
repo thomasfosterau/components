@@ -67,7 +67,7 @@ test('add returns an id, and dismiss removes that toast', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: 'Dismiss the last toast' }));
 
-  expect(screen.getByText('Bed 1 saved').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByText('Bed 1 saved').elements()).toHaveLength(0);
 });
 
 test('the dismiss button is a labelled control and removes its toast', async () => {
@@ -79,7 +79,7 @@ test('the dismiss button is a labelled control and removes its toast', async () 
   await userEvent.click(screen.getByRole('button', { name: 'Push a toast' }));
   await userEvent.click(screen.getByRole('button', { name: 'Dismiss this notification' }));
 
-  expect(screen.getByText('Bed 1 saved').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByText('Bed 1 saved').elements()).toHaveLength(0);
 });
 
 test('a toast dismisses itself after its duration', async () => {
@@ -103,7 +103,7 @@ test('a toast dismisses itself after its duration', async () => {
 
   await vi.advanceTimersByTimeAsync(1);
   flushSync();
-  expect(toast()).toHaveLength(0);
+  await expect.poll(toast).toHaveLength(0);
 });
 
 test('a duration of 0 makes a toast sticky', async () => {
@@ -164,7 +164,7 @@ test('activating the action runs it, removes the toast and resolves result with 
   expect(onAction).toHaveBeenCalledOnce();
   expect(onAction.mock.calls[0]?.[0]).toBeInstanceOf(AbortSignal);
   await expect.element(screen.getByTestId('outcome')).toHaveTextContent('action');
-  expect(screen.getByText('Bed 1 deleted').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByText('Bed 1 deleted').elements()).toHaveLength(0);
 });
 
 test('a pending action keeps the toast and marks its button busy, with the same name', async () => {
@@ -337,7 +337,7 @@ test('update changes a showing toast in place, and reports a gone one', async ()
   await userEvent.click(screen.getByRole('button', { name: 'Update the last toast' }));
 
   await expect.element(screen.getByText('Bed renamed')).toBeInTheDocument();
-  expect(screen.getByText('Bed 1 saved').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByText('Bed 1 saved').elements()).toHaveLength(0);
   // Fields not changed are kept.
   await expect.element(screen.getByText('Every plant in it moved with it.')).toBeInTheDocument();
   expect(screen.getByLabelText('Notifications').element().children).toHaveLength(1);
@@ -356,7 +356,7 @@ test('promise shows a sticky loading toast, then the outcome', async () => {
 
   finish?.(4);
   await expect.element(screen.getByText('Saved 4 beds')).toBeInTheDocument();
-  expect(screen.getByText('Saving the plan').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByText('Saving the plan').elements()).toHaveLength(0);
 });
 
 test('promise turns into the error toast when the work rejects', async () => {
@@ -388,7 +388,10 @@ test('F6 does nothing while the region is empty', async () => {
   const screen = await render(ToasterFixture, { durationMs: 0 });
   const elsewhere = screen.getByRole('button', { name: 'Elsewhere' });
   await userEvent.click(elsewhere);
-  await userEvent.keyboard('{F6}');
+  // Dispatched, not pressed: a real F6 left alone is Firefox's own, and moves focus out of the page.
+  const f6 = new KeyboardEvent('keydown', { key: 'F6', bubbles: true, cancelable: true });
+  elsewhere.element().dispatchEvent(f6);
+  expect(f6.defaultPrevented).toBe(false);
   await expect.element(elsewhere).toHaveFocus();
 });
 

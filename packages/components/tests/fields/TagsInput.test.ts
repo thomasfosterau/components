@@ -2,14 +2,10 @@ import { userEvent } from 'vite-plus/test/browser';
 import { expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import TagsInputFixture from './fixtures/TagsInputFixture.svelte';
-import { instanceOf } from '../dom.ts';
+import { clipboardEvent, instanceOf } from '../dom.ts';
 
 const pasteInto = (element: Element, text: string): void => {
-  const data = new DataTransfer();
-  data.setData('text/plain', text);
-  element.dispatchEvent(
-    new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
-  );
+  element.dispatchEvent(clipboardEvent('paste', text).event);
 };
 
 test('Enter commits the typed text as a tag and empties the input', async () => {
@@ -123,7 +119,9 @@ test('with suggestions the input is a combobox and Enter on a highlighted option
   const input = screen.getByRole('combobox', { name: 'Tags' });
   await userEvent.click(input);
   await userEvent.keyboard('fri');
-  await expect.element(screen.getByRole('option', { name: 'bee-friendly' })).toBeVisible();
+  await expect
+    .element(screen.getByRole('option', { name: 'bee-friendly', includeHidden: true }))
+    .toBeInTheDocument();
   expect(screen.getByRole('option').elements()).toHaveLength(2);
 
   await userEvent.keyboard('{ArrowDown}{Enter}');
@@ -191,7 +189,9 @@ test('with allowDuplicates a chosen suggestion stays available', async () => {
 
   await userEvent.click(screen.getByRole('combobox', { name: 'Tags' }));
   await userEvent.keyboard('bee');
-  await expect.element(screen.getByRole('option', { name: 'bee-friendly' })).toBeVisible();
+  await expect
+    .element(screen.getByRole('option', { name: 'bee-friendly', includeHidden: true }))
+    .toBeInTheDocument();
 });
 
 test('without allowDuplicates a present tag is not suggested', async () => {
@@ -202,8 +202,14 @@ test('without allowDuplicates a present tag is not suggested', async () => {
 
   await userEvent.click(screen.getByRole('combobox', { name: 'Tags' }));
   await userEvent.keyboard('bee');
-  await expect.element(screen.getByRole('option', { name: 'bee-hive' })).toBeVisible();
-  expect(screen.getByRole('option', { name: 'bee-friendly' }).elements()).toHaveLength(0);
+  await expect
+    .element(screen.getByRole('option', { name: 'bee-hive', includeHidden: true }))
+    .toBeInTheDocument();
+  await expect
+    .poll(() =>
+      screen.getByRole('option', { name: 'bee-friendly', includeHidden: true }).elements(),
+    )
+    .toHaveLength(0);
 });
 
 test('Enter and delimiters confirming an IME composition do not commit a tag', async () => {

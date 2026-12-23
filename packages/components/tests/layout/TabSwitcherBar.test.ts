@@ -47,7 +47,7 @@ test('a tap, Enter or Space on the count opens the overview, not the menu', asyn
   await userEvent.keyboard('{Enter}');
   await userEvent.keyboard(' ');
   expect(logged().elements()).toHaveLength(3);
-  expect(page.getByRole('menu').elements()).toHaveLength(0);
+  await expect.poll(() => page.getByRole('menu').elements()).toHaveLength(0);
 });
 
 test('a right click opens the menu; Close tab closes the current tab', async () => {
@@ -59,7 +59,7 @@ test('a right click opens the menu; Close tab closes the current tab', async () 
 
   await expect.element(heading('Analytical Engine')).toBeInTheDocument();
   await expect.element(count()).toHaveAccessibleName('Show all tabs (2)');
-  expect(logged().elements()).toHaveLength(0);
+  await expect.poll(() => logged().elements()).toHaveLength(0);
 });
 
 test('a long press opens the menu without opening the overview', async () => {
@@ -80,7 +80,7 @@ test('without handlers the menu offers neither action', async () => {
   await render(TabSwitcherBarFixture, { initial: tabs, withActions: false });
 
   await userEvent.click(count(), { button: 'right' });
-  expect(page.getByRole('menuitem').elements()).toHaveLength(0);
+  await expect.poll(() => page.getByRole('menuitem').elements()).toHaveLength(0);
 });
 
 test('registers its shortcuts with the hotkey registry', async () => {
@@ -107,5 +107,5 @@ test('shortcuts can be rebound or turned off', async () => {
   await userEvent.keyboard('to');
   await userEvent.keyboard('n');
   await expect.element(heading('Charles Babbage')).toBeInTheDocument();
-  expect(logged().elements()).toHaveLength(0);
+  await expect.poll(() => logged().elements()).toHaveLength(0);
 });

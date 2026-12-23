@@ -3,6 +3,7 @@ import { userEvent } from 'vite-plus/test/browser';
 import { render } from 'vitest-browser-svelte';
 import TruncateFixture from './fixtures/TruncateFixture.svelte';
 import { flushSync } from 'svelte';
+import { clipboardEvent } from '../dom.ts';
 
 const FILE = 'IMG_20241012_153045_0412.jpg';
 
@@ -55,10 +56,8 @@ test('copying the cut text copies the full text', async () => {
   getSelection()?.removeAllRanges();
   getSelection()?.addRange(range);
 
-  const data = new DataTransfer();
-  shown.dispatchEvent(
-    new ClipboardEvent('copy', { bubbles: true, cancelable: true, clipboardData: data }),
-  );
+  const { event, data } = clipboardEvent('copy');
+  shown.dispatchEvent(event);
   expect(data.getData('text/plain')).toBe(FILE);
 });
 

@@ -47,7 +47,7 @@ test('collapses a long unchanged run and focuses the first line it reveals', asy
 
   await expect.element(screen.getByRole('cell').filter({ hasText: 'line 3' })).toHaveFocus();
   await expect.element(screen.getByText('line 5')).toBeInTheDocument();
-  expect(screen.getByRole('button').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('button').elements()).toHaveLength(0);
 });
 
 test('pairs a modified line on one row in the split layout', async () => {

@@ -70,9 +70,12 @@ Follow the shared [testing policy](https://github.com/thomasfosterau/create/blob
 
 Every browser test passes in Chromium, Firefox and WebKit. A component that enhances where a feature is supported (anchor positioning, `appearance: base-select`, scroll-state queries) has a test of what holds without it, so the engine that lacks the feature exercises the fallback. Where an engine can't run a test at all, skip it there with `test.skipIf(server.browser === …)`, a comment saying why, and a row here:
 
-| Test                               | Skipped in | Why                            |
-| ---------------------------------- | ---------- | ------------------------------ |
-| `tests/a11y/forced-colors.test.ts` | WebKit     | It has no forced-colours mode. |
+| Test | Skipped in | Why |
+| --- | --- | --- |
+| `tests/a11y/forced-colors.test.ts` | WebKit | It has no forced-colours mode. |
+| `tests/media/AudioPlayer.test.ts`, all that load a clip | WebKit | Playwright's Linux build never loads the clip's metadata. |
+| `tests/media/AudioPlayer.test.ts`, playback advances | Firefox, WebKit | The clock doesn't run without an audio device. |
+| `tests/layout/NavigationMenu.test.ts`, Tab past the panel | Firefox | [Tab goes back to the panel's first link](https://github.com/thomasfosterau/components/issues/894). |
 
 ## Before pushing
 

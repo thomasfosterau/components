@@ -29,7 +29,7 @@ test('picks one node by keyboard and closes', async () => {
 
   await expect.element(screen.getByTestId('value')).toHaveTextContent('bed-3');
   await expect.element(screen.getByRole('combobox')).toHaveTextContent('Bed 3');
-  expect(screen.getByRole('tree').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('tree').elements()).toHaveLength(0);
 });
 
 test('with leavesOnly, a parent cannot be picked', async () => {
@@ -66,6 +66,7 @@ test('reports a whole subtree by its leaves under strategy="leaf"', async () => 
     strategy: 'leaf',
   });
   await userEvent.click(screen.getByRole('combobox'));
+  await expect.element(screen.getByRole('treeitem', { name: 'Zone A' })).toHaveFocus();
 
   await userEvent.keyboard(' ');
 

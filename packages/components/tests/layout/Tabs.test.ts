@@ -383,7 +383,7 @@ test('panels: hidden panels keep their content unless keepMounted is off', async
   expect(screen.getByTestId('panel-tcp').elements()).toHaveLength(0);
   await userEvent.click(screen.getByRole('tab', { name: 'Two-candidate preferred' }));
   await expect.element(screen.getByTestId('panel-tcp')).toBeVisible();
-  expect(screen.getByTestId('panel-fp').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByTestId('panel-fp').elements()).toHaveLength(0);
 });
 
 test('panels: Tab into the strip lands on the selected tab, not the first', async () => {

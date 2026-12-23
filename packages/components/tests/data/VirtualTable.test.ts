@@ -71,10 +71,11 @@ test('the row holding focus stays mounted when scrolled far away', async () => {
   const screen = await render(VirtualTableFixture);
   const scroller = instanceOf(screen.getByTestId('scroller').element(), HTMLElement);
 
+  // WebKit reveals a focused element a moment later, which would undo the scroll below.
   instanceOf(
     screen.getByRole('link', { name: 'Taxon 3', exact: true }).element(),
     HTMLElement,
-  ).focus();
+  ).focus({ preventScroll: true });
   await expect.element(screen.getByRole('link', { name: 'Taxon 3', exact: true })).toHaveFocus();
 
   await scrollTo(scroller, 8000 * 40);

@@ -1,7 +1,9 @@
+import { prefersReducedMotion } from 'svelte/motion';
+import { expect } from 'vite-plus/test';
 import { commands } from 'vite-plus/test/browser';
 import type { MediaFeatures } from '../../../../scripts/browser-suite.ts';
 
-declare module '@vitest/browser/context' {
+declare module 'vitest/browser' {
   interface BrowserCommands {
     emulateMedia: (features: MediaFeatures) => Promise<void>;
   }
@@ -16,5 +18,8 @@ export const emulateMedia = (features: MediaFeatures): Promise<void> =>
  * Emulated rather than mocked: Svelte's shared `prefersReducedMotion` query
  * is created once, so only a real media change reaches it.
  */
-export const reduceMotion = (reduce = true): Promise<void> =>
-  emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' });
+export const reduceMotion = async (reduce = true): Promise<void> => {
+  await emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' });
+  // WebKit re-evaluates an existing query a moment later.
+  await expect.poll(() => prefersReducedMotion.current).toBe(reduce);
+};

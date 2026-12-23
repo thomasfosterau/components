@@ -42,7 +42,7 @@ test('tooltip={false} renders no tooltip', async () => {
 
   await userEvent.tab();
   await expect.element(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
-  expect(screen.getByText('Close').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByText('Close').elements()).toHaveLength(0);
 });
 
 test('the hit target keeps a 24×24 minimum even at size="xs"', async () => {

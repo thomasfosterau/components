@@ -53,7 +53,7 @@ test('Escape closes it and focus returns to the region', async () => {
   await expect.element(screen.getByRole('menu', { name: MENU })).toBeInTheDocument();
 
   await userEvent.keyboard('{Escape}');
-  expect(screen.getByRole('menu').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('menu').elements()).toHaveLength(0);
   await expect.element(region).toHaveFocus();
 });
 
