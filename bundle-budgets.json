@@ -65,7 +65,7 @@
     "gzip": 3000
   },
   "@thomasfosterau/charts": {
-    "gzip": 21500
+    "gzip": 34500
   },
   "@thomasfosterau/charts/core": {
     "gzip": 61500

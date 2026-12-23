@@ -14,3 +14,5 @@ What changes for an app:
 - A `<form method="dialog">` inside a dialog closes it.
 
 `DropdownMenu`, `ContextMenu`, `Menubar`, `SplitButton` and `MenuSub` still use bits-ui, for the keyboard and typeahead, but open in the top layer as well.
+
+A `MenuGroup`'s heading sits above its items, as a `MenuRadioGroup`'s does, rather than beside them.
