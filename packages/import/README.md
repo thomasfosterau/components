@@ -129,7 +129,7 @@ applyMapping(target, spec, table, { transforms });
 />
 ```
 
-The formats you pass are the ones the file is detected among, and the only readers loaded; a workbook with several sheets lets the user pick one. The user then checks how the table is read: whether its first row is the header, and how many rows above it to skip (a title, a note), with a live preview of the first rows. The columns are matched to the fields from the headers (a field's key, title or `importAliases`) and the user confirms or changes each one, with a sample of what each field gets from the first rows. `invalidRows` decides what rows the Schema rejects do: `'block'` (the default) refuses the import while any remain, `'exclude'` leaves them out, `'allow'` passes them on in `result.invalid`. `result.spec` is the mapping as JSON, to store as a preset or replay on the server. `ImportSource`, `ImportReadOptions`, `ImportFieldMap` and `ImportSubmit` are the steps, for laying the flow out yourself.
+The formats you pass are the ones the file is detected among, and the only readers loaded; a workbook with several sheets lets the user pick one. The user then checks how the table is read: whether its first row is the header, and how many rows above it to skip (a title, a note), with a live preview of the first rows. The columns are matched to the fields from the headers (a field's key, title or `importAliases`) and the user confirms or changes each one, with a sample of what each field gets from the first rows. `invalidRows` decides what rows the Schema rejects do: `'block'` (the default) refuses the import while any remain, `'exclude'` leaves them out, `'allow'` passes them on in `result.invalid`. `result.spec` is the mapping as JSON, to replay on the server. `ImportSource`, `ImportReadOptions`, `ImportFieldMap` and `ImportSubmit` are the steps, for laying the flow out yourself.
 
 ### Reader options
 
@@ -187,11 +187,35 @@ The last step lists the rows the Schema rejects in an editable grid of their sou
 
 `result.edits` holds the fixes and `result.excluded` the rows left out, so a server that reads the same file can replay the import: `applyMapping(target, result.spec, table, { edits: result.edits })`.
 
+### Saved mappings
+
+People often import the same export every month. Pass `onSaveMapping` and the last step offers to save the mapping under a name; pass what was saved back as `presets`, and the next file with the same format and column headers, in any order, uses it. A picker in the second step shows which one is in use, and lets the user take another or none.
+
+```svelte
+<ImportMapper
+  {target}
+  {formats}
+  {onSubmit}
+  {presets}
+  onSaveMapping={async ({ name, spec }, signal) => {
+    await fetch(`/mappings/${encodeURIComponent(name)}`, {
+      method: 'PUT',
+      body: JSON.stringify(spec),
+      signal,
+    });
+  }}
+/>
+```
+
+Where mappings are kept is up to the app, and each `name` is different. A stored spec is JSON from outside, so decode it with `decodeImportSpec` before passing it on. A mapping the field map has no controls for, such as one with two date patterns, still applies as it was saved.
+
+Headless, `isSameSource(spec.fingerprint, fingerprintOf(format, table))` says whether a spec was made for a table like this one.
+
 ## Entry points
 
 | Entry | What | Peer to install |
 | --- | --- | --- |
-| `@thomasfosterau/components-import` | `importTarget` and its JSON descriptor, the `ImportSpec` Schema and `decodeImportSpec`, `applyMapping`, `makeTransforms`, `suggestMapping`, `fingerprintOf`, `sourceTableFromRegion`, `regionRead`, `findRegion`, `sourceTableFromGrid` | `effect`, `@thomasfosterau/effect-document` |
+| `@thomasfosterau/components-import` | `importTarget` and its JSON descriptor, the `ImportSpec` Schema and `decodeImportSpec`, `applyMapping`, `makeTransforms`, `suggestMapping`, `fingerprintOf`, `isSameSource`, `resolveColumn`, `sourceTableFromRegion`, `regionRead`, `findRegion`, `sourceTableFromGrid` | `effect`, `@thomasfosterau/effect-document` |
 | `@thomasfosterau/components-import/svelte` | `ImportMapper`, and its steps `ImportSource`, `ImportReadOptions`, `ImportFieldMap` and `ImportSubmit` | `svelte`, and the two above |
 
 ## Docs

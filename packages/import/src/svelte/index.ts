@@ -22,6 +22,7 @@ export type {
   ParseChoice,
   TransformChoice,
 } from './choices.ts';
+export type { ImportPreset } from './presets.ts';
 export type { FieldMapLabels } from './labels.ts';
 export {
   defaultReaderChoice,

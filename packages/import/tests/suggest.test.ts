@@ -4,6 +4,7 @@ import * as Schema from 'effect/Schema';
 import {
   columnRef,
   fingerprintOf,
+  isSameSource,
   importTarget,
   sourceTableFromGrid,
   suggestMapping,
@@ -88,5 +89,24 @@ describe('fingerprintOf', () => {
       format: 'csv',
       headers: ['full name', 'email'],
     });
+  });
+});
+
+describe('isSameSource', () => {
+  const contacts = fingerprintOf('csv', tableOf(['Name', 'E-mail']));
+
+  it('takes the columns in any order', () => {
+    assert.isTrue(isSameSource(contacts, fingerprintOf('csv', tableOf(['e-mail', ' NAME ']))));
+  });
+
+  it('tells apart another format, another column and a missing one', () => {
+    assert.isFalse(isSameSource(contacts, fingerprintOf('xlsx', tableOf(['Name', 'E-mail']))));
+    assert.isFalse(isSameSource(contacts, fingerprintOf('csv', tableOf(['Name', 'Phone']))));
+    assert.isFalse(isSameSource(contacts, fingerprintOf('csv', tableOf(['Name']))));
+  });
+
+  it('never matches a table without a header row', () => {
+    const bare = fingerprintOf('csv', tableOf([]));
+    assert.isFalse(isSameSource(bare, bare));
   });
 });

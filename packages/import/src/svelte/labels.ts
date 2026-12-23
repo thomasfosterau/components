@@ -16,6 +16,8 @@ export interface FieldMapLabels {
   readonly constant: string;
   /** The way that joins columns. */
   readonly template: string;
+  /** A saved mapping the field map has no controls for. */
+  readonly saved: string;
   /** The heading of a column's options, by the field's name. */
   readonly options: (field: string) => string;
   /** The accessible name of a field's settings, by the field's name. */
@@ -74,6 +76,7 @@ export const defaultFieldMapLabels: FieldMapLabels = {
   otherWays: 'Other ways',
   constant: 'The same value on every row',
   template: 'Several columns joined',
+  saved: 'As in the saved mapping',
   options: (field) => `Options for ${field}`,
   settings: (field) => `How ${field} is filled`,
   take: 'Use',

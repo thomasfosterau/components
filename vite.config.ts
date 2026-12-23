@@ -335,7 +335,11 @@ export default defineConfig({
       // types are the components' props (so `T | undefined`), and running each
       // Effect as a promise is `session.ts`'s job.
       {
-        files: ['packages/import/src/svelte/session.ts', 'packages/import/src/svelte/choices.ts'],
+        files: [
+          'packages/import/src/svelte/session.ts',
+          'packages/import/src/svelte/choices.ts',
+          'packages/import/src/svelte/presets.ts',
+        ],
         rules: {
           'effect/prefer-option-over-null': 'off',
           'effect/effect-run-in-body': 'off',

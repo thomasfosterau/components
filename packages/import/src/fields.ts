@@ -77,8 +77,11 @@ export interface FieldPlan {
 /** A plan's `read` before its columns are known, or what is wrong with the mapping. */
 type Reader = Result.Result<FieldPlan['read'], string>;
 
-/** The position `ref` names in a table with these headers (see {@link ColumnRef}). */
-const resolveColumn = (headers: ReadonlyArray<string>, ref: ColumnRef): Option.Option<number> => {
+/** The position `ref` names in a table with these headers, if any (see {@link ColumnRef}). */
+export const resolveColumn = (
+  headers: ReadonlyArray<string>,
+  ref: ColumnRef,
+): Option.Option<number> => {
   const fallback = Option.fromUndefinedOr(ref.index).pipe(
     Option.filter((index) => Arr.isReadonlyArrayEmpty(headers) || index < headers.length),
   );
