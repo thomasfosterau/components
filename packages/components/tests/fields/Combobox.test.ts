@@ -520,6 +520,21 @@ test('Escape on a closed combobox clears the text and the selection', async () =
   await expect.element(screen.getByTestId('selected')).toHaveTextContent('none');
 });
 
+/** Why the form wasn't sent, for the failure message. */
+const unsent = (): string =>
+  JSON.stringify({
+    focused: document.hasFocus(),
+    active: document.activeElement?.outerHTML.slice(0, 200),
+    invalid: Array.from(document.querySelectorAll(':invalid'), (e) => e.outerHTML.slice(0, 200)),
+    inputs: Array.from(document.querySelectorAll('input'), (e) => [
+      e.name,
+      e.value,
+      e.required,
+      e.validationMessage,
+      e.disabled,
+    ]),
+  });
+
 test('required blocks the form until an item is chosen, not merely typed', async () => {
   const onSubmitted = vi.fn<(data: FormData) => void>();
   const screen = await render(ComboboxFormFixture, { items: TAXA, required: true, onSubmitted });
@@ -533,7 +548,9 @@ test('required blocks the form until an item is chosen, not merely typed', async
   await userEvent.fill(input, 'canina');
   await userEvent.keyboard('{Enter}');
   await userEvent.click(screen.getByRole('button', { name: 'Search' }));
-  await expect.poll(() => onSubmitted.mock.calls[0]?.[0]?.get('taxonId')).toBe('rosa-canina');
+  await expect
+    .poll(() => onSubmitted.mock.calls[0]?.[0]?.get('taxonId') ?? unsent())
+    .toBe('rosa-canina');
 });
 
 test('multiple: picking adds a chip, clears the text and drops the item from the list', async () => {
@@ -659,7 +676,9 @@ test('autofill on the posted input selects the item it names, by label or by id'
   await expect.element(screen.getByTestId('selected')).toHaveTextContent('rubus-fruticosus');
 
   await userEvent.click(screen.getByRole('button', { name: 'Search' }));
-  await expect.poll(() => onSubmitted.mock.calls[0]?.[0]?.get('taxonId')).toBe('rubus-fruticosus');
+  await expect
+    .poll(() => onSubmitted.mock.calls[0]?.[0]?.get('taxonId') ?? unsent())
+    .toBe('rubus-fruticosus');
 });
 
 test('autofill that names no item is undone, so required still blocks', async () => {

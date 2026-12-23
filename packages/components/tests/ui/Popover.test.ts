@@ -73,7 +73,8 @@ test('modal decides whether focus can leave the panel', async () => {
       modal,
     });
     await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
-    await expect.element(screen.getByRole('dialog')).toBeInTheDocument();
+    const panel = screen.getByRole('dialog');
+    await expect.poll(() => panel.element().contains(document.activeElement)).toBe(true);
 
     const outside = instanceOf(
       screen.getByRole('button', { name: 'Outside' }).element(),

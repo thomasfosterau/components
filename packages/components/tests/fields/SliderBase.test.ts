@@ -5,10 +5,16 @@
  */
 
 import { page } from 'vite-plus/test/browser';
-import { expect, test, vi } from 'vite-plus/test';
+import { beforeEach, expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import SliderBaseFixture from './fixtures/SliderBaseFixture.svelte';
 import { instanceOf } from '../dom.ts';
+
+// Firefox won't capture a pointer that isn't really down.
+beforeEach(() => {
+  const capture = vi.spyOn(HTMLElement.prototype, 'setPointerCapture').mockReturnValue();
+  return () => capture.mockRestore();
+});
 
 /** Dispatch a pointer event at `fraction` of the track's width. */
 function pointer(track: HTMLElement, type: string, fraction: number): void {

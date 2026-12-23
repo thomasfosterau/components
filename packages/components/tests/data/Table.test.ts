@@ -531,10 +531,8 @@ test("pinRows='page' scrolls the table only sideways, so its pinned header stick
   const wrapper = instanceOf(table.parentElement, HTMLElement);
   // Without the feature the table scrolls both ways, and its header can only stick to that.
   const sticksToPage = CSS.supports('named-feature(single-axis-scroll-container)');
-  expect(getComputedStyle(wrapper)).toMatchObject({
-    overflowX: 'auto',
-    overflowY: sticksToPage ? 'clip' : 'auto',
-  });
+  expect(getComputedStyle(wrapper).overflowX).toBe('auto');
+  expect(getComputedStyle(wrapper).overflowY).toBe(sticksToPage ? 'clip' : 'auto');
   if (!sticksToPage) return;
 
   const head = instanceOf(table.querySelector('thead'), HTMLElement);

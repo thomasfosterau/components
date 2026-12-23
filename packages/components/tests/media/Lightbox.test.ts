@@ -78,7 +78,7 @@ test('zooming in twice scales 2×, arrows then pan instead of navigating, and 0 
   await expect.poll(() => shown().style.transform).toMatch(/^translate\(-40px(, 0px)?\)/);
 
   await userEvent.keyboard('0');
-  await expect.poll(() => shown().style.transform).toBe('translate(0px, 0px) scale(1)');
+  await expect.poll(() => shown().style.transform).toMatch(/^translate\(0px(, 0px)?\) scale\(1\)$/);
 });
 
 test('Escape resets the zoom first, then closes and returns focus to the thumbnail', async () => {
