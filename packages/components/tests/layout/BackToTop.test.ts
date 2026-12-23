@@ -2,11 +2,11 @@ import { afterEach, expect, test, vi } from 'vite-plus/test';
 import { userEvent } from 'vite-plus/test/browser';
 import { render } from 'vitest-browser-svelte';
 import BackToTopPage from './fixtures/BackToTopPage.svelte';
-import { emulateMedia, reduceMotion } from '../a11y/reduced-motion.ts';
+import { emulateMedia, reduceMotion } from '../a11y/emulate-media.ts';
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await emulateMedia([]);
+  await emulateMedia({});
   window.scrollTo({ top: 0, behavior: 'instant' });
 });
 

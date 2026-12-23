@@ -42,7 +42,10 @@ test('Tab moves into the open group and keeps it open; Escape closes and returns
 test('focus leaving the dial closes it', async () => {
   const screen = await render(FabMenuFixture, { onSelect: () => {} });
   const toggle = screen.getByRole('button', { name: 'Add' });
-  await userEvent.click(toggle);
+  // By keyboard: in WebKit, Shift+Tab after a click starts from the click, and stops here first.
+  toggle.element().focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(toggle).toHaveAttribute('aria-expanded', 'true');
 
   await userEvent.tab({ shift: true });
 

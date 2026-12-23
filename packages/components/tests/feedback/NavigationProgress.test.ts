@@ -10,7 +10,7 @@ import {
   type NavigationProgressApi,
 } from '../../src/lib/feedback/navigation-progress.svelte.ts';
 import NavigationProgressContextFixture from './fixtures/NavigationProgressContextFixture.svelte';
-import { emulateMedia, reduceMotion } from '../a11y/reduced-motion.ts';
+import { emulateMedia, reduceMotion } from '../a11y/emulate-media.ts';
 
 /** Fakes the bar's timers for the rest of the test. */
 const fakeTimers = (): void => {
@@ -29,7 +29,7 @@ const advance = (ms: number): void => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await emulateMedia([]);
+  await emulateMedia({});
 });
 
 test('an operation shorter than the delay never shows the bar', async () => {

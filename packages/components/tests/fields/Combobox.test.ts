@@ -1,8 +1,10 @@
 import { userEvent } from 'vite-plus/test/browser';
-import { expect, test, vi } from 'vite-plus/test';
+import { beforeEach, expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import ComboboxFormFixture, { type Taxon } from './fixtures/ComboboxFormFixture.svelte';
-import { instanceOf } from '../dom.ts';
+import { instanceOf, quietValidation } from '../dom.ts';
+
+beforeEach(quietValidation);
 
 const TAXA: readonly Taxon[] = [
   { id: 'rosa-canina', name: 'Rosa canina', rank: 'species' },
@@ -95,7 +97,7 @@ test('Escape closes the listbox without selecting anything', async () => {
   await userEvent.keyboard('{Escape}');
 
   await expect.element(input).toHaveAttribute('aria-expanded', 'false');
-  expect(screen.getByRole('listbox').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('listbox').elements()).toHaveLength(0);
   await expect.element(screen.getByTestId('selected')).toHaveTextContent('none');
 });
 
@@ -250,7 +252,9 @@ test('the listbox is portalled out of the root by default', async () => {
 
   await userEvent.fill(screen.getByRole('combobox', { name: 'Taxon' }), 'rosa');
   await expect.element(screen.getByRole('listbox')).toBeInTheDocument();
-  expect(screen.getByTestId('site-search').getByRole('option').elements()).toHaveLength(0);
+  await expect
+    .poll(() => screen.getByTestId('site-search').getByRole('option').elements())
+    .toHaveLength(0);
 });
 
 test('portal={false} renders the listbox inside the root', async () => {
@@ -387,7 +391,9 @@ test('onCreate: a query with no exact match ends the list with a create option',
 
   await userEvent.fill(input, 'Rosa canina');
   await expect.element(screen.getByRole('option', { name: /Rosa canina/ })).toBeInTheDocument();
-  expect(screen.getByRole('option', { name: /Create/ }).elements()).toHaveLength(0);
+  await expect
+    .poll(() => screen.getByRole('option', { name: /Create/ }).elements())
+    .toHaveLength(0);
 });
 
 test('onCreate: choosing it creates once, then selects and posts the new item', async () => {
@@ -529,7 +535,7 @@ test('required blocks the form until an item is chosen, not merely typed', async
   await userEvent.fill(input, 'canina');
   await userEvent.keyboard('{Enter}');
   await userEvent.click(screen.getByRole('button', { name: 'Search' }));
-  expect(onSubmitted.mock.calls[0]?.[0]?.get('taxonId')).toBe('rosa-canina');
+  await expect.poll(() => onSubmitted.mock.calls[0]?.[0]?.get('taxonId')).toBe('rosa-canina');
 });
 
 test('multiple: picking adds a chip, clears the text and drops the item from the list', async () => {
@@ -655,7 +661,7 @@ test('autofill on the posted input selects the item it names, by label or by id'
   await expect.element(screen.getByTestId('selected')).toHaveTextContent('rubus-fruticosus');
 
   await userEvent.click(screen.getByRole('button', { name: 'Search' }));
-  expect(onSubmitted.mock.calls[0]?.[0]?.get('taxonId')).toBe('rubus-fruticosus');
+  await expect.poll(() => onSubmitted.mock.calls[0]?.[0]?.get('taxonId')).toBe('rubus-fruticosus');
 });
 
 test('autofill that names no item is undone, so required still blocks', async () => {

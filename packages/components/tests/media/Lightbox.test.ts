@@ -8,10 +8,12 @@ const dialog = () => page.getByRole('dialog', { name: 'Image viewer' });
 const shown = () => instanceOf(dialog().getByRole('img').element(), HTMLImageElement);
 const live = () => instanceOf(document.querySelector('[aria-live="polite"]'), HTMLElement);
 
-async function openThird(): Promise<void> {
-  await render(LightboxFixture);
+/** Opens the third image and waits until the dialog, which handles the keys, has focus. */
+async function openThird(props: { dir?: 'ltr' | 'rtl' } = {}): Promise<void> {
+  await render(LightboxFixture, props);
   await page.getByRole('button', { name: 'View Bed 3 in March' }).click();
   await expect.element(dialog()).toBeVisible();
+  await expect.poll(() => dialog().element().contains(document.activeElement)).toBe(true);
 }
 
 test('thumbnails are named buttons in a list', async () => {
@@ -28,7 +30,6 @@ test('thumbnails are named buttons in a list', async () => {
 test('a thumbnail opens the named dialog on its image, with focus inside and the position announced', async () => {
   await openThird();
 
-  expect(dialog().element().contains(document.activeElement)).toBe(true);
   expect(shown().alt).toBe('Bed 3 in March');
   expect(live().textContent).toBe('Image 3 of 5: Bed 3 in March');
   await expect.element(dialog()).toHaveAccessibleDescription(/Image 3 of 5\s*Tomatoes staked/);
@@ -58,8 +59,7 @@ test('loop wraps from the last image to the first', async () => {
 });
 
 test('in RTL, ArrowLeft moves forward', async () => {
-  await render(LightboxFixture, { dir: 'rtl' });
-  await page.getByRole('button', { name: 'View Bed 3 in March' }).click();
+  await openThird({ dir: 'rtl' });
 
   await userEvent.keyboard('{ArrowLeft}');
   await expect.element(page.getByTestId('index')).toHaveTextContent('3');
@@ -75,10 +75,10 @@ test('zooming in twice scales 2×, arrows then pan instead of navigating, and 0 
 
   await userEvent.keyboard('{ArrowRight}');
   await expect.element(page.getByTestId('index')).toHaveTextContent('2');
-  await expect.poll(() => shown().style.transform).toMatch(/^translate\(-40px, 0px\)/);
+  await expect.poll(() => shown().style.transform).toMatch(/^translate\(-40px(, 0px)?\)/);
 
   await userEvent.keyboard('0');
-  await expect.poll(() => shown().style.transform).toBe('translate(0px, 0px) scale(1)');
+  await expect.poll(() => shown().style.transform).toMatch(/^translate\(0px(, 0px)?\) scale\(1\)$/);
 });
 
 test('Escape resets the zoom first, then closes and returns focus to the thumbnail', async () => {

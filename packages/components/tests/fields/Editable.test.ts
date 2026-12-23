@@ -27,7 +27,7 @@ test('Enter saves, shows the resolved value and returns focus to the edit button
   expect(onSubmit).toHaveBeenCalledWith('  Kitchen garden  ', expect.any(AbortSignal));
   await expect.element(screen.getByTestId('bound')).toHaveTextContent(/^Kitchen garden$/);
   await expect.element(screen.getByRole('button', { name: 'Edit garden name' })).toHaveFocus();
-  expect(screen.getByRole('textbox').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('textbox').elements()).toHaveLength(0);
 });
 
 test('a refused save keeps the editor open, the old value, and says why', async () => {

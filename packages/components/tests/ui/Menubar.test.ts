@@ -32,10 +32,10 @@ test('Enter opens a menu named by its trigger; → moves straight to the next me
 
   await userEvent.keyboard('{ArrowRight}');
   await expect.element(screen.getByRole('menu', { name: 'View' })).toBeInTheDocument();
-  expect(screen.getByRole('menu', { name: 'File' }).elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('menu', { name: 'File' }).elements()).toHaveLength(0);
 
   await userEvent.keyboard('{Escape}');
-  expect(screen.getByRole('menu').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('menu').elements()).toHaveLength(0);
   await expect.element(screen.getByRole('menuitem', { name: 'View' })).toHaveFocus();
   await expect.element(screen.getByTestId('state')).toHaveTextContent(/^none /);
 });

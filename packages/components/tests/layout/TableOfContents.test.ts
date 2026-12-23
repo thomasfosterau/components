@@ -4,7 +4,7 @@ import { render } from 'vitest-browser-svelte';
 import TableOfContents from '../../src/lib/layout/TableOfContents.svelte';
 import { nestEntries } from '../../src/lib/layout/table-of-contents.ts';
 import TableOfContentsFixture from './fixtures/TableOfContentsFixture.svelte';
-import { emulateMedia, reduceMotion } from '../a11y/reduced-motion.ts';
+import { emulateMedia, reduceMotion } from '../a11y/emulate-media.ts';
 
 beforeEach(async () => {
   await page.viewport(1280, 800);
@@ -12,7 +12,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await emulateMedia([]);
+  await emulateMedia({});
   window.scrollTo(0, 0);
 });
 

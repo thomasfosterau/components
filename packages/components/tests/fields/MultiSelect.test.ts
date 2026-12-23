@@ -179,7 +179,7 @@ test('type="single": typing on the closed trigger selects the next match without
 
   await expect.element(screen.getByTestId('bound')).toHaveTextContent('Moist');
   await expect.element(trigger).toHaveTextContent('Moist');
-  expect(screen.getByRole('listbox').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('listbox').elements()).toHaveLength(0);
 });
 
 test('type="single" read-only: typing on the closed trigger changes nothing', async () => {

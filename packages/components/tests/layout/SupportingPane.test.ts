@@ -25,10 +25,10 @@ test('wide: the toggle opens a complementary column named by its title', async (
   await expect.element(panel).toHaveTextContent('Bed 4 is 2 × 1.2 m.');
   await expect.element(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect.element(toggle).toHaveAttribute('aria-controls', panel.element().id);
-  expect(page.getByRole('dialog').elements()).toHaveLength(0);
+  await expect.poll(() => page.getByRole('dialog').elements()).toHaveLength(0);
 
   await userEvent.click(toggle);
-  expect(screen.getByRole('complementary').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('complementary').elements()).toHaveLength(0);
   await expect.element(toggle).toHaveFocus();
 });
 
@@ -43,7 +43,7 @@ test('narrow: the toggle opens a drawer, and Escape returns focus to it', async 
   await expect.element(dialog).toHaveTextContent('Bed 4 is 2 × 1.2 m.');
 
   await userEvent.keyboard('{Escape}');
-  expect(page.getByRole('dialog').elements()).toHaveLength(0);
+  await expect.poll(() => page.getByRole('dialog').elements()).toHaveLength(0);
   await expect.element(toggle).toHaveFocus();
 });
 
@@ -59,6 +59,6 @@ test('narrow with compact="sheet": the panel is a bottom sheet with a grabber', 
   expect(dialog.element().hasAttribute('data-bottom-sheet')).toBe(true);
 
   await userEvent.keyboard('{Escape}');
-  expect(page.getByRole('dialog').elements()).toHaveLength(0);
+  await expect.poll(() => page.getByRole('dialog').elements()).toHaveLength(0);
   await expect.element(toggle).toHaveFocus();
 });

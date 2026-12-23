@@ -1,5 +1,5 @@
 import { userEvent, type Locator } from 'vite-plus/test/browser';
-import { expect, test } from 'vite-plus/test';
+import { expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import FloatingPanelFixture from './fixtures/FloatingPanelFixture.svelte';
 
@@ -90,6 +90,8 @@ test('maximise fills the boundary, and Enter on the title bar toggles it', async
 test('dragging the title bar moves it, and a drop near a corner snaps to it', async () => {
   const screen = await render(FloatingPanelFixture);
   const handle = screen.getByRole('button', { name: 'Layers' }).element();
+  // Firefox won't capture a pointer that isn't really down.
+  vi.spyOn(handle, 'setPointerCapture').mockReturnValue();
   const box = handle.getBoundingClientRect();
   const x = box.left + 10;
   const y = box.top + 5;

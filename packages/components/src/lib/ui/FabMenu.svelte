@@ -101,7 +101,11 @@ A floating action button that opens a short, labelled list of related actions (a
     aria-label={label}
     aria-expanded={open}
     aria-controls={groupId}
-    onclick={() => (open = !open)}
+    onclick={() => {
+      open = !open;
+      // Safari doesn't focus a pressed button, and Escape and leaving both need focus inside.
+      toggle?.focus();
+    }}
   >
     {#if icon}
       <span class="inline-flex" aria-hidden="true">{@render icon()}</span>

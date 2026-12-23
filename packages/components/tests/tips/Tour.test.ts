@@ -47,7 +47,7 @@ test('Done completes the tour in the store, and it does not start again', async 
 
   expect(store.getState('first-run').status).toBe('completed');
   expect(onEnd).toHaveBeenCalledWith('completed');
-  expect(screen.getByRole('dialog').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('dialog').elements()).toHaveLength(0);
   await screen.unmount();
 
   const again = await render(TourFixture, { store, config });
@@ -65,7 +65,7 @@ test('Escape skips the tour', async () => {
 
   expect(store.getState('first-run').status).toBe('dismissed');
   expect(onEnd).toHaveBeenCalledWith('dismissed');
-  expect(screen.getByRole('dialog').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('dialog').elements()).toHaveLength(0);
 });
 
 test('a step whose anchor is not mounted is skipped and not counted', async () => {

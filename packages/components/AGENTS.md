@@ -18,7 +18,7 @@ The core library. `svelte-package` copies `src/lib/` into `dist/` uncompiled; th
 
 ## Testing
 
-Vitest browser mode in headless Chromium: focus order, keyboard handling and the accessibility tree need a real browser.
+Vitest browser mode, in Chromium by default and in Firefox and WebKit with `TEST_BROWSER`: focus order, keyboard handling and the accessibility tree need a real browser.
 
 - `render` (from `vitest-browser-svelte`) is async: `await render(...)`.
 - Assert through `expect.element(locator)`, which retries. Prefer role and label queries to test ids.

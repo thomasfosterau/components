@@ -32,7 +32,7 @@ test('moves between items with the arrow keys and closes on Escape', async () =>
   await expect.element(screen.getByRole('menuitem', { name: 'Sign out' })).toHaveFocus();
 
   await userEvent.keyboard('{Escape}');
-  expect(screen.getByRole('menu').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('menu').elements()).toHaveLength(0);
   await expect.element(trigger).toHaveFocus();
 });
 
@@ -60,10 +60,12 @@ test('filterable: typing hides the items that do not match, and ↓ moves into t
   await expect.element(box).toHaveValue('bed');
   await expect.element(box).toHaveFocus();
   await expect.element(screen.getByRole('menuitem', { name: 'North bed' })).toBeVisible();
-  expect(screen.getByRole('menuitem', { name: 'Herb pot' }).elements()).toHaveLength(0);
+  await expect
+    .poll(() => screen.getByRole('menuitem', { name: 'Herb pot' }).elements())
+    .toHaveLength(0);
   // A group with no matches goes with its heading.
-  expect(screen.getByRole('group', { name: 'Pots' }).elements()).toHaveLength(0);
-  expect(screen.getByRole('separator').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('group', { name: 'Pots' }).elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('separator').elements()).toHaveLength(0);
 
   await userEvent.keyboard('{ArrowDown}');
   await expect.element(screen.getByRole('menuitem', { name: 'North bed' })).toHaveFocus();

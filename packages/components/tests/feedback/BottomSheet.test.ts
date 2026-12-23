@@ -219,15 +219,20 @@ test('dragging the grabber up rests the sheet at the next detent up', async () =
   expect(height()).toBeCloseTo(844 * 0.92, 0);
 });
 
-/** Dispatch a one-finger touch event at `y` on `target`; returns whether it was cancelled. */
+/**
+ * Dispatch a one-finger touch event at `y` on `target`; returns whether it was
+ * cancelled. A plain event, as desktop Firefox and WebKit have no `Touch` constructor.
+ */
+let touchTime = 0;
 const touchAt = (type: string, target: Element, y: number): boolean => {
-  const point = new Touch({ identifier: 1, target, clientX: 100, clientY: y });
-  const event = new TouchEvent(type, {
+  touchTime += 16;
+  const point = { identifier: 1, target, clientX: 100, clientY: y };
+  const event = Object.assign(new Event(type, { bubbles: true, cancelable: true }), {
     touches: type === 'touchend' ? [] : [point],
     changedTouches: [point],
-    bubbles: true,
-    cancelable: true,
   });
+  // A frame apart: engines round the real times, and a drag that takes none has no speed.
+  Object.defineProperty(event, 'timeStamp', { value: touchTime });
   target.dispatchEvent(event);
   return event.defaultPrevented;
 };

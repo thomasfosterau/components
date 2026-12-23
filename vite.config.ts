@@ -71,15 +71,16 @@ export default defineConfig({
         command: 'vp run -r sync && vp run -r test:unit && vp run -r build',
         cache: false,
       },
-      // The Chromium the pinned `playwright` expects, for the browser suites,
-      // which depend on this task; a no-op when it is already installed.
-      // Skipped when `PLAYWRIGHT_CHROMIUM_EXECUTABLE` names a preinstalled
-      // Chromium (an agent session's /opt/pw-browsers/chromium), and the
-      // system libraries too only where `PLAYWRIGHT_INSTALL_DEPS` is set (the
-      // devcontainer).
+      // The engine `TEST_BROWSER` names (Chromium by default), at the build the
+      // pinned `playwright` expects, for the browser suites, which depend on
+      // this task; a no-op when it is already installed. Skipped when
+      // `PLAYWRIGHT_CHROMIUM_EXECUTABLE` names a preinstalled Chromium (an agent
+      // session's /opt/pw-browsers/chromium), and the system libraries too only
+      // where `PLAYWRIGHT_INSTALL_DEPS` is set (the devcontainer, and CI's
+      // Firefox and WebKit jobs).
       'browser:install': {
         command:
-          'bash -c \'[ -n "${PLAYWRIGHT_CHROMIUM_EXECUTABLE:-}" ] || playwright install ${PLAYWRIGHT_INSTALL_DEPS:+--with-deps} chromium\'',
+          'bash -c \'[ "${TEST_BROWSER:-chromium}" = chromium ] && [ -n "${PLAYWRIGHT_CHROMIUM_EXECUTABLE:-}" ] || playwright install ${PLAYWRIGHT_INSTALL_DEPS:+--with-deps} "${TEST_BROWSER:-chromium}"\'',
         cache: false,
       },
       // Fallow in CI, without the coverage map: cycles, the `.fallowrc.json`

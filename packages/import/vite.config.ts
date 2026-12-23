@@ -55,6 +55,7 @@ export default defineConfig({
           env: [
             'VITEST_MAX_WORKERS',
             'NODE_OPTIONS',
+            'TEST_BROWSER',
             'PLAYWRIGHT_BROWSERS_PATH',
             'PLAYWRIGHT_CHROMIUM_EXECUTABLE',
           ],

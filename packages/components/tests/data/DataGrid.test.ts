@@ -10,6 +10,7 @@ import { expect, test, vi } from 'vite-plus/test';
 import { userEvent } from 'vite-plus/test/browser';
 import { render } from 'vitest-browser-svelte';
 import type { CellChange } from '../../src/lib/data/table-types.ts';
+import { clipboardEvent } from '../dom.ts';
 import DataGridFixture from './fixtures/DataGridFixture.svelte';
 import EditableDataGridFixture from './fixtures/EditableDataGridFixture.svelte';
 import VirtualDataGridFixture from './fixtures/VirtualDataGridFixture.svelte';
@@ -270,7 +271,7 @@ test('Enter edits a text cell, Escape restores it and returns focus to the cell'
   await expect.element(input).toHaveValue('Basil');
   await userEvent.keyboard('ica{Escape}');
 
-  expect(screen.getByRole('textbox').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('textbox').elements()).toHaveLength(0);
   expect(focusedText()).toBe('Basil');
 });
 
@@ -780,9 +781,7 @@ const clipboard = (
   type: 'copy' | 'paste',
   text = '',
 ): { data: DataTransfer; prevented: boolean } => {
-  const data = new DataTransfer();
-  if (type === 'paste') data.setData('text/plain', text);
-  const event = new ClipboardEvent(type, { clipboardData: data, bubbles: true, cancelable: true });
+  const { event, data } = clipboardEvent(type, text);
   (document.activeElement ?? document.body).dispatchEvent(event);
   return { data, prevented: event.defaultPrevented };
 };

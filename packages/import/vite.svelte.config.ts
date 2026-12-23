@@ -1,6 +1,6 @@
 /**
  * The `./svelte` entry's browser suite: the Svelte compiler and a real
- * Chromium under Vitest browser mode, as in the Svelte packages
+ * browser under Vitest browser mode, as in the Svelte packages
  * (packages/mapbox/vite.config.ts is the model). Its own config because the
  * core's suite in `vite.config.ts` runs under Node; `test:unit` runs both.
  *
@@ -11,11 +11,8 @@
 
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { fileURLToPath } from 'node:url';
-import { playwright } from 'vite-plus/test/browser-playwright';
 import { defineConfig } from 'vite-plus';
-
-/** A preinstalled Chromium (an agent session's /opt/pw-browsers/chromium); unset, Playwright uses its own download. */
-const chromium = process.env['PLAYWRIGHT_CHROMIUM_EXECUTABLE'];
+import { browserSuite } from '../../scripts/browser-suite.ts';
 
 export default defineConfig({
   plugins: [svelte()],
@@ -52,14 +49,6 @@ export default defineConfig({
     name: 'import-svelte',
     include: ['tests/svelte/**/*.test.ts'],
     testTimeout: 30_000,
-    browser: {
-      enabled: true,
-      headless: true,
-      provider: playwright({
-        launchOptions: chromium === undefined ? {} : { executablePath: chromium },
-      }),
-      instances: [{ browser: 'chromium' }],
-      screenshotFailures: false,
-    },
+    browser: browserSuite,
   },
 });

@@ -82,8 +82,8 @@ test('waits for the explore button before it upgrades, then focuses the live map
   await screen.getByRole('button', { name: 'Open the map' }).click();
 
   await expect.element(screen.getByText('Map unavailable')).toBeInTheDocument();
-  expect(screen.getByRole('img').elements()).toHaveLength(0);
-  expect(screen.getByRole('button').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('img').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('button').elements()).toHaveLength(0);
 });
 
 test('upgrades a map in view when it waits for visibility', async () => {

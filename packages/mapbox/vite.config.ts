@@ -1,6 +1,6 @@
 /**
  * Vite config for `@thomasfosterau/components-mapbox`: the browser unit suite
- * (the Svelte compiler + a real Chromium under Vitest browser mode) and the
+ * (the Svelte compiler + a real browser under Vitest browser mode) and the
  * `svelte-package` build that produces `dist/`.
  *
  * Modelled on packages/components/vite.config.ts — same task names, same
@@ -20,11 +20,8 @@
  */
 
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { playwright } from 'vite-plus/test/browser-playwright';
 import { defineConfig } from 'vite-plus';
-
-/** A preinstalled Chromium (an agent session's /opt/pw-browsers/chromium); unset, Playwright uses its own download. */
-const chromium = process.env['PLAYWRIGHT_CHROMIUM_EXECUTABLE'];
+import { browserSuite } from '../../scripts/browser-suite.ts';
 
 /**
  * Input fingerprint for this package's cached tasks: everything the task can
@@ -85,6 +82,7 @@ export default defineConfig({
           env: [
             'VITEST_MAX_WORKERS',
             'NODE_OPTIONS',
+            'TEST_BROWSER',
             'PLAYWRIGHT_BROWSERS_PATH',
             'PLAYWRIGHT_CHROMIUM_EXECUTABLE',
           ],
@@ -114,14 +112,6 @@ export default defineConfig({
     // Registers the jest-dom matchers.
     setupFiles: ['./tests/setup.ts'],
     testTimeout: 30_000,
-    browser: {
-      enabled: true,
-      headless: true,
-      provider: playwright({
-        launchOptions: chromium === undefined ? {} : { executablePath: chromium },
-      }),
-      instances: [{ browser: 'chromium' }],
-      screenshotFailures: false,
-    },
+    browser: browserSuite,
   },
 });

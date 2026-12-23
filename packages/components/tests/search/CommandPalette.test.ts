@@ -93,7 +93,9 @@ test('an admin-only action is absent for a non-admin viewer', async () => {
   await userEvent.keyboard('{Control>}k{/Control}');
 
   await expect.element(screen.getByRole('option', { name: /New post/ })).toBeInTheDocument();
-  expect(screen.getByRole('option', { name: /Purge the cache/ }).elements()).toHaveLength(0);
+  await expect
+    .poll(() => screen.getByRole('option', { name: /Purge the cache/ }).elements())
+    .toHaveLength(0);
 });
 
 test('arrow keys move the selection and Enter runs the action, closing the palette', async () => {
@@ -115,7 +117,7 @@ test('arrow keys move the selection and Enter runs the action, closing the palet
 
   await expect.element(screen.getByTestId('ran')).toHaveTextContent('post.edit');
   await expect.element(screen.getByTestId('palette-open')).toHaveTextContent('closed');
-  expect(screen.getByRole('dialog').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('dialog').elements()).toHaveLength(0);
 });
 
 test('Escape closes it, and the registry’s paletteOpen follows', async () => {
@@ -127,7 +129,7 @@ test('Escape closes it, and the registry’s paletteOpen follows', async () => {
   await userEvent.keyboard('{Escape}');
 
   await expect.element(screen.getByTestId('palette-open')).toHaveTextContent('closed');
-  expect(screen.getByRole('dialog').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('dialog').elements()).toHaveLength(0);
 });
 
 test('typing filters the rows bits-ui owns when there is no onSearch', async () => {
@@ -137,7 +139,9 @@ test('typing filters the rows bits-ui owns when there is no onSearch', async () 
   await userEvent.fill(screen.getByRole('combobox'), 'edit');
 
   await expect.element(screen.getByRole('option', { name: /Edit post/ })).toBeInTheDocument();
-  expect(screen.getByRole('option', { name: /Go to posts/ }).elements()).toHaveLength(0);
+  await expect
+    .poll(() => screen.getByRole('option', { name: /Go to posts/ }).elements())
+    .toHaveLength(0);
 });
 
 // ── With no registry ─────────────────────────────────────────────────
@@ -176,7 +180,7 @@ test('an async search shows the loading row, then the results', async () => {
 
   await expect.element(screen.getByRole('option', { name: /Rosa canina/ })).toBeInTheDocument();
   await expect.element(screen.getByText('Results')).toBeInTheDocument();
-  expect(screen.getByRole('progressbar').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('progressbar').elements()).toHaveLength(0);
 
   // The local rows are filtered against the same query, so they do not
   // outlive it.
@@ -194,7 +198,9 @@ test('a superseded search is aborted, and only the latest query is shown', async
   await userEvent.fill(input, 'rosa rug');
 
   await expect.element(screen.getByRole('option', { name: /Rosa rugosa/ })).toBeInTheDocument();
-  expect(screen.getByRole('option', { name: /Rosa canina/ }).elements()).toHaveLength(0);
+  await expect
+    .poll(() => screen.getByRole('option', { name: /Rosa canina/ }).elements())
+    .toHaveLength(0);
   expect(calls.at(-1)).toBe('rosa rug');
 });
 

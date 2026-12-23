@@ -80,7 +80,7 @@ test('picking a tab closes the overview on its page', async () => {
   await userEvent.click(card('Analytical Engine'));
 
   await expect.element(screen.getByRole('heading', { name: 'Analytical Engine' })).toBeVisible();
-  expect(screen.getByRole('list').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('list').elements()).toHaveLength(0);
 });
 
 test('Escape and Done go back to the current tab', async () => {
@@ -101,7 +101,9 @@ test('Delete closes the focused tab and focus moves to the next card', async () 
   await userEvent.keyboard('{Delete}');
 
   await expect.element(card('Charles Babbage')).toHaveFocus();
-  expect(screen.getByRole('button', { name: /^Ada Lovelace/ }).elements()).toHaveLength(0);
+  await expect
+    .poll(() => screen.getByRole('button', { name: /^Ada Lovelace/ }).elements())
+    .toHaveLength(0);
 });
 
 test("each card's close button is named for its tab and out of the Tab order", async () => {

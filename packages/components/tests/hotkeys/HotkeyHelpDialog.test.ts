@@ -65,7 +65,7 @@ test('an admin-only hotkey is absent for a non-admin viewer', async () => {
   await userEvent.keyboard('?');
 
   await expect.element(screen.getByText('Edit post')).toBeInTheDocument();
-  expect(screen.getByText('Publish everything').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByText('Publish everything').elements()).toHaveLength(0);
 });
 
 test('an admin-only hotkey is listed for an admin viewer', async () => {
@@ -82,7 +82,9 @@ test('with nothing registered on the page, only the global section shows', async
   await userEvent.keyboard('?');
 
   await expect.element(screen.getByRole('heading', { name: 'Everywhere' })).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'This page' }).elements()).toHaveLength(0);
+  await expect
+    .poll(() => screen.getByRole('heading', { name: 'This page' }).elements())
+    .toHaveLength(0);
 });
 
 test('with nothing registered at all it says so, and that string is a prop', async () => {
@@ -95,7 +97,9 @@ test('with nothing registered at all it says so, and that string is a prop', asy
   await userEvent.click(screen.getByRole('button', { name: 'Open help' }));
 
   await expect.element(screen.getByText('Nothing to press here')).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Everywhere' }).elements()).toHaveLength(0);
+  await expect
+    .poll(() => screen.getByRole('heading', { name: 'Everywhere' }).elements())
+    .toHaveLength(0);
 });
 
 test('Escape closes it, and the hotkey opens it again', async () => {
@@ -105,7 +109,7 @@ test('Escape closes it, and the hotkey opens it again', async () => {
   await expect.element(screen.getByRole('dialog')).toBeInTheDocument();
 
   await userEvent.keyboard('{Escape}');
-  expect(screen.getByRole('dialog').elements()).toHaveLength(0);
+  await expect.poll(() => screen.getByRole('dialog').elements()).toHaveLength(0);
 
   await userEvent.keyboard('?');
   await expect.element(screen.getByRole('dialog')).toBeInTheDocument();
