@@ -92,6 +92,32 @@ const validEdges = (
   return edges.filter((edge) => ids.has(edge.source) && ids.has(edge.target));
 };
 
+/**
+ * Two fingers moving from `before` to `after`: the graph follows their
+ * midpoint, and zooms about it by how far they spread. Any other number of
+ * fingers leaves the viewport alone.
+ */
+export const pinchNetworkViewport = (
+  viewport: NetworkViewport,
+  before: readonly NetworkPoint[],
+  after: readonly NetworkPoint[],
+): NetworkViewport => {
+  const from = twoFingers(before);
+  const to = twoFingers(after);
+  if (from === undefined || to === undefined) return viewport;
+  const panned = panNetworkViewport(viewport, to.x - from.x, to.y - from.y);
+  return from.spread === 0 ? panned : zoomNetworkViewport(panned, to, to.spread / from.spread);
+};
+
+/** Two points' midpoint and the distance between them. */
+const twoFingers = (
+  points: readonly NetworkPoint[],
+): (NetworkPoint & { readonly spread: number }) | undefined => {
+  const [a, b] = points;
+  if (a === undefined || b === undefined || points.length > 2) return undefined;
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, spread: Math.hypot(a.x - b.x, a.y - b.y) };
+};
+
 export const selectNetwork = (
   nodes: readonly NetworkNode[],
   edges: readonly NetworkEdge[],

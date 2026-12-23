@@ -69,7 +69,7 @@ Formatter functions remain renderer props so the spec stays JSON. Format values 
 
 ## Network graphs
 
-`NetworkGraph` takes `nodes` (`id`, `label`, `kind`, `href`) and `edges` (`source`, `target`, `kind`). Links are undirected for layout and neighbourhood selection. `kindColours` maps either kind to a CSS colour token; an unmapped kind uses `--color-neutral`. Caller-supplied URLs are restricted to relative URLs and the `http`, `https`, `mailto`, and `tel` schemes.
+`NetworkGraph` takes `nodes` (`id`, `label`, `kind`, `href`) and `edges` (`source`, `target`, `kind`). Links are undirected for layout and neighbourhood selection. `kindColours` maps either kind to a CSS colour token; an unmapped kind uses `--color-base-content`. Caller-supplied URLs are restricted to relative URLs and the `http`, `https`, `mailto`, and `tel` schemes.
 
 ```svelte
 <script lang="ts">
@@ -86,11 +86,13 @@ Formatter functions remain renderer props so the spec stays JSON. Format values 
   {nodes}
   {edges}
   title="Ada’s collaborators"
-  kindColours={{ person: 'var(--color-chart-1)', project: 'var(--color-chart-2)', 'works on': 'var(--color-neutral)' }}
+  kindColours={{ person: 'var(--color-chart-1)', project: 'var(--color-chart-2)' }}
 />
 ```
 
-The force layout starts deterministically and settles after a bounded number of frames. Drag the background or use arrow keys to pan; scroll or press `+` / `-` to zoom; drag a node to reposition it. `animate={false}` settles immediately, and reduced-motion preferences also select the settled layout. `showLabels={false}` hides visible labels without removing node names or links.
+The force layout starts deterministically and settles after a bounded number of frames. Drag the background or use arrow keys to pan; scroll with Ctrl or ⌘ held, or press `+` / `-`, to zoom; drag a node to reposition it. `animate={false}` settles immediately, and reduced-motion preferences also select the settled layout. `showLabels={false}` hides visible labels without removing node names or links.
+
+The page scrolls past the graph: a plain wheel turn or one finger scrolls the page and shows a short hint, and two fingers pan and zoom the graph. `cooperativeGestures={false}` gives the graph every wheel turn and touch, for one that fills its page. `zoomHintLabel`, `zoomHintMacLabel` and `panHintLabel` localise the hints.
 
 Set `focusId` and `hops` to render only that node’s neighbourhood, with the focus pinned at the centre. The default is one hop; omit `focusId` for the whole graph. Edges with missing endpoints are ignored.
 

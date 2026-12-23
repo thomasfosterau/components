@@ -112,7 +112,7 @@ export default defineConfig({
         test: {
           name: 'node',
           include: ['tests/**/*.test.ts'],
-          exclude: ['tests/svelte/interaction.test.ts'],
+          exclude: ['tests/svelte/**/*interaction.test.ts'],
           environment: 'node',
         },
       },
@@ -121,7 +121,7 @@ export default defineConfig({
         resolve: { conditions: ['browser'] },
         test: {
           name: 'svelte-dom',
-          include: ['tests/svelte/interaction.test.ts'],
+          include: ['tests/svelte/**/*interaction.test.ts'],
           environment: 'happy-dom',
         },
       },

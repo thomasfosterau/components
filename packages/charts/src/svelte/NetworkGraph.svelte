@@ -1,11 +1,15 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
+  import NetworkGraphHint from './NetworkGraphHint.svelte';
+  import NetworkGraphList from './NetworkGraphList.svelte';
   import {
     advanceNetworkLayout,
     buildNetworkNeighbours,
     createNetworkLayout,
     moveNetworkNode,
     panNetworkViewport,
+    pinchNetworkViewport,
     selectNetwork,
     settleNetworkLayout,
     zoomNetworkViewport,
@@ -22,6 +26,7 @@
     edges: readonly NetworkEdge[];
     title: string;
     description?: string | undefined;
+    /** A CSS colour per node or edge kind; a kind without one draws in `--color-base-content`. */
     kindColours?: Readonly<Record<string, string>> | undefined;
     width?: number | undefined;
     height?: number | undefined;
@@ -30,9 +35,24 @@
     showLabels?: boolean | undefined;
     showList?: boolean | undefined;
     animate?: boolean | undefined;
+    /**
+     * Let the page scroll past the graph: the wheel zooms only with Ctrl or ⌘
+     * held, and one finger scrolls the page while two pan and zoom. `false`
+     * gives the graph every wheel turn and touch.
+     *
+     * @defaultValue true
+     */
+    cooperativeGestures?: boolean | undefined;
     legendLabel?: string | undefined;
     listLabel?: string | undefined;
+    /** Read to screen readers; the default follows `cooperativeGestures`. */
     instructions?: string | undefined;
+    /** Shown when the wheel turns over the graph without Ctrl. @defaultValue 'Use Ctrl + scroll to zoom' */
+    zoomHintLabel?: string | undefined;
+    /** `zoomHintLabel` on Apple devices. @defaultValue 'Use ⌘ + scroll to zoom' */
+    zoomHintMacLabel?: string | undefined;
+    /** Shown when one finger moves over the graph. @defaultValue 'Use two fingers to move the graph' */
+    panHintLabel?: string | undefined;
     class?: string | undefined;
   }
 
@@ -49,9 +69,15 @@
     showLabels = true,
     showList = false,
     animate = true,
+    cooperativeGestures = true,
     legendLabel = 'Node kinds',
     listLabel = '',
-    instructions = 'Drag the background to pan and a node to move it. Scroll or press plus or minus to zoom. Use the arrow keys to pan.',
+    instructions = cooperativeGestures
+      ? 'Drag the background to pan and a node to move it. Hold Ctrl or Command and scroll, or press plus or minus, to zoom. Use the arrow keys to pan. On a touch screen, use two fingers to pan and zoom.'
+      : 'Drag the background to pan and a node to move it. Scroll or press plus or minus to zoom. Use the arrow keys to pan.',
+    zoomHintLabel = 'Use Ctrl + scroll to zoom',
+    zoomHintMacLabel = 'Use ⌘ + scroll to zoom',
+    panHintLabel = 'Use two fingers to move the graph',
     class: className,
   }: Props = $props();
 
@@ -85,8 +111,16 @@
   let remaining = 0;
   let drag: DragState | undefined;
   let suppressClick = '';
+  /** The fingers down on the graph, in the order they landed. */
+  let touches: readonly { readonly id: number; readonly point: Point }[] = [];
+  let hint = $state('');
+  let hintShown = $state(false);
+  let hintTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const colour = (kind: string): string => kindColours[kind] ?? 'var(--color-neutral)';
+  const colour = (kind: string): string => kindColours[kind] ?? 'var(--color-base-content)';
+
+  const animates = (): boolean =>
+    animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const start = (strength: number, ticks: number, nodeCount: number): void => {
     alpha = strength;
@@ -110,7 +144,7 @@
       frame = undefined;
     }
     viewport = { offsetX: 0, offsetY: 0, zoom: 1 };
-    if (!animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!animates()) {
       layout = settleNetworkLayout(initial, width, height);
       return;
     }
@@ -120,7 +154,17 @@
 
   onMount(() => () => {
     if (frame !== undefined) cancelAnimationFrame(frame);
+    clearTimeout(hintTimer);
   });
+
+  const showHint = (label: string): void => {
+    hint = label;
+    hintShown = true;
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => {
+      hintShown = false;
+    }, 1500);
+  };
 
   const screenPoint = (event: PointerEvent | WheelEvent): Point => {
     if (surface === undefined) return { x: 0, y: 0 };
@@ -141,8 +185,20 @@
     viewport = zoomNetworkViewport(viewport, point, factor);
   };
 
+  /** Whether a press may start a drag: a second finger pinches instead, and a cooperative graph leaves one finger to the page. */
+  const startsDrag = (event: PointerEvent): boolean => {
+    if (event.pointerType !== 'touch') return event.button === 0;
+    touches = [
+      ...touches.filter((touch) => touch.id !== event.pointerId),
+      { id: event.pointerId, point: screenPoint(event) },
+    ];
+    if (touches.length === 1) return !cooperativeGestures;
+    endDrag(true);
+    return false;
+  };
+
   const panStart = (event: PointerEvent): void => {
-    if (event.button !== 0) return;
+    if (!startsDrag(event)) return;
     const capture = event.currentTarget;
     if (!(capture instanceof Element)) return;
     const point = screenPoint(event);
@@ -161,11 +217,11 @@
   };
 
   const nodeStart = (event: PointerEvent, nodeId: string): void => {
-    if (event.button !== 0) return;
-    const capture = event.currentTarget;
-    if (!(capture instanceof Element)) return;
     event.stopPropagation();
     suppressClick = '';
+    if (!startsDrag(event)) return;
+    const capture = event.currentTarget;
+    if (!(capture instanceof Element)) return;
     const point = screenPoint(event);
     drag = {
       kind: 'node',
@@ -185,42 +241,57 @@
     }
   };
 
-  const pointerMove = (event: PointerEvent): void => {
-    if (drag === undefined || drag.pointerId !== event.pointerId) return;
-    const point = screenPoint(event);
-    if (Math.hypot(point.x - drag.start.x, point.y - drag.start.y) > 3) drag.moved = true;
-    const dx = point.x - drag.last.x;
-    const dy = point.y - drag.last.y;
-    if (drag.kind === 'pan') {
-      viewport = panNetworkViewport(viewport, dx, dy);
+  const pinch = (event: PointerEvent): void => {
+    const before = touches;
+    touches = before.map((touch) =>
+      touch.id === event.pointerId ? { id: touch.id, point: screenPoint(event) } : touch,
+    );
+    viewport = pinchNetworkViewport(
+      viewport,
+      before.map((touch) => touch.point),
+      touches.map((touch) => touch.point),
+    );
+  };
+
+  const dragTo = (active: DragState, point: Point): void => {
+    if (Math.hypot(point.x - active.start.x, point.y - active.start.y) > 3) active.moved = true;
+    if (active.kind === 'pan') {
+      viewport = panNetworkViewport(viewport, point.x - active.last.x, point.y - active.last.y);
     } else {
       const position = graphPoint(point);
-      layout = moveNetworkNode(layout, drag.nodeId, position.x, position.y, true);
+      layout = moveNetworkNode(layout, active.nodeId, position.x, position.y, true);
     }
-    drag.last = point;
+    active.last = point;
+  };
+
+  const pointerMove = (event: PointerEvent): void => {
+    pinch(event);
+    if (drag?.pointerId === event.pointerId) dragTo(drag, screenPoint(event));
   };
 
   const pointerEnd = (event: PointerEvent, cancelled = false): void => {
-    if (drag === undefined || drag.pointerId !== event.pointerId) return;
+    touches = touches.filter((touch) => touch.id !== event.pointerId);
+    if (drag?.pointerId === event.pointerId) endDrag(cancelled);
+  };
+
+  const endDrag = (cancelled: boolean): void => {
     const current = drag;
+    if (current === undefined) return;
     drag = undefined;
-    if (
-      typeof current.capture.hasPointerCapture === 'function' &&
-      current.capture.hasPointerCapture(event.pointerId) &&
-      typeof current.capture.releasePointerCapture === 'function'
-    ) {
-      current.capture.releasePointerCapture(event.pointerId);
+    if (current.capture.hasPointerCapture(current.pointerId)) {
+      current.capture.releasePointerCapture(current.pointerId);
     }
-    if (current.kind === 'node') {
-      const node = layout.nodes.find((entry) => entry.id === current.nodeId);
-      if (node !== undefined) {
-        layout = moveNetworkNode(layout, node.id, node.x, node.y, node.id === focusId);
-      }
-      if (current.moved || cancelled) suppressClick = current.nodeId;
-      if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        start(0.4, 60, layout.nodes.length);
-      }
+    if (current.kind === 'node') dropNode(current.nodeId, current.moved || cancelled);
+  };
+
+  /** Let go of a dragged node; `held` keeps the press from following its link. */
+  const dropNode = (nodeId: string, held: boolean): void => {
+    const node = layout.nodes.find((entry) => entry.id === nodeId);
+    if (node !== undefined) {
+      layout = moveNetworkNode(layout, node.id, node.x, node.y, node.id === focusId);
     }
+    if (held) suppressClick = nodeId;
+    if (animates()) start(0.4, 60, layout.nodes.length);
   };
 
   const clickNode = (event: MouseEvent, nodeId: string): void => {
@@ -229,9 +300,39 @@
     suppressClick = '';
   };
 
+  /** Whether a wheel turn is left to the page: with cooperative gestures, unless Ctrl or ⌘ is held. */
+  const scrollsPage = (event: WheelEvent): boolean =>
+    cooperativeGestures && !event.ctrlKey && !event.metaKey;
+
+  const zoomHint = (): string =>
+    navigator.userAgent.includes('Mac') ? zoomHintMacLabel : zoomHintLabel;
+
   const wheel = (event: WheelEvent): void => {
+    if (scrollsPage(event)) {
+      showHint(zoomHint());
+      return;
+    }
     event.preventDefault();
     zoomAt(screenPoint(event), event.deltaY > 0 ? 0.9 : 1.1);
+  };
+
+  const touch = (event: TouchEvent): void => {
+    if (event.touches.length > 1) {
+      if (event.cancelable) event.preventDefault();
+    } else if (event.type === 'touchmove') showHint(panHintLabel);
+  };
+
+  // `touch-action: pan-y` gives the page one finger, but two fingers would
+  // scroll it as well; only cancelling their touch events keeps them here.
+  // Svelte's `ontouchmove` is passive, so it can't cancel.
+  const keepTwoFingers: Attachment<SVGSVGElement> = (node) => {
+    if (!cooperativeGestures) return;
+    node.addEventListener('touchstart', touch, { passive: false });
+    node.addEventListener('touchmove', touch, { passive: false });
+    return () => {
+      node.removeEventListener('touchstart', touch);
+      node.removeEventListener('touchmove', touch);
+    };
   };
 
   const panDirections = new Map<string, Point>([
@@ -282,14 +383,18 @@
     </ul>
   {/if}
 
-  <div class="border-base-300 bg-base-100 rounded-box overflow-hidden border">
+  <div class="border-base-300 bg-base-100 rounded-box relative overflow-hidden border">
     <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
     <svg
       bind:this={surface}
       {width}
       {height}
       viewBox={`0 0 ${width} ${height}`}
-      class="focus-visible:outline-primary block h-auto w-full touch-none select-none focus:outline-hidden focus-visible:outline-2 focus-visible:-outline-offset-2"
+      {@attach keepTwoFingers}
+      class={[
+        'focus-visible:outline-primary block h-auto w-full select-none focus:outline-hidden focus-visible:outline-2 focus-visible:-outline-offset-2',
+        cooperativeGestures ? 'touch-pan-y' : 'touch-none',
+      ]}
       role="application"
       aria-label={title}
       aria-describedby={instructionsId}
@@ -366,38 +471,8 @@
         </g>
       </g>
     </svg>
+    <NetworkGraphHint label={hint} shown={hintShown} />
   </div>
 
-  <div class={showList ? 'overflow-x-auto' : 'sr-only'}>
-    {#if showList}
-      <p class="font-semibold">{listCaption}</p>
-    {/if}
-    <ul aria-label={listCaption} class="space-y-2">
-      {#each selected.nodes as node (node.id)}
-        {@const links = neighbours.get(node.id) ?? []}
-        <li>
-          <a class="link font-medium" href={safeNetworkHref(node.href)} tabindex={showList ? undefined : -1}>
-            {node.label}
-          </a>
-          <span class="text-base-content/70 text-sm"> ({node.kind})</span>
-          {#if links.length > 0}
-            <ul class="ml-5 list-disc">
-              {#each links as link, index (index)}
-                <li>
-                  <span class="text-base-content/70 text-sm">{link.edge.kind}:</span>
-                  <a
-                    class="link"
-                    href={safeNetworkHref(link.node.href)}
-                    tabindex={showList ? undefined : -1}
-                  >
-                    {link.node.label}
-                  </a>
-                </li>
-              {/each}
-            </ul>
-          {/if}
-        </li>
-      {/each}
-    </ul>
-  </div>
+  <NetworkGraphList nodes={selected.nodes} {neighbours} caption={listCaption} shown={showList} />
 </figure>
