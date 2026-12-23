@@ -79,6 +79,6 @@
     "gzip": 8500
   },
   "@thomasfosterau/components-import/svelte": {
-    "gzip": 17000
+    "gzip": 21700
   }
 }

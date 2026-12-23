@@ -31,6 +31,18 @@ const Contact = Schema.Struct({
 /** `Contact` as an import target. */
 export const contactTarget = Effect.runSync(importTarget(Contact));
 
+/** A person: fields of the other kinds, for the ways to read and transform a column. */
+const Person = Schema.Struct({
+  name: Schema.String.annotate({ title: 'Name' }),
+  born: Schema.optional(Schema.Date).annotate({ title: 'Born' }),
+  spent: Schema.optional(Schema.Finite).annotate({ title: 'Spent' }),
+  level: Schema.optional(Schema.Literals(['gold', 'silver'])).annotate({ title: 'Level' }),
+  active: Schema.optional(Schema.Boolean).annotate({ title: 'Active' }),
+});
+
+/** `Person` as an import target. */
+export const personTarget = Effect.runSync(importTarget(Person));
+
 /** The formats the stories accept: CSV and TSV. */
 export const formats = [Csv.format, Csv.tsvFormat];
 
@@ -68,6 +80,11 @@ export const regionOf = (csv: string): TableRegion => {
 
 /** The one table of `sampleCsv`. */
 export const sampleRegion = regionOf(sampleCsv);
+
+/** A table whose columns need reading or changing to fill `personTarget`. */
+export const peopleRegion = regionOf(
+  'First,Last,Born,Spent,Level,Active\nAda,Lovelace,10/12/1815,"1.234,50",Gold,yes\nLin,Wu,3/4/1990,"99,00",Silver,no\n',
+);
 
 /** A CSV whose table starts under a title line, for the read options. */
 export const titledRegion = regionOf(

@@ -6,12 +6,14 @@ A data import as a guided flow: pick a file, check how it is read, match its col
   (pick the file, detect its format, choose a table), `ImportReadOptions`
   (the header row and the rows to skip, and a `readerWith` format's reader
   options, previewed live), `ImportFieldMap`
-  (match columns to target fields, pre-filled from the headers) and
+  (say what fills each target field: a column, pre-filled from the headers,
+  or a transform) and
   `ImportSubmit` (map every row, report issues, hand the records to
   `onSubmit`). The review grid is a later addition.
 
-  A required field with no column blocks going on: the attempt shows each
-  such field's error and moves focus to the first of them. Going back keeps
+  A required field that nothing fills, or one whose settings are empty or
+  can't work, blocks going on: the attempt shows each such field's error and
+  moves focus to the first of them. Going back keeps
   every choice; choosing another file or table starts the read and the map
   again. Changing the read keeps the columns the user chose and re-seeds
   the suggestions from the new headers. Changing the reader options reads
@@ -36,6 +38,8 @@ A data import as a guided flow: pick a file, check how it is read, match its col
     sourceTableFromRegion,
     type ImportTarget,
     type SourceRead,
+    type SourceTable,
+    type Transforms,
   } from '@thomasfosterau/components-import';
   import { onMount, tick, type ComponentProps } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
@@ -43,16 +47,16 @@ A data import as a guided flow: pick a file, check how it is read, match its col
   import ImportReadOptions from './ImportReadOptions.svelte';
   import ImportSource from './ImportSource.svelte';
   import ImportSubmit from './ImportSubmit.svelte';
+  import type { FieldChoices, TransformChoice } from './choices.ts';
   import {
+    canMap,
     defaultRead,
     defaultReaderChoice,
-    missingRequired,
     readFile,
     sameReaderChoice,
     specFor,
     StepError,
     type ReaderChoice,
-    type FieldChoices,
     type ServiceFreeTarget,
     type ImportFile,
     type ImportFormat,
@@ -65,6 +69,10 @@ A data import as a guided flow: pick a file, check how it is read, match its col
     target: ImportTarget<S>;
     /** The formats the app accepts, such as `[Csv.format]` from `@thomasfosterau/effect-document/csv`. */
     formats: readonly ImportFormat[];
+    /** The app's own transforms, from `makeTransforms`, which `transformChoices` name. */
+    transforms?: Transforms | undefined;
+    /** The transforms of `transforms` the user can fill a field with. */
+    transformChoices?: readonly TransformChoice[] | undefined;
     /** Called with the records when the user imports them; the signal aborts if the mapper goes away. */
     onSubmit: (result: ImportResult<S['Type']>, signal: AbortSignal) => Promise<void>;
     /**
@@ -138,18 +146,18 @@ A data import as a guided flow: pick a file, check how it is read, match its col
           'table' | 'read' | 'source' | 'reader' | 'previewRows'
         >
       | undefined;
-    /** Copy and options for the field map; the target, table, read and choices are the mapper's. */
+    /** Copy and options for the field map; the target, table, read, choices and transforms are the mapper's. */
     fieldMapProps?:
       | Omit<
           ComponentProps<typeof ImportFieldMap<S>>,
-          'target' | 'table' | 'read' | 'choices' | 'showErrors'
+          'target' | 'table' | 'read' | 'choices' | 'showErrors' | 'transforms' | 'transformChoices'
         >
       | undefined;
-    /** Copy and options for the last step; the target, spec, table, policy, cap and callback are the mapper's. */
+    /** Copy and options for the last step; the target, spec, table, transforms, policy, cap and callback are the mapper's. */
     submitProps?:
       | Omit<
           ComponentProps<typeof ImportSubmit<S>>,
-          'target' | 'spec' | 'table' | 'onSubmit' | 'invalidRows' | 'maxRows'
+          'target' | 'spec' | 'table' | 'transforms' | 'onSubmit' | 'invalidRows' | 'maxRows'
         >
       | undefined;
   }
@@ -157,6 +165,8 @@ A data import as a guided flow: pick a file, check how it is read, match its col
   let {
     target,
     formats,
+    transforms,
+    transformChoices,
     onSubmit,
     invalidRows = 'block',
     maxRows,
@@ -263,6 +273,13 @@ A data import as a guided flow: pick a file, check how it is read, match its col
     heading?.focus();
   };
 
+  /** Whether the field map can be applied to `rows`. */
+  const checked = async (rows: SourceTable): Promise<boolean> => {
+    controller?.abort();
+    controller = new AbortController();
+    return canMap(target, choices, rows, { transforms, signal: controller.signal });
+  };
+
   const advance = async (): Promise<void> => {
     if (step < 2) {
       if (source === undefined) return;
@@ -274,7 +291,7 @@ A data import as a guided flow: pick a file, check how it is read, match its col
       await goTo(step + 1);
       return;
     }
-    if (missingRequired(target, choices).length > 0) {
+    if (table === undefined || !(await checked(table))) {
       showErrors = true;
       await tick();
       panel?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
@@ -313,9 +330,27 @@ A data import as a guided flow: pick a file, check how it is read, match its col
         <Alert tone="error" live="assertive">{readError}</Alert>
       {/if}
     {:else if step === 2 && source !== undefined}
-      <ImportFieldMap {...fieldMapProps} {target} table={source.table} {read} bind:choices {showErrors} />
+      <ImportFieldMap
+        {...fieldMapProps}
+        {target}
+        table={source.table}
+        {read}
+        {transforms}
+        {transformChoices}
+        {showErrors}
+        bind:choices
+      />
     {:else if step === last && spec !== undefined && table !== undefined}
-      <ImportSubmit {...submitProps} {target} {spec} {table} {onSubmit} {invalidRows} {maxRows} />
+      <ImportSubmit
+        {...submitProps}
+        {target}
+        {spec}
+        {table}
+        {transforms}
+        {onSubmit}
+        {invalidRows}
+        {maxRows}
+      />
     {/if}
   </section>
 

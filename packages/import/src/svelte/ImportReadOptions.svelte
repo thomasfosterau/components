@@ -38,9 +38,8 @@ The import's read options: whether the table has a header row and how many rows 
   } from '@thomasfosterau/components-import';
   import type { TableRegion } from '@thomasfosterau/effect-document/schema';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { cellDisplay, columnCount } from './choices.ts';
   import {
-    cellDisplay,
-    columnCount,
     defaultReaderChoice,
     readFile,
     sameReaderChoice,

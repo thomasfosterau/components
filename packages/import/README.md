@@ -2,7 +2,7 @@
 
 A data import mapper: take a table a user has (a CSV, a worksheet, a table in a document) and turn it into records of your app's [Effect Schema](https://effect.website), with every row that does not fit reported field by field and cell by cell. The mapping is a plain, versioned JSON spec, so you can store it and offer it again as a preset.
 
-The `.` entry is the headless core: the target descriptor, the spec, the mapping engine and the adapter that reads [`@thomasfosterau/effect-document`](https://www.npmjs.com/package/@thomasfosterau/effect-document)'s documents. The `./svelte` entry is the UI: `ImportMapper`, which takes a user from a file to records in four steps (pick the file, check how its table is read, match its columns, import), built on [`@thomasfosterau/components`](https://www.npmjs.com/package/@thomasfosterau/components). It handles CSV, TSV and any sheet of an Excel workbook today; format-specific read options (a CSV's separator, quote and encoding) and a review grid follow.
+The `.` entry is the headless core: the target descriptor, the spec, the mapping engine and the adapter that reads [`@thomasfosterau/effect-document`](https://www.npmjs.com/package/@thomasfosterau/effect-document)'s documents. The `./svelte` entry is the UI: `ImportMapper`, which takes a user from a file to records in four steps (pick the file, check how its table is read, match its columns, import), built on [`@thomasfosterau/components`](https://www.npmjs.com/package/@thomasfosterau/components). It handles CSV, TSV and any sheet of an Excel workbook today; a review grid follows.
 
 ## Install
 
@@ -96,7 +96,7 @@ applyMapping(target, spec, table, { transforms });
 // with { kind: 'custom', name: 'country', columns: [{ header: 'Code' }], args: { fallback: 'AU' } }
 ```
 
-`ImportMapper` offers columns only so far; the other mappings are for specs your app writes.
+`ImportMapper` offers every one of them (see [Filling a field another way](#filling-a-field-another-way)).
 
 ## The UI
 
@@ -129,7 +129,7 @@ applyMapping(target, spec, table, { transforms });
 />
 ```
 
-The formats you pass are the ones the file is detected among, and the only readers loaded; a workbook with several sheets lets the user pick one. The user then checks how the table is read: whether its first row is the header, and how many rows above it to skip (a title, a note), with a live preview of the first rows. The columns are matched to the fields from the headers (a field's key, title or `importAliases`) and the user confirms or changes each one. `invalidRows` decides what rows the Schema rejects do: `'block'` (the default) refuses the import while any remain, `'exclude'` leaves them out, `'allow'` passes them on in `result.invalid`. `result.spec` is the mapping as JSON, to store as a preset or replay on the server. `ImportSource`, `ImportReadOptions`, `ImportFieldMap` and `ImportSubmit` are the steps, for laying the flow out yourself.
+The formats you pass are the ones the file is detected among, and the only readers loaded; a workbook with several sheets lets the user pick one. The user then checks how the table is read: whether its first row is the header, and how many rows above it to skip (a title, a note), with a live preview of the first rows. The columns are matched to the fields from the headers (a field's key, title or `importAliases`) and the user confirms or changes each one, with a sample of what each field gets from the first rows. `invalidRows` decides what rows the Schema rejects do: `'block'` (the default) refuses the import while any remain, `'exclude'` leaves them out, `'allow'` passes them on in `result.invalid`. `result.spec` is the mapping as JSON, to store as a preset or replay on the server. `ImportSource`, `ImportReadOptions`, `ImportFieldMap` and `ImportSubmit` are the steps, for laying the flow out yourself.
 
 ### Reader options
 
@@ -154,6 +154,32 @@ A format can bring a reader factory, `readerWith`, and the read options step the
 ```
 
 The factory takes `ImportReaderOptions`, the subset of effect-document's `CsvReaderOptions` the step sets (`dialect`, `allowVariableColumns`, `inferTypes`, `maxRows`), so it is meant for delimited text formats. A format without one reads as before, with its `reader` and no reader options.
+
+### Filling a field another way
+
+A field's picker lists the columns, then the other ways to fill it: the same value on every row, or several columns joined by a template that names them (`{First name} {Last name}`, or `{2}` for the second column). A column's options say what to take from it: the whole value, one part of it, what a regular expression finds, or another value for each value (a literal field's own values are matched up to begin with where only their case differs). For a whole value they also say how the column writes its numbers, dates, true and false, and empty cells.
+
+Your own transforms join the list when you pass the registry as `transforms` and say how each reads in `transformChoices`:
+
+```svelte
+<ImportMapper
+  {target}
+  {formats}
+  {transforms}
+  transformChoices={[
+    {
+      name: 'country',
+      label: 'Country from its code',
+      columnLabels: ['Country code'], // one picker for each column `run` takes
+      args: { fallback: 'AU' },
+      fields: ['country'], // every field when left out
+    },
+  ]}
+  onSubmit={save}
+/>
+```
+
+`fieldMapProps={{ labels: { … } }}` rewords any of it.
 
 ## Entry points
 

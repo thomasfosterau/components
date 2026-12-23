@@ -26,6 +26,7 @@ The import's last step: map every row of the table, report the rows that do not 
     ImportSpec,
     ImportTarget,
     SourceTable,
+    Transforms,
   } from '@thomasfosterau/components-import';
   import * as Option from 'effect/Option';
   import type { HTMLAttributes } from 'svelte/elements';
@@ -45,6 +46,8 @@ The import's last step: map every row of the table, report the rows that do not 
     spec: ImportSpec;
     /** The whole table, read as the spec says. */
     table: SourceTable;
+    /** The app's own transforms, from `makeTransforms`, which the spec's `custom` mappings name. */
+    transforms?: Transforms | undefined;
     /** Called with the records when the user imports them; the signal aborts if the step goes away. */
     onSubmit: (result: ImportResult<S['Type']>, signal: AbortSignal) => Promise<void>;
     /**
@@ -130,6 +133,7 @@ The import's last step: map every row of the table, report the rows that do not 
     target,
     spec,
     table,
+    transforms,
     onSubmit,
     invalidRows = 'block',
     maxRows,
@@ -167,6 +171,7 @@ The import's last step: map every row of the table, report the rows that do not 
     try {
       const result = await mapTable(target, spec, table, {
         signal,
+        transforms,
         onProgress: (done) => {
           status = progressMessage(done, total);
         },

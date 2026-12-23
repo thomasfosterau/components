@@ -14,6 +14,15 @@ export { default as ImportMapper } from './ImportMapper.svelte';
 export { default as ImportReadOptions } from './ImportReadOptions.svelte';
 export { default as ImportSource } from './ImportSource.svelte';
 export { default as ImportSubmit } from './ImportSubmit.svelte';
+export type {
+  FieldChoice,
+  FieldChoices,
+  FieldTransform,
+  NumberStyle,
+  ParseChoice,
+  TransformChoice,
+} from './choices.ts';
+export type { FieldMapLabels } from './labels.ts';
 export {
   defaultReaderChoice,
   specFor,
@@ -24,8 +33,6 @@ export {
   type QuoteChoice,
   type ReaderChoice,
   type SeparatorChoice,
-  type FieldChoice,
-  type FieldChoices,
   type ImportFile,
   type ImportFormat,
   type ImportResult,
