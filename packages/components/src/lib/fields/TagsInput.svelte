@@ -395,7 +395,7 @@ An open-ended list of short strings the reader types — tags, aliases, keywords
                 onUnhighlight={() => {
                   if (highlighted === entry) highlighted = undefined;
                 }}
-                class="rounded-field data-highlighted:bg-base-200 cursor-pointer px-3 py-2"
+                class="rounded-field data-highlighted:bg-base-200 forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2 forced-colors:data-highlighted:outline-[Highlight] cursor-pointer px-3 py-2"
               >
                 {entry}
               </Combobox.Item>

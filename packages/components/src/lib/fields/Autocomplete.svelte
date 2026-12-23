@@ -228,7 +228,7 @@ A text input that suggests completions as you type; the text is the value, and p
       onUnhighlight={() => {
         if (highlighted === entry) highlighted = undefined;
       }}
-      class="rounded-field data-highlighted:bg-base-200 flex cursor-pointer items-center gap-3 px-3 py-2"
+      class="rounded-field data-highlighted:bg-base-200 forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2 forced-colors:data-highlighted:outline-[Highlight] flex cursor-pointer items-center gap-3 px-3 py-2"
     >
       {#if suggestion}{@render suggestion(entry)}{:else}{entry}{/if}
     </Combobox.Item>

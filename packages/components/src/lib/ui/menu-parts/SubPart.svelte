@@ -28,7 +28,7 @@ Internal: the bits-ui submenu a `MenuSub` renders inside a `DropdownMenu` or `Co
       <ChevronRight class="size-4" aria-hidden="true" />
     </DropdownMenu.SubTrigger>
     <DropdownMenu.SubContent class="z-50" sideOffset={4}>
-      <ul role="none" class="menu bg-base-100 rounded-box w-56 p-2 shadow-md">
+      <ul role="none" class="menu bg-base-100 rounded-box w-56 p-2 shadow-md forced-colors:border">
         {@render children()}
       </ul>
     </DropdownMenu.SubContent>

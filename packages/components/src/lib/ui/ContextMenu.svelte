@@ -197,7 +197,7 @@ A menu that opens at the pointer on a right-click (or long-press) of a region, o
       {onpointerupcapture}
       {onpointerdowncapture}
     >
-      <ul role="none" class={['menu bg-base-100 rounded-box w-56 p-2 shadow-md', className]}>
+      <ul role="none" class={['menu bg-base-100 rounded-box w-56 p-2 shadow-md forced-colors:border', className]}>
         {@render children()}
       </ul>
     </ContextMenu.Content>

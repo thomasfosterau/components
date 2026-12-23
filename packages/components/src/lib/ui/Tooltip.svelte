@@ -83,7 +83,7 @@ Supplementary text on hover and on keyboard focus, on bits-ui’s `Tooltip`.
         {side}
         {sideOffset}
         class={[
-          'bg-neutral text-neutral-content rounded-box z-50 max-w-xs px-3 py-1.5 text-sm shadow-md',
+          'bg-neutral text-neutral-content rounded-box z-50 max-w-xs px-3 py-1.5 text-sm shadow-md forced-colors:border',
           className,
         ]}
       >

@@ -225,7 +225,7 @@ Several choices (or one, with `type="single"`) from a known list in a compact tr
       label={entry.label}
       disabled={entry.disabled === true}
       aria-disabled={entry.disabled === true ? 'true' : undefined}
-      class="rounded-field data-highlighted:bg-base-200 data-disabled:opacity-50 flex cursor-pointer items-center gap-2 px-3 py-2"
+      class="rounded-field data-highlighted:bg-base-200 forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2 forced-colors:data-highlighted:outline-[Highlight] data-disabled:opacity-50 flex cursor-pointer items-center gap-2 px-3 py-2"
     >
       {#snippet children({ selected })}{@render optionBody(entry, selected)}{/snippet}
     </Select.Item>

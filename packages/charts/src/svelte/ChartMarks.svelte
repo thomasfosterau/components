@@ -22,9 +22,7 @@
   let { geometry, labels }: Props = $props();
 
   const DEFAULT_COLOR = themeChartColor(0);
-  const LINK_COLOR = '#9ca3af';
   const NODE_TEXT_COLOR = '#111827';
-  const RULE_COLOR = '#374151';
 </script>
 
 {#snippet seriesPaths(series: ReadonlyArray<Series>, filled: boolean)}
@@ -48,7 +46,7 @@
           y={last.y + 3}
           font-family="system-ui, sans-serif"
           font-size="11"
-          fill={NODE_TEXT_COLOR}
+          fill="currentColor"
           style="forced-color-adjust: auto">{labels.get(line.key) ?? line.key}</text
         >
       {/if}
@@ -70,7 +68,7 @@
 
 {#snippet rules(lines: ReadonlyArray<RuleLine>)}
   {#each lines as rule, index (index)}
-    <line x1={rule.x1} y1={rule.y1} x2={rule.x2} y2={rule.y2} stroke={rule.color ?? RULE_COLOR} stroke-width="1.5" />
+    <line x1={rule.x1} y1={rule.y1} x2={rule.x2} y2={rule.y2} stroke={rule.color ?? 'currentColor'} stroke-width="1.5" />
   {/each}
 {/snippet}
 
@@ -88,7 +86,7 @@
 
 {#snippet tree(shape: TreeGeometry)}
   {#each shape.links as link (`${link.from}->${link.to}`)}
-    <path d={link.path} fill="none" stroke={LINK_COLOR} />
+    <path d={link.path} fill="none" stroke="currentColor" stroke-opacity="0.4" />
   {/each}
   {#each shape.nodes as node (node.id)}
     <g>

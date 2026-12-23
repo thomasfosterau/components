@@ -243,7 +243,7 @@ Offset-based page navigation: numbered links with gaps or a bare Previous/Next p
             {#if item.kind === 'gap'}
               <span class={inertClass} aria-hidden="true">…</span>
             {:else if item.current}
-              <span class={['btn btn-active join-item', buttonSize[size]]} aria-current="page">
+              <span class={['btn btn-active join-item forced-colors:border-2 forced-colors:border-[Highlight]', buttonSize[size]]} aria-current="page">
                 <span class="sr-only">{pageLabel(item.page)}</span>
                 <span aria-hidden="true">{formatPage(item.page)}</span>
               </span>
