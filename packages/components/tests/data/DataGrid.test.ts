@@ -729,8 +729,13 @@ test('a virtual grid keeps the focused cell, and an open editor, mounted while s
   await userEvent.keyboard('{Enter}');
   const input = screen.getByRole('textbox', { name: 'Name' });
   await expect.element(input).toHaveFocus();
-  await scrollTo(scroller, 4000 * 40);
-  await expect.poll(rowIndexes).toContain(4002);
+  // Scrolled again until it holds: WebKit can still be bringing the editor it focused into view.
+  await expect
+    .poll(async () => {
+      await scrollTo(scroller, 4000 * 40);
+      return rowIndexes();
+    })
+    .toContain(4002);
   await expect.element(input).toHaveFocus();
   await userEvent.keyboard(' edited{Enter}');
   expect(screen.getByTestId('changes').element().textContent).toContain(
