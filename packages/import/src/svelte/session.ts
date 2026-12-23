@@ -259,21 +259,28 @@ export const acceptOf = (formats: ReadonlyArray<ImportFormat>): string =>
     Arr.flatMap(formats, (format) => Arr.map(format.extensions ?? [], (ext) => `.${ext}`)),
   ).join(',');
 
+/** `file`'s bytes, read inside the step so its signal can stop the read. */
+const fileBytes = (file: File): Effect.Effect<Uint8Array, StepError> =>
+  Effect.tryPromise({
+    try: () => file.arrayBuffer(),
+    catch: () => new StepError(`"${file.name}" could not be read.`),
+  }).pipe(Effect.map((buffer) => new Uint8Array(buffer)));
+
 /**
  * The formats `file` may be, most likely first, by its bytes (its name and
  * type only break ties). Empty when none of `formats` recognises it.
  */
-export const detectFile = async (
+export const detectFile = (
   file: File,
   formats: ReadonlyArray<ImportFormat>,
   signal: AbortSignal,
-): Promise<ReadonlyArray<DetectedFormat>> => {
-  const data = new Uint8Array(await file.arrayBuffer());
-  return run(
-    detect(bytes(data), { formats, hints: { fileName: file.name, mimeType: file.type } }),
+): Promise<ReadonlyArray<DetectedFormat>> =>
+  run(
+    Effect.flatMap(fileBytes(file), (data) =>
+      detect(bytes(data), { formats, hints: { fileName: file.name, mimeType: file.type } }),
+    ),
     signal,
   );
-};
 
 /** A file, read: its candidate tables, and how. */
 export interface FileRead {
@@ -312,7 +319,7 @@ const decoded = (
  * Rejects with a {@link StepError} when the format has no reader or the
  * read fails.
  */
-export const readFile = async (
+export const readFile = (
   file: File,
   format: ImportFormat,
   options: {
@@ -321,8 +328,7 @@ export const readFile = async (
     readonly maxRows?: number | undefined;
   },
 ): Promise<FileRead> => {
-  const data = new Uint8Array(await file.arrayBuffer());
-  const plainRead = (): Effect.Effect<FileRead, StepError | ParseError> =>
+  const plainRead = (data: Uint8Array): Effect.Effect<FileRead, StepError | ParseError> =>
     Option.match(Option.fromUndefinedOr(format.reader), {
       onNone: () => Effect.fail(new StepError(`There is no reader for the format "${format.id}".`)),
       onSome: (reader) =>
@@ -332,27 +338,28 @@ export const readFile = async (
           truncated: false,
         })),
     });
-  const reading = Option.match(Option.fromUndefinedOr(format.readerWith), {
-    onNone: plainRead,
-    onSome: (readerWith) =>
-      Effect.gen(function* () {
-        const choice = options.reader ?? defaultReaderChoice;
-        const text = yield* decoded(data, choice.encoding);
-        const readerOptions = readerOptionsOf(choice);
-        const reader = readerWith(
-          options.maxRows === undefined
-            ? readerOptions
-            : { ...readerOptions, maxRows: options.maxRows },
-        );
-        const doc = yield* reader.read(text.content);
-        return {
-          tables: candidateTables(doc),
-          encoding: text.encoding,
-          truncated: isTruncated(doc),
-        };
-      }),
-  });
-  return run(reading, options.signal);
+  const reading = (data: Uint8Array): Effect.Effect<FileRead, StepError | ParseError> =>
+    Option.match(Option.fromUndefinedOr(format.readerWith), {
+      onNone: () => plainRead(data),
+      onSome: (readerWith) =>
+        Effect.gen(function* () {
+          const choice = options.reader ?? defaultReaderChoice;
+          const text = yield* decoded(data, choice.encoding);
+          const readerOptions = readerOptionsOf(choice);
+          const reader = readerWith(
+            options.maxRows === undefined
+              ? readerOptions
+              : { ...readerOptions, maxRows: options.maxRows },
+          );
+          const doc = yield* reader.read(text.content);
+          return {
+            tables: candidateTables(doc),
+            encoding: text.encoding,
+            truncated: isTruncated(doc),
+          };
+        }),
+    });
+  return run(Effect.flatMap(fileBytes(file), reading), options.signal);
 };
 
 /**

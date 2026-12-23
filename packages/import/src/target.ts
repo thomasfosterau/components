@@ -282,6 +282,7 @@ export const importTarget = Effect.fnUntraced(function* <S extends TargetSchema>
     referencePolicy: () => undefined,
     includeAnnotationKey: (key) => key === 'importAliases',
   });
+  // A defect: Schema's own JSON Schema output for a struct is always an object.
   const jsonSchema = yield* Schema.decodeUnknownEffect(JsonSchemaObject)(document.schema).pipe(
     Effect.orDie,
   );
@@ -290,6 +291,7 @@ export const importTarget = Effect.fnUntraced(function* <S extends TargetSchema>
     ([key, field]) => Effect.fromResult(describeField(key, field.ast, jsonSchema)),
     { concurrency: 1 },
   );
+  // A defect: the fields were built from the descriptor schema's own types.
   const descriptor: TargetDescriptor = { fields: yield* encodeFields(fields).pipe(Effect.orDie) };
   return { schema, descriptor };
 });

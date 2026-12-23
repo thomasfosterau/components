@@ -1,5 +1,7 @@
 import { encodeSpec, validateSpec, type ChartDocument } from '../spec/index.ts';
 import type { Attrs, NodeSpec } from '@thomasfosterau/effect-richtext/Model';
+import * as Option from 'effect/Option';
+import * as Schema from 'effect/Schema';
 
 /** The canonical name for the chart node in an effect-richtext schema. */
 export const CHART_NODE_NAME = 'chart';
@@ -77,8 +79,8 @@ export function createChartNodeSpec(options?: ChartNodeSpecOptions): ChartNodeSp
           const raw = dom.getAttribute(CHART_SPEC_ATTRIBUTE);
           if (!raw) return { spec: null };
           const parsed = parseJson(raw);
-          if (parsed === undefined) return false;
-          const result = validateSpec(parsed);
+          if (Option.isNone(parsed)) return false;
+          const result = validateSpec(parsed.value);
           // An unparseable spec is not a chart node; let other rules try.
           // Nor is a newer 1.N one: its parsed value drops what this
           // version does not know, and storing it would rewrite the
@@ -100,10 +102,4 @@ export function createChartNodeSpec(options?: ChartNodeSpecOptions): ChartNodeSp
   };
 }
 
-function parseJson(raw: string): unknown {
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return undefined;
-  }
-}
+const parseJson = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
