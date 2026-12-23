@@ -93,6 +93,15 @@ While it loads, an `Image` can show a `placeholder` painted as the `<img>`'s own
 
 `ImageCompare`'s divider is a slider (`role="slider"`, named by `sliderLabel`), so it takes the arrow, Page, Home and End keys and announces `valueText(value)`; name the whole comparison with `aria-label`. Both images keep their own `alt`. `dir="rtl"` puts the leading image on the right.
 
+`MockupBrowser`, `MockupPhone` and `MockupWindow` draw a device around a screenshot or a live demo, for a landing page. The frame is decoration: `MockupBrowser`'s `url` is hidden text in the address bar, never an input, so a URL that matters belongs in the screenshot's `alt` or a `Figure` caption. Content inside keeps its own semantics, and a live demo stays operable. `MockupPhone` paints daisyUI's frame in theme tokens rather than its fixed black and grey.
+
+```svelte
+<MockupBrowser url="garden.example/beds/4">
+  <Image src={screenshot.url} alt="The garden planner, showing Bed 4" width={1280} height={720} />
+</MockupBrowser>
+<MockupPhone><Image src={phone.url} alt="The planner on a phone, showing Bed 4" width={390} height={844} /></MockupPhone>
+```
+
 `Lightbox` opens an image, or a set, full screen on the native `<dialog>`. Give it `thumbnails` for a list of "View {alt}" buttons that open it, or bind `index` and set it yourself (`undefined` is closed). Every image needs `alt`, which the live region also reads ("Image 3 of 12: …"). ←/→ move between images and Home/End go to the ends, but **while zoomed the arrow keys pan instead**, and Escape resets the zoom before a second Escape closes. Pinch, Ctrl+wheel, double-click, swipe and swipe-down-to-close each have a button or key, and the zoom transition is off under `prefers-reduced-motion`.
 
 ```svelte
