@@ -9,7 +9,6 @@ import {
   applyMapping,
   importTarget,
   sourceTableFromGrid,
-  UnsupportedMapping,
   type FieldMapping,
   type MappedRow,
   type SourceCell,
@@ -260,30 +259,5 @@ describe('applyMapping', () => {
       assert.strictEqual(error._tag, 'UnknownTargetField');
       assert.include(error.message, '"phone"');
     }),
-  );
-
-  it.effect.each([
-    { kind: 'template', template: '{0}', columns: [{ index: 0 }] },
-    { kind: 'split', column: { index: 0 }, separator: ' ', index: 0 },
-    { kind: 'regex', column: { index: 0 }, pattern: '(.*)', group: 1 },
-    { kind: 'valueMap', column: { index: 0 }, map: {} },
-    { kind: 'custom', name: 'lookup', columns: [] },
-  ] satisfies ReadonlyArray<FieldMapping>)(
-    'fails as not yet supported on a $kind mapping',
-    (mapping) =>
-      Effect.gen(function* () {
-        const target = yield* importTarget(Contact);
-        const error = yield* Effect.flip(
-          Stream.runCollect(applyMapping(target, specOf({ ...columns, name: mapping }), table)),
-        );
-        assert.deepStrictEqual(
-          error,
-          new UnsupportedMapping({
-            field: 'name',
-            kind: mapping.kind,
-            message: `The field "name" uses a "${mapping.kind}" mapping, which this version does not apply yet.`,
-          }),
-        );
-      }),
   );
 });

@@ -67,6 +67,37 @@ const program = Effect.gen(function* () {
 
 `sourceTableFromRegion(region)` with no read options uses the region's own header guess (`regionRead(region)`: a worksheet's first row when it looks like a header, a prose table's last head row), which is what a UI seeds the spec with. A table you built yourself goes through `sourceTableFromGrid(grid, spec.source)` instead.
 
+### Column transforms
+
+A field does not have to be one column as it stands. Each field of a spec takes one of these mappings:
+
+| `kind` | The field is |
+| --- | --- |
+| `column` | One column, read as its `parse` options say: `trimWhitespace`, `nullValues`, `booleans`, `decimalChar`, `groupChar`, `percent`, `datePatterns` |
+| `constant` | The same value on every row |
+| `template` | Several columns joined: `{ template: '{0} {1}', columns: [{ header: 'First' }, { header: 'Last' }] }` |
+| `split` | One part of a column split on a `separator` |
+| `regex` | One capture `group` of a `pattern` over a column |
+| `valueMap` | A column's value looked up in a `map`; `otherwise` says what an unmapped value does |
+| `custom` | The result of a transform of your own, by `name` |
+| `skip` | Nothing |
+
+A cell the mapping cannot read is an issue with that row. Your own transforms are plain async functions, registered with a Schema for their arguments:
+
+```ts
+const transforms = makeTransforms({
+  country: {
+    args: Schema.Struct({ fallback: Schema.String }),
+    run: async ([code], { fallback }, signal) => (await lookUp(code, signal)) ?? fallback,
+  },
+});
+
+applyMapping(target, spec, table, { transforms });
+// with { kind: 'custom', name: 'country', columns: [{ header: 'Code' }], args: { fallback: 'AU' } }
+```
+
+`ImportMapper` offers columns only so far; the other mappings are for specs your app writes.
+
 ## The UI
 
 ```svelte
@@ -128,7 +159,7 @@ The factory takes `ImportReaderOptions`, the subset of effect-document's `CsvRea
 
 | Entry | What | Peer to install |
 | --- | --- | --- |
-| `@thomasfosterau/components-import` | `importTarget` and its JSON descriptor, the `ImportSpec` Schema and `decodeImportSpec`, `applyMapping`, `suggestMapping`, `fingerprintOf`, `sourceTableFromRegion`, `regionRead`, `findRegion`, `sourceTableFromGrid` | `effect`, `@thomasfosterau/effect-document` |
+| `@thomasfosterau/components-import` | `importTarget` and its JSON descriptor, the `ImportSpec` Schema and `decodeImportSpec`, `applyMapping`, `makeTransforms`, `suggestMapping`, `fingerprintOf`, `sourceTableFromRegion`, `regionRead`, `findRegion`, `sourceTableFromGrid` | `effect`, `@thomasfosterau/effect-document` |
 | `@thomasfosterau/components-import/svelte` | `ImportMapper`, and its steps `ImportSource`, `ImportReadOptions`, `ImportFieldMap` and `ImportSubmit` | `svelte`, and the two above |
 
 ## Docs

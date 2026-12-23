@@ -4,7 +4,7 @@ The data import mapper: an app hands it a target `Schema.Struct` and a user's ta
 
 ## Boundary
 
-- Effect is the public API (`Effect`, `Stream`, Schemas, tagged errors), so `effect` and `@thomasfosterau/effect-document` are required peers. The core, its suite and `src/svelte/session.ts` are linted as Effect code; the code must run on `effect` 4.0.0.
+- Effect is the public API (`Effect`, `Stream`, Schemas, tagged errors; an app's own transforms are plain `(…, signal) => Promise<T>`), so `effect` and `@thomasfosterau/effect-document` are required peers. The core, its suite and `src/svelte/session.ts` are linted as Effect code; the code must run on `effect` 4.0.0.
 - The `.` entry is headless: no Svelte, DOM or Node (`fallow-rules.json`, `tsconfig.pure.json`), so it can run on a server or in a worker.
 - `src/svelte/session.ts` is the UI boundary: each step's Effect work behind a `(…, signal: AbortSignal) => Promise<T>`; the components stay plain Svelte with `T | undefined` props.
 - `./svelte` imports the core by package name, never a relative path (`svelte-package` copies `src/svelte` alone), and loads no reader: the app passes the formats it accepts, and for a delimited text format the reader factory (`readerWith`) the read options step builds a reader with. It may import effect-document's `/encoding`, which decodes the text before that reader reads it. `@thomasfosterau/components` is a `workspace:^` peer (and a `workspace:*` dev dependency), so the app's copy and its context are shared, and `check`, `build` and `test:unit` need its `build`.
@@ -15,7 +15,7 @@ The data import mapper: an app hands it a target `Schema.Struct` and a user's ta
 
 - `ImportSpec` version 1 is fixed: a shape change is a version bump with a migration. Decoding is strict.
 - JSON-document types (`ImportSpec`, the descriptors) use present-or-absent keys (`Schema.optionalKey`).
-- An unsupported field type or mapping kind is an error, never a skip.
+- An unsupported field type, a mapping that can't be applied or an unregistered transform is an error before the first row; a cell a mapping can't read is an issue with its row. Neither is ever skipped.
 - Rows decode through `Schema.toCodecStringTree(target.schema)`, each cell as canonical text. A row's `index` is its position in the whole table.
 
 ## Testing
