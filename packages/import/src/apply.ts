@@ -9,16 +9,18 @@ import * as Arr from 'effect/Array';
 import * as Effect from 'effect/Effect';
 import * as HashMap from 'effect/HashMap';
 import * as Option from 'effect/Option';
+import * as Order from 'effect/Order';
 import * as P from 'effect/Predicate';
 import * as R from 'effect/Record';
 import * as Result from 'effect/Result';
 import * as Schema from 'effect/Schema';
 import * as SchemaIssue from 'effect/SchemaIssue';
-import * as Str from 'effect/String';
 import * as Stream from 'effect/Stream';
-import { type ColumnMapping, ColumnRef, FieldMapping, type ImportSpec } from './spec.ts';
-import { normaliseHeader, type SourceCell, type SourceRow, type SourceTable } from './table.ts';
+import { type FieldPlan, type FieldPlanError, planField, skipField } from './fields.ts';
+import type { ImportSpec } from './spec.ts';
+import type { SourceCell, SourceRow, SourceTable } from './table.ts';
 import type { ImportTarget, TargetSchema } from './target.ts';
+import type { Transforms } from './transforms.ts';
 
 /** A cell of the source table: its row (`SourceRow.index`) and column position. */
 export interface CellPosition {
@@ -38,7 +40,7 @@ export interface CellEdit extends CellPosition {
 export interface RowIssue {
   /** The target field the issue is about; none for an issue with the record as a whole. */
   readonly field: Option.Option<string>;
-  /** The source cell the field was read from; none for a constant or unmapped field. */
+  /** The source cell the field was read from; none for a constant or unmapped field, the first for a mapping over several. */
   readonly cell: Option.Option<CellPosition>;
   readonly message: string;
 }
@@ -54,27 +56,15 @@ export interface MappedRow<A> {
 export interface ApplyMappingOptions {
   /** Cell fixes, applied to the source cells before mapping. A later edit of the same cell wins. */
   readonly edits?: ReadonlyArray<CellEdit>;
+  /** The app's own transforms, from `makeTransforms`, which the spec's `custom` mappings name. */
+  readonly transforms?: Transforms;
+  /**
+   * How many rows are mapped at once, for transforms that wait on something
+   * such as a lookup. The rows still come out in table order. Defaults to 8
+   * when the spec has a `custom` mapping, and to 1 otherwise.
+   */
+  readonly concurrency?: number;
 }
-
-/** The spec names a mapping kind this version of the engine does not apply yet. */
-export class UnsupportedMapping extends Schema.TaggedError<
-  UnsupportedMapping,
-  { readonly brand: unique symbol }
->()('UnsupportedMapping', {
-  field: Schema.String,
-  kind: Schema.String,
-  message: Schema.String,
-}) {}
-
-/** A `column` mapping names a column the table does not have. */
-export class ColumnNotFound extends Schema.TaggedError<
-  ColumnNotFound,
-  { readonly brand: unique symbol }
->()('ColumnNotFound', {
-  field: Schema.String,
-  column: ColumnRef,
-  message: Schema.String,
-}) {}
 
 /** The spec maps a field the target does not have. */
 export class UnknownTargetField extends Schema.TaggedError<
@@ -86,91 +76,17 @@ export class UnknownTargetField extends Schema.TaggedError<
 }) {}
 
 /** Why a spec cannot be applied to a table at all. */
-export type ApplyMappingError = UnsupportedMapping | ColumnNotFound | UnknownTargetField;
-
-/** How one field is filled on every row. */
-type FieldPlan =
-  | {
-      readonly key: string;
-      readonly from: 'column';
-      readonly column: number;
-      readonly trimWhitespace: boolean;
-      readonly nullValues: ReadonlyArray<string>;
-    }
-  | { readonly key: string; readonly from: 'constant'; readonly value: Schema.Json }
-  | { readonly key: string; readonly from: 'skip' };
-
-/** The position `ref` names in a table with these headers (see {@link ColumnRef}). */
-const resolveColumn = (headers: ReadonlyArray<string>, ref: ColumnRef): Option.Option<number> => {
-  const fallback = Option.fromUndefinedOr(ref.index).pipe(
-    Option.filter((index) => Arr.isReadonlyArrayEmpty(headers) || index < headers.length),
-  );
-  if (!P.hasProperty(ref, 'header')) return fallback;
-  const wanted = normaliseHeader(ref.header);
-  return Option.fromUndefinedOr(ref.index).pipe(
-    Option.filter((index) => headers[index] === ref.header),
-    Option.orElse(() => Arr.findFirstIndex(headers, (h) => h === ref.header)),
-    Option.orElse(() => Arr.findFirstIndex(headers, (h) => normaliseHeader(h) === wanted)),
-    Option.orElse(() => fallback),
-  );
-};
-
-const describeColumn = (ref: ColumnRef): string =>
-  P.hasProperty(ref, 'header') ? `headed "${ref.header}"` : `at position ${ref.index}`;
-
-const notYetSupported = (key: string, kind: string) =>
-  Effect.fail(
-    new UnsupportedMapping({
-      field: key,
-      kind,
-      message: `The field "${key}" uses a "${kind}" mapping, which this version does not apply yet.`,
-    }),
-  );
-
-/** How the spec fills one target field. */
-const planField = (
-  key: string,
-  mapping: FieldMapping,
-  headers: ReadonlyArray<string>,
-): Effect.Effect<FieldPlan, UnsupportedMapping | ColumnNotFound> =>
-  FieldMapping.match(mapping, {
-    column: (columnMapping) =>
-      Option.match(resolveColumn(headers, columnMapping.column), {
-        onNone: () =>
-          Effect.fail(
-            new ColumnNotFound({
-              field: key,
-              column: columnMapping.column,
-              message: `The field "${key}" is mapped to the column ${describeColumn(columnMapping.column)}, which the table does not have.`,
-            }),
-          ),
-        onSome: (index) => Effect.succeed(columnPlan(key, index, columnMapping)),
-      }),
-    constant: ({ value }) => Effect.succeed<FieldPlan>({ key, from: 'constant', value }),
-    skip: () => Effect.succeed<FieldPlan>({ key, from: 'skip' }),
-    template: () => notYetSupported(key, 'template'),
-    split: () => notYetSupported(key, 'split'),
-    regex: () => notYetSupported(key, 'regex'),
-    valueMap: () => notYetSupported(key, 'valueMap'),
-    custom: () => notYetSupported(key, 'custom'),
-  });
-
-/** A `column` mapping's plan, its parse options resolved to their defaults. */
-const columnPlan = (key: string, column: number, mapping: ColumnMapping): FieldPlan => ({
-  key,
-  from: 'column',
-  column,
-  trimWhitespace: mapping.parse?.trimWhitespace ?? false,
-  nullValues: mapping.parse?.nullValues ?? [''],
-});
+export type ApplyMappingError = FieldPlanError | UnknownTargetField;
 
 /** Every target field's plan, in the target's order; a field the spec leaves out is skipped. */
 const planFields = <S extends TargetSchema>(
   target: ImportTarget<S>,
   spec: ImportSpec,
   headers: ReadonlyArray<string>,
+  transforms: Option.Option<Transforms>,
 ): Effect.Effect<ReadonlyArray<FieldPlan>, ApplyMappingError> => {
-  const keys = Arr.map(target.descriptor.fields, (field) => field.key);
+  const { fields } = target.descriptor;
+  const keys = Arr.map(fields, (field) => field.key);
   const unknown = Arr.findFirst(R.keys(spec.fields), (key) => !Arr.contains(keys, key));
   return Option.match(unknown, {
     onSome: (field) =>
@@ -182,53 +98,34 @@ const planFields = <S extends TargetSchema>(
       ),
     onNone: () =>
       Effect.forEach(
-        keys,
-        (key) =>
-          Option.match(R.get(spec.fields, key), {
-            onNone: () => Effect.succeed<FieldPlan>({ key, from: 'skip' }),
-            onSome: (mapping) => planField(key, mapping, headers),
+        fields,
+        (field) =>
+          Option.match(R.get(spec.fields, field.key), {
+            onNone: () => Effect.succeed(skipField(field.key)),
+            onSome: (mapping) => planField(field, mapping, headers, transforms),
           }),
         { concurrency: 1 },
       ),
   });
 };
 
-/**
- * A cell as the StringTree codec reads it: text as written, any other value
- * in its canonical text (a `Date` as ISO 8601), none for an empty cell.
- */
-const cellText = (cell: SourceCell): Option.Option<string> => {
-  if (P.isString(cell)) return Option.some(cell);
-  if (P.isDate(cell)) {
-    return Option.some(Number.isNaN(cell.getTime()) ? 'Invalid Date' : cell.toISOString());
-  }
-  return Option.fromUndefinedOr(cell).pipe(Option.map(String));
-};
-
-/** A constant as the StringTree codec reads it: a scalar's text, any other JSON as it is. */
-const constantInput = (value: Schema.Json): Option.Option<Schema.Json> => {
-  if (P.isNumber(value) || P.isBoolean(value)) return Option.some(String(value));
-  return Option.fromNullishOr(value);
-};
-
 const cellKey = (row: number, column: number): string => `${row}:${column}`;
 
-/** The input one field takes from one row, after edits, trimming and the empty values. */
+/** What one field takes from one row, after edits: its value, or the message of the issue with its cells. */
 const fieldInput = (
   plan: FieldPlan,
   row: SourceRow,
   edits: HashMap.HashMap<string, SourceCell>,
-): Option.Option<Schema.Json> => {
-  if (plan.from === 'skip') return Option.none();
-  if (plan.from === 'constant') return constantInput(plan.value);
-  const cell = HashMap.get(edits, cellKey(row.index, plan.column)).pipe(
-    Option.getOrElse(() => row.cells[plan.column]),
+): Effect.Effect<Result.Result<Option.Option<Schema.Json>, string>> =>
+  Effect.result(
+    plan.read(
+      Arr.map(plan.columns, (column) =>
+        HashMap.get(edits, cellKey(row.index, column)).pipe(
+          Option.getOrElse(() => row.cells[column]),
+        ),
+      ),
+    ),
   );
-  return cellText(cell).pipe(
-    Option.map((text) => (plan.trimWhitespace && P.isString(cell) ? Str.trim(text) : text)),
-    Option.filter((text) => !(P.isString(cell) && Arr.contains(plan.nullValues, text))),
-  );
-};
 
 const formatIssue = SchemaIssue.makeFormatterStandardSchemaV1();
 
@@ -239,21 +136,20 @@ const fieldOf = (path: ReadonlyArray<PropertyKey | { readonly key: PropertyKey }
     Option.filter(P.isString),
   );
 
+/** The cell an issue with a field is about: the first its mapping reads. */
+const cellOf = (plan: FieldPlan, row: number): Option.Option<CellPosition> =>
+  Option.map(Arr.head(plan.columns), (column) => ({ row, column }));
+
 /** A decode failure as row issues, each tied to its field and the cell that field read. */
 const rowIssues = (
   issue: SchemaIssue.Issue,
   plans: ReadonlyArray<FieldPlan>,
   row: number,
 ): Arr.NonEmptyReadonlyArray<RowIssue> => {
-  const cellOf = (field: string): Option.Option<CellPosition> =>
-    Arr.findFirst(plans, (plan) => plan.key === field).pipe(
-      Option.flatMap((plan) =>
-        plan.from === 'column' ? Option.some({ row, column: plan.column }) : Option.none(),
-      ),
-    );
   const issues = Arr.map(formatIssue(issue).issues, ({ path, message }): RowIssue => {
     const field = fieldOf(path ?? []);
-    return { field, cell: Option.flatMap(field, cellOf), message };
+    const plan = Option.flatMap(field, (name) => Arr.findFirst(plans, ({ key }) => key === name));
+    return { field, cell: Option.flatMap(plan, (found) => cellOf(found, row)), message };
   });
   return Arr.match(issues, {
     onEmpty: () => [
@@ -267,14 +163,78 @@ const rowIssues = (
   });
 };
 
+/** A row's fields as read: the values to decode, and an issue for each field that could not be read. */
+interface RowInput {
+  readonly values: Readonly<Record<string, Schema.Json>>;
+  readonly unread: ReadonlyArray<RowIssue>;
+}
+
+/** Reads every field of one row. */
+const readRow = (
+  plans: ReadonlyArray<FieldPlan>,
+  row: SourceRow,
+  edits: HashMap.HashMap<string, SourceCell>,
+): Effect.Effect<RowInput> =>
+  Effect.map(
+    Effect.forEach(
+      plans,
+      (plan) => Effect.map(fieldInput(plan, row, edits), (input) => ({ plan, input })),
+      { concurrency: 1 },
+    ),
+    (read) => ({
+      values: R.fromEntries(
+        Arr.getSomes(
+          Arr.map(read, ({ plan, input }) =>
+            Option.map(
+              Option.flatten(Result.getSuccess(input)),
+              (value) => [plan.key, value] as const,
+            ),
+          ),
+        ),
+      ),
+      unread: Arr.getSomes(
+        Arr.map(read, ({ plan, input }) =>
+          Option.map(Result.getFailure(input), (message): RowIssue => ({
+            field: Option.some(plan.key),
+            cell: cellOf(plan, row.index),
+            message,
+          })),
+        ),
+      ),
+    }),
+  );
+
+/**
+ * A row's outcome when some fields could not be read: those issues, and the
+ * decode's own with the other fields. An unread field is absent from what
+ * was decoded, so the decode's complaints about it, and about the record as
+ * a whole, say nothing. The issues stay in the target's field order.
+ */
+const withUnread = <A>(
+  plans: ReadonlyArray<FieldPlan>,
+  unread: Arr.NonEmptyReadonlyArray<RowIssue>,
+  decoded: MappedRow<A>['result'],
+): MappedRow<A>['result'] => {
+  const isRead = (field: string): boolean =>
+    !Arr.some(unread, (issue) => Option.contains(issue.field, field));
+  const others = Result.match(decoded, {
+    onSuccess: () => [],
+    onFailure: (issues) => Arr.filter(issues, (issue) => Option.exists(issue.field, isRead)),
+  });
+  const position = (issue: RowIssue): number =>
+    Arr.findFirstIndex(plans, ({ key }) => Option.contains(issue.field, key)).pipe(
+      Option.getOrElse(() => plans.length),
+    );
+  return Result.fail(Arr.sortWith(Arr.appendAll(unread, others), position, Order.Number));
+};
+
 /**
  * Applies `spec` to `table`, decoding each row into a record of the target.
  *
  * Every target field is filled as its {@link FieldMapping} says (a field the
- * spec leaves out is skipped): a `column` mapping reads one cell, honouring
- * its `parse.trimWhitespace` and `parse.nullValues` (a cell whose text is one
- * of them is empty, and an empty field is an absent key), a `constant` gives
- * every row the same value, and `skip` gives none. Cells go through
+ * spec leaves out is skipped); an empty field is an absent key. A text cell
+ * a mapping cannot read (a number in the wrong format, a value a `valueMap`
+ * lacks, a transform that rejects) is an issue with the row. Values go through
  * `Schema.toCodecStringTree(target.schema)`, the target's own codec over
  * text, so a text `"42"` decodes into a number field as a typed `42` does,
  * and the target's checks run as they would on any other input.
@@ -282,9 +242,11 @@ const rowIssues = (
  * The rows stream in table order, one {@link MappedRow} each, so a large
  * table is never decoded all at once. The stream fails before its first row
  * when the spec cannot be applied: {@link UnknownTargetField},
- * {@link ColumnNotFound}, or {@link UnsupportedMapping} for a mapping kind not
- * applied yet (`template`, `split`, `regex`, `valueMap`, `custom`), which is
- * never skipped silently.
+ * {@link ColumnNotFound}, {@link InvalidMapping} or {@link UnknownTransform}.
+ *
+ * A `regex` mapping's pattern runs as it is written, and some patterns take
+ * exponential time: don't apply a spec from someone you don't trust on a
+ * server without a time limit.
  */
 export const applyMapping = <S extends TargetSchema>(
   target: ImportTarget<S>,
@@ -300,25 +262,25 @@ export const applyMapping = <S extends TargetSchema>(
   );
   const mapRow =
     (plans: ReadonlyArray<FieldPlan>) =>
-    (row: SourceRow): Effect.Effect<MappedRow<S['Type']>, never, S['DecodingServices']> => {
-      const input = R.fromEntries(
-        Arr.getSomes(
-          Arr.map(plans, (plan) =>
-            fieldInput(plan, row, edits).pipe(Option.map((value) => [plan.key, value] as const)),
-          ),
-        ),
-      );
-      return decode(input).pipe(
-        Effect.result,
-        Effect.map((result) => ({
+    (row: SourceRow): Effect.Effect<MappedRow<S['Type']>, never, S['DecodingServices']> =>
+      Effect.gen(function* () {
+        const { values, unread } = yield* readRow(plans, row, edits);
+        const decoded = Result.mapError(yield* Effect.result(decode(values)), (error) =>
+          rowIssues(error.issue, plans, row.index),
+        );
+        return {
           row: row.index,
-          result: Result.mapError(result, (error) => rowIssues(error.issue, plans, row.index)),
-        })),
-      );
-    };
+          result: Arr.isReadonlyArrayNonEmpty(unread)
+            ? withUnread(plans, unread, decoded)
+            : decoded,
+        };
+      });
+  const transforms = Option.fromUndefinedOr(options?.transforms);
+  const waits = Arr.some(R.values(spec.fields), ({ kind }) => kind === 'custom');
+  const concurrency = options?.concurrency ?? (waits ? 8 : 1);
   return Stream.unwrap(
-    Effect.map(planFields(target, spec, table.headers), (plans) =>
-      Stream.fromIterable(table.rows).pipe(Stream.mapEffect(mapRow(plans))),
+    Effect.map(planFields(target, spec, table.headers, transforms), (plans) =>
+      Stream.fromIterable(table.rows).pipe(Stream.mapEffect(mapRow(plans), { concurrency })),
     ),
   );
 };

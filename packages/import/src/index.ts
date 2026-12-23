@@ -11,9 +11,7 @@
 export type { ImportAliases } from './annotations.ts';
 export {
   applyMapping,
-  ColumnNotFound,
   UnknownTargetField,
-  UnsupportedMapping,
   type ApplyMappingError,
   type ApplyMappingOptions,
   type CellEdit,
@@ -21,6 +19,7 @@ export {
   type MappedRow,
   type RowIssue,
 } from './apply.ts';
+export { ColumnNotFound, InvalidMapping, UnknownTransform } from './fields.ts';
 export {
   ColumnMapping,
   ColumnRef,
@@ -64,3 +63,4 @@ export {
   type ImportTarget,
   type TargetSchema,
 } from './target.ts';
+export { makeTransforms, type Transform, type Transforms } from './transforms.ts';

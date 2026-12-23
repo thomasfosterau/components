@@ -64,9 +64,9 @@ export type ColumnRef = typeof ColumnRef.Type;
  * `booleans`, `booleansCaseSensitive`, `decimalChar`, `groupChar` and
  * `percent` mean what they mean there. `datePatterns` is this package's own.
  *
- * `applyMapping` honours `trimWhitespace` and `nullValues` today. The others
- * are part of version 1 of the format, so a stored spec that sets them
- * decodes, and are applied once the parsing transforms land.
+ * They apply to text cells: a typed cell (a worksheet's number or date) is
+ * its value already. `booleans` apply to a boolean field, the number options
+ * to a number field, and `datePatterns` to a date field.
  */
 export const ParseOptions = Schema.Struct({
   /** Trim whitespace around the cell's text before anything else. Off by default. */
@@ -88,7 +88,13 @@ export const ParseOptions = Schema.Struct({
   groupChar: Schema.optionalKey(Schema.String),
   /** Read a trailing `%` as a percentage: `12%` becomes 0.12. Off by default. */
   percent: Schema.optionalKey(Schema.Boolean),
-  /** Date patterns to try in order, in a small documented token set. */
+  /**
+   * Date patterns to try in order, such as `"D/M/YYYY"` or `"D MMM YYYY HH:mm"`,
+   * for text that isn't ISO 8601. The tokens are `YYYY`, `YY` (69 to 99 are the
+   * 1900s), `MMMM` and `MMM` (English month names, whole and short), `MM`,
+   * `M`, `DD`, `D`, `HH`, `H`, `mm` and `ss`; any other character stands for
+   * itself. A pattern has a year, a month and a day. Times are UTC.
+   */
   datePatterns: Schema.optionalKey(Schema.Array(Schema.String)),
 }).annotate({
   identifier: 'ParseOptions',
@@ -114,7 +120,11 @@ export const ConstantMapping = Schema.Struct({
 /** The decoded type of {@link ConstantMapping}. */
 export type ConstantMapping = typeof ConstantMapping.Type;
 
-/** The field is several columns joined by a template, such as `"{0} {1}"`. */
+/**
+ * The field is several columns joined by a template: `{0}` is the first of
+ * `columns`. The result is trimmed, and there is no value when every column
+ * is empty.
+ */
 export const TemplateMapping = Schema.Struct({
   kind: Schema.Literal('template'),
   template: Schema.String,
@@ -123,7 +133,7 @@ export const TemplateMapping = Schema.Struct({
 /** The decoded type of {@link TemplateMapping}. */
 export type TemplateMapping = typeof TemplateMapping.Type;
 
-/** The field is one part of a column split on a separator. */
+/** The field is one part of a column split on a separator, trimmed; no value when there is no such part. */
 export const SplitMapping = Schema.Struct({
   kind: Schema.Literal('split'),
   column: ColumnRef,
@@ -133,7 +143,10 @@ export const SplitMapping = Schema.Struct({
 /** The decoded type of {@link SplitMapping}. */
 export type SplitMapping = typeof SplitMapping.Type;
 
-/** The field is a capture group of a regular expression over a column. */
+/**
+ * The field is a capture group of a regular expression over a column (group
+ * 0 is the whole match); no value when the pattern does not match.
+ */
 export const RegexMapping = Schema.Struct({
   kind: Schema.Literal('regex'),
   column: ColumnRef,
@@ -145,8 +158,9 @@ export type RegexMapping = typeof RegexMapping.Type;
 
 /**
  * The field is a column's value looked up in a map. `otherwise` says what an
- * unmapped value does: `"error"` (an issue), `"undefined"` (no value) or
- * `"keep"` (the value as it is).
+ * unmapped value does: `"error"` (an issue, the default), `"undefined"` (no
+ * value) or `"keep"` (the value as it is). An empty cell is no value unless
+ * the map has an `""` key.
  */
 export const ValueMapMapping = Schema.Struct({
   kind: Schema.Literal('valueMap'),
@@ -157,7 +171,7 @@ export const ValueMapMapping = Schema.Struct({
 /** The decoded type of {@link ValueMapMapping}. */
 export type ValueMapMapping = typeof ValueMapMapping.Type;
 
-/** The field is the result of an app-registered transform, named here. */
+/** The field is the result of an app-registered transform, named here (see `makeTransforms`). */
 export const CustomMapping = Schema.Struct({
   kind: Schema.Literal('custom'),
   name: Schema.String,

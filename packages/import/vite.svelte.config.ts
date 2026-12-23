@@ -41,6 +41,8 @@ export default defineConfig({
       '@thomasfosterau/effect-document/ooxml',
       '@thomasfosterau/effect-document/schema',
       'effect',
+      'effect/BigDecimal',
+      'effect/Order',
       'svelte',
       'vitest-browser-svelte',
     ],
