@@ -36,6 +36,8 @@ test('needs no app-wide Tooltip.Provider to work', async () => {
 
 test('closes on Escape', async () => {
   const screen = await render(TooltipFixture, { text: 'Hello', triggerLabel: 'Trigger' });
+  // Off the trigger, where an earlier test may have left the pointer to open it again.
+  await userEvent.hover(document.documentElement, { position: { x: 300, y: 500 } });
 
   await userEvent.tab();
   await expect.element(screen.getByText('Hello')).toBeVisible();
