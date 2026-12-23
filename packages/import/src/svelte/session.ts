@@ -223,13 +223,13 @@ export type InvalidRowPolicy = 'block' | 'exclude' | 'allow';
 export interface ImportResult<A> {
   /** The decoded records, in row order: values of the target's Schema type. */
   readonly records: ReadonlyArray<A>;
-  /** The source row indexes left out under `invalidRows: 'exclude'`; empty otherwise. */
+  /** The source row indexes left out: by the user in the review, and under `invalidRows: 'exclude'` those with issues. */
   readonly excluded: ReadonlyArray<number>;
   /** The rows that did not decode, under `invalidRows: 'allow'`; empty otherwise. */
   readonly invalid: ReadonlyArray<InvalidRow>;
   /** The spec the rows were mapped with, for the app to store or to replay on its server. */
   readonly spec: ImportSpec;
-  /** The user's cell fixes, applied before mapping. Empty until the review step lands. */
+  /** The user's cell fixes, applied before mapping; pass them to `applyMapping` to replay the import. */
   readonly edits: ReadonlyArray<CellEdit>;
 }
 
@@ -425,10 +425,12 @@ export const specFor = (
 interface MappingOptions {
   readonly signal: AbortSignal;
   readonly transforms?: ApplyMappingOptions['transforms'];
+  /** The user's cell fixes. */
+  readonly edits?: ReadonlyArray<CellEdit>;
 }
 
-const engineOptions = ({ transforms }: MappingOptions): ApplyMappingOptions =>
-  transforms === undefined ? {} : { transforms };
+const engineOptions = ({ transforms, edits = [] }: MappingOptions): ApplyMappingOptions =>
+  transforms === undefined ? { edits } : { edits, transforms };
 
 /** How many rows {@link mapTable} maps between progress reports. */
 const PROGRESS_EVERY = 250;
@@ -472,6 +474,21 @@ export const mapTable = <S extends ServiceFreeTarget>(
   );
   return run(mapping, options.signal);
 };
+
+/** Maps one row of `table` again, as {@link mapTable} maps them all. */
+export const mapRow = <S extends ServiceFreeTarget>(
+  target: ImportTarget<S>,
+  spec: ImportSpec,
+  table: SourceTable,
+  row: number,
+  options: MappingOptions,
+): Promise<MappedTable<S['Type']>> =>
+  mapTable(
+    target,
+    spec,
+    { ...table, rows: Arr.filter(table.rows, ({ index }) => index === row) },
+    options,
+  );
 
 /** What a field takes from the first rows of a table. */
 export interface FieldSample {

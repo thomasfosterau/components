@@ -179,7 +179,7 @@
   });
 </script>
 
-<div class="flex flex-col gap-2">
+<div class="flex flex-col gap-2" data-import-field={field.key}>
   <FormField
     label={name}
     required={field.isRequired}

@@ -367,3 +367,28 @@ test('a transform chosen in the map is applied to every row and kept in the spec
     ],
   });
 });
+
+test('a field’s issues lead back to its mapping, and fixes survive the trip', async () => {
+  const onSubmit = vi.fn<Submit>(async () => {});
+  const screen = await render(ImportMapper, {
+    props: { target: contactTarget, formats, onSubmit },
+  });
+  await screen.getByLabelText(/^File to import/u).upload(csvWithIssues());
+  await expect.element(screen.getByText('Detected CSV, 1 table.')).toBeVisible();
+  const next = screen.getByRole('button', { name: 'Continue' });
+  await next.click();
+  await next.click();
+  await next.click();
+
+  await screen.getByRole('button', { name: /^Row 3, E-mail/u }).click();
+  await userEvent.keyboard('{Enter}');
+  await screen.getByRole('textbox', { name: 'E-mail' }).fill('nia at example.com');
+  await userEvent.keyboard('{Enter}');
+  await screen.getByRole('button', { name: 'Email: 1 row' }).click();
+  await expect.element(screen.getByRole('combobox', { name: /^Email/u })).toHaveFocus();
+
+  await next.click();
+  await expect
+    .element(screen.getByRole('gridcell', { name: /nia at example.com/u }).first())
+    .toBeVisible();
+});
