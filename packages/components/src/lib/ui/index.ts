@@ -66,6 +66,8 @@ export { default as MenuRadioItem } from './MenuRadioItem.svelte';
 export { default as MenuSeparator } from './MenuSeparator.svelte';
 export { default as MenuSub } from './MenuSub.svelte';
 export { default as Popover } from './Popover.svelte';
+export { default as PopoutWindow } from './PopoutWindow.svelte';
+export type { PopoutMode } from './popout.ts';
 export { default as ShareButton } from './ShareButton.svelte';
 export { default as Skeleton } from './Skeleton.svelte';
 export { default as Spinner } from './Spinner.svelte';

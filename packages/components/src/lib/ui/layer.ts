@@ -65,7 +65,8 @@ function join(self: Layer, onEscape: () => void, signal: AbortSignal): void {
   for (const map of maps) map.set(self, { current: 'close' });
 
   // Before the browser's own handling, which would close a layer that isn't on top.
-  document.addEventListener(
+  // The panel's own document, which is another window's in a `PopoutWindow`.
+  self.panel.ownerDocument.addEventListener(
     'keydown',
     (event) => {
       // An IME uses Escape to cancel composition.
@@ -90,9 +91,9 @@ let openHint: Layer | undefined;
 /** What a popup is opened from is what it closes with, and what keeps it out of an `inert` page. */
 const HOST = 'dialog, [popover], [role="dialog"], [role="alertdialog"]';
 
-/** Where a popup opened from `trigger` is rendered: the dialog or panel around it, else `<body>`. */
+/** Where a popup opened from `trigger` is rendered: the dialog or panel around it, else its document's `<body>`. */
 export const layerHost = (trigger: Element | null | undefined): Element =>
-  trigger?.closest(HOST) ?? document.body;
+  trigger?.closest(HOST) ?? trigger?.ownerDocument.body ?? document.body;
 
 /** Move the element to its `layerHost`, going by `trigger` or else by where it was rendered, and take it out again with the component. */
 export const portal =
@@ -139,14 +140,14 @@ export const layer =
     };
     if (kind !== 'auto') {
       // A finger that scrolls the page also starts with a press; a tap ends in a click.
-      document.addEventListener(
+      panel.ownerDocument.addEventListener(
         'pointerdown',
         (event) => {
           if (event.pointerType !== 'touch') pressOutside(event);
         },
         { signal, capture: true },
       );
-      document.addEventListener(
+      panel.ownerDocument.addEventListener(
         'click',
         (event) => {
           if (event instanceof PointerEvent && event.pointerType === 'touch') pressOutside(event);
