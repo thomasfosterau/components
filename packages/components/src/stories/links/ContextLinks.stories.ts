@@ -19,6 +19,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  tags: ['vrt'],
   args: {
     links: [
       { href: '/taxa/rosa-canina', label: 'Rosa canina' },

@@ -43,7 +43,7 @@
   <Tip config={welcome} store={storyStore(welcome)} />
 </Story>
 
-<Story name="With actions" asChild>
+<Story name="With actions" tags={['vrt']} asChild>
   <Tip config={withActions} store={storyStore(withActions)} />
 </Story>
 

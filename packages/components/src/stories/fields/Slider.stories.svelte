@@ -23,7 +23,7 @@
   </div>
 </Story>
 
-<Story name="Range" asChild>
+<Story name="Range" tags={['vrt']} asChild>
   <div class="max-w-sm">
     <Slider
       type="multiple"

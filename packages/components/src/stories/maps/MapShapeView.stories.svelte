@@ -69,7 +69,7 @@
   });
 </script>
 
-<Story name="An area, a path and a point" asChild>
+<Story name="An area, a path and a point" tags={['vrt']} asChild>
   <svg viewBox="0 0 340 180" class="bg-base-100 h-auto w-full max-w-lg">
     <MapShapeView shape={area} />
     <MapShapeView shape={path} />

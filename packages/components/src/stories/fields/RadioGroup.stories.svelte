@@ -68,7 +68,7 @@
   </div>
 </Story>
 
-<Story name="Cards" asChild>
+<Story name="Cards" tags={['vrt']} asChild>
   <RadioGroup legend="Plan" name="plan" variant="cards" options={plans} bind:value={plan} />
 </Story>
 

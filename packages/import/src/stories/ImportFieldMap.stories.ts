@@ -13,6 +13,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const SuggestedFromTheHeaders: Story = {
+  tags: ['vrt'],
   args: { target: contactTarget, table: sampleRegion, read: { headerRow: 0, skipRows: 0 } },
 };
 

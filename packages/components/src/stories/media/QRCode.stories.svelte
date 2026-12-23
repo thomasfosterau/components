@@ -20,7 +20,7 @@
   });
 </script>
 
-<Story name="URL" args={{ value: 'https://example.org/p/1', downloadable: true }} />
+<Story name="URL" tags={['vrt']} args={{ value: 'https://example.org/p/1', downloadable: true }} />
 
 <Story name="Plant label for print" asChild>
   <div class="border-base-300 rounded-box inline-flex items-center gap-4 border p-4">

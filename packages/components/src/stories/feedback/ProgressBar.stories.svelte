@@ -30,7 +30,7 @@
   </div>
 </Story>
 
-<Story name="Every tone" asChild>
+<Story name="Every tone" tags={['vrt']} asChild>
   <div class="max-w-md space-y-3">
     <ProgressBar label="Neutral" tone="neutral" value={40} />
     <ProgressBar label="Primary" tone="primary" value={45} />

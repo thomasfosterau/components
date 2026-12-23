@@ -77,7 +77,7 @@
 
 <!-- No renderer: the fallback marker, which exists so an application that has
      forgotten to supply one SEES that it has. -->
-<Story name="Fallback markers" asChild>
+<Story name="Fallback markers" tags={['vrt']} asChild>
   <VectorCanvas doc={base} width={640} height={360} />
 </Story>
 

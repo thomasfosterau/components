@@ -39,7 +39,7 @@
   </div>
 </Story>
 
-<Story name="In a row, as the palette and the help overlay use it" asChild>
+<Story name="In a row, as the palette and the help overlay use it" tags={['vrt']} asChild>
   <ul class="divide-base-300 border-base-300 w-80 divide-y rounded border">
     <li class="flex items-center justify-between gap-4 px-3 py-2">
       <span class="text-sm">Open the command palette</span>

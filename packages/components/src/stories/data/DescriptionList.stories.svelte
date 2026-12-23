@@ -28,7 +28,7 @@
   </DescriptionList>
 </Story>
 
-<Story name="Card, with markup values" asChild>
+<Story name="Card, with markup values" tags={['vrt']} asChild>
   <DescriptionList variant="card">
     <DescriptionRow label="Captured">
       <DateTime value="2026-06-02T09:14:00Z" dateStyle="long" locales="en-AU" />

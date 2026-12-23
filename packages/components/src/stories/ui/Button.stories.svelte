@@ -17,7 +17,7 @@
   });
 </script>
 
-<Story name="Tones" asChild>
+<Story name="Tones" tags={['vrt']} asChild>
   <div class="flex flex-wrap gap-2">
     <Button>Neutral</Button>
     <Button tone="primary">Primary</Button>
@@ -30,7 +30,7 @@
   </div>
 </Story>
 
-<Story name="Variants" asChild>
+<Story name="Variants" tags={['vrt']} asChild>
   <div class="flex flex-wrap gap-2">
     <Button tone="primary" variant="solid">Solid</Button>
     <Button tone="primary" variant="outline">Outline</Button>
