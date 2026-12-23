@@ -8,11 +8,13 @@ import {
   cleanCsv,
   contactTarget,
   csvWithIssues,
+  documentFormats,
   fileOf,
   formats,
   readerFormats,
   semicolonCsv,
   titledCsv,
+  wordFile,
   workbookFile,
 } from './fixtures.ts';
 
@@ -209,6 +211,41 @@ test('a sheet of a workbook, under a title row the user skips', async () => {
     headerRow: 0,
     skipRows: 1,
   });
+});
+
+test('a table of a Word document, told apart by its first cells', async () => {
+  const onSubmit = vi.fn<Submit>(async () => {});
+  const screen = await render(ImportMapper, {
+    props: { target: contactTarget, formats: documentFormats, onSubmit },
+  });
+  const file = await wordFile('minutes.docx', [
+    [
+      ['Action', 'Owner'],
+      ['Book the hall', 'Lin'],
+    ],
+    [
+      ['Name', 'E-mail'],
+      ['Ada Lovelace', 'ada@example.com'],
+    ],
+  ]);
+  await screen.getByLabelText(/^File to import/u).upload(file);
+  await expect.element(screen.getByText('Detected Word document, 2 tables.')).toBeVisible();
+  await screen
+    .getByRole('combobox', { name: 'Table to import' })
+    .selectOptions('Table 2: Name, E-mail');
+
+  const next = screen.getByRole('button', { name: 'Continue' });
+  await next.click();
+  await expect
+    .element(screen.getByRole('checkbox', { name: 'The first row is the header' }))
+    .toBeChecked();
+  await next.click();
+  await next.click();
+  await screen.getByRole('button', { name: 'Import 1 record' }).click();
+  await expect.element(screen.getByText('Imported.')).toBeVisible();
+
+  const [result] = onSubmit.mock.calls[0] ?? [];
+  expect(result?.records).toEqual([{ name: 'Ada Lovelace', email: 'ada@example.com' }]);
 });
 
 test('a semicolon CSV, split by choosing the separator', async () => {

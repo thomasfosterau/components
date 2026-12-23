@@ -7,7 +7,7 @@ import {
 } from '@thomasfosterau/components-import';
 import { text } from '@thomasfosterau/effect-document';
 import * as Csv from '@thomasfosterau/effect-document/csv';
-import { Xlsx } from '@thomasfosterau/effect-document/ooxml';
+import { Docx, Xlsx } from '@thomasfosterau/effect-document/ooxml';
 import { candidateTables, type TableRegion } from '@thomasfosterau/effect-document/schema';
 import * as Effect from 'effect/Effect';
 import * as Schema from 'effect/Schema';
@@ -65,6 +65,9 @@ export const readerFormats: readonly ImportFormat[] = [
 
 /** The formats with Excel workbooks too, for a story that takes a sheet of one. */
 export const workbookFormats = [...formats, Xlsx.format];
+
+/** The formats with Word documents too, for a story that takes a table of one. */
+export const documentFormats = [...formats, Docx.format];
 
 /** A CSV to try the stories with; one row's email has no `@`. */
 const sampleCsv =

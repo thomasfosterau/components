@@ -26,6 +26,7 @@ The import's first step: pick a file, detect its format among the ones the app a
     acceptOf,
     defaultReaderChoice,
     detectFile,
+    firstCells,
     readFile,
     StepError,
     type DetectedFormat,
@@ -86,10 +87,10 @@ The import's first step: pick a file, detect its format among the ones the app a
      */
     readFailedMessage?: ((format: string) => string) | undefined;
     /**
-     * A table's name when it has neither a sheet name nor a caption, by its position from 1.
-     * @defaultValue `'Table 1'`, in that shape
+     * A table's name when it has neither a sheet name nor a caption, by its position from 1 and the first texts of its first row.
+     * @defaultValue `'Table 1: Name, Email'`, in that shape
      */
-    untitledTableLabel?: ((position: number) => string) | undefined;
+    untitledTableLabel?: ((position: number, cells: readonly string[]) => string) | undefined;
   }
 
   const defaultFormatLabels: Readonly<Record<string, string>> = {
@@ -117,7 +118,8 @@ The import's first step: pick a file, detect its format among the ones the app a
     noMatchMessage = 'This file is not in a format this import accepts.',
     noTableMessage = 'This file has no table to import.',
     readFailedMessage = (format) => `This file could not be read as ${format}.`,
-    untitledTableLabel = (position) => `Table ${position}`,
+    untitledTableLabel = (position, cells) =>
+      [`Table ${position}`, cells.join(', ')].filter((part) => part !== '').join(': '),
     class: className,
     ...rest
   }: Props = $props();
@@ -137,7 +139,7 @@ The import's first step: pick a file, detect its format among the ones the app a
 
   const tableName = (table: TableRegion, position: number): string => {
     const name = table._tag === 'WorksheetRegion' ? table.name : table.caption;
-    return name === undefined || name === '' ? untitledTableLabel(position) : name;
+    return name === undefined || name === '' ? untitledTableLabel(position, firstCells(table)) : name;
   };
 
   const chosen = $derived(candidates.find((candidate) => candidate.format.id === source?.format.id));

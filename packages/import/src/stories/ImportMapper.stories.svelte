@@ -4,6 +4,7 @@
   import type { ImportPreset, ImportResult } from '../svelte/index.ts';
   import {
     contactTarget,
+    documentFormats,
     formats,
     pretendToSave,
     readerFormats,
@@ -42,6 +43,10 @@
 
 <Story name="CSV or a sheet of an Excel workbook" asChild>
   <ImportMapper target={contactTarget} formats={workbookFormats} onSubmit={saveContacts} />
+</Story>
+
+<Story name="CSV or a table of a Word document" asChild>
+  <ImportMapper target={contactTarget} formats={documentFormats} onSubmit={saveContacts} />
 </Story>
 
 <Story name="CSV with reader options" asChild>

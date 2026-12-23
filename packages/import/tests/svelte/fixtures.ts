@@ -1,7 +1,15 @@
 /** The target, files and formats the UI suites share. */
 
-import { contentToBytes, document, narrow, worksheet } from '@thomasfosterau/effect-document';
-import { Xlsx } from '@thomasfosterau/effect-document/ooxml';
+import {
+  contentToBytes,
+  document,
+  narrow,
+  para,
+  str,
+  table,
+  worksheet,
+} from '@thomasfosterau/effect-document';
+import { Docx, Xlsx } from '@thomasfosterau/effect-document/ooxml';
 import * as Effect from 'effect/Effect';
 
 /**
@@ -10,6 +18,7 @@ import * as Effect from 'effect/Effect';
  */
 export {
   contactTarget,
+  documentFormats,
   formats,
   peopleRegion,
   personTarget,
@@ -46,6 +55,30 @@ export const workbookFile = async (
   // A copy, so the bytes sit in a plain `ArrayBuffer`, which `BlobPart` requires.
   return new File([new Uint8Array(contentToBytes(content))], name, {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+};
+
+const paragraph = (text: string) => para([str(text)]);
+
+/**
+ * A Word document of these tables, each a grid of text under a paragraph.
+ * None declares its first row as a header, as most Word tables don't.
+ */
+export const wordFile = async (
+  name: string,
+  tables: ReadonlyArray<ReadonlyArray<ReadonlyArray<string>>>,
+): Promise<File> => {
+  const doc = document(
+    tables.flatMap((rows) => [
+      paragraph('A table follows.'),
+      table({ rows: rows.map((row) => row.map((text) => [paragraph(text)])) }),
+    ]),
+  );
+  const writer = Docx.format.writer;
+  if (writer === undefined) throw new Error('The DOCX format has no writer.');
+  const content = await Effect.runPromise(writer.write(narrow(doc, Docx.profile).document));
+  return new File([new Uint8Array(contentToBytes(content))], name, {
+    type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   });
 };
 
