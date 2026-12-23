@@ -8,7 +8,13 @@ import * as Effect from 'effect/Effect';
  * The stories' target and formats: `Contact` (a full name, an email that
  * must hold an `@`, an optional plan), CSV with TSV, and a CSV text's table.
  */
-export { contactTarget, formats, regionOf } from '../../src/stories/demo.ts';
+export {
+  contactTarget,
+  formats,
+  peopleRegion,
+  personTarget,
+  regionOf,
+} from '../../src/stories/demo.ts';
 
 /** A text file, as a user picks one. */
 export const fileOf = (name: string, contents: string, type = 'text/csv'): File =>

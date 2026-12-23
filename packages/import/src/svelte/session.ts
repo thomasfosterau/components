@@ -12,21 +12,20 @@
 
 import {
   applyMapping,
+  type ApplyMappingOptions,
   type CellEdit,
-  columnRef,
+  type CellPosition,
   fingerprintOf,
   regionRead,
   sourceTableFromRegion,
-  type ColumnSuggestion,
+  type FieldDescriptor,
   type FieldMapping,
   type ImportSource,
   type ImportSpec,
   type ImportTarget,
   type RowIssue,
-  type SourceCell,
   type SourceRead,
   type SourceTable,
-  type TargetSchema,
 } from '@thomasfosterau/components-import';
 import {
   bytes,
@@ -47,22 +46,26 @@ import {
   type TableRegion,
 } from '@thomasfosterau/effect-document/schema';
 import * as Arr from 'effect/Array';
+import * as DateTime from 'effect/DateTime';
 import * as Effect from 'effect/Effect';
+import * as Formatter from 'effect/Formatter';
 import * as Option from 'effect/Option';
 import * as P from 'effect/Predicate';
 import * as R from 'effect/Record';
 import * as Result from 'effect/Result';
-import type * as Schema from 'effect/Schema';
+import * as Schema from 'effect/Schema';
 import * as Stream from 'effect/Stream';
+import * as Str from 'effect/String';
+import { cellDisplay, choiceGap, mappingOf, type FieldChoices } from './choices.ts';
 
 /**
  * A target struct whose decoding needs no Effect services, which is what the
  * UI can run on its own: every field kind the mapper supports (strings,
  * numbers, booleans, dates, literals) decodes without one.
  */
-export type ServiceFreeTarget = Schema.Struct<Schema.Struct.Fields> & {
-  readonly DecodingServices: never;
-};
+export type ServiceFreeTarget = Schema.Struct<{
+  readonly [key: string]: Schema.Constraint & { readonly DecodingServices: never };
+}>;
 
 /** Parses a file's content into a document: what the mapper needs of an effect-document `Reader`. */
 export interface ImportReader {
@@ -194,17 +197,6 @@ export interface ImportFile {
   readonly encoding?: string | undefined;
 }
 
-/** What the user chose for one target field: a column by position, or none. */
-export interface FieldChoice {
-  /** The column's position, or `undefined` for no column. */
-  readonly column: number | undefined;
-  /** Whether the choice is the mapper's suggestion, not yet confirmed by the user. */
-  readonly suggested: boolean;
-}
-
-/** The field map's choices, keyed by target field. */
-export type FieldChoices = Readonly<Record<string, FieldChoice>>;
-
 /** A row that did not decode, and why. */
 export interface InvalidRow {
   /** The source row's index. */
@@ -231,13 +223,13 @@ export type InvalidRowPolicy = 'block' | 'exclude' | 'allow';
 export interface ImportResult<A> {
   /** The decoded records, in row order: values of the target's Schema type. */
   readonly records: ReadonlyArray<A>;
-  /** The source row indexes left out under `invalidRows: 'exclude'`; empty otherwise. */
+  /** The source row indexes left out: by the user in the review, and under `invalidRows: 'exclude'` those with issues. */
   readonly excluded: ReadonlyArray<number>;
   /** The rows that did not decode, under `invalidRows: 'allow'`; empty otherwise. */
   readonly invalid: ReadonlyArray<InvalidRow>;
   /** The spec the rows were mapped with, for the app to store or to replay on its server. */
   readonly spec: ImportSpec;
-  /** The user's cell fixes, applied before mapping. Empty until the review step lands. */
+  /** The user's cell fixes, applied before mapping; pass them to `applyMapping` to replay the import. */
   readonly edits: ReadonlyArray<CellEdit>;
 }
 
@@ -404,60 +396,6 @@ export const withSkipRows = (read: SourceRead, skipRows: number | undefined): So
     : { headerRow: read.headerRow, skipRows: skip };
 };
 
-/** The choices the suggestions give, keeping every choice the user has confirmed. */
-export const seedChoices = <S extends TargetSchema>(
-  target: ImportTarget<S>,
-  suggestions: ReadonlyArray<ColumnSuggestion>,
-  previous: FieldChoices,
-): FieldChoices =>
-  R.fromEntries(
-    Arr.map(target.descriptor.fields, (field) => {
-      const kept = Option.fromUndefinedOr(previous[field.key]).pipe(
-        Option.filter((choice) => !choice.suggested),
-      );
-      const choice = Option.getOrElse(kept, (): FieldChoice => {
-        const suggestion = Arr.findFirst(suggestions, (s) => s.field === field.key);
-        return Option.match(suggestion, {
-          onNone: () => ({ column: undefined, suggested: false }),
-          onSome: (s) => ({ column: s.column.index, suggested: true }),
-        });
-      });
-      return [field.key, choice] as const;
-    }),
-  );
-
-/** The keys of the required fields that have no column. */
-export const missingRequired = <S extends TargetSchema>(
-  target: ImportTarget<S>,
-  choices: FieldChoices,
-): ReadonlyArray<string> =>
-  Arr.map(
-    Arr.filter(
-      target.descriptor.fields,
-      (field) => field.isRequired && choices[field.key]?.column === undefined,
-    ),
-    (field) => field.key,
-  );
-
-/** The positions of a table this wide that no field reads, in order. */
-export const unusedColumns = (width: number, choices: FieldChoices): ReadonlyArray<number> => {
-  const used = Arr.map(R.values(choices), (choice) => choice.column);
-  return Arr.filter(
-    Array.from({ length: width }, (_, index) => index),
-    (index) => !Arr.contains(used, index),
-  );
-};
-
-/** A cell as the UI shows it: its text, a `Date` as ISO 8601, nothing for an empty or invalid one. */
-export const cellDisplay = (cell: SourceCell): string => {
-  if (P.isDate(cell)) return Number.isNaN(cell.getTime()) ? '' : cell.toISOString();
-  return cell === undefined ? '' : String(cell);
-};
-
-/** How many columns the table has: its header's width, or its widest row. */
-export const columnCount = (table: SourceTable): number =>
-  Arr.reduce(table.rows, table.headers.length, (widest, row) => Math.max(widest, row.cells.length));
-
 /** The spec's `source`: the file's format and table, and how it is read. */
 const sourceOf = (source: ImportFile, read: SourceRead): ImportSource => {
   const base = {
@@ -479,17 +417,20 @@ export const specFor = (
 ): ImportSpec => ({
   version: 1,
   source: sourceOf(source, read),
-  fields: R.map(choices, (choice): FieldMapping =>
-    choice.column === undefined
-      ? { kind: 'skip' }
-      : {
-          kind: 'column',
-          column: columnRef(table, choice.column),
-          parse: { trimWhitespace: true },
-        },
-  ),
+  fields: R.map(choices, (choice) => mappingOf(table, choice)),
   fingerprint: fingerprintOf(source.format.id, table),
 });
+
+/** What running a mapping takes: the signal that stops it, and the app's own transforms. */
+interface MappingOptions {
+  readonly signal: AbortSignal;
+  readonly transforms?: ApplyMappingOptions['transforms'];
+  /** The user's cell fixes. */
+  readonly edits?: ReadonlyArray<CellEdit>;
+}
+
+const engineOptions = ({ transforms, edits = [] }: MappingOptions): ApplyMappingOptions =>
+  transforms === undefined ? { edits } : { edits, transforms };
 
 /** How many rows {@link mapTable} maps between progress reports. */
 const PROGRESS_EVERY = 250;
@@ -503,12 +444,12 @@ export const mapTable = <S extends ServiceFreeTarget>(
   target: ImportTarget<S>,
   spec: ImportSpec,
   table: SourceTable,
-  options: { readonly signal: AbortSignal; readonly onProgress?: (done: number) => void },
+  options: MappingOptions & { readonly onProgress?: (done: number) => void },
 ): Promise<MappedTable<S['Type']>> => {
   const records: Array<S['Type']> = [];
   const recordRows: Array<number> = [];
   const invalid: Array<InvalidRow> = [];
-  const mapping = applyMapping(target, spec, table).pipe(
+  const mapping = applyMapping(target, spec, table, engineOptions(options)).pipe(
     Stream.grouped(PROGRESS_EVERY),
     Stream.runForEach((batch) =>
       Effect.andThen(
@@ -532,4 +473,127 @@ export const mapTable = <S extends ServiceFreeTarget>(
     Effect.as({ records, recordRows, invalid }),
   );
   return run(mapping, options.signal);
+};
+
+/** Maps one row of `table` again, as {@link mapTable} maps them all. */
+export const mapRow = <S extends ServiceFreeTarget>(
+  target: ImportTarget<S>,
+  spec: ImportSpec,
+  table: SourceTable,
+  row: number,
+  options: MappingOptions,
+): Promise<MappedTable<S['Type']>> =>
+  mapTable(
+    target,
+    spec,
+    { ...table, rows: Arr.filter(table.rows, ({ index }) => index === row) },
+    options,
+  );
+
+/** What a field takes from the first rows of a table. */
+export interface FieldSample {
+  /** Each row's value as text, or the source cell's when it does not fit the field; empty ones left out. */
+  readonly values: ReadonlyArray<string>;
+  /** Why the first row that does not fit the field doesn't. */
+  readonly issue: string | undefined;
+}
+
+/** The target's one field, as a target of its own. */
+const oneField = <S extends ServiceFreeTarget>(
+  target: ImportTarget<S>,
+  field: FieldDescriptor,
+): ImportTarget<ServiceFreeTarget> => ({
+  schema: Schema.Struct(R.filter(target.schema.fields, (_, key) => key === field.key)),
+  descriptor: { fields: [field] },
+});
+
+/** What `mapping` gives a field on the first `rows` rows; fails when it cannot be applied. */
+const sampled = <S extends ServiceFreeTarget>(
+  target: ImportTarget<S>,
+  field: FieldDescriptor,
+  mapping: FieldMapping,
+  table: SourceTable,
+  options: MappingOptions & { readonly rows: number },
+): Effect.Effect<FieldSample, StepError> => {
+  const rows = Arr.take(table.rows, options.rows);
+  const cellText = ({ row, column }: CellPosition): string =>
+    Arr.findFirst(rows, ({ index }) => index === row).pipe(
+      Option.match({ onNone: () => '', onSome: ({ cells }) => cellDisplay(cells[column]) }),
+    );
+  const spec: ImportSpec = {
+    version: 1,
+    source: { format: '', readerOptions: {}, table: [], skipRows: 0 },
+    fields: { [field.key]: mapping },
+    fingerprint: fingerprintOf('', table),
+  };
+  return applyMapping(
+    oneField(target, field),
+    spec,
+    { ...table, rows },
+    engineOptions(options),
+  ).pipe(
+    Stream.runCollect,
+    Effect.map((mapped): FieldSample => {
+      const texts = Arr.map(mapped, ({ result }) =>
+        Result.match(result, {
+          onSuccess: (record) =>
+            Option.match(Option.fromNullishOr(record[field.key]), {
+              onNone: () => '',
+              onSome: (value) => {
+                if (P.isString(value)) return value;
+                if (P.isDate(value)) return cellDisplay(value);
+                return DateTime.isDateTime(value)
+                  ? DateTime.formatIso(value)
+                  : Formatter.format(value);
+              },
+            }),
+          onFailure: ([issue]) => Option.match(issue.cell, { onNone: () => '', onSome: cellText }),
+        }),
+      );
+      const failure = Arr.head(
+        Arr.getSomes(Arr.map(mapped, (row) => Result.getFailure(row.result))),
+      );
+      return {
+        values: Arr.filter(Arr.map(texts, Str.trim), Str.isNonEmpty),
+        issue: Option.getOrUndefined(Option.map(failure, ([first]) => first.message)),
+      };
+    }),
+    Effect.mapError((error) => new StepError(reasonOf(error))),
+  );
+};
+
+/**
+ * What `mapping` gives a field on the first `rows` rows of `table`. Rejects
+ * with a {@link StepError} when the mapping cannot be applied at all.
+ */
+export const sampleField = <S extends ServiceFreeTarget>(
+  target: ImportTarget<S>,
+  field: FieldDescriptor,
+  mapping: FieldMapping,
+  table: SourceTable,
+  options: MappingOptions & { readonly rows: number },
+): Promise<FieldSample> => run(sampled(target, field, mapping, table, options), options.signal);
+
+/** Whether every field's choice is complete and can be applied to `table`. */
+export const canMap = <S extends ServiceFreeTarget>(
+  target: ImportTarget<S>,
+  choices: FieldChoices,
+  table: SourceTable,
+  options: MappingOptions,
+): Promise<boolean> => {
+  const checks = Effect.forEach(
+    target.descriptor.fields,
+    (field) => {
+      const choice = choices[field.key];
+      if (choiceGap(field, choice) !== undefined) return Effect.succeed(false);
+      if (choice === undefined) return Effect.succeed(true);
+      const mapping = mappingOf(table, choice);
+      return Effect.isSuccess(sampled(target, field, mapping, table, { ...options, rows: 0 }));
+    },
+    { concurrency: 1 },
+  );
+  return run(
+    Effect.map(checks, (oks) => Arr.every(oks, (ok) => ok)),
+    options.signal,
+  );
 };

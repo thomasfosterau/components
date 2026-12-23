@@ -1,44 +1,54 @@
 <!-- @component
-The import's field map: one row per target field, each choosing the source column it reads, pre-filled from the column headers.
+The import's field map: one row per target field, each choosing the source column it reads or another way to fill it, pre-filled from the column headers.
 -->
 <!--
   ImportFieldMap — one `FormField` per target field: its title, description
-  and required flag, a `Select` of the table's columns (or none), and a
-  sample of the values the chosen column holds. The choices are pre-filled
-  from `suggestMapping` and marked as suggestions until the user picks a
-  column themselves. A column may feed more than one field, and the columns
-  no field reads are listed, so it is visible what the import drops. The
-  table is read as `read` says, which `ImportReadOptions` sets.
+  and required flag, a `Select` of what fills it, and a sample of what that
+  gives on the first rows. A field takes a column (whole, one part of it, what
+  a pattern finds, or another value for each value), the same value on every
+  row, several columns joined, or one of the app's own transforms
+  (`transformChoices`, run by `transforms`). A column's options say how its
+  numbers, dates, true and false, and empty cells are written.
 
-  `choices` is bindable. A required field with no column is an
-  error only once `showErrors` is set (the mapper sets it when the user
-  tries to go on), so the step does not open on a wall of errors.
+  The choices are pre-filled from `suggestMapping` and marked as suggestions
+  until the user changes them. A column may feed more than one field, and the
+  columns no field reads are listed, so it is visible what the import drops.
+  The table is read as `read` says, which `ImportReadOptions` sets.
+
+  `choices` is bindable; `specFor` turns them into a spec. A required field
+  that nothing fills, or a setting left empty, is an error only once
+  `showErrors` is set (the mapper sets it when the user tries to go on), so
+  the step does not open on a wall of errors. Settings that can't work, such
+  as a malformed pattern, are an error at once.
 
   ARIA contract: each field's label, hint (description, suggestion and
-  sample) and errors stay tied together through `FormField`, and its column
-  picker is a native `Select`. The list of unused columns is plain text in a
-  polite `role="status"` region, so a change is announced.
+  sample) and errors stay tied together through `FormField`, and its picker is
+  a native `Select`. A column's options are a `Disclosure` named after the
+  field; the other ways' settings are a `group` named after it. The list of
+  unused columns is plain text in a polite `role="status"` region, so a change
+  is announced.
 -->
 <script lang="ts" generics="S extends ServiceFreeTarget">
-  import { FormField, Select } from '@thomasfosterau/components';
   import {
     sourceTableFromRegion,
     suggestMapping,
-    type FieldDescriptor,
     type ImportTarget,
     type SourceRead,
+    type Transforms,
   } from '@thomasfosterau/components-import';
   import type { TableRegion } from '@thomasfosterau/effect-document/schema';
   import { untrack } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import {
-    cellDisplay,
     columnCount,
     seedChoices,
     unusedColumns,
     type FieldChoices,
-    type ServiceFreeTarget,
-  } from './session.ts';
+    type TransformChoice,
+  } from './choices.ts';
+  import ImportFieldRow from './ImportFieldRow.svelte';
+  import { defaultFieldMapLabels, type FieldMapLabels } from './labels.ts';
+  import type { ServiceFreeTarget } from './session.ts';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
     /** The import target, from `importTarget(schema)`. */
@@ -47,10 +57,17 @@ The import's field map: one row per target field, each choosing the source colum
     table: TableRegion;
     /** Where the header is and how many rows are skipped, as the read options step set them. */
     read: SourceRead;
-    /** Each target field's column, keyed by field. Bindable; seeded from the suggestions. */
+    /** What fills each target field, keyed by field. Bindable; seeded from the suggestions. */
     choices?: FieldChoices | undefined;
+    /** The app's own transforms, from `makeTransforms`, which `transformChoices` name. */
+    transforms?: Transforms | undefined;
     /**
-     * Show the error on each required field that has no column.
+     * The transforms of `transforms` the user can fill a field with.
+     * @defaultValue `[]`
+     */
+    transformChoices?: readonly TransformChoice[] | undefined;
+    /**
+     * Show the error on each field that is not filled in: a required one with nothing, or a setting left empty.
      * @defaultValue `false`
      */
     showErrors?: boolean | undefined;
@@ -60,7 +77,12 @@ The import's field map: one row per target field, each choosing the source colum
      */
     sampleSize?: number | undefined;
     /**
-     * The column picker's choice for no column.
+     * How many of a column's different values are listed when each becomes another value.
+     * @defaultValue `50`
+     */
+    valueLimit?: number | undefined;
+    /**
+     * The picker's choice for nothing.
      * @defaultValue `'Don’t import'`
      */
     notMappedLabel?: string | undefined;
@@ -80,15 +102,30 @@ The import's field map: one row per target field, each choosing the source colum
      */
     sampleMessage?: ((values: readonly string[]) => string) | undefined;
     /**
-     * Read when the chosen column is empty in the sampled rows.
+     * Read when the field gets no value from the sampled rows.
      * @defaultValue `'No values in the first rows.'`
      */
     emptySampleLabel?: string | undefined;
+    /**
+     * Read when a sampled row does not fit the field, from the reason.
+     * @defaultValue `'Not every row fits: Expected a number.'`, in that shape
+     */
+    sampleIssueMessage?: ((reason: string) => string) | undefined;
     /**
      * The error on a required field with no column.
      * @defaultValue `'Choose a column for this required field.'`
      */
     requiredMessage?: string | undefined;
+    /**
+     * The error on a field with a setting left empty.
+     * @defaultValue `'Fill in the settings for this field.'`
+     */
+    incompleteMessage?: string | undefined;
+    /**
+     * The error on a field whose settings can't work, from the reason.
+     * @defaultValue the reason
+     */
+    invalidMessage?: ((reason: string) => string) | undefined;
     /**
      * The list of the columns no field reads.
      * @defaultValue `'Not imported: Notes, Phone.'`, in that shape
@@ -99,6 +136,11 @@ The import's field map: one row per target field, each choosing the source colum
      * @defaultValue `'Every column is imported.'`
      */
     allUsedLabel?: string | undefined;
+    /**
+     * The words for the ways to fill a field and their settings; the ones left out stay in English.
+     * @defaultValue `{}`
+     */
+    labels?: Partial<FieldMapLabels> | undefined;
   }
 
   let {
@@ -106,33 +148,34 @@ The import's field map: one row per target field, each choosing the source colum
     table,
     read,
     choices = $bindable({}),
+    transforms,
+    transformChoices = [],
     showErrors = false,
     sampleSize = 3,
+    valueLimit = 50,
     notMappedLabel = 'Don’t import',
     columnLabel = (position) => `Column ${position}`,
     suggestedLabel = 'Suggested from the column headers.',
     sampleMessage = (values) => `Sample: ${values.join(', ')}.`,
     emptySampleLabel = 'No values in the first rows.',
+    sampleIssueMessage = (reason) => `Not every row fits: ${reason}`,
     requiredMessage = 'Choose a column for this required field.',
+    incompleteMessage = 'Fill in the settings for this field.',
+    invalidMessage = (reason) => reason,
     unusedMessage = (columns) => `Not imported: ${columns.join(', ')}.`,
     allUsedLabel = 'Every column is imported.',
+    labels = {},
     class: className,
     ...rest
   }: Props = $props();
 
   const source = $derived(sourceTableFromRegion(table, read));
-  const width = $derived(columnCount(source));
-  const nameOfColumn = (index: number): string => {
-    const header = source.headers[index] ?? '';
-    return header === '' ? columnLabel(index + 1) : header;
-  };
-  const columnOptions = $derived([
-    { value: '', label: notMappedLabel },
-    ...Array.from({ length: width }, (_, index) => ({
-      value: String(index),
-      label: nameOfColumn(index),
-    })),
-  ]);
+  const columnNames = $derived(
+    Array.from({ length: columnCount(source) }, (_, index) => {
+      const header = source.headers[index] ?? '';
+      return header === '' ? columnLabel(index + 1) : header;
+    }),
+  );
 
   // Re-seed whenever the table or its read changes: a suggestion follows the
   // headers, a column the user chose stays.
@@ -145,55 +188,40 @@ The import's field map: one row per target field, each choosing the source colum
     );
   });
 
-  const sampleOf = (column: number): readonly string[] =>
-    source.rows
-      .slice(0, sampleSize)
-      .map((row) => cellDisplay(row.cells[column]).trim())
-      .filter((text) => text !== '');
-
-  const hintOf = (field: FieldDescriptor): string => {
-    const choice = choices[field.key];
-    const parts: string[] = [];
-    if (field.description !== undefined) parts.push(field.description);
-    if (choice?.column !== undefined) {
-      if (choice.suggested) parts.push(suggestedLabel);
-      const sample = sampleOf(choice.column);
-      parts.push(sample.length === 0 ? emptySampleLabel : sampleMessage(sample));
-    }
-    return parts.join(' ');
-  };
-
-  const choose = (key: string, value: string): void => {
-    choices = {
-      ...choices,
-      [key]: { column: value === '' ? undefined : Number(value), suggested: false },
-    };
-  };
-
-  const unused = $derived(
-    unusedColumns(width, choices).map(nameOfColumn),
-  );
+  const messages = $derived({
+    notMapped: notMappedLabel,
+    suggested: suggestedLabel,
+    sample: sampleMessage,
+    emptySample: emptySampleLabel,
+    sampleIssue: sampleIssueMessage,
+    required: requiredMessage,
+    incomplete: incompleteMessage,
+    invalid: invalidMessage,
+  });
+  const words = $derived({ ...defaultFieldMapLabels, ...labels });
+  const nothing = { column: undefined, suggested: false };
+  const unused = $derived(unusedColumns(source, choices).map((index) => columnNames[index] ?? ''));
 </script>
 
 <div {...rest} class={['flex flex-col gap-4', className]}>
   {#each target.descriptor.fields as field (field.key)}
-    {@const choice = choices[field.key]}
-    {@const hint = hintOf(field)}
-    <FormField
-      label={field.title ?? field.key}
-      required={field.isRequired}
-      hint={hint === '' ? undefined : hint}
-      errors={showErrors && field.isRequired && choice?.column === undefined ? [requiredMessage] : []}
-    >
-      {#snippet children(control)}
-        <Select
-          {...control}
-          options={columnOptions}
-          value={choice?.column === undefined ? '' : String(choice.column)}
-          onchange={(event) => choose(field.key, event.currentTarget.value)}
-        />
-      {/snippet}
-    </FormField>
+    <ImportFieldRow
+      {target}
+      {field}
+      table={source}
+      choice={choices[field.key] ?? nothing}
+      onChoice={(choice) => {
+        choices = { ...choices, [field.key]: choice };
+      }}
+      {columnNames}
+      {transforms}
+      {transformChoices}
+      {showErrors}
+      {sampleSize}
+      {valueLimit}
+      {messages}
+      labels={words}
+    />
   {/each}
 
   <p role="status" class="text-base-content/70 text-sm">

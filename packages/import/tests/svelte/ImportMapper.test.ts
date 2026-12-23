@@ -329,3 +329,66 @@ test('a file in another text encoding is decoded as the one it looks like', asyn
   expect(result?.records).toEqual([{ name: 'René', email: 'rene@example.com' }]);
   expect(result?.spec.source.encoding).toBe('windows-1252');
 });
+
+test('a transform chosen in the map is applied to every row and kept in the spec', async () => {
+  const onSubmit = vi.fn<Submit>(async () => {});
+  const screen = await render(ImportMapper, {
+    props: { target: contactTarget, formats, onSubmit },
+  });
+  await screen
+    .getByLabelText(/^File to import/u)
+    .upload(fileOf('people.csv', 'First,Last,Email\nAda,Lovelace,ada@example.com\n'));
+  await expect.element(screen.getByText('Detected CSV, 1 table.')).toBeVisible();
+  const next = screen.getByRole('button', { name: 'Continue' });
+  await next.click();
+  await next.click();
+
+  const name = screen.getByRole('combobox', { name: /^Full name/u });
+  await name.selectOptions('Several columns joined');
+  await next.click();
+  await expect.element(name).toHaveFocus();
+  await expect
+    .element(name)
+    .toHaveAccessibleDescription(expect.stringContaining('Fill in the settings for this field.'));
+
+  await screen.getByRole('textbox', { name: 'Columns to join' }).fill('{First} {Last}');
+  await next.click();
+  await screen.getByRole('button', { name: 'Import 1 record' }).click();
+  await expect.element(screen.getByText('Imported.')).toBeVisible();
+
+  const [result] = onSubmit.mock.calls[0] ?? [];
+  expect(result?.records).toEqual([{ name: 'Ada Lovelace', email: 'ada@example.com' }]);
+  expect(result?.spec.fields['name']).toEqual({
+    kind: 'template',
+    template: '{0} {1}',
+    columns: [
+      { header: 'First', index: 0 },
+      { header: 'Last', index: 1 },
+    ],
+  });
+});
+
+test('a field’s issues lead back to its mapping, and fixes survive the trip', async () => {
+  const onSubmit = vi.fn<Submit>(async () => {});
+  const screen = await render(ImportMapper, {
+    props: { target: contactTarget, formats, onSubmit },
+  });
+  await screen.getByLabelText(/^File to import/u).upload(csvWithIssues());
+  await expect.element(screen.getByText('Detected CSV, 1 table.')).toBeVisible();
+  const next = screen.getByRole('button', { name: 'Continue' });
+  await next.click();
+  await next.click();
+  await next.click();
+
+  await screen.getByRole('button', { name: /^Row 3, E-mail/u }).click();
+  await userEvent.keyboard('{Enter}');
+  await screen.getByRole('textbox', { name: 'E-mail' }).fill('nia at example.com');
+  await userEvent.keyboard('{Enter}');
+  await screen.getByRole('button', { name: 'Email: 1 row' }).click();
+  await expect.element(screen.getByRole('combobox', { name: /^Email/u })).toHaveFocus();
+
+  await next.click();
+  await expect
+    .element(screen.getByRole('gridcell', { name: /nia at example.com/u }).first())
+    .toBeVisible();
+});
