@@ -326,6 +326,7 @@ export const fixtures: Record<string, Fixture> = {
     },
     children: false,
   },
+  PopoutWindow: { props: { title: 'Timer' } },
   Popover: { props: { trigger: markup } },
   PopoverTip: { props: { config: tipConfig, store: tipStore } },
   ProgressBar: { props: {} },

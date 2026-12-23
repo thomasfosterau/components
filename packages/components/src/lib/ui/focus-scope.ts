@@ -37,7 +37,8 @@ function wrapped(panel: HTMLElement, backwards: boolean): HTMLElement | undefine
   const stops = tabbables(panel);
   const [first = panel, last = panel] = [stops[0], stops.at(-1)];
   const [edge, next] = backwards ? [first, last] : [last, first];
-  return document.activeElement === edge || document.activeElement === panel ? next : undefined;
+  const { activeElement } = panel.ownerDocument;
+  return activeElement === edge || activeElement === panel ? next : undefined;
 }
 
 export interface FocusScopeOptions {
@@ -54,7 +55,8 @@ export interface FocusScopeOptions {
 export const focusScope =
   ({ trigger, entersOnOpen, traps, onOvertaken }: FocusScopeOptions): Attachment<HTMLElement> =>
   (panel) => {
-    const before = document.activeElement;
+    const page = panel.ownerDocument;
+    const before = page.activeElement;
     const listening = new AbortController();
     const { signal } = listening;
     let last: HTMLElement | undefined;
@@ -68,10 +70,10 @@ export const focusScope =
     };
 
     const frame = requestAnimationFrame(() => {
-      if (entersOnOpen() && !panel.contains(document.activeElement)) enter();
+      if (entersOnOpen() && !panel.contains(page.activeElement)) enter();
     });
 
-    document.addEventListener(
+    page.addEventListener(
       'focusin',
       ({ target }) => {
         if (!(target instanceof HTMLElement)) return;
@@ -107,11 +109,11 @@ export const focusScope =
     return () => {
       cancelAnimationFrame(frame);
       listening.abort();
-      const active = document.activeElement;
-      const lost = active === null || active === document.body || panel.contains(active);
+      const active = page.activeElement;
+      const lost = active === null || active === page.body || panel.contains(active);
       if (last === undefined || !lost) return;
       const back =
-        before instanceof HTMLElement && before !== document.body && before.isConnected
+        before instanceof HTMLElement && before !== page.body && before.isConnected
           ? before
           : trigger();
       back?.focus({ preventScroll: true });

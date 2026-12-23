@@ -98,7 +98,7 @@ export function hoverIntent(options: HoverOptions): HoverIntent {
       close();
     };
 
-    document.addEventListener(
+    panel.ownerDocument.addEventListener(
       'pointermove',
       (event) => {
         if (event.pointerType === 'touch') return;
@@ -126,7 +126,7 @@ export function hoverIntent(options: HoverOptions): HoverIntent {
       },
       { signal, capture: true, passive: true },
     );
-    document.documentElement.addEventListener(
+    panel.ownerDocument.documentElement.addEventListener(
       'pointerleave',
       () => {
         if (over !== undefined) left();

@@ -102,7 +102,9 @@ Supplementary text on hover and on keyboard focus.
       close();
       pressed = true;
       if (event.pointerType === 'touch') return;
-      document.addEventListener(
+      const page =
+        event.currentTarget instanceof Element ? event.currentTarget.ownerDocument : document;
+      page.addEventListener(
         'pointerup',
         () => {
           pressed = false;
