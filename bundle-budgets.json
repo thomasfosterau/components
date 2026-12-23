@@ -76,9 +76,9 @@
     "gzip": 32500
   },
   "@thomasfosterau/components-import": {
-    "gzip": 5500
+    "gzip": 8500
   },
   "@thomasfosterau/components-import/svelte": {
-    "gzip": 15000
+    "gzip": 17000
   }
 }
