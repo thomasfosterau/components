@@ -1,37 +1,37 @@
 <!-- @component
-A small floating panel anchored to a trigger, on bits-ui’s `Popover`.
+A small floating panel anchored to a trigger, for interactive content.
 -->
 <!--
-  Popover — a small floating panel anchored to a trigger, on bits-ui's
-  `Popover`.
+  Popover — unlike a tooltip it holds INTERACTIVE content: it takes focus,
+  closes on Escape and on an outside press, and returns focus to the trigger.
+  The panel is a native `popover="auto"` in the top layer, so opening another
+  one that isn't inside it closes it, as the platform does.
 
-  Unlike a tooltip, a popover holds INTERACTIVE content: it takes focus, it
-  closes on Escape and on an outside click, and it returns focus to the
-  trigger. All of that is bits-ui's — it is precisely the hand-rolled part
-  that is always subtly wrong.
-
-  ARIA contract: bits-ui gives the trigger `aria-haspopup="dialog"` and
-  `aria-expanded` and wires `aria-controls` to the panel, but it leaves the
-  panel's own role to the caller — so `role="dialog"` is set here, where the
-  focus trap and the Escape handler that make the role true already are. When
+  ARIA contract: the trigger has `aria-haspopup="dialog"`, `aria-expanded`
+  and, while open, `aria-controls`; the panel is `role="dialog"`. When
   `title` is set the panel is `aria-labelledby` that heading, so it announces
-  what it is on open; without a title, label it from the call site. The close button is
-  a labelled control, not a bare glyph.
+  what it is on open; without a title, label it from the call site. The close
+  button is a labelled control, not a bare glyph.
 
-  Both snippets take the caller's own element: `trigger` receives the props
-  to spread, so an existing `Button` keeps its own markup.
+  `trigger` receives the props to spread, so an existing `Button` keeps its
+  own markup; it must be something a click activates, a button or a link.
 
-  `modal` picks how much of the page it holds: `false` lets Tab leave the
-  panel, `'trap-focus'` (the default) keeps Tab inside it, and `true` also
-  stops the page scrolling. `openOnHover` opens it after `openDelay` on
-  pointer hover. A panel opened that way takes no focus and traps none until
-  it is pressed or the trigger is clicked; keyboard users open it as usual.
+  A panel `openOnHover` opened takes no focus and traps none until it is
+  pressed or the trigger is clicked, and is a `manual` popover, which that
+  click doesn't close first; keyboard users open it as usual.
+
+  `BitsConfig` sends the bits-ui popups inside the panel (a `Select`, a date
+  picker) into it: in `<body>` they would open under the top layer.
 -->
 <script lang="ts">
   import { X } from '@lucide/svelte';
-  import { Popover } from 'bits-ui';
+  import { BitsConfig } from 'bits-ui';
   import type { Snippet } from 'svelte';
+  import { createAttachmentKey } from 'svelte/attachments';
   import Button from './Button.svelte';
+  import { focusScope, lockScroll } from './focus-scope.ts';
+  import { hoverIntent } from './hover-intent.ts';
+  import Overlay from './Overlay.svelte';
   import VisuallyHidden from './VisuallyHidden.svelte';
 
   interface Props {
@@ -67,11 +67,6 @@ A small floating panel anchored to a trigger, on bits-ui’s `Popover`.
      * @defaultValue `8`
      */
     collisionPadding?: number | Partial<Record<'top' | 'right' | 'bottom' | 'left', number>> | undefined;
-    /**
-     * Keep the panel in view while the trigger scrolls away: `'partial'` until the trigger is gone, `'always'` regardless.
-     * @defaultValue `'partial'`
-     */
-    sticky?: 'partial' | 'always' | undefined;
     /**
      * Hide the panel when the trigger is scrolled out of view.
      * @defaultValue `false`
@@ -122,7 +117,6 @@ A small floating panel anchored to a trigger, on bits-ui’s `Popover`.
     alignOffset = 0,
     avoidCollisions = true,
     collisionPadding = 8,
-    sticky = 'partial',
     hideWhenDetached = false,
     anchor,
     modal = 'trap-focus',
@@ -136,46 +130,132 @@ A small floating panel anchored to a trigger, on bits-ui’s `Popover`.
     children,
   }: Props = $props();
 
-  const titleId = $props.id();
+  const uid = $props.id();
+  const titleId = `${uid}-title`;
+  const panelId = `${uid}-panel`;
+
+  let button: HTMLElement | null = null;
+  /** The pointer resting on the trigger opened it, rather than a press. */
+  let hovered = $state(false);
+  /** Whether a hover-opened panel has been pressed, or focused, and so stays. */
+  let kept = $state(false);
+
+  const setOpen = (next: boolean): void => {
+    open = next;
+    if (next) return;
+    hovered = false;
+    kept = false;
+  };
+  const close = (): void => setOpen(false);
+
+  const hover = hoverIntent({
+    trigger: () => button,
+    openDelay: () => openDelay,
+    closeDelay: () => closeDelay,
+    onOpen: () => {
+      if (open) return;
+      hovered = true;
+      open = true;
+    },
+    onClose: () => {
+      if (hovered && !kept) close();
+    },
+  });
+
+  const keep = (): void => {
+    kept = true;
+    hover.cancel();
+  };
+
+  /** Whether it was open when the press began: the browser closes it before the click arrives. */
+  let openAtPress = false;
+  const onpointerdown = (): void => {
+    openAtPress = open;
+  };
+  const onclick = (event: MouseEvent): void => {
+    hover.cancel();
+    if (hovered && !kept) {
+      keep();
+      return;
+    }
+    // A click from the keyboard, or from script, had no press.
+    setOpen(!(event.detail === 0 ? open : openAtPress));
+  };
+
+  const triggerProps = $derived({
+    'aria-haspopup': 'dialog',
+    'aria-expanded': open,
+    'aria-controls': open ? panelId : undefined,
+    'data-state': open ? 'open' : 'closed',
+    'data-popover-trigger': '',
+    onpointerdown,
+    onclick,
+    onpointerenter: openOnHover ? hover.onpointerenter : undefined,
+    onpointerleave: openOnHover ? hover.onpointerleave : undefined,
+    [createAttachmentKey()]: (element: HTMLElement) => {
+      button = element;
+      return () => {
+        if (button === element) button = null;
+      };
+    },
+  });
+
+  /** Kept after it closes, so a popup closing inside it isn't sent to `<body>` first. */
+  let panel: HTMLElement | undefined = $state.raw();
+  const remember = (element: HTMLElement): void => {
+    panel = element;
+  };
+
+  const anchorElement = (): Element | null =>
+    typeof anchor === 'string' ? document.querySelector(anchor) : (anchor ?? button);
+  const takesFocus = (): boolean => !hovered || kept;
+  const scope = focusScope({
+    trigger: () => button,
+    entersOnOpen: takesFocus,
+    traps: () => modal !== false && takesFocus(),
+    onOvertaken: close,
+  });
 </script>
 
-<Popover.Root bind:open>
-  <Popover.Trigger {openOnHover} {openDelay} {closeDelay}>
-    {#snippet child({ props })}
-      {@render trigger({ props })}
-    {/snippet}
-  </Popover.Trigger>
-  <Popover.Portal>
-    <Popover.Content
-      {side}
-      {align}
-      {sideOffset}
-      {alignOffset}
-      {avoidCollisions}
-      {collisionPadding}
-      {sticky}
-      {hideWhenDetached}
-      customAnchor={anchor ?? null}
-      trapFocus={modal !== false}
-      preventScroll={modal === true}
-      role="dialog"
-      aria-labelledby={title === undefined ? undefined : titleId}
-      class={['card card-border bg-base-100 rounded-box z-50 w-72 p-4 shadow-md', className]}
-    >
-      {#if closeLabel !== undefined}
-        <Popover.Close>
-          {#snippet child({ props })}
-            <Button {...props} variant="ghost" size="sm" class="absolute top-2 right-2 btn-square">
-              <X class="size-4" aria-hidden="true" />
-              <VisuallyHidden>{closeLabel}</VisuallyHidden>
-            </Button>
-          {/snippet}
-        </Popover.Close>
-      {/if}
-      {#if title !== undefined}
-        <p id={titleId} class="mb-2 pr-8 font-semibold">{title}</p>
-      {/if}
-      {@render children()}
-    </Popover.Content>
-  </Popover.Portal>
-</Popover.Root>
+{@render trigger({ props: triggerProps })}
+<Overlay
+  {open}
+  kind={hovered ? 'manual' : 'auto'}
+  trigger={() => button}
+  onDismiss={close}
+  place={{
+    anchor: anchorElement,
+    side,
+    align,
+    offset: sideOffset,
+    alignOffset,
+    avoidCollisions,
+    collisionPadding,
+    hideWhenDetached,
+  }}
+  id={panelId}
+  role="dialog"
+  tabindex={-1}
+  aria-labelledby={title === undefined ? undefined : titleId}
+  data-popover-content=""
+  class={['card card-border bg-base-100 rounded-box z-50 w-72 p-4 shadow-md outline-hidden', className]}
+  onpointerdown={keep}
+  onfocusin={keep}
+  {@attach remember}
+  {@attach scope}
+  {@attach modal === true && lockScroll}
+  {@attach hovered && hover.follow}
+>
+  {#if closeLabel !== undefined}
+    <Button variant="ghost" size="sm" class="absolute top-2 right-2 btn-square" onclick={close}>
+      <X class="size-4" aria-hidden="true" />
+      <VisuallyHidden>{closeLabel}</VisuallyHidden>
+    </Button>
+  {/if}
+  {#if title !== undefined}
+    <p id={titleId} class="mb-2 pr-8 font-semibold">{title}</p>
+  {/if}
+  <BitsConfig {...panel === undefined ? {} : { defaultPortalTo: panel }}>
+    {@render children()}
+  </BitsConfig>
+</Overlay>

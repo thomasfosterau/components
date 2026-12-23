@@ -1,5 +1,6 @@
-import { afterEach, expect, test } from 'vite-plus/test';
+import { afterEach, expect, test, vi } from 'vite-plus/test';
 import {
+  measuredPlacement,
   positionArea,
   positioned,
   sideOf,
@@ -10,6 +11,7 @@ const frame = (): Promise<void> => new Promise((resolve) => requestAnimationFram
 
 const cleanups: (() => void)[] = [];
 afterEach(() => {
+  vi.restoreAllMocks();
   for (const cleanup of cleanups.splice(0)) cleanup();
   document.body.replaceChildren();
 });
@@ -108,4 +110,59 @@ test('positionArea and sideOf', () => {
   const anchor = new DOMRect(100, 100, 50, 20);
   expect(sideOf(new DOMRect(100, 124, 50, 50), anchor)).toBe('bottom');
   expect(sideOf(new DOMRect(40, 100, 50, 20), anchor)).toBe('left');
+});
+
+test('collisionPadding keeps the popup off the viewport’s edge, and alignOffset moves it along', async () => {
+  const centred = await mount(
+    { top: '40px', left: '10px' },
+    { align: 'center', collisionPadding: 8 },
+  );
+  expect(centred.p.left).toBeCloseTo(8, 0);
+  expect(centred.p.top).toBeCloseTo(centred.a.bottom + 4, 0);
+
+  const moved = await mount({ top: '40px', left: '40px' }, { alignOffset: 12 });
+  expect(moved.p.left).toBeCloseTo(moved.a.left + 12, 0);
+});
+
+test('avoidCollisions: false keeps the side it was given', async () => {
+  const { a, p } = await mount({ bottom: '10px', left: '40px' }, { avoidCollisions: false });
+
+  expect(p.top).toBeCloseTo(a.bottom + 4, 0);
+});
+
+test('without CSS anchor positioning, it measures the same place', async () => {
+  vi.spyOn(CSS, 'supports').mockReturnValue(false);
+
+  const below = await mount(
+    { top: '40px', left: '10px' },
+    { align: 'center', collisionPadding: 8, offset: 6 },
+  );
+  expect(below.p.top).toBeCloseTo(below.a.bottom + 6, 0);
+  expect(below.p.left).toBeCloseTo(8, 0);
+
+  const flipped = await mount({ bottom: '10px', left: '40px' });
+  expect(flipped.p.bottom).toBeCloseTo(flipped.a.top - 4, 0);
+  expect(flipped.popup.dataset['side']).toBe('top');
+});
+
+test('measuredPlacement on each side, and where neither side fits', () => {
+  const anchor = new DOMRect(100, 100, 50, 20);
+  const popup = { width: 80, height: 40 };
+  const viewport = { width: 400, height: 300 };
+  const at = (options: Partial<PositionedOptions>, view = viewport) =>
+    measuredPlacement({ anchor: () => null, offset: 5, ...options }, anchor, popup, view);
+
+  expect(at({ side: 'right', align: 'center' })).toEqual({ left: 155, top: 90 });
+  expect(at({ side: 'left', align: 'end' })).toEqual({ left: 15, top: 80 });
+  expect(at({ side: 'top', align: 'end', alignOffset: 10 })).toEqual({ left: 60, top: 55 });
+  // No room on either side: it stays on the one asked for.
+  expect(at({ side: 'left' }, { width: 160, height: 300 })).toEqual({ left: 15, top: 100 });
+  expect(
+    measuredPlacement(
+      { anchor: () => null, side: 'left', offset: 5 },
+      anchor,
+      { width: 200, height: 40 },
+      { width: 200, height: 300 },
+    ),
+  ).toEqual({ left: -105, top: 100 });
 });

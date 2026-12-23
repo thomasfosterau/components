@@ -1,36 +1,29 @@
 <!-- @component
-Supplementary text on hover and on keyboard focus, on bits-ui’s `Tooltip`.
+Supplementary text on hover and on keyboard focus.
 -->
 <!--
-  Tooltip — supplementary text on hover and on keyboard focus, on bits-ui's
-  `Tooltip`.
+  Tooltip — works alone, `<Tooltip text="…">{trigger}</Tooltip>` is the whole
+  API; inside a `TooltipProvider` (and so inside every `Toolbar`) neighbours
+  open without the delay once one has shown. One shows at a time.
 
-  Works without a provider: bits-ui's `Tooltip.Root` needs a
-  `Tooltip.Provider` ancestor, so a lone tooltip mounts its own and
-  `<Tooltip text="…">{trigger}</Tooltip>` is the whole API. Inside a
-  `TooltipProvider` (and so inside every `Toolbar`) it shares that one
-  instead, so neighbours open without the delay once one has shown, and one
-  shows at a time.
+  The bubble is `popover="hint"`, which leaves an open `Popover` alone, so a
+  tooltip works inside one. Browsers without `hint` treat it as `manual`, and
+  `layer` does the rest. Activating the trigger, Escape and a press outside
+  close it.
 
-  Activating the trigger, Escape and a press outside close it (bits-ui's
-  defaults, pinned by tests).
-
-  ARIA contract: bits-ui wires `aria-describedby` from the trigger to the
-  content — DESCRIBED, not labelled, because a tooltip supplements a name it
+  ARIA contract: `aria-describedby` from the trigger to the bubble while it
+  is open — DESCRIBED, not labelled, because a tooltip supplements a name it
   must never be the only source of. An icon-only control still needs its own
   accessible name (`VisuallyHidden`, or `aria-label`); a tooltip is not it,
-  since a tooltip is unreachable to touch users entirely. The Kit leaves the
-  description off unless asked (`describesTrigger`); ours keeps it on, since
-  a tooltip's text is almost always worth hearing, and a caller who repeats
-  the name in it should shorten the text rather than hide it.
-
-  The trigger renders through bits-ui's `child` snippet, so the caller's own
-  element keeps its semantics instead of being wrapped in another button.
+  since a tooltip is unreachable to touch users entirely. A caller who
+  repeats the name in the text should shorten the text rather than hide it.
 -->
 <script lang="ts">
-  import { Tooltip } from 'bits-ui';
   import type { Snippet } from 'svelte';
-  import { insideTooltipProvider } from './tooltip-context.ts';
+  import { createAttachmentKey } from 'svelte/attachments';
+  import { hoverIntent } from './hover-intent.ts';
+  import Overlay from './Overlay.svelte';
+  import { createTooltipGroup, getTooltipGroup } from './tooltip-context.ts';
 
   interface Props {
     /** The tooltip's text. Ignored when `content` is given. */
@@ -68,39 +61,108 @@ Supplementary text on hover and on keyboard focus, on bits-ui’s `Tooltip`.
     children,
   }: Props = $props();
 
-  const shared = insideTooltipProvider();
+  const id = $props.id();
+  const group =
+    getTooltipGroup() ??
+    createTooltipGroup(
+      () => 400,
+      () => 300,
+    );
+
+  let element: HTMLElement | null = null;
+  /** Focus opened it, so the pointer leaving doesn't close it. */
+  let focused = $state(false);
+  /** A press is under way or a touch came last: the focus it gives doesn't open the tooltip. */
+  let pressed = false;
+
+  const hover = hoverIntent({
+    trigger: () => element,
+    openDelay: () => group.openDelay(openDelay),
+    closeDelay: () => 0,
+    onOpen: () => {
+      open = true;
+    },
+    onClose: () => close(),
+  });
+
+  const close = (): void => {
+    hover.cancel();
+    open = false;
+    focused = false;
+  };
+
+  const triggerProps = $derived({
+    tabindex: 0,
+    'aria-describedby': open ? id : undefined,
+    'data-state': open ? 'open' : 'closed',
+    'data-tooltip-trigger': '',
+    onpointerenter: hover.onpointerenter,
+    onpointerleave: hover.onpointerleave,
+    onpointerdown: (event: PointerEvent) => {
+      close();
+      pressed = true;
+      if (event.pointerType === 'touch') return;
+      document.addEventListener(
+        'pointerup',
+        () => {
+          pressed = false;
+        },
+        { once: true },
+      );
+    },
+    onfocus: () => {
+      if (pressed) return;
+      hover.cancel();
+      focused = true;
+      open = true;
+    },
+    onblur: () => {
+      pressed = false;
+      close();
+    },
+    onclick: close,
+    [createAttachmentKey()]: (node: HTMLElement) => {
+      element = node;
+      return () => {
+        if (element === node) element = null;
+      };
+    },
+  });
+
+  /** The page scrolled the trigger from under the pointer. */
+  const onscroll = ({ target }: Event): void => {
+    if (!focused && target instanceof Node && target.contains(element)) close();
+  };
+  const showing = (): (() => void) => {
+    group.opened();
+    addEventListener('scroll', onscroll, { capture: true, passive: true });
+    return () => {
+      removeEventListener('scroll', onscroll, { capture: true });
+      group.closed();
+    };
+  };
 </script>
 
-{#snippet tooltip()}
-  <Tooltip.Root bind:open {...openDelay === undefined ? {} : { delayDuration: openDelay }}>
-    <Tooltip.Trigger>
-      {#snippet child({ props })}
-        {@render children({ props })}
-      {/snippet}
-    </Tooltip.Trigger>
-    <Tooltip.Portal>
-      <Tooltip.Content
-        {side}
-        {sideOffset}
-        class={[
-          'bg-neutral text-neutral-content rounded-box z-50 max-w-xs px-3 py-1.5 text-sm shadow-md',
-          className,
-        ]}
-      >
-        {#if content}
-          {@render content()}
-        {:else if text !== undefined}
-          {text}
-        {/if}
-      </Tooltip.Content>
-    </Tooltip.Portal>
-  </Tooltip.Root>
-{/snippet}
-
-{#if shared}
-  {@render tooltip()}
-{:else}
-  <Tooltip.Provider delayDuration={openDelay ?? 400}>
-    {@render tooltip()}
-  </Tooltip.Provider>
-{/if}
+{@render children({ props: triggerProps })}
+<Overlay
+  {id}
+  {open}
+  kind="hint"
+  trigger={() => element}
+  onDismiss={close}
+  place={{ side, align: 'center', offset: sideOffset, hideWhenDetached: false }}
+  role="tooltip"
+  data-tooltip-content=""
+  class={[
+    'bg-neutral text-neutral-content rounded-box z-50 max-w-xs px-3 py-1.5 text-sm shadow-md forced-colors:border',
+    className,
+  ]}
+  {@attach showing}
+  {@attach !focused && hover.follow}
+>
+  {#if content}
+    {@render content()}
+  {:else if text !== undefined}
+    {text}
+  {/if}
+</Overlay>

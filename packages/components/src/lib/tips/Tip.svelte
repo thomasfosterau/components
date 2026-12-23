@@ -15,12 +15,8 @@ One piece of inline guidance that shows only when its store allows and closes fo
   `role="status"` with `aria-live="polite"`: a tip is an offer, not an
   interruption, so it is announced at the next pause rather than immediately.
 
-  The Escape-to-dismiss listener is hand-rolled rather than left to bits-ui:
-  this component has no bits-ui primitive backing it (it is a plain `alert`,
-  not a dialog or popover), and the key has to be scoped to "only the topmost
-  tip on the page" via the shared `TipStack` — a concern bits-ui's own
-  Escape handling knows nothing about. `PopoverTip` wires the same stack into
-  its bits-ui `Popover` instead, once there is a floating layer to hand it to.
+  Escape is scoped to "only the topmost tip on the page" by the shared
+  `TipStack`; `PopoverTip`, which floats this, leaves the key to it.
 -->
 <script lang="ts">
   import { onMount } from 'svelte';

@@ -2,10 +2,9 @@
 Marks the element a `Tour` step points at; the step's dialog floats beside it while that step is current.
 -->
 <script lang="ts">
-  import { Popover } from 'bits-ui';
   import { onMount, type Snippet } from 'svelte';
+  import Overlay from '../ui/Overlay.svelte';
   import { getTourContext } from './tour-context.ts';
-  import type { TipPlacement } from './types.ts';
 
   interface Props {
     /** The `id` of the `TourStep` shown here. */
@@ -21,7 +20,7 @@ Marks the element a `Tour` step points at; the step's dialog floats beside it wh
   const tour = getTourContext();
   const uid = $props.id();
   let nextButton = $state<HTMLButtonElement | null>(null);
-  let anchor = $state<HTMLSpanElement | null>(null);
+  let anchor: HTMLSpanElement | undefined = $state();
 
   onMount(() => tour.mount(step));
 
@@ -30,61 +29,54 @@ Marks the element a `Tour` step points at; the step's dialog floats beside it wh
   const position = $derived(tour.position());
   const last = $derived(position.index === position.total);
 
-  const placementSide: Record<TipPlacement, 'top' | 'right' | 'bottom' | 'left'> = {
-    top: 'top',
-    bottom: 'bottom',
-    left: 'left',
-    right: 'right',
+  // The wrapper has no box of its own; the element inside it has.
+  const trigger = (): HTMLElement | null =>
+    anchor?.firstElementChild instanceof HTMLElement ? anchor.firstElementChild : (anchor ?? null);
+
+  const focusNext = (): (() => void) => {
+    const frame = requestAnimationFrame(() => nextButton?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(frame);
   };
 
-  function focusNext(event: Event): void {
-    event.preventDefault();
-    nextButton?.focus();
-  }
-
-  function escape(event: KeyboardEvent): void {
-    event.preventDefault();
+  const escape = (): void => {
     if (tour.stack.isTopmost(tour.id)) tour.skip();
-  }
+  };
 </script>
 
-<Popover.Root {open}>
-  <span bind:this={anchor} class="contents">
-    {@render children()}
-  </span>
-  {#if open && current !== undefined}
-    <Popover.Portal>
-      <Popover.Content
-        customAnchor={anchor}
-        side={placementSide[current.placement ?? 'bottom']}
-        sideOffset={8}
-        trapFocus={false}
-        role="dialog"
-        aria-labelledby={`${uid}-title`}
-        aria-describedby={`${uid}-message ${uid}-position`}
-        onOpenAutoFocus={focusNext}
-        onCloseAutoFocus={(event) => event.preventDefault()}
-        onEscapeKeydown={escape}
-        onInteractOutside={(event) => event.preventDefault()}
-        class={['card card-border bg-base-100 z-50 w-72 p-4 shadow-md', className]}
-      >
-        <p id={`${uid}-title`} class="font-semibold">{current.title}</p>
-        <p id={`${uid}-message`} class="mt-1 text-sm">{current.message ?? ''}</p>
-        <div class="mt-3 flex items-center gap-2">
-          <span id={`${uid}-position`} class="text-base-content/70 text-xs">
-            {tour.labels.position(position.index, position.total)}
-          </span>
-          <button type="button" class="btn btn-ghost btn-xs ms-auto" onclick={tour.skip}>{tour.labels.skip}</button>
-          <div class="join">
-            {#if position.index > 1}
-              <button type="button" class="btn btn-sm join-item" onclick={tour.back}>{tour.labels.back}</button>
-            {/if}
-            <button bind:this={nextButton} type="button" class="btn btn-primary btn-sm join-item" onclick={tour.next}>
-              {last ? tour.labels.done : tour.labels.next}
-            </button>
-          </div>
-        </div>
-      </Popover.Content>
-    </Popover.Portal>
-  {/if}
-</Popover.Root>
+<span bind:this={anchor} class="contents">
+  {@render children()}
+</span>
+{#if open && current !== undefined}
+  <!-- A press outside leaves the tour where it is, so this isn't an `auto` popover. -->
+  <Overlay
+    open
+    kind="manual"
+    {trigger}
+    onDismiss={() => {}}
+    onEscape={escape}
+    place={{ side: current.placement ?? 'bottom', align: 'center', offset: 8, collisionPadding: 8 }}
+    role="dialog"
+    aria-labelledby={`${uid}-title`}
+    aria-describedby={`${uid}-message ${uid}-position`}
+    data-popover-content=""
+    class={['card card-border bg-base-100 z-50 w-72 p-4 shadow-md', className]}
+    {@attach focusNext}
+  >
+    <p id={`${uid}-title`} class="font-semibold">{current.title}</p>
+    <p id={`${uid}-message`} class="mt-1 text-sm">{current.message ?? ''}</p>
+    <div class="mt-3 flex items-center gap-2">
+      <span id={`${uid}-position`} class="text-base-content/70 text-xs">
+        {tour.labels.position(position.index, position.total)}
+      </span>
+      <button type="button" class="btn btn-ghost btn-xs ms-auto" onclick={tour.skip}>{tour.labels.skip}</button>
+      <div class="join">
+        {#if position.index > 1}
+          <button type="button" class="btn btn-sm join-item" onclick={tour.back}>{tour.labels.back}</button>
+        {/if}
+        <button bind:this={nextButton} type="button" class="btn btn-primary btn-sm join-item" onclick={tour.next}>
+          {last ? tour.labels.done : tour.labels.next}
+        </button>
+      </div>
+    </div>
+  </Overlay>
+{/if}

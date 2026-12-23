@@ -2,14 +2,12 @@
 Shares one tooltip state among the `Tooltip`s inside it: once one has shown, its neighbours open without the delay, and only one shows at a time.
 -->
 <!--
-  Every `Tooltip` works alone, mounting its own provider; inside this one it
-  shares it instead. Wrap a toolbar, a button row or the whole app. `Toolbar`
+  Every `Tooltip` works alone; inside this one they share its delays. Wrap a toolbar, a button row or the whole app. `Toolbar`
   wraps its controls in one already.
 -->
 <script lang="ts">
-  import { Tooltip } from 'bits-ui';
   import type { Snippet } from 'svelte';
-  import { markTooltipProvider } from './tooltip-context.ts';
+  import { createTooltipGroup, setTooltipGroup } from './tooltip-context.ts';
 
   interface Props {
     /**
@@ -28,9 +26,12 @@ Shares one tooltip state among the `Tooltip`s inside it: once one has shown, its
 
   let { openDelay = 400, skipDelay = 300, children }: Props = $props();
 
-  markTooltipProvider();
+  setTooltipGroup(
+    createTooltipGroup(
+      () => openDelay,
+      () => skipDelay,
+    ),
+  );
 </script>
 
-<Tooltip.Provider delayDuration={openDelay} skipDelayDuration={skipDelay}>
-  {@render children()}
-</Tooltip.Provider>
+{@render children()}

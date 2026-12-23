@@ -19,7 +19,7 @@ A guided sequence of anchored steps (Next, Back, Skip, "Step 2 of 4"), remembere
   tour. There is no CSS-selector lookup to break on re-render.
 
   ARIA and keyboard contract: each step is a non-modal `role="dialog"` on
-  bits-ui `Popover`, named by its title and described by its message and
+  native `popover`, named by its title and described by its message and
   its position ("Step 2 of 4"). The position is part of the description,
   not a live region: moving focus into the step already announces it.
   Focus moves to the step's Next (or Done) button as it opens; the page

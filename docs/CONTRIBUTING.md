@@ -43,7 +43,7 @@
 - Every string is a prop with an English default; accessible-name props end in `Label`. Links and locale come from `getComponentsContext()`.
 - Optional props are `T | undefined` (`exactOptionalPropertyTypes` is on).
 - daisyUI classes come from a literal lookup table (`Record<Variant, string>`), never a template string: Tailwind only sees complete class names. Use semantic tokens (`bg-base-200`), never raw colours.
-- Anything with focus management, keyboard semantics or a popover builds on bits-ui.
+- Anything with focus management or keyboard semantics builds on bits-ui. A popup that isn't a menu, listbox or modal dialog builds on `ui/Overlay.svelte` (a native `popover`).
 - Forced-colours mode (Windows High Contrast) repaints colours and drops `box-shadow`, so focus and selection can't rest on a background, a ring or a shadow alone. Hide an outline with `outline-hidden`, never `outline-none` (a test checks), which keeps it visible there; give `ring-*` or background states a `forced-colors:` border or outline in a system colour (`Highlight`, `CanvasText`). Where colour is the data (swatches, chart marks), set `forced-color-adjust-none` on the sample alone and draw its edge in a system colour. `tests/a11y/forced-colors.test.ts` emulates the mode.
 - Accessible name, role and state are part of a component's API and are pinned by a browser test. Every component has a story (`src/stories/<family>/`) and a test (`tests/<family>/`).
 - `.svelte` files are formatted by hand: two spaces, single quotes, semicolons.
