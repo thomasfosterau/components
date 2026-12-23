@@ -99,4 +99,5 @@ jobs:
           cache: true
           run-install: true
       - run: vp run -r sync
-      - run: vp run --filter ./packages/components --filter ./packages/mapbox --filter ./packages/import test:unit
+      # One suite at a time: with two browsers running at once, Firefox's page has crashed.
+      - run: vp run --concurrency-limit 1 --filter ./packages/components --filter ./packages/mapbox --filter ./packages/maplibre --filter ./packages/import test:unit
