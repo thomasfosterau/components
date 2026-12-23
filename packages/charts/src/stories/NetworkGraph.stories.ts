@@ -7,8 +7,6 @@ const kindColours = {
   project: 'var(--color-chart-2)',
   topic: 'var(--color-chart-3)',
   knows: 'var(--color-chart-4)',
-  works: 'var(--color-neutral)',
-  writes: 'var(--color-neutral)',
 };
 
 const nodes: readonly NetworkNode[] = [
@@ -44,7 +42,8 @@ type Story = StoryObj<typeof meta>;
 
 export const WholeNetwork: Story = {
   args: {
-    description: 'Drag the background to pan, scroll to zoom, or drag a node to reposition it.',
+    description:
+      'Drag the background to pan, scroll with Ctrl or ⌘ held to zoom, or drag a node to reposition it.',
   },
 };
 
@@ -55,6 +54,13 @@ export const LocalNeighbourhood: Story = {
     showList: true,
     listLabel: 'Ada and her links, as a list',
     description: 'Only Ada and her immediate neighbours are included.',
+  },
+};
+
+export const FillsThePage: Story = {
+  args: {
+    cooperativeGestures: false,
+    description: 'Every wheel turn and touch moves the graph, so the page does not scroll past it.',
   },
 };
 
