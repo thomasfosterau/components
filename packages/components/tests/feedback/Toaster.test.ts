@@ -15,7 +15,7 @@
  * itself and let a late (or early) timer pass.
  */
 
-import { afterEach, expect, test, vi } from 'vite-plus/test';
+import { afterEach, beforeEach, expect, test, vi } from 'vite-plus/test';
 import { flushSync } from 'svelte';
 import { userEvent } from 'vite-plus/test/browser';
 import { render } from 'vitest-browser-svelte';
@@ -23,6 +23,11 @@ import { createToaster } from '../../src/lib/feedback/toaster-relay.ts';
 import ToasterFixture from './fixtures/ToasterFixture.svelte';
 import ToasterOverDialogFixture from './fixtures/ToasterOverDialogFixture.svelte';
 import { outsidePressSettled } from '../timing.ts';
+
+// A toast that opens under the pointer, where the last test left it, holds its timer.
+beforeEach(async () => {
+  await userEvent.hover(document.documentElement, { position: { x: 300, y: 500 } });
+});
 
 afterEach(() => {
   vi.useRealTimers();
