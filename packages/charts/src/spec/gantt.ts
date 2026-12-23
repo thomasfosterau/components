@@ -11,6 +11,10 @@
  * @module
  */
 
+import * as Arr from 'effect/Array';
+import * as Option from 'effect/Option';
+import * as Order from 'effect/Order';
+import * as P from 'effect/Predicate';
 import type { ChartSpec, Datum, DatumValue, FieldType } from './types.ts';
 
 /** The fields of each row that `ganttSpec` reads. */
@@ -36,30 +40,26 @@ export interface GanttOptions extends GanttFields {
   readonly time?: Extract<FieldType, 'temporal' | 'quantitative'> | undefined;
 }
 
-/** A start value as a number for ordering; `undefined` sorts last. */
-const startKey = (value: DatumValue | undefined): number | undefined => {
-  if (typeof value === 'number') return value;
-  if (typeof value === 'string') {
+/** A start value as a number for ordering, when it has one. */
+const startKey = (value: DatumValue | undefined): Option.Option<number> => {
+  if (P.isNumber(value)) return Option.some(value);
+  if (P.isString(value)) {
     const parsed = Date.parse(value);
-    return Number.isNaN(parsed) ? undefined : parsed;
+    return Number.isNaN(parsed) ? Option.none() : Option.some(parsed);
   }
-  return undefined;
+  return Option.none();
 };
 
-const byStart =
-  (field: string) =>
-  (a: Datum, b: Datum): number => {
-    const left = startKey(a[field]);
-    const right = startKey(b[field]);
-    if (left === undefined) return right === undefined ? 0 : 1;
-    if (right === undefined) return -1;
-    return left - right;
-  };
+/** Rows by start, unreadable starts last. */
+const byStart = (field: string): Order.Order<Datum> =>
+  Order.mapInput(
+    Order.combine(Order.mapInput(Order.Boolean, Option.isNone), Option.makeOrder(Order.Number)),
+    (row: Datum) => startKey(row[field]),
+  );
 
 /** Each task once, in the order its earliest row starts. */
-const taskOrder = (rows: ReadonlyArray<Datum>, field: string): string[] => [
-  ...new Set(rows.map((row) => String(row[field] ?? ''))),
-];
+const taskOrder = (rows: ReadonlyArray<Datum>, field: string): Array<string> =>
+  Arr.dedupe(Arr.map(rows, (row) => String(row[field] ?? '')));
 
 /**
  * Build a spec 1.1 Gantt chart from `rows`. The rows are sorted by `start`
@@ -72,7 +72,7 @@ const taskOrder = (rows: ReadonlyArray<Datum>, field: string): string[] => [
  */
 export function ganttSpec(rows: ReadonlyArray<Datum>, options: GanttOptions): ChartSpec {
   const time = options.time ?? 'temporal';
-  const sorted = rows.toSorted(byStart(options.start));
+  const sorted = Arr.sort(rows, byStart(options.start));
   return {
     specVersion: '1.1',
     mark: 'bar',

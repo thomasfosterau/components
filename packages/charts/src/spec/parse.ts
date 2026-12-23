@@ -37,8 +37,8 @@ const parseOptions = { onExcessProperty: 'error', errors: 'all' } as const;
 
 const decodeChartSpec = Schema.decodeUnknownResult(ChartSpecSchema, parseOptions);
 const decodeLayerSpec = Schema.decodeUnknownResult(LayerSpecSchema, parseOptions);
-const encodeChartSpec = Schema.encodeUnknownSync(ChartSpecSchema, parseOptions);
-const encodeLayerSpec = Schema.encodeUnknownSync(LayerSpecSchema, parseOptions);
+const encodeChartSpec = Schema.encodeUnknownResult(ChartSpecSchema, parseOptions);
+const encodeLayerSpec = Schema.encodeUnknownResult(LayerSpecSchema, parseOptions);
 
 /**
  * Degrading parse options, for a newer `1.N` document only: unknown keys
@@ -594,8 +594,11 @@ export function validateSpec(input: unknown): ValidationResult {
  * Encodes a {@link ChartDocument} back to a plain JSON-safe value, suitable
  * for persisting (e.g. into rich-text node attrs).
  *
- * @throws when `spec` does not satisfy the schema.
+ * @throws {SpecValidationError} when `spec` does not satisfy the schema.
  */
 export function encodeSpec(spec: ChartDocument): unknown {
-  return isLayerSpec(spec) ? encodeLayerSpec(spec) : encodeChartSpec(spec);
+  const encoded: Result.Result<unknown, Schema.SchemaError> = isLayerSpec(spec)
+    ? encodeLayerSpec(spec)
+    : encodeChartSpec(spec);
+  return Result.getOrThrowWith(encoded, (error) => new SpecValidationError(error.message));
 }
