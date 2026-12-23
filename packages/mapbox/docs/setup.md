@@ -1,6 +1,6 @@
 # Setting up `@thomasfosterau/components-mapbox`
 
-The package is separate from `@thomasfosterau/components` so that an application that renders no map never installs `mapbox-gl` (about 800 kB of WebGL). Installing it is the decision to render a map.
+The package is separate from `@thomasfosterau/components` so that an application that renders no map never installs `mapbox-gl` (about 800 kB of WebGL). Installing it is the decision to render a map. For maps without a Mapbox account, or on your own tiles, use [`@thomasfosterau/components-maplibre`](../../maplibre/docs/setup.md) instead.
 
 ```sh
 pnpm add @thomasfosterau/components-mapbox @thomasfosterau/components mapbox-gl

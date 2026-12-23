@@ -46,6 +46,7 @@ export interface MapEngine extends MapEngineEvents {
   create(element: HTMLElement, options: MapEngineOptions): void | Promise<void>;
   destroy(): void;
   setView(camera: MapCamera): void;
+  /** Move the view `x` CSS pixels right and `y` down. */
   panBy(x: number, y: number): void;
   zoomBy(delta: number): void;
   addSource(source: MapSource): void;

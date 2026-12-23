@@ -3,10 +3,10 @@ An interactive map rendered by a supplied MapEngine, with keyboard pan/zoom and 
 -->
 <script module lang="ts">
   const PAN_KEYS: Readonly<Record<string, readonly [number, number]>> = {
-    ArrowLeft: [1, 0],
-    ArrowRight: [-1, 0],
-    ArrowUp: [0, 1],
-    ArrowDown: [0, -1],
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0],
+    ArrowUp: [0, -1],
+    ArrowDown: [0, 1],
   };
 </script>
 

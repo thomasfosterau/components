@@ -1,0 +1,61 @@
+{
+  "$schema": "https://www.schemastore.org/package",
+  "name": "@thomasfosterau/components-maplibre",
+  "version": "0.13.2",
+  "private": true,
+  "description": "The MapLibre GL engine for @thomasfosterau/components/maps: interactive maps from any MapLibre style, with no account or token",
+  "keywords": [
+    "accessibility",
+    "components",
+    "geojson",
+    "maplibre-gl",
+    "maps",
+    "svelte",
+    "svelte5",
+    "ui-library"
+  ],
+  "license": "MIT",
+  "author": "Thomas Foster <me@thomasfoster.au>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thomasfosterau/components.git",
+    "directory": "packages/maplibre"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/index.d.ts",
+  "svelte": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "devDependencies": {
+    "@storybook/addon-svelte-csf": "catalog:",
+    "@storybook/sveltekit": "catalog:",
+    "@sveltejs/kit": "catalog:",
+    "@sveltejs/package": "catalog:",
+    "@sveltejs/vite-plugin-svelte": "catalog:",
+    "@testing-library/jest-dom": "catalog:",
+    "@thomasfosterau/components": "workspace:*",
+    "@types/node": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "maplibre-gl": "catalog:",
+    "playwright": "catalog:",
+    "svelte": "catalog:",
+    "svelte-check": "catalog:",
+    "vitest": "catalog:",
+    "vitest-browser-svelte": "catalog:"
+  },
+  "peerDependencies": {
+    "@thomasfosterau/components": "workspace:^",
+    "maplibre-gl": "catalog:",
+    "svelte": "catalog:peers"
+  }
+}

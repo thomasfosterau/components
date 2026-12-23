@@ -8,14 +8,22 @@
       "id": "no-sveltekit-app-modules",
       "kind": "banned-import",
       "specifiers": ["$app", "$env", "$service-worker"],
-      "files": ["packages/components/src/lib/**", "packages/mapbox/src/lib/**"],
+      "files": [
+        "packages/components/src/lib/**",
+        "packages/mapbox/src/lib/**",
+        "packages/maplibre/src/lib/**"
+      ],
       "message": "SvelteKit resolves this only inside an app, and src/lib ships. Take it as a prop or from getComponentsContext()."
     },
     {
       "id": "form-library-only-in-entity-form",
       "kind": "banned-import",
       "specifiers": ["@thomasfosterau/effect-forms-svelte"],
-      "files": ["packages/components/src/lib/**", "packages/mapbox/src/lib/**"],
+      "files": [
+        "packages/components/src/lib/**",
+        "packages/mapbox/src/lib/**",
+        "packages/maplibre/src/lib/**"
+      ],
       "exclude": [
         "packages/components/src/lib/forms/EntityForm.svelte",
         "packages/components/src/lib/forms/entity-form.ts"
@@ -64,7 +72,11 @@
     {
       "id": "charts-independent",
       "kind": "banned-import",
-      "specifiers": ["@thomasfosterau/components", "@thomasfosterau/components-mapbox"],
+      "specifiers": [
+        "@thomasfosterau/components",
+        "@thomasfosterau/components-mapbox",
+        "@thomasfosterau/components-maplibre"
+      ],
       "files": ["packages/charts/src/**"],
       "message": "@thomasfosterau/charts is independent of the Svelte packages (packages/charts/AGENTS.md § Boundary)."
     },
@@ -84,6 +96,7 @@
         "$env",
         "@thomasfosterau/components",
         "@thomasfosterau/components-mapbox",
+        "@thomasfosterau/components-maplibre",
         "@thomasfosterau/charts"
       ],
       "files": ["packages/import/src/**"],
@@ -97,6 +110,7 @@
         "$app",
         "$env",
         "@thomasfosterau/components-mapbox",
+        "@thomasfosterau/components-maplibre",
         "@thomasfosterau/charts",
         "@thomasfosterau/effect-parse",
         "@thomasfosterau/effect-document/csv",
@@ -112,14 +126,23 @@
       "id": "effect-document-only-in-import",
       "kind": "banned-import",
       "specifiers": ["@thomasfosterau/effect-document", "@thomasfosterau/effect-parse"],
-      "files": ["packages/components/src/**", "packages/mapbox/src/**", "packages/charts/src/**"],
+      "files": [
+        "packages/components/src/**",
+        "packages/mapbox/src/**",
+        "packages/maplibre/src/**",
+        "packages/charts/src/**"
+      ],
       "message": "@thomasfosterau/effect-document is a required peer of @thomasfosterau/components-import alone (packages/import/AGENTS.md § Boundary); importing it from another package makes every consumer of that package install it."
     },
     {
       "id": "svelte-packages-independent-of-charts",
       "kind": "banned-import",
       "specifiers": ["@thomasfosterau/charts"],
-      "files": ["packages/components/src/lib/**", "packages/mapbox/src/lib/**"],
+      "files": [
+        "packages/components/src/lib/**",
+        "packages/mapbox/src/lib/**",
+        "packages/maplibre/src/lib/**"
+      ],
       "message": "The Svelte packages do not import @thomasfosterau/charts; the Svelte Chart in /charts is a separate, series-based component."
     },
     {
@@ -130,7 +153,7 @@
       "message": "@thomasfosterau/components/maps and /testing are engine-neutral; concrete GL engines live in companion packages and arrive through the engine prop."
     },
     {
-      "id": "mapbox-core-published-entries",
+      "id": "map-engines-core-published-entries",
       "kind": "banned-import",
       "specifiers": [
         "@thomasfosterau/components/citations",
@@ -142,8 +165,8 @@
         "@thomasfosterau/components/entity-form",
         "@thomasfosterau/components/theme.css"
       ],
-      "files": ["packages/mapbox/src/lib/**"],
-      "message": "packages/mapbox consumes the core only through its published /canvas and /maps entries (packages/mapbox/AGENTS.md § Boundary). The bare root import is banned by the root vite.config.ts's no-restricted-imports, which can match it exactly."
+      "files": ["packages/mapbox/src/lib/**", "packages/maplibre/src/lib/**"],
+      "message": "packages/mapbox and packages/maplibre consume the core only through its published /canvas and /maps entries (each AGENTS.md § Boundary). The bare root import is banned by the root vite.config.ts's no-restricted-imports, which can match it exactly."
     }
   ]
 }

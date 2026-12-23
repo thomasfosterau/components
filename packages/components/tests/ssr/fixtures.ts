@@ -449,6 +449,10 @@ export const fixtures: Record<string, Fixture> = {
   TreeSelect: { props: {} },
   TreeView: { props: {} },
   Truncate: { props: {} },
+  UpgradingMap: {
+    props: { placeholder: markup, live: markup, alt: 'Site' },
+    children: false,
+  },
   VStack: { props: {} },
   VectorCanvas: { props: { doc: vectorDoc }, children: false },
   Video: { props: {} },

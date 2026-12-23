@@ -9,6 +9,7 @@ on:
     paths:
       - packages/components/**
       - packages/mapbox/**
+      - packages/maplibre/**
       - packages/import/**
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
