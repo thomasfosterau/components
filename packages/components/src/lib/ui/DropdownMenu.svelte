@@ -127,7 +127,7 @@ An application menu behind a trigger — a bits-ui dropdown of `MenuItem`s style
   let input = $state<HTMLInputElement | null>(null);
   // With a search box the frame moves out to the content, around box and list.
   const listClass = $derived(
-    filterable ? 'menu w-full p-2' : 'menu bg-base-100 rounded-box w-56 p-2 shadow-md',
+    filterable ? 'menu w-full p-2' : 'menu bg-base-100 rounded-box w-56 p-2 shadow-md forced-colors:border',
   );
 
   /** Opened by a resting mouse, and not yet pinned by a click. */
@@ -228,7 +228,7 @@ An application menu behind a trigger — a bits-ui dropdown of `MenuItem`s style
       {onOpenAutoFocus}
       onpointerenter={stayOpen}
       onpointerleave={leave}
-      class={['z-50', filterable && 'bg-base-100 rounded-box w-56 shadow-md']}
+      class={['z-50', filterable && 'bg-base-100 rounded-box w-56 shadow-md forced-colors:border']}
     >
       {#snippet child({ props, wrapperProps })}
         <MenuPanel {props} {wrapperProps}>

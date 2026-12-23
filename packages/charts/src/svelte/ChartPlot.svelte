@@ -64,7 +64,6 @@
     ...rest
   }: Props = $props();
 
-  const TITLE_COLOR = '#111827';
   const FONT_FAMILY = 'system-ui, sans-serif';
 
   const dimensions = $derived(context.dimensions);
@@ -154,6 +153,7 @@
   role={interactive ? 'group' : 'img'}
   aria-label={label}
   overflow="visible"
+  direction="ltr"
   tabindex={interactive ? 0 : undefined}
   aria-roledescription={interactive ? 'chart' : undefined}
   {...rest}
@@ -184,7 +184,7 @@
       font-family={FONT_FAMILY}
       font-size="14"
       font-weight="600"
-      fill={TITLE_COLOR}>{title}</text
+      fill="currentColor">{title}</text
     >
   {/if}
   <g
