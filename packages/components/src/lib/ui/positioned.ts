@@ -208,23 +208,13 @@ function setEdges(style: CSSStyleDeclaration, placement: Placement): void {
   if (align === 'center') style.setProperty(`margin-${end}`, `${-alignOffset}px`);
 }
 
-/** Leave the popup where it was asked for: by default a box that overflows its area is shifted back into view. */
-function stayPut(style: CSSStyleDeclaration, { side, align }: Placement): void {
-  const along = align === 'center' ? 'anchor-center' : align;
-  const across = side === 'bottom' || side === 'right' ? 'start' : 'end';
-  const [block, inline] = VERTICAL.has(side) ? [across, along] : [along, across];
-  style.setProperty('align-self', `unsafe ${block}`);
-  style.setProperty('justify-self', `unsafe ${inline}`);
-}
-
 /** Hand the placement to the browser. */
 function anchorTo(style: CSSStyleDeclaration, name: string, placement: Placement): void {
-  const { side, avoidCollisions } = placement;
+  const { side } = placement;
   setEdges(style, placement);
   style.setProperty('position-anchor', name);
   style.setProperty('position-area', positionArea(side, placement.align));
-  style.setProperty('position-try-fallbacks', avoidCollisions ? positionFallbacks(side) : 'none');
-  if (!avoidCollisions) stayPut(style, placement);
+  style.setProperty('position-try-fallbacks', positionFallbacks(side));
   style.setProperty(
     'position-visibility',
     placement.hideWhenDetached ? 'anchors-visible' : 'always',
@@ -316,7 +306,8 @@ export const positioned =
 
     const { style } = popup;
     style.setProperty('position', 'fixed');
-    const inCss = anchorsInCss();
+    // Browsers disagree on whether a popup that doesn't fit may stay where it was asked for.
+    const inCss = placement.avoidCollisions && anchorsInCss();
     const undo: (() => void)[] = [];
     if (inCss) {
       const [name, unname] = nameAnchor(anchor);

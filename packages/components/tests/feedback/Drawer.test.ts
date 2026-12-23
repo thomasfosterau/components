@@ -21,7 +21,7 @@ test('the trigger opens a named modal dialog with focus inside, and Tab stays in
   await expect.element(dialog).toHaveAttribute('aria-modal', 'true');
   await expect.element(dialog).toHaveAccessibleDescription('Narrow the plant list.');
   const panel = dialog.element();
-  expect(panel.contains(document.activeElement)).toBe(true);
+  await expect.poll(() => panel.contains(document.activeElement)).toBe(true);
   for (let step = 0; step < 6; step += 1) {
     await userEvent.tab();
     expect(panel.contains(document.activeElement)).toBe(true);
