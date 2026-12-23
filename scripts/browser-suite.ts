@@ -31,10 +31,14 @@ const emulateMedia: BrowserCommand<[features: MediaFeatures]> = (context, featur
 
 export const browserSuite = {
   enabled: true,
-  headless: true,
+  // `TEST_HEADED=1` opens a window: headless Firefox has no WebGL on Linux.
+  headless: process.env['TEST_HEADED'] !== '1',
   provider: playwright({
-    launchOptions:
-      browser === 'chromium' && chromium !== undefined ? { executablePath: chromium } : {},
+    launchOptions: {
+      // Firefox blocks WebGL without a known GPU, which a CI runner lacks; it can draw in software.
+      firefoxUserPrefs: { 'webgl.force-enabled': true },
+      ...(browser === 'chromium' && chromium !== undefined && { executablePath: chromium }),
+    },
   }),
   instances: [{ browser }],
   commands: { emulateMedia },

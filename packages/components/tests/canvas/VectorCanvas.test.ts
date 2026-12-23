@@ -92,14 +92,14 @@ test('pans with the pan tool rather than reporting a gesture', async () => {
 test('zooms on the wheel, in both directions', async () => {
   const screen = await render(CanvasFixture);
   const surface = screen.getByRole('application');
-  const zoom = async (): Promise<number> =>
+  const zoom = (): number =>
     Number(screen.getByTestId('canvas-state').element().getAttribute('data-zoom'));
 
   await surface.wheel({ delta: { y: -100 } });
-  expect(await zoom()).toBeCloseTo(1.1);
+  await expect.poll(zoom).toBeCloseTo(1.1);
 
   await surface.wheel({ delta: { y: 100 } });
-  expect(await zoom()).toBeCloseTo(0.99);
+  await expect.poll(zoom).toBeCloseTo(0.99);
 });
 
 /** The fixture's published state, one `data-*` attribute at a time. */
