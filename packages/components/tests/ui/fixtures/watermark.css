@@ -1,0 +1,10 @@
+/* Tailwind, daisyUI and the library's themes, for the Watermark tests only:
+   the unit suite otherwise loads no CSS. */
+@import 'tailwindcss' source(none);
+@source '../../../src/lib/ui/Watermark.svelte';
+@source '../../../src/lib/ui/VisuallyHidden.svelte';
+@source './WatermarkFixture.svelte';
+@plugin "daisyui" {
+  themes: false;
+}
+@import '../../../src/lib/theme.css';

@@ -61,6 +61,13 @@ Buttons, badges and surfaces — the family every other family builds on: `Alert
 <Truncate text={file.name} position="middle" mono />
 ```
 
+**`Watermark`** tiles a faint mark ("DRAFT", "Sample", "Confidential, ada@example.org") behind its content, or over it with `layer="over"`, and keeps it in print unless `print={false}`. The mark is `aria-hidden` and takes no pointer events. The status it shows is also visually hidden text at the start (`statusLabel`, which defaults to the content), so a screen reader hears the same status. When the status matters, also put it where everyone reads it, such as the heading ("Plan (draft)") or a `Badge`. A watermark is a status indicator, not access control: anyone can remove it in their browser, so it doesn't try to stop them.
+
+```svelte
+<Watermark content="DRAFT"><PlanView {plan} /></Watermark>
+<Watermark content={['Confidential', user.email]} layer="over"><Report {report} /></Watermark>
+```
+
 **Chips: which one.** `ActionChip` is the pill-shaped control: an assist chip (`kind="assist"`, the default) is a contextual action, a button or, with `href`, a link ("Directions"); a filter chip (`kind="filter"`) is an `aria-pressed` toggle with a check while on ("Annuals"), bound through `selected`; a suggestion chip (`kind="suggestion"`) is a quick reply or suggested search. Group them in a `ChipGroup`, a named `role="group"` that wraps; each chip stays its own Tab stop, because filter chips are independent toggles rather than a toolbar. Suggestions that appear as the reader works belong in a polite live region of your own. They are presets over `Button`, `LinkButton` and `ToggleButton` with `shape="pill"`. `Chip` is something else: a colour swatch beside a short code, for legends. `Badge` is a label that does nothing, and a removable token is a `TagsInput` entry.
 
 ```svelte
