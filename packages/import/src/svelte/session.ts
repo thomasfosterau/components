@@ -26,7 +26,6 @@ import {
   type RowIssue,
   type SourceRead,
   type SourceTable,
-  type Transforms,
 } from '@thomasfosterau/components-import';
 import {
   bytes,
@@ -425,7 +424,7 @@ export const specFor = (
 /** What running a mapping takes: the signal that stops it, and the app's own transforms. */
 interface MappingOptions {
   readonly signal: AbortSignal;
-  readonly transforms?: Transforms | undefined;
+  readonly transforms?: ApplyMappingOptions['transforms'];
 }
 
 const engineOptions = ({ transforms }: MappingOptions): ApplyMappingOptions =>
@@ -498,7 +497,7 @@ const sampled = <S extends ServiceFreeTarget>(
   mapping: FieldMapping,
   table: SourceTable,
   options: MappingOptions & { readonly rows: number },
-) => {
+): Effect.Effect<FieldSample, StepError> => {
   const rows = Arr.take(table.rows, options.rows);
   const cellText = ({ row, column }: CellPosition): string =>
     Arr.findFirst(rows, ({ index }) => index === row).pipe(
@@ -542,6 +541,7 @@ const sampled = <S extends ServiceFreeTarget>(
         issue: Option.getOrUndefined(Option.map(failure, ([first]) => first.message)),
       };
     }),
+    Effect.mapError((error) => new StepError(reasonOf(error))),
   );
 };
 
