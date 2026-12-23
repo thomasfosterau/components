@@ -31,13 +31,13 @@
     "gzip": 41500
   },
   "@thomasfosterau/components/hotkeys": {
-    "gzip": 34500
+    "gzip": 21500
   },
   "@thomasfosterau/components/seo": {
     "gzip": 4000
   },
   "@thomasfosterau/components/entity-form": {
-    "gzip": 33000
+    "gzip": 20000
   },
   "@thomasfosterau/components/toaster-service": {
     "gzip": 500

@@ -18,7 +18,10 @@ Internal: the bits-ui group a `MenuGroup` renders inside a `DropdownMenu` or `Co
 </script>
 
 <li role="none" class={className} hidden={group.hidden} {@attach group.register}>
-  <DropdownMenu.Group aria-label={showLabel ? undefined : label}>
+  <DropdownMenu.Group
+    aria-label={showLabel ? undefined : label}
+    class="flex flex-col items-stretch gap-0 p-0 hover:bg-transparent active:bg-transparent"
+  >
     {#if showLabel}
       <DropdownMenu.GroupHeading class="menu-title px-2">{label}</DropdownMenu.GroupHeading>
     {/if}

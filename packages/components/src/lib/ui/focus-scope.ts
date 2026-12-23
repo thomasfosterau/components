@@ -121,14 +121,19 @@ export const focusScope =
 let locks = 0;
 let unlock: (() => void) | undefined;
 
-/** Stop the page scrolling while attached, keeping the width its scrollbar took. */
+/**
+ * Stop the page scrolling while attached, keeping the width its scrollbar took.
+ * On the root element, because bits-ui's own lock is on `<body>` and lets go a
+ * moment after its menu closes, which may be after a dialog the menu opened.
+ */
 export const lockScroll: Attachment<HTMLElement> = () => {
-  const { style } = document.body;
+  const root = document.documentElement;
+  const { style } = root;
   if (locks === 0) {
     const { overflow, paddingRight } = style;
-    const scrollbar = innerWidth - document.documentElement.clientWidth;
+    const scrollbar = innerWidth - root.clientWidth;
     if (scrollbar > 0) {
-      const padding = Number.parseFloat(getComputedStyle(document.body).paddingRight) || 0;
+      const padding = Number.parseFloat(getComputedStyle(root).paddingRight) || 0;
       style.paddingRight = `${padding + scrollbar}px`;
     }
     style.overflow = 'hidden';

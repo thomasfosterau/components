@@ -1,8 +1,9 @@
 import { flushSync } from 'svelte';
 import { userEvent } from 'vite-plus/test/browser';
-import { expect, test } from 'vite-plus/test';
+import { expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import LayersFixture from './fixtures/LayersFixture.svelte';
+import MenuLayersFixture from './fixtures/MenuLayersFixture.svelte';
 import PopoverPairFixture from './fixtures/PopoverPairFixture.svelte';
 import { instanceOf } from '../dom.ts';
 import { outsidePressSettled, settled } from '../timing.ts';
@@ -107,4 +108,22 @@ test('a popover opens beside its trigger, at the offset asked for', async () => 
 
   const from = filters.element().getBoundingClientRect();
   expect(panel.element().getBoundingClientRect().top).toBeCloseTo(from.bottom + 8, 0);
+});
+
+test('a menu and its submenu open over anything on the page', async () => {
+  const cover = document.createElement('div');
+  Object.assign(cover.style, { position: 'fixed', inset: '0', zIndex: '2147483647' });
+  const onSelect = vi.fn<() => void>();
+  const screen = await render(MenuLayersFixture, { onSelect });
+  await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+  document.body.append(cover);
+
+  try {
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Move to' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Bed 1' }));
+  } finally {
+    cover.remove();
+  }
+
+  expect(onSelect).toHaveBeenCalledOnce();
 });

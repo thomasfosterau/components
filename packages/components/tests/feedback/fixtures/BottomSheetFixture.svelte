@@ -48,3 +48,11 @@
     {/each}
   </ul>
 </BottomSheet>
+
+<!-- As Tailwind's base styles, which this suite doesn't load: the browser gives a dialog both. -->
+<style>
+  :global(dialog) {
+    border: 0;
+    padding: 0;
+  }
+</style>

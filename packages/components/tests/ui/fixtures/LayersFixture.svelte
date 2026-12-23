@@ -1,4 +1,4 @@
-<!-- A bits-ui dialog holding a `Popover`, which holds a `Tooltip` and a bits-ui `Select`: each layer kind over another. -->
+<!-- A dialog holding a `Popover`, which holds a `Tooltip` and a bits-ui `Select`: each layer kind over another. -->
 <script lang="ts">
   import Dialog from '../../../src/lib/feedback/Dialog.svelte';
   import FormField from '../../../src/lib/fields/FormField.svelte';

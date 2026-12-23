@@ -13,6 +13,7 @@ Internal: the bits-ui submenu a `MenuSub` renders inside a `DropdownMenu` or `Co
   import { DropdownMenu } from 'bits-ui';
   import { FilteredItem, setMenuFilter } from './menu-filter.svelte.ts';
   import type { SubPartProps } from './menu-parts.ts';
+  import MenuPanel from './MenuPanel.svelte';
 
   let { label, disabled, class: className, children }: SubPartProps = $props();
 
@@ -28,9 +29,13 @@ Internal: the bits-ui submenu a `MenuSub` renders inside a `DropdownMenu` or `Co
       <ChevronRight class="size-4" aria-hidden="true" />
     </DropdownMenu.SubTrigger>
     <DropdownMenu.SubContent class="z-50" sideOffset={4}>
-      <ul role="none" class="menu bg-base-100 rounded-box w-56 p-2 shadow-md">
-        {@render children()}
-      </ul>
+      {#snippet child({ props, wrapperProps })}
+        <MenuPanel {props} {wrapperProps}>
+          <ul role="none" class="menu bg-base-100 rounded-box w-56 p-2 shadow-md">
+            {@render children()}
+          </ul>
+        </MenuPanel>
+      {/snippet}
     </DropdownMenu.SubContent>
   </DropdownMenu.Sub>
 </li>

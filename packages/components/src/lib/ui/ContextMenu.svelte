@@ -53,6 +53,7 @@ A menu that opens at the pointer on a right-click (or long-press) of a region, o
   import type { Snippet } from 'svelte';
   import { menuParts } from './menu-parts/parts.ts';
   import { setMenuParts } from './menu-parts/menu-parts.ts';
+  import MenuPanel from './menu-parts/MenuPanel.svelte';
 
   interface Props {
     /** Accessible name of the open menu ("Actions for Rosa canina"). */
@@ -197,9 +198,13 @@ A menu that opens at the pointer on a right-click (or long-press) of a region, o
       {onpointerupcapture}
       {onpointerdowncapture}
     >
-      <ul role="none" class={['menu bg-base-100 rounded-box w-56 p-2 shadow-md', className]}>
-        {@render children()}
-      </ul>
+      {#snippet child({ props, wrapperProps })}
+        <MenuPanel {props} {wrapperProps}>
+          <ul role="none" class={['menu bg-base-100 rounded-box w-56 p-2 shadow-md', className]}>
+            {@render children()}
+          </ul>
+        </MenuPanel>
+      {/snippet}
     </ContextMenu.Content>
   </ContextMenu.Portal>
 </ContextMenu.Root>

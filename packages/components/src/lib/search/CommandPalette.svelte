@@ -31,7 +31,7 @@ The ⌘K / Ctrl+K command palette: bits-ui’s `Command` inside this library’s
   `items` rows are filtered locally by label in the async case, so they do not
   outlive the query either.
 
-  ARIA contract: `Dialog`'s (bits-ui: `aria-modal`, the focus trap, Escape,
+  ARIA contract: `Dialog`'s (`aria-modal`, the focus trap, Escape,
   the focus return) plus `Command`'s — the input is a `combobox` owning a
   `listbox`, each row an `option`, `aria-activedescendant` follows the arrow
   keys and Enter selects. `label` names the command menu for assistive
@@ -153,7 +153,7 @@ The ⌘K / Ctrl+K command palette: bits-ui’s `Command` inside this library’s
     }
   });
 
-  // bits-ui's `Dialog` moves focus to the first tabbable child as it opens,
+  // `Dialog` moves focus to the first tabbable child as it opens,
   // which here is the dialog's own close button. A palette has to open with
   // the cursor in its query box — anything else costs the reader a Tab before
   // they can type, and leaves the arrow keys (which `Command` handles on the

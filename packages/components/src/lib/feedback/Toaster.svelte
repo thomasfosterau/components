@@ -44,11 +44,11 @@ The notification region, plus the context that lets any descendant push a toast 
   once per toast; destroying the region settles what is left as `'dismissed'`.
 -->
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import type { Snippet } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import { alertTone } from '../ui/tones.ts';
   import Button from '../ui/Button.svelte';
+  import { overDialogs } from './over-dialogs.ts';
   import { toastPosition, type ToastPosition } from './sizes.ts';
   import {
     setToaster,
@@ -346,9 +346,12 @@ The notification region, plus the context that lets any descendant push a toast 
 
 {@render children()}
 
+<!-- Svelte removes a component by walking its siblings, so what stays put is this wrapper, not the region that moves. -->
+<div class="contents">
 <div
   bind:this={region}
-  class={['toast z-50 focus-visible:outline-hidden', toastPosition[position], className]}
+  {@attach overDialogs}
+  class={['toast z-50 h-auto overflow-visible bg-transparent focus-visible:outline-hidden', toastPosition[position], className]}
   role="region"
   tabindex="-1"
   data-toaster
@@ -381,4 +384,5 @@ The notification region, plus the context that lets any descendant push a toast 
       <Button variant="ghost" size="sm" onclick={() => dismiss(toast.id)}>{dismissLabel}</Button>
     </div>
   {/each}
+</div>
 </div>

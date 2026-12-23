@@ -96,7 +96,7 @@ test('modal true also stops the page scrolling', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
   await expect.element(screen.getByRole('dialog')).toBeInTheDocument();
 
-  await expect.poll(() => getComputedStyle(document.body).overflow).toBe('hidden');
+  await expect.poll(() => getComputedStyle(document.documentElement).overflow).toBe('hidden');
 });
 
 test('openOnHover opens on hover without taking focus', async () => {

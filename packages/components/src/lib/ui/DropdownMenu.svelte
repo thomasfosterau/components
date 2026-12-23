@@ -40,6 +40,7 @@ An application menu behind a trigger — a bits-ui dropdown of `MenuItem`s style
   import { matches, setMenuFilter } from './menu-parts/menu-filter.svelte.ts';
   import { menuParts } from './menu-parts/parts.ts';
   import { setMenuParts } from './menu-parts/menu-parts.ts';
+  import MenuPanel from './menu-parts/MenuPanel.svelte';
 
   interface Props {
     /** Accessible name of the open menu. */
@@ -229,26 +230,30 @@ An application menu behind a trigger — a bits-ui dropdown of `MenuItem`s style
       onpointerleave={leave}
       class={['z-50', filterable && 'bg-base-100 rounded-box w-56 shadow-md']}
     >
-      {#if filterable}
-        <div class="px-2 pt-2">
-          <input
-            bind:this={input}
-            bind:value={text}
-            type="search"
-            class="input input-sm w-full"
-            aria-label={filterLabel}
-            placeholder={filterLabel}
-            autocomplete="off"
-            onkeydown={onFilterKeydown}
-          />
-        </div>
-      {/if}
-      <ul role="none" class={[listClass, className]}>
-        {@render children()}
-      </ul>
-      {#if filterable}
-        <p role="status" class="text-base-content/60 px-4 pb-2 text-sm empty:hidden">{empty ? emptyLabel : ''}</p>
-      {/if}
+      {#snippet child({ props, wrapperProps })}
+        <MenuPanel {props} {wrapperProps}>
+          {#if filterable}
+            <div class="px-2 pt-2">
+              <input
+                bind:this={input}
+                bind:value={text}
+                type="search"
+                class="input input-sm w-full"
+                aria-label={filterLabel}
+                placeholder={filterLabel}
+                autocomplete="off"
+                onkeydown={onFilterKeydown}
+              />
+            </div>
+          {/if}
+          <ul role="none" class={[listClass, className]}>
+            {@render children()}
+          </ul>
+          {#if filterable}
+            <p role="status" class="text-base-content/60 px-4 pb-2 text-sm empty:hidden">{empty ? emptyLabel : ''}</p>
+          {/if}
+        </MenuPanel>
+      {/snippet}
     </DropdownMenu.Content>
   </DropdownMenu.Portal>
 </DropdownMenu.Root>

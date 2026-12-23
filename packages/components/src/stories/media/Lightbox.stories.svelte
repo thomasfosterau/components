@@ -9,7 +9,7 @@
       docs: {
         description: {
           component:
-            'A full-screen image viewer on bits-ui’s `Dialog`. ←/→ move, Home/End go to the ends, +/− zoom and 0 resets; while zoomed the arrows pan and Escape resets before it closes. Pinch, Ctrl+wheel, double-click, swipe and swipe-down-to-close each have a button.',
+            'A full-screen image viewer on the native `<dialog>`. ←/→ move, Home/End go to the ends, +/− zoom and 0 resets; while zoomed the arrows pan and Escape resets before it closes. Pinch, Ctrl+wheel, double-click, swipe and swipe-down-to-close each have a button.',
         },
       },
     },

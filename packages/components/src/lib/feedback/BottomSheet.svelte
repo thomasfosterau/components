@@ -162,7 +162,7 @@ A panel that rises from the bottom edge and rests at one of several heights (det
   const style = $derived(dragHeight === undefined ? restingStyle(detents[index]) : `height: ${dragHeight}px`);
 
   const panelClass = $derived([
-    'bg-base-100 rounded-t-box fixed inset-x-0 bottom-[var(--keyboard-inset,0px)] z-50 flex flex-col pb-[env(safe-area-inset-bottom)] shadow-2xl outline-hidden',
+    'bg-base-100 rounded-t-box fixed inset-x-0 top-auto bottom-[var(--keyboard-inset,0px)] z-50 flex w-full max-w-none flex-col overflow-visible pb-[env(safe-area-inset-bottom)] shadow-2xl outline-hidden',
     dragHeight === undefined && 'transition-[height] duration-200 motion-reduce:transition-none',
     className,
   ]);
@@ -397,7 +397,6 @@ A panel that rises from the bottom edge and rests at one of several heights (det
     {grabber}
     layout="sheet"
     modal={modalNow}
-    modalityChanges={interactiveBelow !== undefined}
     contentClass={panelClass}
     contentProps={{ ...rest, style, 'data-bottom-sheet': '', [createAttachmentKey()]: keyboardInset() }}
   />

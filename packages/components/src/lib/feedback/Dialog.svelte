@@ -1,18 +1,13 @@
 <!-- @component
-A modal on bits-ui’s `Dialog`, wearing daisyUI’s `modal-box`.
+A modal on the native `<dialog>`, wearing daisyUI’s `modal-box`.
 -->
 <!--
-  Dialog — a modal on bits-ui's `Dialog`, wearing daisyUI's `modal-box`.
+  Dialog — a modal on the native `<dialog>`, wearing daisyUI's `modal-box`.
 
-  ARIA contract: everything that makes a modal a modal is bits-ui's — the
-  `role="dialog"` with `aria-modal`, the focus trap, the initial focus move, `aria-modal`, the `aria-labelledby` /
-  `aria-describedby` wiring to `Dialog.Title` and `Dialog.Description`,
-  Escape and outside-click dismissal, the scroll lock, and returning focus
-  to whatever opened it. None of that is re-implemented here, because the
-  hand-rolled version is the one that is always subtly wrong: the native
-  `<dialog>` the app repos used gets the trap right but leaves the title
-  wiring and the focus return to the call site, and every call site did it
-  differently.
+  ARIA contract: `showModal()` makes the page behind inert. `NativeDialog`
+  adds what the element leaves out: the first focus, Tab kept inside, closing
+  that can be refused, no page scroll, and focus back on what opened it.
+  `DialogFrame` names and describes it from `title` and `description`.
 
   `title` is required: a dialog with no accessible name is announced as
   "dialog" and nothing else. `description` is optional but is what turns
@@ -30,8 +25,7 @@ A modal on bits-ui’s `Dialog`, wearing daisyUI’s `modal-box`.
   `'focus-out'`). Escape closes it in every mode. `closeOnOutsidePress`
   turns off closing on a press outside a modal one.
 
-  Nested dialogs are bits-ui's: a dialog opened from inside another is its
-  child, so Escape and outside presses reach only the top one. The outer
+  A dialog opened from inside another is nested: Escape and outside presses reach only the top one. The outer
   panel carries `data-nested-open` and `--bits-dialog-nested-count`, the
   inner `data-nested`, for styling the stack.
 
@@ -42,7 +36,7 @@ A modal on bits-ui’s `Dialog`, wearing daisyUI’s `modal-box`.
   import type { Snippet } from 'svelte';
   import DialogFrame from './DialogFrame.svelte';
   import type { CloseRequest } from './dismissal.ts';
-  import { dialogSize, type DialogSize } from './sizes.ts';
+  import { dialogSize, modalBox, type DialogSize } from './sizes.ts';
 
   interface Props {
     /** Whether the dialog is shown. Bindable. */
@@ -125,7 +119,6 @@ A modal on bits-ui’s `Dialog`, wearing daisyUI’s `modal-box`.
   }: Props = $props();
 </script>
 
-<!-- daisyUI only shows a `modal-box` inside an open `.modal`; the portalled content has none, so it opens itself, fading in from `@starting-style` and out on close. -->
 <DialogFrame
   bind:open
   {title}
@@ -142,10 +135,5 @@ A modal on bits-ui’s `Dialog`, wearing daisyUI’s `modal-box`.
   {onCloseRequest}
   {children}
   layout="modal"
-  contentClass={[
-    'modal-box fixed top-1/2 left-1/2 z-50 max-h-[calc(100svh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2',
-    'data-[state=open]:scale-100 data-[state=open]:opacity-100 starting:data-[state=open]:scale-95 starting:data-[state=open]:opacity-0',
-    dialogSize[size],
-    className,
-  ]}
+  contentClass={[modalBox, dialogSize[size], className]}
 />
