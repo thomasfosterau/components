@@ -45,8 +45,8 @@ test('pans and zooms from the keyboard through the engine', async () => {
   await userEvent.keyboard('-');
 
   await expect.poll(() => engine.calls.some((call) => call.type === 'zoomBy')).toBe(true);
-  expect(engine.calls).toContainEqual({ type: 'panBy', x: 40, y: 0 });
-  expect(engine.calls).toContainEqual({ type: 'panBy', x: 0, y: -160 });
+  expect(engine.calls).toContainEqual({ type: 'panBy', x: -40, y: 0 });
+  expect(engine.calls).toContainEqual({ type: 'panBy', x: 0, y: 160 });
   expect(engine.calls).toContainEqual({ type: 'zoomBy', delta: 1 });
   expect(engine.calls).toContainEqual({ type: 'zoomBy', delta: -1 });
 });

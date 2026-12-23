@@ -153,6 +153,7 @@ export default defineConfig({
           '@thomasfosterau/components#sync',
           '@thomasfosterau/components#build',
           '@thomasfosterau/components-mapbox#sync',
+          '@thomasfosterau/components-maplibre#sync',
         ],
         cache: false,
       },
@@ -213,7 +214,7 @@ export default defineConfig({
       ...svelteRecommended,
     },
     overrides: [
-      // UI tests await each step in turn; the `mapbox-gl` doubles are empty classes.
+      // UI tests await each step in turn; the map engine doubles are empty classes.
       {
         files: ['packages/*/tests/**'],
         rules: {
@@ -224,7 +225,11 @@ export default defineConfig({
       // jest-dom's matcher types return `void`, shadowing the `Promise` that
       // browser mode's retrying `expect.element` returns; the `await` is needed.
       {
-        files: ['packages/components/tests/**', 'packages/mapbox/tests/**'],
+        files: [
+          'packages/components/tests/**',
+          'packages/mapbox/tests/**',
+          'packages/maplibre/tests/**',
+        ],
         rules: { 'typescript/await-thenable': 'off' },
       },
       // `'<' + '/script>'` is split on purpose, so neither the Svelte compiler
@@ -250,7 +255,7 @@ export default defineConfig({
                 {
                   name: '@thomasfosterau/components',
                   message:
-                    'Import a family by relative path inside packages/components; packages/mapbox reaches the core only through its published /canvas and /maps entries.',
+                    'Import a family by relative path inside packages/components; packages/mapbox and packages/maplibre reach the core only through its published /canvas and /maps entries.',
                 },
                 {
                   name: '@thomasfosterau/charts',

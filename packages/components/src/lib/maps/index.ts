@@ -1,6 +1,11 @@
 export { default as DynamicMap } from './DynamicMap.svelte';
 export { default as MapEditor } from './MapEditor.svelte';
 export { default as MapShapeView } from './MapShapeView.svelte';
+export {
+  default as UpgradingMap,
+  type MapLiveProps,
+  type MapPlaceholderProps,
+} from './UpgradingMap.svelte';
 export { MapEngineEventTarget } from './engine.ts';
 export type {
   MapEngine,

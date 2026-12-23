@@ -60,6 +60,9 @@
   "@thomasfosterau/components-mapbox": {
     "gzip": 4500
   },
+  "@thomasfosterau/components-maplibre": {
+    "gzip": 3000
+  },
   "@thomasfosterau/charts": {
     "gzip": 34500
   },

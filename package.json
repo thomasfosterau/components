@@ -20,7 +20,8 @@
     "@thomasfosterau/charts": "workspace:*",
     "@thomasfosterau/components": "workspace:*",
     "@thomasfosterau/components-import": "workspace:*",
-    "@thomasfosterau/components-mapbox": "workspace:*"
+    "@thomasfosterau/components-mapbox": "workspace:*",
+    "@thomasfosterau/components-maplibre": "workspace:*"
   },
   "devDependencies": {
     "@alchemy.run/cloudflare": "catalog:",

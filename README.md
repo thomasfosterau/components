@@ -1,6 +1,6 @@
 # components
 
-Accessible Svelte 5 components on Tailwind CSS 4, daisyUI 5 and bits-ui, plus a Mapbox companion, a portable chart spec and a data import mapper. Extracted from Thomas Foster's own apps and published to keep them in sync.
+Accessible Svelte 5 components on Tailwind CSS 4, daisyUI 5 and bits-ui, plus Mapbox and MapLibre companions, a portable chart spec and a data import mapper. Extracted from Thomas Foster's own apps and published to keep them in sync.
 
 > [!CAUTION]
 > Experimental and pre-1.0: the API may change in any release. Largely written with Claude Code.
@@ -11,6 +11,7 @@ Accessible Svelte 5 components on Tailwind CSS 4, daisyUI 5 and bits-ui, plus a 
 | --- | --- |
 | [`@thomasfosterau/components`](packages/components/README.md) | Accessible UI primitives, engine-neutral maps and plan editing: daisyUI for styling, bits-ui for interaction, every string a prop. |
 | [`@thomasfosterau/components-mapbox`](packages/mapbox/README.md) | The Mapbox GL engine, static maps and compatibility exports. `mapbox-gl` is a required peer. |
+| [`@thomasfosterau/components-maplibre`](packages/maplibre/README.md) | The MapLibre GL engine, for any style URL without an account. `maplibre-gl` is a required peer. Not yet on npm. |
 | [`@thomasfosterau/charts`](packages/charts/README.md) | A renderer-agnostic chart spec, its JSON Schema, and Svelte, ProseMirror and Vega-Lite interpreters. |
 | [`@thomasfosterau/components-import`](packages/import/README.md) | Maps a user's table onto an app's Effect Schema, headless or through a Svelte `ImportMapper`. |
 

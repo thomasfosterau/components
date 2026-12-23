@@ -33,7 +33,7 @@ interface Budget {
 
 const root = new URL('../', import.meta.url);
 const budgetsFile = new URL('bundle-budgets.json', root);
-const packages = ['components', 'mapbox', 'charts', 'import'];
+const packages = ['components', 'mapbox', 'maplibre', 'charts', 'import'];
 
 /** Single imports that show unrelated families are tree-shaken. */
 const singles: ReadonlyArray<readonly [string, string]> = [

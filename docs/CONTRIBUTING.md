@@ -47,7 +47,7 @@
 - Forced-colours mode (Windows High Contrast) repaints colours and drops `box-shadow`, so focus and selection can't rest on a background, a ring or a shadow alone. Hide an outline with `outline-hidden`, never `outline-none` (a test checks), which keeps it visible there; give `ring-*` or background states a `forced-colors:` border or outline in a system colour (`Highlight`, `CanvasText`). Where colour is the data (swatches, chart marks), set `forced-color-adjust-none` on the sample alone and draw its edge in a system colour. `tests/a11y/forced-colors.test.ts` emulates the mode.
 - Accessible name, role and state are part of a component's API and are pinned by a browser test. Every component has a story (`src/stories/<family>/`) and a test (`tests/<family>/`).
 - `.svelte` files are formatted by hand: two spaces, single quotes, semicolons.
-- A component that needs a specific third-party dependency gets its own package (as `packages/mapbox` does for `mapbox-gl`).
+- A component that needs a specific third-party dependency gets its own package (as `packages/mapbox` does for `mapbox-gl` and `packages/maplibre` for `maplibre-gl`).
 
 ### Effect
 

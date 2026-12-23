@@ -80,6 +80,7 @@ export default defineConfig({
           'build',
           '@thomasfosterau/charts#build',
           '@thomasfosterau/components-mapbox#sync',
+          '@thomasfosterau/components-maplibre#sync',
           '@thomasfosterau/components-import#build',
         ],
         cache: false,
@@ -91,6 +92,7 @@ export default defineConfig({
           'build',
           '@thomasfosterau/charts#build',
           '@thomasfosterau/components-mapbox#sync',
+          '@thomasfosterau/components-maplibre#sync',
           '@thomasfosterau/components-import#build',
         ],
         cache: {
@@ -107,6 +109,7 @@ export default defineConfig({
           'build',
           '@thomasfosterau/charts#build',
           '@thomasfosterau/components-mapbox#sync',
+          '@thomasfosterau/components-maplibre#sync',
           '@thomasfosterau/components-import#build',
           '@thomasfosterau/monorepo#browser:install',
         ],
