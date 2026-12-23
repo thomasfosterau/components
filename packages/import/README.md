@@ -2,7 +2,7 @@
 
 A data import mapper: take a table a user has (a CSV, a worksheet, a table in a document) and turn it into records of your app's [Effect Schema](https://effect.website), with every row that does not fit reported field by field and cell by cell. The mapping is a plain, versioned JSON spec, so you can store it and offer it again as a preset.
 
-The `.` entry is the headless core: the target descriptor, the spec, the mapping engine and the adapter that reads [`@thomasfosterau/effect-document`](https://www.npmjs.com/package/@thomasfosterau/effect-document)'s documents. The `./svelte` entry is the UI: `ImportMapper`, which takes a user from a file to records in four steps (pick the file, check how its table is read, match its columns, import), built on [`@thomasfosterau/components`](https://www.npmjs.com/package/@thomasfosterau/components). It handles CSV, TSV and any sheet of an Excel workbook today; a review grid follows.
+The `.` entry is the headless core: the target descriptor, the spec, the mapping engine and the adapter that reads [`@thomasfosterau/effect-document`](https://www.npmjs.com/package/@thomasfosterau/effect-document)'s documents. The `./svelte` entry is the UI: `ImportMapper`, which takes a user from a file to records in four steps (pick the file, check how its table is read, match its columns, review and import), built on [`@thomasfosterau/components`](https://www.npmjs.com/package/@thomasfosterau/components). It handles CSV, TSV and any sheet of an Excel workbook today.
 
 ## Install
 
@@ -180,6 +180,12 @@ Your own transforms join the list when you pass the registry as `transforms` and
 ```
 
 `fieldMapProps={{ labels: { … } }}` rewords any of it.
+
+### Fixing rows before importing
+
+The last step lists the rows the Schema rejects in an editable grid of their source cells, each problem marked on its cell. The user fixes a cell and its row is mapped again, or unticks a row to leave it out; **Show every row** opens the rest of the table to the same edits. Each field's count of issues goes back to its mapping, and fixes are to the source cells, so they survive a change there.
+
+`result.edits` holds the fixes and `result.excluded` the rows left out, so a server that reads the same file can replay the import: `applyMapping(target, result.spec, table, { edits: result.edits })`.
 
 ## Entry points
 
