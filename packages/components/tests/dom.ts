@@ -28,3 +28,22 @@ export function clipboardEvent(
   Object.defineProperty(event, 'clipboardData', { value: data });
   return { event, data };
 }
+
+const suppressBubble = (event: Event): void => {
+  event.preventDefault();
+  if (!(event.target instanceof HTMLInputElement)) return;
+  if (event.target === event.target.form?.querySelector('input:invalid')) event.target.focus();
+};
+
+/**
+ * For `beforeEach`: Firefox's own bubble for an invalid field takes the clicks
+ * after it, in the next test too. This suppresses the bubble and focuses the
+ * first invalid field, as Firefox would have. Other engines are left alone.
+ */
+export function quietValidation(): (() => void) | undefined {
+  if (!navigator.userAgent.includes('Firefox')) return undefined;
+  document.addEventListener('invalid', suppressBubble, true);
+  return () => {
+    document.removeEventListener('invalid', suppressBubble, true);
+  };
+}

@@ -529,10 +529,9 @@ test("pinRows='page' scrolls the table only sideways, so its pinned header stick
 
   const table = screen.getByRole('table', { name: 'Plants' }).element();
   const wrapper = instanceOf(table.parentElement, HTMLElement);
-  // Without the feature the table scrolls both ways, and its header can only stick to that.
+  // Without the feature the wrapper keeps Tailwind's `overflow-x-auto`, which isn't loaded here.
   const sticksToPage = CSS.supports('named-feature(single-axis-scroll-container)');
-  expect(getComputedStyle(wrapper).overflowX).toBe('auto');
-  expect(getComputedStyle(wrapper).overflowY).toBe(sticksToPage ? 'clip' : 'auto');
+  expect(getComputedStyle(wrapper).overflow).toBe(sticksToPage ? 'auto clip' : 'visible');
   if (!sticksToPage) return;
 
   const head = instanceOf(table.querySelector('thead'), HTMLElement);
