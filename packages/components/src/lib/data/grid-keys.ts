@@ -176,3 +176,41 @@ export const isMultiCell = (range: GridRange): boolean =>
  */
 export const extendsRange = (event: GridKeyEvent): boolean =>
   event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && event.key in plainMoves;
+
+/** A range's points, row by row. */
+export function rangePoints(range: GridRange): GridPoint[][] {
+  const lines: GridPoint[][] = [];
+  for (let row = range.top; row <= range.bottom; row++) {
+    const line: GridPoint[] = [];
+    for (let col = range.left; col <= range.right; col++) line.push({ row, col });
+    lines.push(line);
+  }
+  return lines;
+}
+
+/**
+ * Where a pasted block lands from `corner` (the selected range, or the active
+ * cell's): every cell of `corner` for a single value, else the block's own
+ * shape from its top-left.
+ */
+export function pasteArea(
+  block: readonly (readonly string[])[],
+  single: boolean,
+  corner: GridRange,
+): GridRange {
+  if (single) return corner;
+  const width = Math.max(...block.map((line) => line.length));
+  return {
+    top: corner.top,
+    left: corner.left,
+    bottom: corner.top + block.length - 1,
+    right: corner.left + width - 1,
+  };
+}
+
+/** What a block puts in the cell at `offset` from its area's corner: a single value fills them all. */
+export const pastedText = (
+  block: readonly (readonly string[])[],
+  single: boolean,
+  offset: GridPoint,
+): string | undefined => (single ? block[0]?.[0] : block[offset.row]?.[offset.col]);
