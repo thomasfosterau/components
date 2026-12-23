@@ -473,6 +473,7 @@ export const fixtures: Record<string, Fixture> = {
     children: false,
   },
   VisuallyHidden: { props: {} },
+  Watermark: { props: { content: 'Draft' } },
   WheelPicker: { props: {} },
   Year: { props: { value: 2026 }, children: false },
   YouTubePlayer: { props: {} },

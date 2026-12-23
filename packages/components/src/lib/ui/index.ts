@@ -88,6 +88,7 @@ export { default as Tooltip } from './Tooltip.svelte';
 export { default as TooltipProvider } from './TooltipProvider.svelte';
 export { default as Truncate } from './Truncate.svelte';
 export { default as VisuallyHidden } from './VisuallyHidden.svelte';
+export { default as Watermark } from './Watermark.svelte';
 
 export * from './colour-token.ts';
 export type { FabMenuItem, FabPosition, FabSize } from './fab.ts';

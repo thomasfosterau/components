@@ -20,6 +20,7 @@ const chromium = process.env['PLAYWRIGHT_CHROMIUM_EXECUTABLE'];
 export interface MediaFeatures {
   readonly reducedMotion?: 'reduce' | 'no-preference';
   readonly forcedColors?: 'active' | 'none';
+  readonly media?: 'print' | 'screen';
 }
 
 /** Emulate media features in CSS and script; a feature left out goes back to the browser's own. */
@@ -27,6 +28,7 @@ const emulateMedia: BrowserCommand<[features: MediaFeatures]> = (context, featur
   context.page.emulateMedia({
     reducedMotion: features.reducedMotion ?? null,
     forcedColors: features.forcedColors ?? null,
+    media: features.media ?? null,
   });
 
 export const browserSuite = {
