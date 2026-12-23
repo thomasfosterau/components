@@ -24,7 +24,7 @@
   ];
 </script>
 
-<Story name="A trail" asChild>
+<Story name="A trail" tags={['vrt']} asChild>
   <Breadcrumbs {items} />
 </Story>
 

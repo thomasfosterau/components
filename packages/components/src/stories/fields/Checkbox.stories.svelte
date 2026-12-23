@@ -16,7 +16,7 @@
   });
 </script>
 
-<Story name="States" asChild>
+<Story name="States" tags={['vrt']} asChild>
   <div class="flex flex-col gap-1">
     <Checkbox label="Formally published" checked />
     <Checkbox label="Placement certain" />

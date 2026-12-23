@@ -52,7 +52,7 @@
   </FormField>
 </Story>
 
-<Story name="Several errors, with a hint" asChild>
+<Story name="Several errors, with a hint" tags={['vrt']} asChild>
   <FormField
     label="Notes"
     hint="Anything a later reader would want to know."

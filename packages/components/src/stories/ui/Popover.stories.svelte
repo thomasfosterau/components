@@ -17,7 +17,12 @@
   });
 </script>
 
-<Story name="With a title" asChild>
+<Story
+  name="With a title"
+  tags={['vrt']}
+  parameters={{ vrt: { press: 'Filters' } }}
+  asChild
+>
   <div class="p-10">
     <Popover title="Filter observations">
       {#snippet trigger({ props })}

@@ -18,7 +18,7 @@
   });
 </script>
 
-<Story name="A dashboard row" asChild>
+<Story name="A dashboard row" tags={['vrt']} asChild>
   <Stats>
     <StatTile label="Plants recorded" value={1284} delta={{ value: 46, label: 'this month' }} />
     <StatTile

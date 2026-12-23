@@ -19,7 +19,7 @@
   });
 </script>
 
-<Story name="Sign in" asChild>
+<Story name="Sign in" tags={['vrt']} asChild>
   <AuthCard
     title="Sign in"
     description="Welcome back."

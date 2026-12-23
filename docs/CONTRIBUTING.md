@@ -68,6 +68,18 @@ The Effect lint rules apply to the files listed in `effectFiles` (root `vite.con
 
 Follow the shared [testing policy](https://github.com/thomasfosterau/create/blob/trunk/docs/testing.md). Test logic and behaviour that can regress: keyboard handling, focus, ARIA, edge cases. Don't test what the type system or a lint rule already guarantees, or trivial code. Tests import from `vite-plus/test` (Effect suites use `@effect/vitest`).
 
+### Screenshots
+
+CI photographs every story tagged `vrt` in four modes (light, dark, right to left, forced colours) and compares each with `packages/components/.storybook/screenshots/`. Tag a story when its look can break without failing another test: every component family has at least one. `parameters: { vrt: { press: 'Filters' } }` presses that button first, for a popup. Keep dates, random values and remote images out of a tagged story.
+
+Only CI takes the screenshots, because fonts differ between machines. When its `screenshots` job fails:
+
+1. Open the run's `screenshots` artifact, which holds the pictures as they are now.
+2. If the change is a mistake, fix it. If it is intended, or the story is new, download them over the old ones with `gh run download <run-id> -n screenshots -D packages/components/.storybook/screenshots`, and commit.
+3. Review the changed images in the pull request as you would the code.
+
+`vp run --filter ./packages/components vrt` runs the comparison locally, where small differences in text are expected; don't commit screenshots it takes.
+
 ## Before pushing
 
 CI runs `vp run ci` on Node `lts` and `vp run ci:node` (the suites and builds) on `latest`; the dev container builds only when its inputs change. Run `vp run ci` and `uvx zizmor@1.33.1 --offline .github` (or the gates one by one: `vp check`, `vp run check`, `vp run -r test:unit`, `vp run -r build`, `vp run --filter ./packages/components storybook:build`, `pnpm audit --audit-level high`). Say in the PR body which gates you couldn't run and why.

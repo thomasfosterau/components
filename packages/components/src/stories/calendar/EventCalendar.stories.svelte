@@ -60,7 +60,7 @@
   };
 </script>
 
-<Story name="Planting schedule" asChild>
+<Story name="Planting schedule" tags={['vrt']} asChild>
   <EventCalendar events={planting} date="2026-10-17" view="month" locales="en-AU" />
 </Story>
 

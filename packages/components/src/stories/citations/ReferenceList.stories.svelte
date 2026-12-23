@@ -33,7 +33,7 @@
   });
 </script>
 
-<Story name="Two sources" asChild>
+<Story name="Two sources" tags={['vrt']} asChild>
   <BibliographyProvider citations={[revision, flora]}>
     {#snippet children()}
       <ReferenceList />

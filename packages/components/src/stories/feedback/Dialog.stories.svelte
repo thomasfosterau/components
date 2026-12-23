@@ -17,7 +17,12 @@
   });
 </script>
 
-<Story name="With a trigger and actions" asChild>
+<Story
+  name="With a trigger and actions"
+  tags={['vrt']}
+  parameters={{ vrt: { press: 'Move plant' } }}
+  asChild
+>
   <Dialog
     title="Move this plant?"
     description="It keeps its history — only the bed it is recorded in changes."

@@ -27,7 +27,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Horizontal: Story = {};
+export const Horizontal: Story = { tags: ['vrt'] };
 
 export const Vertical: Story = { args: { orientation: 'vertical' } };
 

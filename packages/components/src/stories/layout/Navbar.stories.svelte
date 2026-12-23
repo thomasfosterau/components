@@ -22,7 +22,7 @@
   });
 </script>
 
-<Story name="Brand, links and account" asChild>
+<Story name="Brand, links and account" tags={['vrt']} asChild>
   <Navbar>
     {#snippet start()}
       <a href="/" rel="home" class="text-primary text-xl font-bold">Blog</a>
