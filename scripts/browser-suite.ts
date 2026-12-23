@@ -33,8 +33,11 @@ export const browserSuite = {
   enabled: true,
   headless: true,
   provider: playwright({
-    launchOptions:
-      browser === 'chromium' && chromium !== undefined ? { executablePath: chromium } : {},
+    launchOptions: {
+      // Firefox blocks WebGL without a known GPU, which a CI runner lacks; it can draw in software.
+      firefoxUserPrefs: { 'webgl.force-enabled': true },
+      ...(browser === 'chromium' && chromium !== undefined && { executablePath: chromium }),
+    },
   }),
   instances: [{ browser }],
   commands: { emulateMedia },
