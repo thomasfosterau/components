@@ -61,6 +61,20 @@
   "@thomasfosterau/components-mapbox": {
     "gzip": 4500
   },
+  "@thomasfosterau/components-code": {
+    "gzip": 150000,
+    "forbid": [
+      "@codemirror/lang-css",
+      "@codemirror/lang-json",
+      "@codemirror/lang-markdown",
+      "@codemirror/lang-sql",
+      "@codemirror/lang-yaml"
+    ]
+  },
+  "@thomasfosterau/components-code/json": {
+    "gzip": 40000,
+    "forbid": ["@codemirror/lang-sql", "@codemirror/lang-markdown", "@codemirror/lang-yaml"]
+  },
   "@thomasfosterau/components-maplibre": {
     "gzip": 3000
   },

@@ -11,7 +11,8 @@
       "files": [
         "packages/components/src/lib/**",
         "packages/mapbox/src/lib/**",
-        "packages/maplibre/src/lib/**"
+        "packages/maplibre/src/lib/**",
+        "packages/code/src/lib/**"
       ],
       "message": "SvelteKit resolves this only inside an app, and src/lib ships. Take it as a prop or from getComponentsContext()."
     },
@@ -22,7 +23,8 @@
       "files": [
         "packages/components/src/lib/**",
         "packages/mapbox/src/lib/**",
-        "packages/maplibre/src/lib/**"
+        "packages/maplibre/src/lib/**",
+        "packages/code/src/lib/**"
       ],
       "exclude": [
         "packages/components/src/lib/forms/EntityForm.svelte",
@@ -75,7 +77,8 @@
       "specifiers": [
         "@thomasfosterau/components",
         "@thomasfosterau/components-mapbox",
-        "@thomasfosterau/components-maplibre"
+        "@thomasfosterau/components-maplibre",
+        "@thomasfosterau/components-code"
       ],
       "files": ["packages/charts/src/**"],
       "message": "@thomasfosterau/charts is independent of the Svelte packages (packages/charts/AGENTS.md § Boundary)."
@@ -130,6 +133,7 @@
         "packages/components/src/**",
         "packages/mapbox/src/**",
         "packages/maplibre/src/**",
+        "packages/code/src/**",
         "packages/charts/src/**"
       ],
       "message": "@thomasfosterau/effect-document is a required peer of @thomasfosterau/components-import alone (packages/import/AGENTS.md § Boundary); importing it from another package makes every consumer of that package install it."
@@ -141,7 +145,8 @@
       "files": [
         "packages/components/src/lib/**",
         "packages/mapbox/src/lib/**",
-        "packages/maplibre/src/lib/**"
+        "packages/maplibre/src/lib/**",
+        "packages/code/src/lib/**"
       ],
       "message": "The Svelte packages do not import @thomasfosterau/charts; the Svelte Chart in /charts is a separate, series-based component."
     },

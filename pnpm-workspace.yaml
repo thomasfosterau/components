@@ -19,6 +19,21 @@ catalog:
   '@internationalized/date': ^3.8.1
   'mapbox-gl': ^3.35.2
   'maplibre-gl': ^6.23.1
+  # packages/code. `@codemirror/state` and `view` are singletons (see `overrides`).
+  '@codemirror/autocomplete': ^6.20.0
+  '@codemirror/commands': ^6.11.0
+  '@codemirror/lang-css': ^6.3.1
+  '@codemirror/lang-json': ^6.0.2
+  '@codemirror/lang-markdown': ^6.5.0
+  '@codemirror/lang-sql': ^6.10.0
+  '@codemirror/lang-yaml': ^6.1.2
+  '@codemirror/language': ^6.13.0
+  '@codemirror/lint': ^6.9.0
+  '@codemirror/merge': ^6.12.0
+  '@codemirror/search': ^6.7.0
+  '@codemirror/state': ^6.7.0
+  '@codemirror/view': ^6.44.0
+  '@lezer/highlight': ^1.2.1
   '@changesets/cli': ^3.0.3
   # Optional peer of `/entity-form`; a devDependency for its suite and story.
   '@thomasfosterau/effect-forms-svelte': ^0.8.1
@@ -108,6 +123,10 @@ overrides:
   '@thomasfosterau/alchemy-github>@distilled.cloud/github': 1.0.0-rc.20
   svelte: 'catalog:'
   '@sveltejs/kit': 'catalog:'
+  # CodeMirror checks extensions and facets by identity: two copies of either
+  # make an editor reject its own extensions.
+  '@codemirror/state': 'catalog:'
+  '@codemirror/view': 'catalog:'
   effect: 'catalog:'
   vite@*: 'catalog:'
   vitest@*: 'catalog:'
