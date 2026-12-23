@@ -64,6 +64,8 @@ test('moves focus to the live region after an explore press', async () => {
   loaded.listeners.length = 0;
   const screen = await render(Map, { ...props, upgrade: 'interaction' });
 
+  // A picture that fails to load changes size, moving the button from under a click.
+  await expect.poll(() => screen.container.querySelector('img')?.complete).toBe(true);
   await screen.getByRole('button', { name: 'Explore the map' }).click();
 
   await expect.element(screen.getByRole('application')).toHaveFocus();

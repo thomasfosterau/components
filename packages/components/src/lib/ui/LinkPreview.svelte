@@ -1,36 +1,37 @@
 <!-- @component
-A card of supplementary detail shown while a link is hovered or keyboard-focused (a taxon's photo, an author's bio), on bits-ui's `LinkPreview`.
+A card of supplementary detail shown while a link is hovered or keyboard-focused (a taxon's photo, an author's bio).
 -->
 <!--
   LinkPreview — the link stays an ordinary link; the card is extra.
 
   The card is SUPPLEMENTARY: it is not focusable and not in the Tab order
-  (bits-ui takes its contents out), and on touch, where nothing hovers, it
+  (its contents are taken out), and on touch, where nothing hovers, it
   never shows. So nothing essential may live only in it, and nothing in it
   may be interactive: a button there is unreachable by keyboard. Interactive
   content belongs in a `Popover`.
 
-  ARIA contract: bits-ui opens the card on hover and on keyboard focus (not
-  on the focus a click gives, so a click just navigates), closes it on
-  leave, blur and Escape, and bridges the gap so the pointer can move onto
-  it, which covers WCAG 1.4.13. It also gives the trigger `role="button"`,
-  `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls`; those are
-  dropped from the props spread on the link, because they would turn a
-  link into a button and promise a dialog a screen reader can never open.
+  It opens on hover and on keyboard focus (not on the focus a click gives,
+  so a click just navigates), closes on leave, blur and Escape, and bridges
+  the gap so the pointer can move onto it, which covers WCAG 1.4.13. The link
+  gets no `role`, `aria-haspopup` or `aria-expanded`, which would promise a
+  dialog a screen reader can never open. The card is `popover="hint"`, as a
+  `Tooltip` is.
 
   A link that wraps onto several lines is a set of line boxes, and its
   bounding box can sit far from where the reader is looking. The card is
   placed against the line the pointer last rested on (the first line for
-  keyboard focus), as Floating UI's `inline()` would.
+  keyboard focus).
 
   `load` runs the first time the card opens, with a signal aborted if it
   closes first; a `Skeleton` (`role="status"`, `loadingLabel`) shows
   meanwhile, and the result is kept for later opens.
 -->
 <script lang="ts" generics="T">
-  import { LinkPreview } from 'bits-ui';
   import { onMount, untrack, type Snippet } from 'svelte';
   import { createAttachmentKey } from 'svelte/attachments';
+  import { tabbables } from './focus-scope.ts';
+  import { hoverIntent } from './hover-intent.ts';
+  import Overlay from './Overlay.svelte';
   import Skeleton from './Skeleton.svelte';
 
   interface Props {
@@ -103,6 +104,8 @@ A card of supplementary detail shown while a link is hovered or keyboard-focused
   let link: HTMLElement | null = null;
   /** Which of the link's line boxes the card is placed against. */
   let line = 0;
+  /** Focus opened it, so the pointer leaving doesn't close it. */
+  let focused = $state(false);
 
   /** The line box under a point, or `undefined` off every line. */
   function lineAt(element: HTMLElement, x: number, y: number): number | undefined {
@@ -112,48 +115,79 @@ A card of supplementary detail shown while a link is hovered or keyboard-focused
     return index === -1 ? undefined : index;
   }
 
-  /** A virtual anchor: the chosen line box of the link, or its whole box on one line. */
-  const anchor = {
-    getBoundingClientRect: (): DOMRect => {
-      if (link === null) return new DOMRect();
-      const rects = link.getClientRects();
-      return rects.length > 1 ? (rects[Math.min(line, rects.length - 1)] ?? rects[0]!) : link.getBoundingClientRect();
+  const hover = hoverIntent({
+    trigger: () => link,
+    openDelay: () => openDelay,
+    closeDelay: () => closeDelay,
+    onOpen: () => {
+      open = true;
     },
-    get contextElement(): HTMLElement | undefined {
-      return link ?? undefined;
+    onClose: () => {
+      if (!selecting()) close();
+    },
+  });
+
+  const close = (): void => {
+    hover.cancel();
+    open = false;
+    focused = false;
+  };
+
+  const triggerProps: Record<string, unknown> = {
+    'data-link-preview-trigger': '',
+    onpointerenter: (event: PointerEvent) => {
+      track(event);
+      hover.onpointerenter(event);
+    },
+    onpointerleave: (event: PointerEvent) => {
+      if (!focused) hover.onpointerleave(event);
+    },
+    onpointermove: (event: PointerEvent) => track(event),
+    onfocus: (event: FocusEvent) => {
+      if (!(event.currentTarget instanceof Element && event.currentTarget.matches(':focus-visible'))) return;
+      if (!open) line = 0;
+      focused = true;
+      hover.open();
+    },
+    onblur: () => {
+      focused = false;
+      hover.close();
+    },
+    [createAttachmentKey()]: (element: HTMLElement) => {
+      link = element;
+      return () => {
+        if (link === element) link = null;
+      };
     },
   };
 
-  type Handler<E extends Event> = ((event: E) => void) | undefined;
+  const track = (event: PointerEvent): void => {
+    if (link !== null && !open) line = lineAt(link, event.clientX, event.clientY) ?? line;
+  };
 
-  /** A link's props without the button and dialog semantics bits-ui adds, tracking the line under the pointer. */
-  const linkProps = (props: Record<string, unknown>): Record<string, unknown> => {
-    const {
-      role: _role,
-      'aria-haspopup': _haspopup,
-      'aria-expanded': _expanded,
-      'aria-controls': _controls,
-      ...kept
-    } = props;
-    const move = kept['onpointermove'] as Handler<PointerEvent>;
-    const focus = kept['onfocus'] as Handler<FocusEvent>;
-    return {
-      ...kept,
-      onpointermove: (event: PointerEvent) => {
-        if (link !== null && !open) line = lineAt(link, event.clientX, event.clientY) ?? line;
-        move?.(event);
-      },
-      onfocus: (event: FocusEvent) => {
-        rearm();
-        if (!open) line = 0;
-        focus?.(event);
-      },
-      [createAttachmentKey()]: (element: HTMLElement) => {
-        link = element;
-        return () => {
-          if (link === element) link = null;
-        };
-      },
+  let card: HTMLElement | undefined;
+  /** Text in the card is selected or being selected: the reader isn't done with it. */
+  const selecting = (): boolean => {
+    const selection = document.getSelection();
+    return (
+      card !== undefined &&
+      selection?.isCollapsed === false &&
+      card.contains(selection.anchorNode)
+    );
+  };
+
+  /** Keep everything in the card, loaded content included, out of the Tab order. */
+  const untabbable = (element: HTMLElement): (() => void) => {
+    card = element;
+    const skip = (): void => {
+      for (const stop of tabbables(element)) stop.tabIndex = -1;
+    };
+    skip();
+    const observer = new MutationObserver(skip);
+    observer.observe(element, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      card = undefined;
     };
   };
 
@@ -181,59 +215,35 @@ A card of supplementary detail shown while a link is hovered or keyboard-focused
     }
   };
 
-  // An effect rather than bits-ui's `onOpenChange`, so a bound `open` set by
-  // the caller loads too.
+  // An effect, so a bound `open` set by the caller loads too.
   $effect(() => {
     const next = open;
     untrack(() => openChanged(next));
   });
 
-  onMount(() => () => controller?.abort());
-
-  // bits-ui closes on Escape after `closeDelay`, and a pointer resting on the
-  // card cancels that; Escape must dismiss at once (WCAG 1.4.13).
-  const dismiss = (event: KeyboardEvent): void => {
-    event.preventDefault();
-    open = false;
-    dismissed = true;
-  };
-
-  // A card that opened under a resting pointer can get its pointerenter a
-  // frame later, after an Escape, and bits-ui reopens on it. Once dismissed,
-  // it stays shut until the pointer really moves or the link takes focus again.
-  let dismissed = false;
-  const setOpen = (next: boolean): void => {
-    if (!next || !dismissed) open = next;
-  };
-  const rearm = (): void => {
-    dismissed = false;
-  };
+  onMount(() => () => {
+    hover.cancel();
+    controller?.abort();
+  });
 </script>
 
-<svelte:document onpointermove={rearm} />
-
-<LinkPreview.Root bind:open={() => open, setOpen} {openDelay} {closeDelay} ignoreNonKeyboardFocus>
-  <LinkPreview.Trigger>
-    {#snippet child({ props })}
-      {@render trigger({ props: linkProps(props) })}
-    {/snippet}
-  </LinkPreview.Trigger>
-  <LinkPreview.Portal>
-    <LinkPreview.Content
-      {side}
-      {align}
-      {sideOffset}
-      customAnchor={anchor}
-      onEscapeKeydown={dismiss}
-      class={['card card-border bg-base-100 rounded-box z-50 w-80 p-4 shadow-md', className]}
-    >
-      {#if phase === 'loading'}
-        <Skeleton variant="text" lines={3} label={loadingLabel} />
-      {:else if phase === 'failed'}
-        <p class="text-base-content/70 text-sm">{errorLabel}</p>
-      {:else}
-        {@render children({ data })}
-      {/if}
-    </LinkPreview.Content>
-  </LinkPreview.Portal>
-</LinkPreview.Root>
+{@render trigger({ props: triggerProps })}
+<Overlay
+  {open}
+  kind="hint"
+  trigger={() => link}
+  onDismiss={close}
+  place={{ side, align, offset: sideOffset, line: () => line, hideWhenDetached: false }}
+  data-link-preview-content=""
+  class={['card card-border bg-base-100 rounded-box z-50 w-80 p-4 shadow-md', className]}
+  {@attach untabbable}
+  {@attach !focused && hover.follow}
+>
+  {#if phase === 'loading'}
+    <Skeleton variant="text" lines={3} label={loadingLabel} />
+  {:else if phase === 'failed'}
+    <p class="text-base-content/70 text-sm">{errorLabel}</p>
+  {:else}
+    {@render children({ data })}
+  {/if}
+</Overlay>

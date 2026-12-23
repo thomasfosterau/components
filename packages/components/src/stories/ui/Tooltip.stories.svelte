@@ -15,7 +15,7 @@
       docs: {
         description: {
           component:
-            'Supplementary text on hover and on keyboard focus, on bits-ui. It mounts its own `Tooltip.Provider`, so no app-wide setup is needed. The wiring is `aria-describedby` — a tooltip supplements a name and must never be the only source of one, because it is unreachable to touch users entirely.',
+            'Supplementary text on hover and on keyboard focus. No app-wide setup is needed. The wiring is `aria-describedby` — a tooltip supplements a name and must never be the only source of one, because it is unreachable to touch users entirely.',
         },
       },
     },

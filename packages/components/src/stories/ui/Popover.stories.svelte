@@ -10,7 +10,7 @@
       docs: {
         description: {
           component:
-            'A small floating panel that holds interactive content: it takes focus, closes on Escape and on an outside click, and returns focus to the trigger — all of it bits-ui’s. `title` becomes the panel’s accessible name.',
+            'A small floating panel that holds interactive content: it takes focus, closes on Escape and on an outside click, and returns focus to the trigger. `title` becomes the panel’s accessible name.',
         },
       },
     },

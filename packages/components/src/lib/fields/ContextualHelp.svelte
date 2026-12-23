@@ -8,7 +8,7 @@ An ⓘ or ? button beside a label, table header or stat that opens an explanator
 
   ARIA contract: the trigger is a `<button>` named `${triggerLabel}: ${title}`
   ("Information: Hardiness zone"), since the icon and its neighbour's text are
-  not enough on their own, with bits-ui's `aria-expanded` and
+  not enough on their own, with `Popover`'s `aria-expanded` and
   `aria-controls`. It opens on click, Enter or Space only (a hover-opened
   panel fails WCAG 1.4.13 and is unreachable on touch). The panel is
   `Popover`'s non-modal `dialog`, named by `title`: focus moves in, Escape

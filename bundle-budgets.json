@@ -21,7 +21,8 @@
     "gzip": 4000
   },
   "@thomasfosterau/components/tips": {
-    "gzip": 34000
+    "gzip": 8000,
+    "forbid": ["bits-ui"]
   },
   "@thomasfosterau/components/dates": {
     "gzip": 83000
@@ -30,7 +31,7 @@
     "gzip": 41500
   },
   "@thomasfosterau/components/hotkeys": {
-    "gzip": 49000
+    "gzip": 34500
   },
   "@thomasfosterau/components/seo": {
     "gzip": 4000
