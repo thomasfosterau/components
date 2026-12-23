@@ -73,3 +73,30 @@ jobs:
         env:
           # What `fallow:ci` audits against: the PR's base, or the previous trunk commit.
           FALLOW_AUDIT_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD^' }}
+
+  # The browser suites again in the other two engines; `ci` runs them in Chromium.
+  browsers:
+    name: tests (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    env:
+      TEST_BROWSER: ${{ matrix.browser }}
+      PLAYWRIGHT_INSTALL_DEPS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+        with:
+          version-file: pnpm-workspace.yaml
+          node-version: lts
+          cache: true
+          run-install: true
+      - run: vp run -r sync
+      - run: vp run --filter ./packages/components --filter ./packages/mapbox --filter ./packages/import test:unit

@@ -15,7 +15,7 @@
 
 - Every external version lives in the `pnpm-workspace.yaml` catalog; a `package.json` names only `catalog:`, `catalog:peers` or `workspace:*`, except that a companion package takes `@thomasfosterau/components` as a `workspace:^` peer (and a `workspace:*` dev dependency) so apps keep one copy and one context. After editing the catalog, run `vp install` and commit `pnpm-lock.yaml`.
 - `vp install` also patches `tsc`/oxlint with `@effect/tsgo`.
-- The browser suites need the exact Chromium the pinned `playwright` expects. Their tasks depend on the root `browser:install` task, which installs it on first use; set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use a Chromium you already have instead.
+- The browser suites need the exact Chromium the pinned `playwright` expects. Their tasks depend on the root `browser:install` task, which installs it on first use; set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use a Chromium you already have instead. `TEST_BROWSER=firefox` or `TEST_BROWSER=webkit` runs them in that engine; CI runs all three on every PR.
 - `vp install` also installs the git hooks: pre-commit runs `vp staged` (format and lint the staged files), then `vp run fallow:audit`.
 - [Fallow](https://fallow.tools) checks dead code, duplication, complexity and the import boundaries (`.fallowrc.json`, `fallow-rules.json`). `vp run fallow:audit` audits your change against `origin/trunk` (after refreshing the coverage map it reads), and blocks the commit on a `fail` verdict. Its findings are guidance, not dogma, but the boundaries are real.
 
@@ -23,7 +23,7 @@
 | --- | --- |
 | `vp check` | Format and lint (Oxfmt, type-aware Oxlint). `--fix` to fix. |
 | `vp run check` | The type gate: svelte-check, and `tsc` for charts and import. |
-| `vp run -r test:unit` | Every suite: Svelte packages in headless Chromium, charts and import under Node. |
+| `vp run -r test:unit` | Every suite: Svelte packages in a headless browser (Chromium unless `TEST_BROWSER` says otherwise), charts and import under Node. |
 | `vp run -r build` | Every package's `dist/`. |
 | `vp run bundle:budgets` | Compiles every public entry as a consumer would and checks it against `bundle-budgets.json` (gzip ceiling, forbidden packages). `-- --write` resets the ceilings to today's sizes plus 10%. |
 | `vp run -r publint` | publint over each packed package. |
@@ -68,9 +68,15 @@ The Effect lint rules apply to the files listed in `effectFiles` (root `vite.con
 
 Follow the shared [testing policy](https://github.com/thomasfosterau/create/blob/trunk/docs/testing.md). Test logic and behaviour that can regress: keyboard handling, focus, ARIA, edge cases. Don't test what the type system or a lint rule already guarantees, or trivial code. Tests import from `vite-plus/test` (Effect suites use `@effect/vitest`).
 
+Every browser test passes in Chromium, Firefox and WebKit. A component that enhances where a feature is supported (anchor positioning, `appearance: base-select`, scroll-state queries) has a test of what holds without it, so the engine that lacks the feature exercises the fallback. Where an engine can't run a test at all, skip it there with `test.skipIf(server.browser === …)`, a comment saying why, and a row here:
+
+| Test                               | Skipped in | Why                            |
+| ---------------------------------- | ---------- | ------------------------------ |
+| `tests/a11y/forced-colors.test.ts` | WebKit     | It has no forced-colours mode. |
+
 ## Before pushing
 
-CI runs `vp run ci` on Node `lts` and `vp run ci:node` (the suites and builds) on `latest`; the dev container builds only when its inputs change. Run `vp run ci` and `uvx zizmor@1.33.1 --offline .github` (or the gates one by one: `vp check`, `vp run check`, `vp run -r test:unit`, `vp run -r build`, `vp run --filter ./packages/components storybook:build`, `pnpm audit --audit-level high`). Say in the PR body which gates you couldn't run and why.
+CI runs `vp run ci` on Node `lts` and `vp run ci:node` (the suites and builds) on `latest`, and the browser suites in Firefox and WebKit; the dev container builds only when its inputs change. Run `vp run ci` and `uvx zizmor@1.33.1 --offline .github` (or the gates one by one: `vp check`, `vp run check`, `vp run -r test:unit`, `vp run -r build`, `vp run --filter ./packages/components storybook:build`, `pnpm audit --audit-level high`). Say in the PR body which gates you couldn't run and why.
 
 ## Dependencies
 
