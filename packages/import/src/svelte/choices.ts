@@ -9,6 +9,8 @@
 
 import {
   columnRef,
+  resolveColumn,
+  type ColumnRef,
   type ColumnSuggestion,
   type FieldDescriptor,
   type FieldMapping,
@@ -74,7 +76,12 @@ export type FieldTransform =
       readonly name: string;
       readonly columns: ReadonlyArray<number | undefined>;
       readonly args?: Schema.Json | undefined;
-    };
+    }
+  /**
+   * A saved mapping the field map has no controls for, such as one with
+   * several date patterns, kept as it is.
+   */
+  | { readonly kind: 'saved'; readonly mapping: FieldMapping };
 
 /** What the user chose for one target field: a column by position, another way to fill it, or neither. */
 export interface FieldChoice {
@@ -143,7 +150,7 @@ const fold = (text: string): string => Str.toLowerCase(Str.trim(text));
 const PLACEHOLDER = /\{([^{}]+)\}/gu;
 
 /** The column a template's `{name}` is: by header, else by position from 1. */
-const namedColumn = (table: SourceTable, name: string): Option.Option<number> => {
+export const namedColumn = (table: SourceTable, name: string): Option.Option<number> => {
   const wanted = fold(name);
   const position = /^\d+$/u.test(wanted) ? Number(wanted) - 1 : -1;
   return Arr.findFirstIndex(table.headers, (header) => header === name).pipe(
@@ -185,7 +192,7 @@ const templateMapping = (table: SourceTable, template: string): FieldMapping => 
   };
 };
 
-const numberParse: Record<NumberStyle, ParseOptions> = {
+export const numberParse: Record<NumberStyle, ParseOptions> = {
   plain: {},
   comma: { decimalChar: '.', groupChar: ',' },
   point: { decimalChar: ',', groupChar: '.' },
@@ -261,11 +268,18 @@ export const mappingOf = (table: SourceTable, choice: FieldChoice): FieldMapping
       constant: (constant): FieldMapping => constant,
       template: ({ template }) => templateMapping(table, template),
       custom: (custom) => customMapping(table, custom),
+      saved: ({ mapping }) => mapping,
       split: overColumn,
       regex: overColumn,
       valueMap: overColumn,
     }),
   );
+};
+
+/** The columns a mapping names. */
+export const refsOf = (mapping: FieldMapping): ReadonlyArray<ColumnRef> => {
+  if (P.hasProperty(mapping, 'columns')) return mapping.columns;
+  return P.hasProperty(mapping, 'column') ? [mapping.column] : [];
 };
 
 /** The positions of the columns a choice reads. */
@@ -276,6 +290,11 @@ const columnsRead = (table: SourceTable, choice: FieldChoice): ReadonlyArray<num
   if (transform?.kind === 'template') {
     return Arr.getSomes(
       Arr.map(placeholders(table, transform.template), (placeholder) => placeholder.column),
+    );
+  }
+  if (transform?.kind === 'saved') {
+    return Arr.getSomes(
+      Arr.map(refsOf(transform.mapping), (ref) => resolveColumn(table.headers, ref)),
     );
   }
   return Option.toArray(Option.fromUndefinedOr(column));
@@ -305,6 +324,7 @@ const hasEmptySetting = (transform: FieldTransform): boolean =>
       regex: ({ pattern }) => Str.isEmpty(pattern),
       custom: ({ columns }) => Arr.some(columns, P.isUndefined),
       valueMap: () => false,
+      saved: () => false,
     }),
   );
 

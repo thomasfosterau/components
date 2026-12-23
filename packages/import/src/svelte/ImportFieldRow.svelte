@@ -88,6 +88,9 @@
     ...columnOptions.map(({ value, label }) => ({ value, label, group: labels.columns })),
     { value: 'constant', label: labels.constant, group: labels.otherWays },
     { value: 'template', label: labels.template, group: labels.otherWays },
+    ...(transform?.kind === 'saved'
+      ? [{ value: 'saved', label: labels.saved, group: labels.otherWays }]
+      : []),
     ...customs.map((c) => ({
       value: `custom:${c.name}`,
       label: c.label,
@@ -97,8 +100,7 @@
 
   const picked = $derived.by(() => {
     if (transform?.kind === 'custom') return `custom:${transform.name}`;
-    if (transform?.kind === 'constant' || transform?.kind === 'template') return transform.kind;
-    return String(choice.column ?? '');
+    return choice.column === undefined ? (transform?.kind ?? '') : String(choice.column);
   });
 
   const startOf = (value: string): FieldTransform | undefined => {
@@ -208,7 +210,7 @@
         {onChoice}
       />
     </Disclosure>
-  {:else if transform !== undefined}
+  {:else if transform !== undefined && transform.kind !== 'saved'}
     <div
       role="group"
       aria-label={labels.settings(name)}

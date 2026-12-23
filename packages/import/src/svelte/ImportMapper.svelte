@@ -27,6 +27,12 @@ A data import as a guided flow: pick a file, check how it is read, match its col
   component's own copy can be overridden through `sourceProps`,
   `readOptionsProps`, `fieldMapProps` and `submitProps`.
 
+  With `presets`, continuing from the first step looks for the mapping saved
+  from a file with the same format and column headers, in any order, and
+  uses it: how the table is read, and what fills each field. The second step
+  says so in a picker, where the user can take another or none. With
+  `onSaveMapping`, the last step offers to save the mapping under a name.
+
   ARIA contract: the steps are core `Steps`, an ordered list named by
   `label` with `aria-current="step"` on the current one. Each step's panel is
   a `region` named by its heading, and moving to another step moves focus to
@@ -49,7 +55,16 @@ A data import as a guided flow: pick a file, check how it is read, match its col
   import ImportReadOptions from './ImportReadOptions.svelte';
   import ImportSource from './ImportSource.svelte';
   import ImportSubmit from './ImportSubmit.svelte';
+  import PresetPicker from './PresetPicker.svelte';
+  import PresetSave from './PresetSave.svelte';
   import type { FieldChoices, TransformChoice } from './choices.ts';
+  import {
+    choicesFrom,
+    matchingPreset,
+    readerFor,
+    readOf,
+    type ImportPreset,
+  } from './presets.ts';
   import {
     canMap,
     defaultRead,
@@ -77,6 +92,13 @@ A data import as a guided flow: pick a file, check how it is read, match its col
     transformChoices?: readonly TransformChoice[] | undefined;
     /** Called with the records when the user imports them; the signal aborts if the mapper goes away. */
     onSubmit: (result: ImportResult<S['Type']>, signal: AbortSignal) => Promise<void>;
+    /**
+     * Mappings saved from earlier imports. One made for the same format and column headers as the file is used without asking; the user can choose another, or none.
+     * @defaultValue `[]`
+     */
+    presets?: readonly ImportPreset[] | undefined;
+    /** Called to save the mapping under the name the user gave it. When set, the last step offers to save it. */
+    onSaveMapping?: ((preset: ImportPreset, signal: AbortSignal) => Promise<void>) | undefined;
     /**
      * What rows that do not decode do to submitting: `'block'` needs none, `'exclude'` leaves them out, `'allow'` passes them on.
      * @defaultValue `'block'`
@@ -139,6 +161,46 @@ A data import as a guided flow: pick a file, check how it is read, match its col
      * @defaultValue `'With these options, the file has no table to import.'`
      */
     noTableMessage?: string | undefined;
+    /**
+     * The label of the picker of a saved mapping.
+     * @defaultValue `'Saved mapping'`
+     */
+    presetLabel?: string | undefined;
+    /**
+     * The picker's choice of no saved mapping.
+     * @defaultValue `'None'`
+     */
+    noPresetLabel?: string | undefined;
+    /**
+     * Read with the picker while its mapping is the one the file matched.
+     * @defaultValue `'Chosen because it was made for a file with the same columns.'`
+     */
+    presetMatchedMessage?: string | undefined;
+    /**
+     * The label of the name to save the mapping under.
+     * @defaultValue `'Mapping name'`
+     */
+    mappingNameLabel?: string | undefined;
+    /**
+     * The button that saves the mapping.
+     * @defaultValue `'Save mapping'`
+     */
+    saveMappingLabel?: string | undefined;
+    /**
+     * Read once the mapping is saved.
+     * @defaultValue `'Mapping saved.'`
+     */
+    mappingSavedLabel?: string | undefined;
+    /**
+     * The error on an empty mapping name.
+     * @defaultValue `'Give the mapping a name.'`
+     */
+    mappingNameRequiredMessage?: string | undefined;
+    /**
+     * Shown when saving the mapping fails, with its reason after it.
+     * @defaultValue `'The mapping could not be saved.'`
+     */
+    saveMappingFailedMessage?: string | undefined;
     /** Copy and options for the source step; `formats` and `source` are the mapper's. */
     sourceProps?: Omit<ComponentProps<typeof ImportSource>, 'formats' | 'source'> | undefined;
     /** Copy and options for the read options step; the table, file and how they are read are the mapper's. */
@@ -179,6 +241,8 @@ A data import as a guided flow: pick a file, check how it is read, match its col
     transforms,
     transformChoices,
     onSubmit,
+    presets = [],
+    onSaveMapping,
     invalidRows = 'block',
     maxRows,
     previewRows = 200,
@@ -192,6 +256,14 @@ A data import as a guided flow: pick a file, check how it is read, match its col
     continueLabel = 'Continue',
     readFailedMessage = 'The file could not be read with these options.',
     noTableMessage = 'With these options, the file has no table to import.',
+    presetLabel = 'Saved mapping',
+    noPresetLabel = 'None',
+    presetMatchedMessage = 'Chosen because it was made for a file with the same columns.',
+    mappingNameLabel = 'Mapping name',
+    saveMappingLabel = 'Save mapping',
+    mappingSavedLabel = 'Mapping saved.',
+    mappingNameRequiredMessage = 'Give the mapping a name.',
+    saveMappingFailedMessage = 'The mapping could not be saved.',
     sourceProps,
     readOptionsProps,
     fieldMapProps,
@@ -213,6 +285,8 @@ A data import as a guided flow: pick a file, check how it is read, match its col
   let edits = $state.raw<readonly CellEdit[]>([]);
   let excluded = $state.raw<readonly number[]>([]);
   let showErrors = $state(false);
+  let presetName = $state<string | undefined>(undefined);
+  let matchedName = $state<string | undefined>(undefined);
   let heading = $state<HTMLElement | undefined>(undefined);
   let panel = $state<HTMLElement | undefined>(undefined);
 
@@ -224,10 +298,24 @@ A data import as a guided flow: pick a file, check how it is read, match its col
   ]);
   const titles = $derived([sourceLabel, readOptionsLabel, fieldMapLabel, submitLabel]);
   const last = 3;
+  const isWaiting = $derived(busy || (step === 0 && source === undefined));
 
-  /** Drops what the user said about the old table's columns and rows. */
+  const preset = $derived(presets.find(({ name }) => name === presetName));
+  const presetHint = $derived(
+    preset !== undefined && presetName === matchedName ? presetMatchedMessage : undefined,
+  );
+
+  /** Drops what the user said about the old table's columns and rows, for what the preset says of this one. */
   const startMapAgain = (): void => {
-    choices = {};
+    choices =
+      preset === undefined || source === undefined
+        ? {}
+        : choicesFrom(
+            target,
+            preset.spec,
+            sourceTableFromRegion(source.table, read),
+            transformChoices ?? [],
+          );
     edits = [];
     excluded = [];
     showErrors = false;
@@ -242,10 +330,44 @@ A data import as a guided flow: pick a file, check how it is read, match its col
     read = table === undefined ? { skipRows: 0 } : defaultRead(table);
     reader = source?.reader ?? defaultReaderChoice;
     readError = undefined;
+    presetName = undefined;
+    matchedName = undefined;
+    triedTable = undefined;
     startMapAgain();
   });
 
   onMount(() => () => controller?.abort());
+
+  /** Reads and maps the table as the preset with this name does, or from its own headers for none. */
+  const choosePreset = (name: string | undefined): void => {
+    if (source === undefined) return;
+    presetName = name;
+    readError = undefined;
+    read = preset === undefined ? defaultRead(source.table) : readOf(preset.spec.source);
+    reader =
+      preset === undefined
+        ? (source.reader ?? defaultReaderChoice)
+        : readerFor(source, preset.spec.source);
+    startMapAgain();
+  };
+
+  /** The table a matching preset was looked for, so going back and on again keeps the user's choice. */
+  let triedTable: unknown = undefined;
+
+  /** Uses the preset made for a file like this one, if there is one. */
+  const matchPreset = async (file: ImportFile): Promise<void> => {
+    controller?.abort();
+    controller = new AbortController();
+    const { signal } = controller;
+    busy = true;
+    const match = await matchingPreset(file, presets, signal);
+    if (signal.aborted) return;
+    busy = false;
+    triedTable = file.table;
+    if (match === undefined) return;
+    choosePreset(match.name);
+    matchedName = match.name;
+  };
 
   /**
    * Reads the whole file again with the chosen reader options, keeping the
@@ -268,6 +390,7 @@ A data import as a guided flow: pick a file, check how it is read, match its col
       }
       // Marked as seen first, so the new table keeps the user's read.
       mappedTable = next;
+      triedTable = next;
       source = { ...file, tables, table: next, reader: choice, encoding };
       startMapAgain();
       return true;
@@ -307,24 +430,35 @@ A data import as a guided flow: pick a file, check how it is read, match its col
     return canMap(target, choices, rows, { transforms, signal: controller.signal });
   };
 
+  /** Whether the file is read as the second step says, reading it again if it was not. */
+  const isReadAsChosen = async (file: ImportFile): Promise<boolean> =>
+    file.format.readerWith === undefined ||
+    sameReaderChoice(reader, file.reader) ||
+    (await reread(file, reader));
+
+  const showMapErrors = async (): Promise<void> => {
+    showErrors = true;
+    await tick();
+    panel?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  };
+
+  /** Finishes each step before the last; whether the next can start. */
+  const finish: readonly ((file: ImportFile) => Promise<boolean>)[] = [
+    async (file) => {
+      if (triedTable !== file.table) await matchPreset(file);
+      return true;
+    },
+    isReadAsChosen,
+    async () => {
+      if (table !== undefined && (await checked(table))) return true;
+      await showMapErrors();
+      return false;
+    },
+  ];
+
   const advance = async (): Promise<void> => {
-    if (step < 2) {
-      if (source === undefined) return;
-      const changed =
-        step === 1 &&
-        source.format.readerWith !== undefined &&
-        !sameReaderChoice(reader, source.reader);
-      if (changed && !(await reread(source, reader))) return;
-      await goTo(step + 1);
-      return;
-    }
-    if (table === undefined || !(await checked(table))) {
-      showErrors = true;
-      await tick();
-      panel?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
-      return;
-    }
-    await goTo(last);
+    if (source === undefined) return;
+    if (await finish[step]?.(source)) await goTo(step + 1);
   };
 </script>
 
@@ -345,6 +479,14 @@ A data import as a guided flow: pick a file, check how it is read, match its col
     {#if step === 0}
       <ImportSource {...sourceProps} {formats} bind:source />
     {:else if step === 1 && source !== undefined}
+      <PresetPicker
+        {presets}
+        value={presetName}
+        onChoose={choosePreset}
+        label={presetLabel}
+        noneLabel={noPresetLabel}
+        hint={presetHint}
+      />
       <ImportReadOptions
         {...readOptionsProps}
         table={source.table}
@@ -381,6 +523,20 @@ A data import as a guided flow: pick a file, check how it is read, match its col
         bind:excluded
         onFieldSelect={reviseField}
       />
+      {#if onSaveMapping !== undefined}
+        <PresetSave
+          initialName={presetName ?? ''}
+          onSave={async (name, signal) => {
+            await onSaveMapping({ name, spec }, signal);
+            presetName = name;
+          }}
+          nameLabel={mappingNameLabel}
+          saveLabel={saveMappingLabel}
+          savedLabel={mappingSavedLabel}
+          nameRequiredMessage={mappingNameRequiredMessage}
+          failedMessage={saveMappingFailedMessage}
+        />
+      {/if}
     {/if}
   </section>
 
@@ -392,7 +548,7 @@ A data import as a guided flow: pick a file, check how it is read, match its col
       <Button
         type="button"
         tone="primary"
-        disabled={(step === 0 && source === undefined) || busy}
+        disabled={isWaiting}
         onclick={advance}
       >
         {continueLabel}

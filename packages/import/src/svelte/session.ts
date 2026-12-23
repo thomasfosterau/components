@@ -357,15 +357,16 @@ export const readFile = async (
 
 /**
  * Where a table's header is, to start the field map with: the region's own
- * guess (`regionRead`), except that a worksheet whose first row is all
- * non-empty text is read as having a header even when no column below it is
- * typed. The reader's guess needs a typed column to tell a header from data,
- * and a CSV whose every column is text (names, emails, codes) is common;
- * the user can still turn the header off.
+ * guess (`regionRead`), except that a table whose first row is all non-empty
+ * text is read as having a header even when the file does not say so. A
+ * worksheet's guess needs a typed column to tell a header from data, and a
+ * CSV whose every column is text (names, emails, codes) is common; a Word
+ * table has a declared header only when its author marked the row to repeat
+ * on each page. The user can still turn the header off.
  */
 export const defaultRead = (region: TableRegion): SourceRead => {
   const guess = regionRead(region);
-  if (guess.headerRow !== undefined || !P.isTagged(region, 'WorksheetRegion')) return guess;
+  if (guess.headerRow !== undefined) return guess;
   const first = Arr.head(sourceTableFromRegion(region, { skipRows: 0 }).rows);
   const isHeaderLike = Option.exists(
     first,
@@ -376,6 +377,18 @@ export const defaultRead = (region: TableRegion): SourceRead => {
   );
   return isHeaderLike ? { headerRow: 0, skipRows: 0 } : guess;
 };
+
+/** How many of a table's first cells {@link firstCells} gives. */
+const FIRST_CELLS = 3;
+
+/** The texts at the start of a table's first row, to tell tables without a name apart. */
+export const firstCells = (region: TableRegion): ReadonlyArray<string> =>
+  Arr.head(sourceTableFromRegion(region, { skipRows: 0 }).rows).pipe(
+    Option.map(({ cells }) => Arr.map(cells, (cell) => cellDisplay(cell).trim())),
+    Option.map(Arr.filter(Str.isNonEmpty)),
+    Option.map(Arr.take(FIRST_CELLS)),
+    Option.getOrElse(Arr.empty<string>),
+  );
 
 /**
  * `read` with its header row on or off. Turned on, a header the read

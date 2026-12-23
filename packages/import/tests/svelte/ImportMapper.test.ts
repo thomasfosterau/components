@@ -1,18 +1,20 @@
 import { userEvent } from 'vite-plus/test/browser';
 import { expect, test, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
-import type { ImportResult } from '../../src/svelte/index.ts';
+import type { ImportPreset, ImportResult } from '../../src/svelte/index.ts';
 import ImportMapper from '../../src/svelte/ImportMapper.svelte';
 import { Xlsx } from '@thomasfosterau/effect-document/ooxml';
 import {
   cleanCsv,
   contactTarget,
   csvWithIssues,
+  documentFormats,
   fileOf,
   formats,
   readerFormats,
   semicolonCsv,
   titledCsv,
+  wordFile,
   workbookFile,
 } from './fixtures.ts';
 
@@ -211,6 +213,41 @@ test('a sheet of a workbook, under a title row the user skips', async () => {
   });
 });
 
+test('a table of a Word document, told apart by its first cells', async () => {
+  const onSubmit = vi.fn<Submit>(async () => {});
+  const screen = await render(ImportMapper, {
+    props: { target: contactTarget, formats: documentFormats, onSubmit },
+  });
+  const file = await wordFile('minutes.docx', [
+    [
+      ['Action', 'Owner'],
+      ['Book the hall', 'Lin'],
+    ],
+    [
+      ['Name', 'E-mail'],
+      ['Ada Lovelace', 'ada@example.com'],
+    ],
+  ]);
+  await screen.getByLabelText(/^File to import/u).upload(file);
+  await expect.element(screen.getByText('Detected Word document, 2 tables.')).toBeVisible();
+  await screen
+    .getByRole('combobox', { name: 'Table to import' })
+    .selectOptions('Table 2: Name, E-mail');
+
+  const next = screen.getByRole('button', { name: 'Continue' });
+  await next.click();
+  await expect
+    .element(screen.getByRole('checkbox', { name: 'The first row is the header' }))
+    .toBeChecked();
+  await next.click();
+  await next.click();
+  await screen.getByRole('button', { name: 'Import 1 record' }).click();
+  await expect.element(screen.getByText('Imported.')).toBeVisible();
+
+  const [result] = onSubmit.mock.calls[0] ?? [];
+  expect(result?.records).toEqual([{ name: 'Ada Lovelace', email: 'ada@example.com' }]);
+});
+
 test('a semicolon CSV, split by choosing the separator', async () => {
   const onSubmit = vi.fn<Submit>(async () => {});
   const screen = await render(ImportMapper, {
@@ -391,4 +428,141 @@ test('a field’s issues lead back to its mapping, and fixes survive the trip', 
   await expect
     .element(screen.getByRole('gridcell', { name: /nia at example.com/u }).first())
     .toBeVisible();
+});
+
+/** A mapping saved from a semicolon CSV with a title line, whose name comes from two columns. */
+const exportPreset: ImportPreset = {
+  name: 'Monthly export',
+  spec: {
+    version: 1,
+    source: {
+      format: 'csv',
+      encoding: 'UTF-8',
+      readerOptions: {
+        allowVariableColumns: true,
+        inferTypes: true,
+        dialect: { separator: ';', linebreak: '\n', wrapper: '"', doubleWrapper: '""' },
+      },
+      table: [0],
+      headerRow: 0,
+      skipRows: 1,
+    },
+    fields: {
+      name: {
+        kind: 'template',
+        template: '{0} {1}',
+        columns: [
+          { header: 'First', index: 0 },
+          { header: 'Last', index: 1 },
+        ],
+      },
+      email: { kind: 'column', column: { header: 'Contact', index: 2 } },
+      tier: { kind: 'skip' },
+    },
+    fingerprint: { format: 'csv', headers: ['first', 'last', 'contact'] },
+  },
+};
+
+test('a saved mapping made for the same columns is used, however the file is read', async () => {
+  const onSubmit = vi.fn<Submit>(async () => {});
+  const screen = await render(ImportMapper, {
+    props: {
+      target: contactTarget,
+      formats: readerFormats,
+      onSubmit,
+      presets: [
+        {
+          name: 'Something else',
+          spec: { ...exportPreset.spec, fingerprint: { format: 'csv', headers: ['sku'] } },
+        },
+        exportPreset,
+      ],
+    },
+  });
+  await screen
+    .getByLabelText(/^File to import/u)
+    .upload(fileOf('june.csv', 'June\nContact;Last;First\nada@example.com;Lovelace;Ada\n'));
+  await expect.element(screen.getByText('Detected CSV, 1 table.')).toBeVisible();
+  const next = screen.getByRole('button', { name: 'Continue' });
+  await next.click();
+
+  const picker = screen.getByRole('combobox', { name: 'Saved mapping' });
+  await expect.element(picker).toHaveDisplayValue('Monthly export');
+  await expect
+    .element(picker)
+    .toHaveAccessibleDescription('Chosen because it was made for a file with the same columns.');
+  await next.click();
+  await next.click();
+  await screen.getByRole('button', { name: 'Import 1 record' }).click();
+  await expect.element(screen.getByText('Imported.')).toBeVisible();
+
+  const [result] = onSubmit.mock.calls[0] ?? [];
+  expect(result?.records).toEqual([{ name: 'Ada Lovelace', email: 'ada@example.com' }]);
+});
+
+test('a saved mapping can be turned down, and stays so after going back', async () => {
+  const preset: ImportPreset = {
+    name: 'Emails as names',
+    spec: {
+      ...exportPreset.spec,
+      source: { format: 'csv', readerOptions: {}, table: [0], headerRow: 0, skipRows: 0 },
+      fields: { name: { kind: 'column', column: { header: 'E-mail', index: 1 } } },
+      fingerprint: { format: 'csv', headers: ['name', 'e-mail', 'plan', 'notes'] },
+    },
+  };
+  const screen = await render(ImportMapper, {
+    props: { target: contactTarget, formats, onSubmit: async () => {}, presets: [preset] },
+  });
+  await screen.getByLabelText(/^File to import/u).upload(cleanCsv());
+  await expect.element(screen.getByText('Detected CSV, 1 table.')).toBeVisible();
+  const next = screen.getByRole('button', { name: 'Continue' });
+  await next.click();
+  const picker = screen.getByRole('combobox', { name: 'Saved mapping' });
+  await expect.element(picker).toHaveDisplayValue('Emails as names');
+  await next.click();
+  const name = screen.getByRole('combobox', { name: /^Full name/u });
+  await expect.element(name).toHaveDisplayValue('E-mail');
+
+  const back = screen.getByRole('button', { name: 'Back' });
+  await back.click();
+  await picker.selectOptions('None');
+  await back.click();
+  await next.click();
+  await expect.element(picker).toHaveDisplayValue('None');
+  await next.click();
+  await expect.element(name).toHaveDisplayValue('Name');
+});
+
+test('the mapping is saved under the name given, and a failure can be tried again', async () => {
+  const onSaveMapping = vi
+    .fn<(preset: ImportPreset, signal: AbortSignal) => Promise<void>>()
+    .mockRejectedValueOnce(new Error('You are offline.'))
+    .mockResolvedValue();
+  const screen = await render(ImportMapper, {
+    props: { target: contactTarget, formats, onSubmit: async () => {}, onSaveMapping },
+  });
+  await screen.getByLabelText(/^File to import/u).upload(cleanCsv());
+  await expect.element(screen.getByText('Detected CSV, 1 table.')).toBeVisible();
+  const next = screen.getByRole('button', { name: 'Continue' });
+  await next.click();
+  await next.click();
+  await next.click();
+
+  const save = screen.getByRole('button', { name: 'Save mapping' });
+  const name = screen.getByRole('textbox', { name: 'Mapping name' });
+  await save.click();
+  await expect.element(name).toHaveFocus();
+  await expect.element(name).toHaveAccessibleDescription('Give the mapping a name.');
+  expect(onSaveMapping).not.toHaveBeenCalled();
+
+  await name.fill('Contacts');
+  await save.click();
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent('The mapping could not be saved. You are offline.');
+  await save.click();
+  await expect.element(screen.getByText('Mapping saved.')).toBeVisible();
+  const [preset] = onSaveMapping.mock.calls[1] ?? [];
+  expect(preset?.name).toBe('Contacts');
+  expect(preset?.spec.fields['name']).toMatchObject({ kind: 'column', column: { header: 'Name' } });
 });

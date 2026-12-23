@@ -1,14 +1,18 @@
 <script module lang="ts">
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import ImportMapper from '../svelte/ImportMapper.svelte';
-  import type { ImportResult } from '../svelte/index.ts';
+  import type { ImportPreset, ImportResult } from '../svelte/index.ts';
   import {
     contactTarget,
+    documentFormats,
     formats,
     pretendToSave,
     readerFormats,
+    sampleSpec,
     workbookFormats,
   } from './demo.ts';
+
+  const saved: ImportPreset = { name: 'Newsletter contacts', spec: sampleSpec };
 
   const { Story } = defineMeta({
     title: 'Import/ImportMapper',
@@ -41,6 +45,20 @@
   <ImportMapper target={contactTarget} formats={workbookFormats} onSubmit={saveContacts} />
 </Story>
 
+<Story name="CSV or a table of a Word document" asChild>
+  <ImportMapper target={contactTarget} formats={documentFormats} onSubmit={saveContacts} />
+</Story>
+
 <Story name="CSV with reader options" asChild>
   <ImportMapper target={contactTarget} formats={readerFormats} onSubmit={saveContacts} />
+</Story>
+
+<Story name="Saved mappings" asChild>
+  <ImportMapper
+    target={contactTarget}
+    {formats}
+    onSubmit={saveContacts}
+    presets={[saved]}
+    onSaveMapping={pretendToSave}
+  />
 </Story>

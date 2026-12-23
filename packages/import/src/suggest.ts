@@ -7,7 +7,9 @@
  */
 
 import * as Arr from 'effect/Array';
+import * as Eq from 'effect/Equal';
 import * as Option from 'effect/Option';
+import * as Order from 'effect/Order';
 import * as Str from 'effect/String';
 import type { ColumnRef, SourceFingerprint } from './spec.ts';
 import { normaliseHeader, type SourceTable } from './table.ts';
@@ -124,3 +126,14 @@ export const fingerprintOf = (format: string, table: SourceTable): SourceFingerp
   format,
   headers: Arr.map(table.headers, normaliseHeader),
 });
+
+/**
+ * Whether two fingerprints are of the same kind of source, so a spec made for
+ * one fits the other: the same format and the same header names, in any
+ * order, as a spec finds its columns by name. A table without a header row
+ * has nothing to be told by, so it is never the same as another.
+ */
+export const isSameSource = (a: SourceFingerprint, b: SourceFingerprint): boolean =>
+  a.format === b.format &&
+  Arr.isReadonlyArrayNonEmpty(a.headers) &&
+  Eq.equals(Arr.sort(a.headers, Order.String), Arr.sort(b.headers, Order.String));

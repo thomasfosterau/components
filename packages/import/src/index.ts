@@ -19,7 +19,7 @@ export {
   type MappedRow,
   type RowIssue,
 } from './apply.ts';
-export { ColumnNotFound, InvalidMapping, UnknownTransform } from './fields.ts';
+export { ColumnNotFound, InvalidMapping, resolveColumn, UnknownTransform } from './fields.ts';
 export {
   ColumnMapping,
   ColumnRef,
@@ -42,6 +42,7 @@ export { findRegion, regionRead, sourceTableFromRegion } from './region.ts';
 export {
   columnRef,
   fingerprintOf,
+  isSameSource,
   suggestMapping,
   type ColumnSuggestion,
   type MatchSignal,
