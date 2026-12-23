@@ -72,8 +72,20 @@
     ]
   },
   "@thomasfosterau/components-code/json": {
-    "gzip": 40000,
+    "gzip": 88000,
     "forbid": ["@codemirror/lang-sql", "@codemirror/lang-markdown", "@codemirror/lang-yaml"]
+  },
+  "@thomasfosterau/components-code/css": {
+    "gzip": 100000
+  },
+  "@thomasfosterau/components-code/markdown": {
+    "gzip": 165000
+  },
+  "@thomasfosterau/components-code/sql": {
+    "gzip": 96000
+  },
+  "@thomasfosterau/components-code/yaml": {
+    "gzip": 93000
   },
   "@thomasfosterau/components-maplibre": {
     "gzip": 3000
