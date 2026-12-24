@@ -10,6 +10,7 @@ on:
       - packages/components/**
       - packages/mapbox/**
       - packages/maplibre/**
+      - packages/code/**
       - packages/import/**
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
