@@ -1,5 +1,51 @@
 # @thomasfosterau/components
 
+## 0.14.0
+
+### Minor Changes
+
+- 181bae5: Add `MockupBrowser`, `MockupPhone` and `MockupWindow`, decorative device frames on daisyUI's `mockup-*` classes. The browser's address bar is display-only text, never an input, and the phone's frame follows the theme.
+- 16e445f: `Dialog`, `ConfirmDialog`, `PromptDialog`, `Drawer`, `BottomSheet`, `LeaveGuardDialog`, `Lightbox` and `CommandPalette` are now native `<dialog>` elements in the browser's top layer. Nothing on the page can cover them, whatever its `z-index`, and while a modal one is open the page behind is inert.
+
+  What changes for an app:
+
+  - Something your app portals to `<body>` can't be used while a modal dialog is open. Render it inside the dialog. This library's popups, bits-ui's and `Toaster`'s toasts go there by themselves.
+  - A long `Dialog` scrolls its body, so its title and its buttons stay in view.
+  - The backdrop is `::backdrop`, not an element: restyle it with `backdrop:` classes.
+  - A `Dialog`'s or `Drawer`'s `trigger` must be a button or a link, something a click activates.
+  - A press outside closes a dialog when it ends rather than when it begins, and only if it also began outside. Selecting text and letting go outside no longer closes it.
+  - A `<form method="dialog">` inside a dialog closes it.
+
+  `DropdownMenu`, `ContextMenu`, `Menubar`, `SplitButton` and `MenuSub` still use bits-ui, for the keyboard and typeahead, but open in the top layer as well.
+
+  A `MenuGroup`'s heading sits above its items, as a `MenuRadioGroup`'s does, rather than beside them.
+
+- f62d75e: `Popover`, `Tooltip`, `LinkPreview`, `PopoverTip` and `Tour` are now native `popover` elements in the browser's top layer, placed with CSS anchor positioning rather than bits-ui's positioning. `/tips` is about a quarter of its size and `/hotkeys` 70%. Nothing on the page can cover them, whatever its `z-index`.
+
+  What changes for an app:
+
+  - Opening a `Popover` closes any other open one, unless it was opened from inside it.
+  - `Popover` has no `sticky` prop: the browser keeps the panel in view along its trigger's side.
+  - `Popover`'s `trigger` must be a button or a link, something a click activates.
+  - The panels leave the page as soon as they close, so an exit animation on `data-[state=closed]` no longer runs. `@starting-style` still animates them in.
+  - A tooltip has `role="tooltip"`.
+
+  `positioned` takes `alignOffset`, `avoidCollisions`, `collisionPadding`, `hideWhenDetached` and `line`, and works in browsers without CSS anchor positioning.
+
+- f04fd56: `/maps` adds `UpgradingMap`, which shows a picture of a map first and swaps in the live one on hydration, in view, or when the reader asks. It takes both halves as snippets, for engine packages to build a `Map` on. `components-mapbox`'s `Map` now uses it, with no change to its props or behaviour.
+- 522e6a5: Add `PanelWorkspace`: an area for several `FloatingPanel`s with a Window menu (focus a panel, minimise, tile, cascade, close all) and a tray of minimised panels. A `FloatingPanel` inside one stays inside its area without a `boundary`.
+- ef16081: Add `PopoutWindow`: content that moves into an always-on-top Document Picture-in-Picture window (or a popup) and back, keeping its state and contexts. Popovers, tooltips and focus scopes now work in the document they're rendered in, not only the main one.
+- ab456d2: Add `Watermark`, a faint, repeated text or image mark behind or over its content that also prints. The status it shows is visually hidden text too, so screen readers hear it.
+
+### Patch Changes
+
+- d90a6b7: `Chart` draws its title, axes and labels in the page's text colour, so they can be read in a dark theme, and lays its labels out correctly on a right-to-left page.
+
+  In forced-colours mode (Windows High Contrast), menus, tooltips and drawers have an edge, `Slider` shows its track and range, pressed toggles and the current `Pagination` page have a wider border, and the highlighted row of `CommandPalette`, `Combobox`, `MultiSelect`, `Autocomplete` and `TagsInput` is outlined.
+
+- f04fd56: `DynamicMap`'s arrow keys move the view in their own direction again. Since the engine contract arrived they moved it the opposite way.
+- d49938d: `FabMenu` takes focus when its button is pressed in Safari, which doesn't focus a pressed button itself. Escape and moving focus away now close it there after a click, as they do in other browsers.
+
 ## 0.13.2
 
 ### Patch Changes

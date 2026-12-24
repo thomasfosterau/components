@@ -1,5 +1,42 @@
 # @thomasfosterau/components-import
 
+## 0.14.0
+
+### Minor Changes
+
+- 6ef4340: `applyMapping` now applies every mapping kind a spec can hold: `template` joins columns, `split` and `regex` take part of one, `valueMap` looks a value up, and `custom` runs a transform of the app's own, registered with the new `makeTransforms`. A `column` mapping honours all its parse options: number separators, percentages, true and false words, and date patterns. True and false are now read in any case by default.
+
+  `UnsupportedMapping` is gone, as no kind is unsupported. `InvalidMapping` and `UnknownTransform` take its place, for a mapping that can't be applied and a transform that isn't registered.
+
+- 1d51e8a: `ImportMapper` and `ImportFieldMap` now let the user fill a field in every way a spec can: the same value on every row, several columns joined, one part of a column, what a pattern finds in it, or another value for each value. A column's options say how it writes numbers, dates, true and false, and empty cells. Pass `transforms` and `transformChoices` to offer transforms of your own; `labels` on `ImportFieldMap` holds the new strings.
+
+  Each field's sample now shows what the mapping gives, as the target reads it, and says when a sampled row does not fit. A `FieldChoice` can carry a `parse` and a `transform` beside its `column`.
+
+- 9a06945: `ImportMapper` can save a mapping and use it again. `onSaveMapping` adds a named "Save mapping" to the last step, and `presets` takes what was saved: a file with the same format and column headers, in any order, is read and mapped as the matching one says, and the user can choose another or none.
+
+  The core adds `isSameSource`, which compares two fingerprints, and `resolveColumn`, which finds the column a `ColumnRef` names.
+
+- 1d51e8a: The last step of `ImportMapper` (`ImportSubmit`) now lets the user fix the rows that do not fit. They are in an editable grid of the source cells: a fixed cell has its row mapped again, and a row can be left out, so an import no longer needs the file changed and chosen again. `result.edits` holds the fixes, and `result.excluded` includes the rows the user left out under every `invalidRows` policy.
+
+  On `ImportSubmit`, `edits` and `excluded` are bindable and `onFieldSelect` makes each field's count of issues a button. The grid replaces the list of issues: `issueLabel` is gone, `issueMessage` takes the column's header rather than the field's name, and `issueLimit` is how many rows are marked at a time.
+
+- 9a06945: `ImportMapper` works with the tables of a Word document: pass `Docx.format` from `@thomasfosterau/effect-document/ooxml` in `formats`. A table whose first row is all text is taken to have a header, though Word seldom says so. Tables without a caption are told apart by the start of their first row, which `untitledTableLabel` now receives.
+
+### Patch Changes
+
+- 99bb99f: `detectFile` and `readFile` read the file inside the step, so their `AbortSignal` also stops the read. A file the browser can't read now rejects with a `StepError` instead of the browser's own error.
+- Updated dependencies [d90a6b7]
+- Updated dependencies [f04fd56]
+- Updated dependencies [d49938d]
+- Updated dependencies [181bae5]
+- Updated dependencies [16e445f]
+- Updated dependencies [f62d75e]
+- Updated dependencies [f04fd56]
+- Updated dependencies [522e6a5]
+- Updated dependencies [ef16081]
+- Updated dependencies [ab456d2]
+  - @thomasfosterau/components@0.14.0
+
 ## 0.13.2
 
 ### Patch Changes
