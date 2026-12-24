@@ -371,7 +371,9 @@
     {@attach measure}
   >
     <div role="row" aria-rowindex={1} class="sheet-row sheet-header-row" style:width="{totalWidth}px" style:height="{rowHeight}px">
-      <div role="columnheader" class="sheet-corner bg-base-200 border-base-300"></div>
+      <div role="columnheader" class="sheet-corner bg-base-200 border-base-300">
+        <span class="sheet-hidden">{labels.rowHeaderLabel}</span>
+      </div>
       {#each shownColumns as column, index (column)}
         {#if index === frozenColumns}
           {@render spacer((columnOffsets[columnSpan.first] ?? 0) - (columnOffsets[frozenColumns] ?? 0))}
@@ -475,6 +477,15 @@
 
   .sheet-corner {
     z-index: 4;
+  }
+
+  .sheet-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .sheet-column-header,

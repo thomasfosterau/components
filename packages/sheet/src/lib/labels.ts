@@ -5,6 +5,8 @@ export interface SheetLabels {
   /** The name box, which shows and jumps to a reference. */
   readonly nameBoxLabel: string;
   readonly formulaBarLabel: string;
+  /** The corner cell, which heads the column of row numbers. */
+  readonly rowHeaderLabel: string;
   /** Each error code spelled out, as a cell holding it is named. */
   readonly errorLabels: Readonly<Record<ErrorCode, string>>;
   /** A cell's description: its reference, and its formula when it has one. */
@@ -19,6 +21,7 @@ export interface SheetLabels {
 export const defaultLabels: SheetLabels = {
   nameBoxLabel: 'Cell reference',
   formulaBarLabel: 'Formula',
+  rowHeaderLabel: 'Row',
   errorLabels: {
     '#REF!': 'Invalid reference',
     '#DIV/0!': 'Division by zero',
