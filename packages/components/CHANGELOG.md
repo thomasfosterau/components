@@ -1,5 +1,11 @@
 # @thomasfosterau/components
 
+## 0.14.2
+
+### Patch Changes
+
+- 007d2a9: fix: `Pagination` and `FilterBar` mark the current item in the primary colour, so it stands out in the dark theme, and `Popover` puts its close button at the end edge in right-to-left pages
+
 ## 0.14.1
 
 ### Patch Changes
