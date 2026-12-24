@@ -1,5 +1,9 @@
 # @thomasfosterau/charts
 
+## 0.15.0
+
+No changes in this release.
+
 ## 0.14.2
 
 ### Patch Changes
