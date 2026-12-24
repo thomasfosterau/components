@@ -75,7 +75,6 @@ Every browser test passes in Chromium, Firefox and WebKit. A component that enha
 | `tests/a11y/forced-colors.test.ts` | WebKit | It has no forced-colours mode. |
 | `tests/media/AudioPlayer.test.ts`, all that load a clip | WebKit | Playwright's Linux build never loads the clip's metadata. |
 | `tests/media/AudioPlayer.test.ts`, playback advances | Firefox, WebKit | The clock doesn't run without an audio device. |
-| `tests/layout/NavigationMenu.test.ts`, Tab past the panel | Firefox | [Tab goes back to the panel's first link](https://github.com/thomasfosterau/components/issues/894). |
 
 ### Screenshots
 

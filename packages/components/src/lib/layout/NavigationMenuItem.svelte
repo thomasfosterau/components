@@ -7,6 +7,7 @@ One top-level entry of a horizontal `NavigationMenu`: a trigger and its panel, o
   import type { Snippet } from 'svelte';
   import { getComponentsContext } from '../context.svelte.ts';
   import { resolveSafeHref } from '../links/safe-href.ts';
+  import { tabbables } from '../ui/focus-scope.ts';
   import NavigationMenuPanel from './NavigationMenuPanel.svelte';
   import { holdsCurrentPage } from './navigation-sections.ts';
   import type { NavigationSection } from './types.ts';
@@ -22,6 +23,20 @@ One top-level entry of a horizontal `NavigationMenu`: a trigger and its panel, o
   const context = getComponentsContext();
 
   const holdsCurrent = $derived(holdsCurrentPage(section, context.isCurrent));
+
+  /** Tab from the last thing in the panel, which leaves it. */
+  const leavesForward = (event: KeyboardEvent & { currentTarget: HTMLElement }): boolean =>
+    event.key === 'Tab' && !event.shiftKey && event.target === tabbables(event.currentTarget).at(-1);
+
+  /**
+   * The browser alone takes that Tab to the next trigger. bits-ui would first
+   * focus an element before the panel, from which Firefox goes back into it.
+   */
+  const unlessLeaving =
+    (theirs: unknown) =>
+    (event: KeyboardEvent & { currentTarget: HTMLElement }): void => {
+      if (!leavesForward(event) && typeof theirs === 'function') theirs(event);
+    };
 </script>
 
 <NavigationMenu.Item value={section.label} {openOnHover} class="relative">
@@ -39,11 +54,15 @@ One top-level entry of a horizontal `NavigationMenu`: a trigger and its panel, o
     <NavigationMenu.Content
       class="card card-border bg-base-100 rounded-box absolute start-0 top-full z-50 mt-2 w-[min(32rem,90vw)] p-4 shadow-md"
     >
-      {#if panel}
-        {@render panel(section)}
-      {:else}
-        <NavigationMenuPanel links={section.links} />
-      {/if}
+      {#snippet child({ props })}
+        <div {...props} onkeydown={unlessLeaving(props.onkeydown)}>
+          {#if panel}
+            {@render panel(section)}
+          {:else}
+            <NavigationMenuPanel links={section.links ?? []} />
+          {/if}
+        </div>
+      {/snippet}
     </NavigationMenu.Content>
   {:else if section.href !== undefined}
     <NavigationMenu.Link
