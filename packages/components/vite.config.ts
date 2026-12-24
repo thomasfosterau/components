@@ -21,6 +21,21 @@ const cacheInputs = [
   { pattern: 'pnpm-lock.yaml', base: 'workspace' as const },
 ];
 
+/**
+ * What Storybook reads from the other packages, for every task that starts it:
+ * a `dist/` its stories import, or the tsconfig `svelte-kit sync` generates.
+ * A new package with stories goes here.
+ */
+const storybookNeeds = [
+  'sync',
+  'build',
+  '@thomasfosterau/charts#build',
+  '@thomasfosterau/components-mapbox#sync',
+  '@thomasfosterau/components-maplibre#sync',
+  '@thomasfosterau/components-code#sync',
+  '@thomasfosterau/components-import#build',
+];
+
 export default defineConfig({
   run: {
     tasks: {
@@ -68,33 +83,14 @@ export default defineConfig({
           output: [],
         },
       },
-      // Outside the `check` graph. Both need `build` (the mapbox stories import
-      // `/canvas` and `/maps` from this package's `dist/`), mapbox's `sync`, and
-      // packages/import's `build` (its UI imports its core from `dist/`).
       storybook: {
         command: 'storybook dev -p 6006 --no-open',
-        dependsOn: [
-          'sync',
-          'build',
-          '@thomasfosterau/charts#build',
-          '@thomasfosterau/components-mapbox#sync',
-          '@thomasfosterau/components-maplibre#sync',
-          '@thomasfosterau/components-code#sync',
-          '@thomasfosterau/components-import#build',
-        ],
+        dependsOn: storybookNeeds,
         cache: false,
       },
       'storybook:build': {
         command: 'storybook build',
-        dependsOn: [
-          'sync',
-          'build',
-          '@thomasfosterau/charts#build',
-          '@thomasfosterau/components-mapbox#sync',
-          '@thomasfosterau/components-maplibre#sync',
-          '@thomasfosterau/components-code#sync',
-          '@thomasfosterau/components-import#build',
-        ],
+        dependsOn: storybookNeeds,
         cache: {
           output: ['storybook-static/**'],
         },
@@ -104,16 +100,7 @@ export default defineConfig({
           'vp test run --config .storybook/vitest.config.ts --project=storybook-light --maxWorkers=1',
           'vp test run --config .storybook/vitest.config.ts --project=storybook-dark --maxWorkers=1',
         ],
-        dependsOn: [
-          'sync',
-          'build',
-          '@thomasfosterau/charts#build',
-          '@thomasfosterau/components-mapbox#sync',
-          '@thomasfosterau/components-maplibre#sync',
-          '@thomasfosterau/components-code#sync',
-          '@thomasfosterau/components-import#build',
-          '@thomasfosterau/monorepo#browser:install',
-        ],
+        dependsOn: [...storybookNeeds, '@thomasfosterau/monorepo#browser:install'],
         cache: {
           env: [
             'VITEST_MAX_WORKERS',
@@ -128,15 +115,7 @@ export default defineConfig({
       // Compares the stories tagged `vrt` with the screenshots CI took of them.
       vrt: {
         command: 'vp test run --config .storybook/vrt.config.ts',
-        dependsOn: [
-          'sync',
-          'build',
-          '@thomasfosterau/charts#build',
-          '@thomasfosterau/components-mapbox#sync',
-          '@thomasfosterau/components-maplibre#sync',
-          '@thomasfosterau/components-import#build',
-          '@thomasfosterau/monorepo#browser:install',
-        ],
+        dependsOn: [...storybookNeeds, '@thomasfosterau/monorepo#browser:install'],
         cache: false,
       },
     },
