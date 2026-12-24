@@ -93,6 +93,9 @@
   "@thomasfosterau/components-pdf": {
     "gzip": 15000
   },
+  "@thomasfosterau/components-sheet": {
+    "gzip": 14000
+  },
   "@thomasfosterau/charts": {
     "gzip": 34500
   },
