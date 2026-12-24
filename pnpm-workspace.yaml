@@ -34,6 +34,8 @@ catalog:
   '@codemirror/state': ^6.7.0
   '@codemirror/view': ^6.44.0
   '@lezer/highlight': ^1.2.1
+  # Required peer of packages/pdf, which renders with it.
+  'pdfjs-dist': ^6.5.438
   '@changesets/cli': ^3.0.3
   # Optional peer of `/entity-form`; a devDependency for its suite and story.
   '@thomasfosterau/effect-forms-svelte': ^0.8.1

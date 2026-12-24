@@ -17,6 +17,7 @@ const config: StorybookConfig = {
     '../../mapbox/src/stories/**/*.stories.@(ts|svelte)',
     '../../maplibre/src/stories/**/*.stories.@(ts|svelte)',
     '../../code/src/stories/**/*.stories.@(ts|svelte)',
+    '../../pdf/src/stories/**/*.stories.@(ts|svelte)',
     '../../import/src/stories/**/*.stories.@(ts|svelte)',
     '../../charts/src/stories/**/*.stories.@(ts|svelte)',
   ],

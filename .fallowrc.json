@@ -23,6 +23,7 @@
     "packages/maplibre/src/lib/index.ts",
     "packages/code/src/lib/index.ts",
     "packages/code/src/lib/languages/*.ts",
+    "packages/pdf/src/lib/index.ts",
     "packages/*/src/stories/**/*.stories.{ts,svelte}",
     "packages/*/tests/**/*.test.ts",
     "packages/*/tests/setup.ts",
@@ -41,6 +42,7 @@
     "@thomasfosterau/components-mapbox",
     "@thomasfosterau/components-maplibre",
     "@thomasfosterau/components-code",
+    "@thomasfosterau/components-pdf",
     // A tsconfig plugin name, served by the Effect-patched `tsc`.
     "@effect/language-service"
   ],
@@ -71,6 +73,7 @@
       { "name": "mapbox", "patterns": ["packages/mapbox/src/lib/**"] },
       { "name": "maplibre", "patterns": ["packages/maplibre/src/lib/**"] },
       { "name": "code", "patterns": ["packages/code/src/lib/**"] },
+      { "name": "pdf", "patterns": ["packages/pdf/src/lib/**"] },
       { "name": "charts-spec", "patterns": ["packages/charts/src/spec/**"] },
       { "name": "charts-core", "patterns": ["packages/charts/src/core/**"] },
       { "name": "charts-svelte", "patterns": ["packages/charts/src/svelte/**"] },
@@ -84,6 +87,7 @@
       { "from": "mapbox", "allow": [] },
       { "from": "maplibre", "allow": [] },
       { "from": "code", "allow": [] },
+      { "from": "pdf", "allow": [] },
       { "from": "charts-spec", "allow": [] },
       { "from": "charts-core", "allow": ["charts-spec"] },
       // svelte-package ships src/svelte alone, so it reaches spec and core by

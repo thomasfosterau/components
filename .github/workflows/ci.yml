@@ -135,7 +135,7 @@ jobs:
       - if: matrix.browser == 'firefox'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libegl-mesa0 libgl1-mesa-dri
       # One suite at a time: with two browsers running at once, Firefox's page has crashed.
-      - run: vp run --concurrency-limit 1 --filter ./packages/components --filter ./packages/mapbox --filter ./packages/import test:unit
+      - run: vp run --concurrency-limit 1 --filter ./packages/components --filter ./packages/mapbox --filter ./packages/import --filter ./packages/pdf test:unit
       # MapLibre needs WebGL, which Firefox on Linux has only with a window, so it gets a virtual display.
       - run: xvfb-run -a vp run --filter ./packages/maplibre test:unit
         env:

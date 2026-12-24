@@ -22,7 +22,8 @@
     "@thomasfosterau/components-code": "workspace:*",
     "@thomasfosterau/components-import": "workspace:*",
     "@thomasfosterau/components-mapbox": "workspace:*",
-    "@thomasfosterau/components-maplibre": "workspace:*"
+    "@thomasfosterau/components-maplibre": "workspace:*",
+    "@thomasfosterau/components-pdf": "workspace:*"
   },
   "devDependencies": {
     "@alchemy.run/cloudflare": "catalog:",

@@ -11,6 +11,7 @@ on:
       - packages/mapbox/**
       - packages/maplibre/**
       - packages/code/**
+      - packages/pdf/**
       - packages/import/**
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
