@@ -144,6 +144,9 @@ export default defineConfig({
       'svelte',
       'vitest-browser-svelte',
     ],
+    // Pre-bundling keeps one copy per name, but the stories of packages/import
+    // and packages/sheet need different versions of it.
+    exclude: ['@thomasfosterau/effect-document'],
   },
 
   // Two projects. `browser` is the suite (every `*.test.ts`); `ssr` runs the
