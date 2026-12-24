@@ -1,5 +1,11 @@
 # @thomasfosterau/components
 
+## 0.14.1
+
+### Patch Changes
+
+- 7d1d657: NavigationMenu: Tab from a panel's last link goes on to the next section in Firefox too, instead of back to the panel's first link.
+
 ## 0.14.0
 
 ### Minor Changes

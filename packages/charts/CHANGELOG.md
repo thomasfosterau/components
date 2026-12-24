@@ -1,5 +1,11 @@
 # @thomasfosterau/charts
 
+## 0.14.1
+
+### Patch Changes
+
+- c21da94: A temporal value or scale domain with a time but no offset, such as `2026-01-02T09:00`, is read as UTC. It was read in the machine's own time zone, so the same chart could differ between a server and a browser. Values with an offset, dates alone and epoch milliseconds are unchanged.
+
 ## 0.14.0
 
 ### Minor Changes
