@@ -163,7 +163,7 @@ describe('ChartNodeView', () => {
 describe('chartNodeViewFactory', () => {
   it('creates NodeViews compatible with the nodeViews editor prop', () => {
     const factory = chartNodeViewFactory();
-    const view = factory(chartType.createUnsafe({ spec: inlineSpec }), fakeView, () => 0);
+    const view = factory(chartType.createUnsafe({ spec: inlineSpec }), fakeView);
     expect(view).toBeInstanceOf(ChartNodeView);
     expect(view.dom.querySelector('svg')).toBeTruthy();
   });
@@ -173,7 +173,7 @@ describe('chartNodeViewFactory', () => {
     const editor = EditorView.makeUnsafe(place, {
       state: EditorState.createUnsafe({
         schema,
-        doc: schema.nodeUnsafe('doc', null, [
+        doc: schema.nodeUnsafe('doc', {}, [
           schema.nodeUnsafe(CHART_NODE_NAME, { spec: inlineSpec }),
         ]),
       }),
