@@ -314,6 +314,7 @@ export const fixtures: Record<string, Fixture> = {
   PageHeader: { props: { title: 'Page' } },
   Pagination: { props: {} },
   PaginationFooter: { props: {} },
+  PanelWorkspace: { props: {} },
   PasswordInput: { props: {} },
   PinInput: { props: {} },
   PivotTable: {
