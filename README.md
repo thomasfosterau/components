@@ -13,6 +13,7 @@ Accessible Svelte 5 components on Tailwind CSS 4, daisyUI 5 and bits-ui, plus Ma
 | [`@thomasfosterau/components-mapbox`](packages/mapbox/README.md) | The Mapbox GL engine, static maps and compatibility exports. `mapbox-gl` is a required peer. |
 | [`@thomasfosterau/components-maplibre`](packages/maplibre/README.md) | The MapLibre GL engine, for any style URL without an account. `maplibre-gl` is a required peer. Not yet on npm. |
 | [`@thomasfosterau/components-code`](packages/code/README.md) | A CodeMirror 6 code field and diff view, with inline diagnostics and opt-in languages. Not yet on npm. |
+| [`@thomasfosterau/components-pdf`](packages/pdf/README.md) | An accessible PDF viewer on pdf.js. `pdfjs-dist` is a required peer. Not yet on npm. |
 | [`@thomasfosterau/charts`](packages/charts/README.md) | A renderer-agnostic chart spec, its JSON Schema, and Svelte, ProseMirror and Vega-Lite interpreters. |
 | [`@thomasfosterau/components-import`](packages/import/README.md) | Maps a user's table onto an app's Effect Schema, headless or through a Svelte `ImportMapper`. |
 

@@ -33,6 +33,7 @@ const storybookNeeds = [
   '@thomasfosterau/components-mapbox#sync',
   '@thomasfosterau/components-maplibre#sync',
   '@thomasfosterau/components-code#sync',
+  '@thomasfosterau/components-pdf#sync',
   '@thomasfosterau/components-import#build',
 ];
 

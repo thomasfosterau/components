@@ -90,6 +90,9 @@
   "@thomasfosterau/components-maplibre": {
     "gzip": 3000
   },
+  "@thomasfosterau/components-pdf": {
+    "gzip": 15000
+  },
   "@thomasfosterau/charts": {
     "gzip": 34500
   },
