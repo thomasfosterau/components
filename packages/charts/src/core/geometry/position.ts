@@ -9,6 +9,7 @@ import type { PositionalScale } from '../scale.ts';
  */
 export function positionOf(scale: PositionalScale, value: FieldValue): number | undefined {
   if (value === null) return undefined;
+  // A `switch`, not `Match`, which takes over twice as long and runs here for every datum.
   switch (scale.kind) {
     case 'linear':
       return typeof value === 'number' ? scale.d3(value) : undefined;

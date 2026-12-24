@@ -83,7 +83,7 @@ The v1 mark set is deliberately the intersection of the native charting vocabula
 | Type | TS core | Vega-Lite | Swift Charts | Compose | Media | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | `quantitative` | ✅ linear scale | ✅ | 🔵 `Double` plottable | 🔵 | 🔵 | Values must be finite JSON numbers |
-| `temporal` | ✅ UTC scale | ✅ | 🔵 `Date` plottable | 🔵 | 🔵 | ISO 8601 strings or epoch ms; decoders reconstruct dates from the declared type, never sniff |
+| `temporal` | ✅ UTC scale | ✅ | 🔵 `Date` plottable | 🔵 | 🔵 | ISO 8601 strings (UTC when they name no offset) or epoch ms; decoders reconstruct dates from the declared type, never sniff |
 | `ordinal` | ✅ band/point scale | ✅ | 🟡 treated as categorical | 🟡 | 🔵 | Ordering is data order; on `y`, the first category is at the top in every interpreter |
 | `nominal` | ✅ band/point scale | ✅ | 🔵 `String` plottable | 🔵 | 🔵 | On `y`, the first category is at the top in every interpreter |
 

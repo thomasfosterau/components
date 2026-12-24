@@ -1,3 +1,4 @@
+import * as Match from 'effect/Match';
 import type { PositionalScale } from './scale.ts';
 import type { Tick } from './types.ts';
 
@@ -13,37 +14,32 @@ export const DEFAULT_TICK_COUNT = 5;
  *   the band.
  */
 export function computeTicks(scale: PositionalScale, count: number = DEFAULT_TICK_COUNT): Tick[] {
-  switch (scale.kind) {
-    case 'linear': {
-      const format = scale.d3.tickFormat(count);
-      return scale.d3.ticks(count).map((value) => ({
-        value,
-        position: scale.d3(value),
-        label: format(value),
-      }));
-    }
-    case 'utc': {
-      const format = scale.d3.tickFormat(count);
-      return scale.d3.ticks(count).map((value) => ({
-        value,
-        position: scale.d3(value),
-        label: format(value),
-      }));
-    }
-    case 'band': {
-      const bandwidth = scale.d3.bandwidth();
-      return scale.d3.domain().map((value) => ({
-        value,
-        position: (scale.d3(value) ?? 0) + bandwidth / 2,
-        label: value,
-      }));
-    }
-    case 'point': {
-      return scale.d3.domain().map((value) => ({
-        value,
-        position: scale.d3(value) ?? 0,
-        label: value,
-      }));
-    }
-  }
+  return Match.value(scale).pipe(
+    Match.withReturnType<Tick[]>(),
+    Match.discriminatorsExhaustive('kind')({
+      linear: ({ d3 }) => continuousTicks(d3, count),
+      utc: ({ d3 }) => continuousTicks(d3, count),
+      band: ({ d3 }) => {
+        const bandwidth = d3.bandwidth();
+        return d3
+          .domain()
+          .map((value) => ({ value, position: (d3(value) ?? 0) + bandwidth / 2, label: value }));
+      },
+      point: ({ d3 }) =>
+        d3.domain().map((value) => ({ value, position: d3(value) ?? 0, label: value })),
+    }),
+  );
+}
+
+/** d3's own ticks and labels for a continuous scale. */
+function continuousTicks<V extends number | Date>(
+  d3: {
+    (value: V): number;
+    ticks: (count: number) => V[];
+    tickFormat: (count: number) => (value: V) => string;
+  },
+  count: number,
+): Tick[] {
+  const format = d3.tickFormat(count);
+  return d3.ticks(count).map((value) => ({ value, position: d3(value), label: format(value) }));
 }

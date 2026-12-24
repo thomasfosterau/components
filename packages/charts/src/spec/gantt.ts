@@ -12,6 +12,7 @@
  */
 
 import * as Arr from 'effect/Array';
+import * as DateTime from 'effect/DateTime';
 import * as Option from 'effect/Option';
 import * as Order from 'effect/Order';
 import * as P from 'effect/Predicate';
@@ -43,10 +44,7 @@ export interface GanttOptions extends GanttFields {
 /** A start value as a number for ordering, when it has one. */
 const startKey = (value: DatumValue | undefined): Option.Option<number> => {
   if (P.isNumber(value)) return Option.some(value);
-  if (P.isString(value)) {
-    const parsed = Date.parse(value);
-    return Number.isNaN(parsed) ? Option.none() : Option.some(parsed);
-  }
+  if (P.isString(value)) return Option.map(DateTime.make(value), DateTime.toEpochMillis);
   return Option.none();
 };
 

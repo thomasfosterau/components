@@ -1,3 +1,4 @@
+import * as Result from 'effect/Result';
 import {
   isDataRef,
   isLayerSpec,
@@ -52,9 +53,15 @@ function rowsOf(data: Data, rows: DataRows | undefined): DataRows | undefined {
   return isDataRef(data) ? undefined : data.values;
 }
 
-/** The message of a thrown value, or `fallback`. */
-function messageOf(error: unknown, fallback: string): string {
-  return error instanceof Error ? error.message : fallback;
+/** What `build` returns, or the message of what it throws (`fallback` for a thrown non-error). */
+function resolvedOr(build: () => ResolvedChart, fallback: string): ResolvedChart {
+  return Result.try({
+    try: build,
+    catch: (error): ResolvedChart => ({
+      kind: 'error',
+      message: error instanceof Error ? error.message : fallback,
+    }),
+  }).pipe(Result.merge);
 }
 
 /** The `unsupported` outcome: the spec's data as a table, or an error when its rows are unusable. */
@@ -66,17 +73,16 @@ function resolveUnsupported(
 ): ResolvedChart {
   const rows = rowsOf(spec.data, data);
   if (rows === undefined) return { kind: 'error', message: MISSING_ROWS };
-  try {
-    return {
+  return resolvedOr(
+    () => ({
       kind: 'unsupported',
       spec,
       table: buildDataTable(spec, rows, options),
       degradation,
       message: `Chart mark "${spec.mark}" (spec ${degradation.declaredVersion}) is not supported here; its data is shown as a table`,
-    };
-  } catch (error) {
-    return { kind: 'error', message: messageOf(error, 'Failed to read chart data') };
-  }
+    }),
+    'Failed to read chart data',
+  );
 }
 
 /** A document's tables: one, or one per layer, each with its layer's rows. */
@@ -126,7 +132,7 @@ export function resolveChart(
   const rows = doc.data === undefined ? data : rowsOf(doc.data, data);
   if (rows === undefined && (!isLayerSpec(doc) || doc.data !== undefined))
     return { kind: 'error', message: MISSING_ROWS };
-  try {
+  return resolvedOr(() => {
     const tables = tablesOf(doc, rows, options);
     const [table = { caption: undefined, columns: [], rows: [] }] = tables;
     return {
@@ -137,7 +143,5 @@ export function resolveChart(
       tables,
       ...(validation.degradation === undefined ? {} : { degradation: validation.degradation }),
     };
-  } catch (error) {
-    return { kind: 'error', message: messageOf(error, 'Failed to compute chart') };
-  }
+  }, 'Failed to compute chart');
 }

@@ -1,3 +1,4 @@
+import * as Match from 'effect/Match';
 import {
   isInlineData,
   isLayerSpec,
@@ -294,18 +295,15 @@ function buildGeometry(
 
   const args = { data: rows, x, y, xScale, yScale, color, colorScale };
 
-  switch (spec.mark) {
-    case 'line':
-      return buildLineGeometry(args);
-    case 'area':
-      return buildAreaGeometry({ ...args, stacking });
-    case 'bar':
-      return buildBarGeometry({ ...args, x2, y2, stacking });
-    case 'rect':
-      return buildRectGeometry({ ...args, x2, y2 });
-    case 'point':
-      return buildPointGeometry({ ...args, size: spec.encoding.size, sizeScale });
-  }
+  return Match.value(spec.mark).pipe(
+    Match.withReturnType<Geometry>(),
+    Match.when('line', () => buildLineGeometry(args)),
+    Match.when('area', () => buildAreaGeometry({ ...args, stacking })),
+    Match.when('bar', () => buildBarGeometry({ ...args, x2, y2, stacking })),
+    Match.when('rect', () => buildRectGeometry({ ...args, x2, y2 })),
+    Match.when('point', () => buildPointGeometry({ ...args, size: spec.encoding.size, sizeScale })),
+    Match.exhaustive,
+  );
 }
 
 /** Each mark's geometry with nothing to draw. */

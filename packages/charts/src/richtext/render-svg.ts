@@ -1,3 +1,4 @@
+import * as Match from 'effect/Match';
 import {
   CATEGORICAL_PALETTE,
   outlineText,
@@ -122,56 +123,57 @@ function renderYTick(tick: Tick): string {
 }
 
 function renderGeometry(geometry: Geometry): string {
-  switch (geometry.mark) {
-    case 'line':
-      return geometry.series
-        .filter((series) => series.path.length > 0)
-        .map(
-          (series) =>
-            `<path d="${series.path}" fill="none" stroke="${series.color ?? DEFAULT_COLOR}" stroke-width="2"/>`,
-        )
-        .join('');
-    case 'area':
-      return geometry.series
-        .filter((series) => series.path.length > 0)
-        .map(
-          (series) =>
-            `<path d="${series.path}" fill="${series.color ?? DEFAULT_COLOR}" fill-opacity="0.7" stroke="none"/>`,
-        )
-        .join('');
-    case 'bar':
-      return geometry.bars
-        .map(
-          (bar) =>
-            `<rect x="${bar.x}" y="${bar.y}" width="${bar.width}" height="${bar.height}" fill="${bar.color ?? DEFAULT_COLOR}"/>`,
-        )
-        .join('');
-    case 'rect':
-      return geometry.rects
-        .map(
-          (rect) =>
-            `<rect x="${rect.x}" y="${rect.y}" width="${rect.width}" height="${rect.height}" fill="${rect.color ?? DEFAULT_COLOR}"/>`,
-        )
-        .join('');
-    case 'rule':
-      return geometry.rules
-        .map(
-          (rule) =>
-            `<line x1="${rule.x1}" y1="${rule.y1}" x2="${rule.x2}" y2="${rule.y2}" stroke="${rule.color ?? RULE_COLOR}" stroke-width="1.5"/>`,
-        )
-        .join('');
-    case 'sector':
-      return renderSectors(geometry);
-    case 'tree':
-      return renderTree(geometry);
-    case 'point':
-      return geometry.points
-        .map(
-          (point) =>
-            `<circle cx="${point.cx}" cy="${point.cy}" r="${point.r}" fill="${point.color ?? DEFAULT_COLOR}"/>`,
-        )
-        .join('');
-  }
+  return Match.value(geometry).pipe(
+    Match.withReturnType<string>(),
+    Match.discriminatorsExhaustive('mark')({
+      line: (drawn) =>
+        drawn.series
+          .filter((series) => series.path.length > 0)
+          .map(
+            (series) =>
+              `<path d="${series.path}" fill="none" stroke="${series.color ?? DEFAULT_COLOR}" stroke-width="2"/>`,
+          )
+          .join(''),
+      area: (drawn) =>
+        drawn.series
+          .filter((series) => series.path.length > 0)
+          .map(
+            (series) =>
+              `<path d="${series.path}" fill="${series.color ?? DEFAULT_COLOR}" fill-opacity="0.7" stroke="none"/>`,
+          )
+          .join(''),
+      bar: (drawn) =>
+        drawn.bars
+          .map(
+            (bar) =>
+              `<rect x="${bar.x}" y="${bar.y}" width="${bar.width}" height="${bar.height}" fill="${bar.color ?? DEFAULT_COLOR}"/>`,
+          )
+          .join(''),
+      rect: (drawn) =>
+        drawn.rects
+          .map(
+            (rect) =>
+              `<rect x="${rect.x}" y="${rect.y}" width="${rect.width}" height="${rect.height}" fill="${rect.color ?? DEFAULT_COLOR}"/>`,
+          )
+          .join(''),
+      rule: (drawn) =>
+        drawn.rules
+          .map(
+            (rule) =>
+              `<line x1="${rule.x1}" y1="${rule.y1}" x2="${rule.x2}" y2="${rule.y2}" stroke="${rule.color ?? RULE_COLOR}" stroke-width="1.5"/>`,
+          )
+          .join(''),
+      sector: renderSectors,
+      tree: renderTree,
+      point: (drawn) =>
+        drawn.points
+          .map(
+            (point) =>
+              `<circle cx="${point.cx}" cy="${point.cy}" r="${point.r}" fill="${point.color ?? DEFAULT_COLOR}"/>`,
+          )
+          .join(''),
+    }),
+  );
 }
 
 const LINK_COLOR = '#9ca3af';

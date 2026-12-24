@@ -1,4 +1,6 @@
 import type { Channel, Mark, ScaleHint } from '../spec/index.ts';
+import * as Match from 'effect/Match';
+import * as Option from 'effect/Option';
 import {
   scaleBand,
   scaleLinear,
@@ -12,6 +14,7 @@ import {
   type ScaleTime,
 } from 'd3-scale';
 import { makeAccessor, type FieldValue } from './accessor.ts';
+import { parseDate } from './parse-date.ts';
 import type { DataRows, DomainValue, ResolvedScale } from './types.ts';
 
 /**
@@ -125,15 +128,13 @@ export function resolveSharedPositionalScale(
   hint?: ScaleHint,
   defaultZero?: boolean,
 ): PositionalScale {
-  switch (sources[0].channel.type) {
-    case 'quantitative':
-      return resolveLinear(sources, pixelRange, hint, defaultZero);
-    case 'temporal':
-      return resolveUtc(sources, pixelRange, hint);
-    case 'ordinal':
-    case 'nominal':
-      return resolveCategorical(sources, pixelRange, hint);
-  }
+  return Match.value(sources[0].channel.type).pipe(
+    Match.withReturnType<PositionalScale>(),
+    Match.when('quantitative', () => resolveLinear(sources, pixelRange, hint, defaultZero)),
+    Match.when('temporal', () => resolveUtc(sources, pixelRange, hint)),
+    Match.whenOr('ordinal', 'nominal', () => resolveCategorical(sources, pixelRange, hint)),
+    Match.exhaustive,
+  );
 }
 
 function resolveLinear(
@@ -429,18 +430,14 @@ function numericHintDomain(hint?: ScaleHint): [number, number] | undefined {
   return undefined;
 }
 
-/** A hint value as a valid `Date`, or `undefined`. */
-function hintDate(value: number | string | undefined): Date | undefined {
-  if (value === undefined) return undefined;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? undefined : date;
-}
-
 function temporalHintDomain(hint?: ScaleHint): [Date, Date] | undefined {
   if (!hint?.domain || hint.domain.length < 2) return undefined;
-  const min = hintDate(hint.domain.at(0));
-  const max = hintDate(hint.domain.at(-1));
-  return min && max ? [min, max] : undefined;
+  return Option.getOrUndefined(
+    Option.all([
+      Option.flatMap(Option.fromUndefinedOr(hint.domain.at(0)), parseDate),
+      Option.flatMap(Option.fromUndefinedOr(hint.domain.at(-1)), parseDate),
+    ]),
+  );
 }
 
 function categoricalDomain(channel: Channel, data: DataRows, hint?: ScaleHint): string[] {
