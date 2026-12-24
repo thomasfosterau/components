@@ -12,6 +12,13 @@ const setup = async (cells: Record<string, string | number> = {}, rows = 20, col
   return { sheet, screen, grid };
 };
 
+/** A paste or copy event carrying `data`: a constructed ClipboardEvent's data can't be read in Firefox. */
+const clipboardEvent = (type: 'copy' | 'paste', data: DataTransfer): Event => {
+  const event = new Event(type, { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'clipboardData', { value: data });
+  return event;
+};
+
 const activeCell = (grid: Element): HTMLElement | null => {
   const id = grid.getAttribute('aria-activedescendant');
   return id === null ? null : document.getElementById(id);
@@ -44,11 +51,7 @@ test('pastes tab-separated text from the active cell, and copies the selection b
   const { sheet, grid } = await setup();
   const paste = new DataTransfer();
   paste.setData('text/plain', '1\t2\t3\n4\t5\t6');
-  grid
-    .element()
-    .dispatchEvent(
-      new ClipboardEvent('paste', { clipboardData: paste, bubbles: true, cancelable: true }),
-    );
+  grid.element().dispatchEvent(clipboardEvent('paste', paste));
 
   expect([sheet.get('A1'), sheet.get('C1'), sheet.get('A2'), sheet.get('C2')]).toEqual([
     1, 3, 4, 6,
@@ -57,11 +60,7 @@ test('pastes tab-separated text from the active cell, and copies the selection b
   await userEvent.click(grid.getByRole('gridcell').first());
   await userEvent.keyboard('{Shift>}{ArrowRight}{ArrowDown}{/Shift}');
   const copy = new DataTransfer();
-  grid
-    .element()
-    .dispatchEvent(
-      new ClipboardEvent('copy', { clipboardData: copy, bubbles: true, cancelable: true }),
-    );
+  grid.element().dispatchEvent(clipboardEvent('copy', copy));
   expect(copy.getData('text/plain')).toBe('1\t2\r\n4\t5');
 });
 
