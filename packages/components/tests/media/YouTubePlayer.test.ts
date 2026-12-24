@@ -18,9 +18,10 @@ const takeOver = async (container: HTMLElement) => {
   const frame = container.querySelector('iframe');
   if (frame === null) throw new Error('no player iframe');
   const src = new URL(frame.src);
-  const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
-  frame.src = 'about:blank';
-  await loaded;
+  // Its own URL shows the frame has arrived: a `load` event can be YouTube's page finishing first.
+  frame.srcdoc = '<!doctype html>';
+  await expect.poll(() => frame.contentDocument?.URL).toBe('about:srcdoc');
+  await expect.poll(() => frame.contentDocument?.readyState).toBe('complete');
   const posted = vi.fn<(data: string, origin: string) => void>();
   Object.defineProperty(frame.contentWindow, 'postMessage', { value: posted });
   const say = (event: string, info?: unknown): void => {
