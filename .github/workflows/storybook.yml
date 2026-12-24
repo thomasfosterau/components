@@ -12,6 +12,7 @@ on:
       - packages/maplibre/**
       - packages/code/**
       - packages/pdf/**
+      - packages/sheet/**
       - packages/import/**
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
