@@ -32,6 +32,7 @@ A draggable, resizable, non-modal panel floating over the page or a boundary ele
     type PanelStage,
   } from './floating-panel.ts';
   import IconButton from './IconButton.svelte';
+  import { getPanelWorkspace, type WorkspacePanel } from './panel-workspace.ts';
   import VisuallyHidden from './VisuallyHidden.svelte';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children'> {
@@ -56,7 +57,7 @@ A draggable, resizable, non-modal panel floating over the page or a boundary ele
     stage?: PanelStage | undefined;
     /**
      * The element to stay inside. Render the panel inside it, and give it a position (`relative`).
-     * @defaultValue the viewport
+     * @defaultValue the enclosing `PanelWorkspace`'s area, else the viewport
      */
     boundary?: HTMLElement | undefined;
     /**
@@ -153,6 +154,9 @@ A draggable, resizable, non-modal panel floating over the page or a boundary ele
   const FOCUSABLE =
     'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+  const workspace = getPanelWorkspace();
+  const area = $derived(boundary ?? workspace?.boundary());
+
   const limits: PanelLimits = $derived({
     min: minSize ?? defaultPanelLimits.min,
     max: maxSize ?? defaultPanelLimits.max,
@@ -172,8 +176,8 @@ A draggable, resizable, non-modal panel floating over the page or a boundary ele
   );
 
   const measure = (): PanelSize =>
-    boundary
-      ? { width: boundary.clientWidth, height: boundary.clientHeight }
+    area
+      ? { width: area.clientWidth, height: area.clientHeight }
       : { width: window.innerWidth, height: window.innerHeight };
 
   /** Re-measure the boundary, carrying the rect across the change. */
@@ -186,7 +190,7 @@ A draggable, resizable, non-modal panel floating over the page or a boundary ele
   };
 
   $effect(() => {
-    const target = boundary;
+    const target = area;
     update();
     if (target) {
       const observer = new ResizeObserver(update);
@@ -207,6 +211,42 @@ A draggable, resizable, non-modal panel floating over the page or a boundary ele
   };
 
   const joinRing: Attachment<HTMLElement> = (node) => panelRing.add({ element: node, focus: focusInside });
+
+  /** In a workspace, a minimised panel leaves the area for the workspace's tray. */
+  const inTray = $derived(workspace !== undefined && minimized);
+
+  const activate = async (): Promise<void> => {
+    if (minimized) {
+      stage = 'default';
+    }
+    bringToFront();
+    await tick();
+    focusInside();
+  };
+
+  let entry: WorkspacePanel | undefined;
+
+  onMount(() => {
+    entry = {
+      title: () => title,
+      open: () => open,
+      stage: () => stage,
+      z: () => z,
+      setRect: (next) => {
+        stage = 'default';
+        rect = clampRect(next, bounds, limits);
+      },
+      setStage: (next) => {
+        stage = next;
+      },
+      raise: bringToFront,
+      activate: () => void activate(),
+      close: () => {
+        open = false;
+      },
+    };
+    return workspace?.register(entry);
+  });
 
   let wasOpen = untrack(() => open);
   $effect(() => {
@@ -231,6 +271,9 @@ A draggable, resizable, non-modal panel floating over the page or a boundary ele
 
   const toggleStage = (target: 'minimized' | 'maximized'): void => {
     stage = stage === target ? 'default' : target;
+    if (workspace && entry && stage === 'minimized') {
+      workspace.minimized(entry);
+    }
   };
 
   const close = (): void => {
@@ -419,14 +462,15 @@ A draggable, resizable, non-modal panel floating over the page or a boundary ele
     {...rest}
     bind:this={panel}
     {@attach panelEvents}
-    {@attach joinRing}
+    {@attach inTray ? undefined : joinRing}
+    hidden={inTray}
     role="dialog"
     aria-labelledby={titleId}
     tabindex="-1"
     data-stage={stage}
     class={['bg-base-100 border-base-300 rounded-box overflow-hidden border shadow-xl', className]}
-    style:position={boundary ? 'absolute' : 'fixed'}
-    style:display="flex"
+    style:position={area ? 'absolute' : 'fixed'}
+    style:display={inTray ? 'none' : 'flex'}
     style:flex-direction="column"
     style:left="{shown.x}px"
     style:top="{shown.y}px"

@@ -129,6 +129,8 @@ Buttons, badges and surfaces — the family every other family builds on: `Alert
 
 **A popout is the same content in another window.** `PopoutWindow` moves its children into an always-on-top Document Picture-in-Picture window (Chromium), or a popup elsewhere (`mode="popup"` always uses one), and back. It stays one Svelte tree, so state, contexts, links and locale carry over; the page's stylesheets and its `<html>` `lang`, `dir`, `class` and `data-theme` are copied and kept in step. Menus, popovers and tooltips inside it open in that window. Opening needs a click; a refused window is announced, and while the content is out a status line says where it went with a "Bring back" button (or the `placeholder` snippet). Focus goes into the window and comes back to the pop-out button when it closes, by that button or by the window's own close button.
 
+**A workspace manages several panels.** Put `FloatingPanel`s inside a `PanelWorkspace` and they stay inside its area without a `boundary`. Its Window menu lists the open panels (choosing one brings it to the front and focuses it) and minimises, tiles, cascades or closes them; it is the keyboard path to every panel, and F6 still cycles them. A minimised panel leaves the area for the tray, a toolbar of restore buttons, and focus goes with it.
+
 `LanguageSwitcher` names each locale in its own language (`Intl.DisplayNames`, so no hand-written map) and picks its shape by count: with two locales, one control naming the other language ("Español", announced as "Switch to Español"); with more, a `DropdownMenu`. Pass `href` and the items are links that work without JavaScript, or `onSelect` to switch in place:
 
 ```svelte

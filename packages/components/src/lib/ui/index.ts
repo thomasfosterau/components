@@ -40,6 +40,7 @@ export { default as DropdownMenu } from './DropdownMenu.svelte';
 export { default as EmptyState } from './EmptyState.svelte';
 export { default as ExternalLink } from './ExternalLink.svelte';
 export { default as FloatingPanel } from './FloatingPanel.svelte';
+export { default as PanelWorkspace } from './PanelWorkspace.svelte';
 export { default as FabMenu } from './FabMenu.svelte';
 export { default as FloatingActionButton } from './FloatingActionButton.svelte';
 export { default as Heading } from './Heading.svelte';
