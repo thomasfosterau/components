@@ -94,7 +94,11 @@
     "gzip": 15000
   },
   "@thomasfosterau/components-sheet": {
-    "gzip": 14000
+    "gzip": 14000,
+    "forbid": ["effect", "@thomasfosterau/effect-document", "@thomasfosterau/effect-parse"]
+  },
+  "@thomasfosterau/components-sheet/xlsx": {
+    "gzip": 7500
   },
   "@thomasfosterau/charts": {
     "gzip": 34500

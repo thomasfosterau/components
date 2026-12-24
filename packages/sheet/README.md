@@ -1,8 +1,8 @@
 # @thomasfosterau/components-sheet
 
-An accessible spreadsheet for Svelte 5: a virtualised grid of values and formulas with a name box and formula bar, keyboard and pointer selection, clipboard, fill, undo and CSV.
+An accessible spreadsheet for Svelte 5: a virtualised grid of values and formulas with a name box and formula bar, keyboard and pointer selection, clipboard, fill, undo, CSV and XLSX.
 
-It is its own package so that an application with no spreadsheet doesn't ship the formula engine. It has no third-party dependencies.
+It is its own package so that an application with no spreadsheet doesn't ship the formula engine. It has no third-party dependencies, except that the optional `/xlsx` entry has [peers of its own](https://github.com/thomasfosterau/components/blob/trunk/packages/sheet/docs/sheet.md#xlsx).
 
 ## Install
 
@@ -38,3 +38,12 @@ Add this package's `dist/` to Tailwind's `@source` beside the core library's. Fo
 | `CellError`, `DateValue`, `CellValue`, `ErrorCode` | Cell values |
 | `parseAddress`, `formatAddress`, `parseRange`, `formatRange`, `columnName` | `A1` references |
 | `CellChange`, `SheetOptions`, `ExportOptions`, `SheetLabels`, `Address`, `CellRange` | Types |
+
+From `@thomasfosterau/components-sheet/xlsx`:
+
+| Export | What it is |
+| --- | --- |
+| `fromXLSX`, `readXLSX` | A sheet from an Excel workbook, or its list of worksheets to pick from |
+| `toXLSX` | One or more sheets as a workbook |
+| `XLSXError` | Why a workbook couldn't be read or written |
+| `XLSXErrorCode`, `XLSXWorksheet`, `XLSXReadOptions`, `XLSXImportOptions`, `XLSXWriteOptions` | Types |

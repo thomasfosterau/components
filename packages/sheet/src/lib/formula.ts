@@ -250,15 +250,53 @@ class Parser {
 
 const errorFrom = (code: string): CellError => new CellError(isErrorCode(code) ? code : '#NAME?');
 
-/** Parses a formula without its `=`; a syntax error parses to a `#NAME?` value, as spreadsheets show it. */
-export function parseFormula(source: string): Node {
+/** Parses a formula without its `=`; `undefined` for a syntax error. */
+export function tryParseFormula(source: string): Node | undefined {
   try {
     return new Parser(tokenize(source)).parse();
   } catch (error) {
     if (error instanceof FormulaSyntaxError) {
-      return { kind: 'value', value: new CellError('#NAME?') };
+      return undefined;
     }
     throw error;
+  }
+}
+
+/** Parses a formula without its `=`; a syntax error parses to a `#NAME?` value, as spreadsheets show it. */
+export const parseFormula = (source: string): Node =>
+  tryParseFormula(source) ?? { kind: 'value', value: new CellError('#NAME?') };
+
+/** `node` with its ranges cut to the sheet, so `A1:A5000` reads only the rows there are; one that starts off it is `#REF!`. */
+export function clipRanges(
+  node: Node,
+  size: { readonly rows: number; readonly columns: number },
+): Node {
+  switch (node.kind) {
+    case 'range': {
+      const { start, end } = node.range;
+      return start.row >= size.rows || start.column >= size.columns
+        ? { kind: 'value', value: new CellError('#REF!') }
+        : {
+            kind: 'range',
+            range: {
+              start,
+              end: {
+                row: Math.min(end.row, size.rows - 1),
+                column: Math.min(end.column, size.columns - 1),
+              },
+            },
+          };
+    }
+    case 'unary':
+      return { ...node, operand: clipRanges(node.operand, size) };
+    case 'binary':
+      return { ...node, left: clipRanges(node.left, size), right: clipRanges(node.right, size) };
+    case 'call':
+      return { ...node, args: node.args.map((arg) => clipRanges(arg, size)) };
+    case 'value':
+    case 'ref':
+    default:
+      return node;
   }
 }
 

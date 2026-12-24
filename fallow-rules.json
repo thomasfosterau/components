@@ -144,9 +144,11 @@
         "packages/mapbox/src/**",
         "packages/maplibre/src/**",
         "packages/code/src/**",
-        "packages/charts/src/**"
+        "packages/charts/src/**",
+        "packages/sheet/src/lib/**"
       ],
-      "message": "@thomasfosterau/effect-document is a required peer of @thomasfosterau/components-import alone (packages/import/AGENTS.md § Boundary); importing it from another package makes every consumer of that package install it."
+      "exclude": ["packages/sheet/src/lib/xlsx.ts"],
+      "message": "@thomasfosterau/effect-document is a required peer of @thomasfosterau/components-import (packages/import/AGENTS.md § Boundary) and an optional one of @thomasfosterau/components-sheet's /xlsx entry; importing it anywhere else makes every consumer of that package install it."
     },
     {
       "id": "svelte-packages-independent-of-charts",

@@ -1,5 +1,5 @@
 import { evaluate } from './evaluate.ts';
-import { parseFormula, precedents, type Node } from './formula.ts';
+import { clipRanges, parseFormula, precedents, type Node } from './formula.ts';
 import { cellsOf, formatAddress, parseAddress, type Address } from './reference.ts';
 import { CellError, parseInput, type CellValue } from './value.ts';
 
@@ -22,6 +22,11 @@ export interface SheetOptions {
 type Listener = (changes: readonly CellChange[]) => void;
 
 const key = ({ row, column }: Address): string => `${row},${column}`;
+
+const addressOf = (cell: string): Address => {
+  const [row = 0, column = 0] = cell.split(',').map(Number);
+  return { row, column };
+};
 
 /**
  * A sheet's cells, formulas and history, independent of any view. Setting a
@@ -147,11 +152,15 @@ export class SheetModel {
     return this.#inputs.has(key(address));
   }
 
+  /** Where every entry is, in no particular order. */
+  addresses(): readonly Address[] {
+    return Array.from(this.#inputs.keys(), addressOf);
+  }
+
   /** The last row and column that hold an entry, or `undefined` for an empty sheet. */
   extent(): Address | undefined {
     let last: Address | undefined;
-    for (const cell of this.#inputs.keys()) {
-      const [row = 0, column = 0] = cell.split(',').map(Number);
+    for (const { row, column } of this.addresses()) {
       last = { row: Math.max(last?.row ?? 0, row), column: Math.max(last?.column ?? 0, column) };
     }
     return last;
@@ -202,7 +211,7 @@ export class SheetModel {
       this.#values.set(cell, parsed.value);
       return;
     }
-    const node = parseFormula(parsed.formula);
+    const node = clipRanges(parseFormula(parsed.formula), this);
     this.#formulas.set(cell, node);
     const reads = [
       ...new Set(

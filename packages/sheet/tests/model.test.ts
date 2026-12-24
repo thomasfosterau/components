@@ -52,6 +52,16 @@ describe('entries', () => {
     expect(sheet.get('A6')).toBeNull();
     expect(code(sheet.get('AA1'))).toBe('#REF!');
   });
+
+  test('a range past the edge of the sheet reads the cells there are', () => {
+    const sheet = createSheet({
+      rows: 3,
+      cells: { A1: 1, A2: 2, B1: '=SUM(A1:A1048576)', C1: '=SUM(A9:A10)' },
+    });
+    expect(sheet.get('B1')).toBe(3);
+    expect(sheet.formula('B1')).toBe('=SUM(A1:A1048576)');
+    expect(code(sheet.get('C1'))).toBe('#REF!');
+  });
 });
 
 describe('formulas', () => {

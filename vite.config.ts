@@ -22,6 +22,8 @@ const effectFiles = [
   'packages/import/src/*.ts',
   'packages/import/src/svelte/*.ts',
   'packages/import/tests/*.ts',
+  // packages/sheet: the `/xlsx` entry, which adapts effect-document.
+  'packages/sheet/src/lib/xlsx.ts',
   // packages/components: the `/entity-form` entry and its story / fixtures.
   'packages/components/src/lib/forms/entity-form.ts',
   'packages/components/src/lib/forms/EntityForm.svelte',
@@ -350,6 +352,14 @@ export default defineConfig({
           'packages/import/src/svelte/choices.ts',
           'packages/import/src/svelte/presets.ts',
         ],
+        rules: {
+          'effect/prefer-option-over-null': 'off',
+          'effect/effect-run-in-body': 'off',
+        },
+      },
+      // `/xlsx` hides effect-document behind plain options and promises.
+      {
+        files: ['packages/sheet/src/lib/xlsx.ts'],
         rules: {
           'effect/prefer-option-over-null': 'off',
           'effect/effect-run-in-body': 'off',

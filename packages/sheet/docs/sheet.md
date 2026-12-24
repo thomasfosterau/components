@@ -13,7 +13,7 @@
 
 Operators: `+ - * / ^`, `&` (join text), `%`, and the comparisons `= <> < <= > >=`. References are `A1`, ranges `A1:B10`, and `$` pins a row or column when a formula is filled or pasted.
 
-Functions: `SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, `COUNTA`, `IF`, `AND`, `OR`, `NOT`, `ROUND`, `ABS`, `CONCAT`, `TODAY`, `DATE`, `VLOOKUP` and `XLOOKUP`. An unknown function or a syntax error is `#NAME?`; dividing by zero is `#DIV/0!`; a reference off the sheet is `#REF!`. Errors pass on to the formulas that read them.
+Functions: `SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, `COUNTA`, `IF`, `AND`, `OR`, `NOT`, `ROUND`, `ABS`, `CONCAT`, `TODAY`, `DATE`, `VLOOKUP` and `XLOOKUP`. An unknown function or a syntax error is `#NAME?`; dividing by zero is `#DIV/0!`; a reference off the sheet is `#REF!`, though a range that starts on it reads the cells there are (`SUM(A1:A5000)` on a sheet of 100 rows). Errors pass on to the formulas that read them.
 
 Dates are serial numbers counted from 30 December 1899, as other spreadsheets count them, and display in the viewer's locale (`locales`).
 
@@ -46,4 +46,33 @@ The name box takes a reference or a range and selects it on Enter.
 
 `toCSV(sheet, { formulas, delimiter, range })` writes values, or formulas with `formulas: true`. `fromCSV(text, { delimiter, rows, columns })` reads quoted fields and embedded newlines, and sizes the sheet to fit the data, never smaller than `rows` × `columns` (100 × 26 by default). Cells read from CSV are parsed as typed input, so `=` starts a formula.
 
-XLSX isn't supported yet.
+## XLSX
+
+`@thomasfosterau/components-sheet/xlsx` reads and writes Excel workbooks. It is a separate entry because it needs three optional peers, which the rest of the package never loads:
+
+```sh
+pnpm add effect @thomasfosterau/effect-document @thomasfosterau/effect-parse
+```
+
+```ts
+import { fromXLSX, readXLSX, toXLSX } from '@thomasfosterau/components-sheet/xlsx';
+
+const sheet = await fromXLSX(file); // a File, Blob, ArrayBuffer or Uint8Array
+
+// Or let the user pick a worksheet.
+const worksheets = await readXLSX(file);
+const second = worksheets[1]?.open();
+
+const data = await toXLSX(sheet, { name: 'Budget' });
+const workbook = await toXLSX([
+  { name: 'Budget', sheet },
+  { name: 'Costs', sheet: costs },
+]);
+```
+
+- `fromXLSX` opens the first worksheet that isn't hidden, or the one named by `worksheet`. `readXLSX` lists them all as `{ name, hidden, open() }`. Both size a sheet to fit its data, never smaller than `rows` × `columns` (100 × 26 by default).
+- Each takes an `AbortSignal` as `signal`, and rejects with an `XLSXError`: its `message` is an English sentence for the user, and its `code` (`unreadable`, `encrypted`, `tooLarge`, `noWorksheet` or `unwritable`) is for wording your own.
+- Values and formulas are kept, and formulas are recalculated here. A formula this engine lacks (another function, or a reference to another worksheet) shows `#NAME?` but keeps its text, and is written back unchanged.
+- A date without a time becomes a `DATE(…)` formula and is written back as a date. One with a time is its serial number.
+- `toXLSX` writes each formula with its value. A formula Excel couldn't read, such as `=SUM(` or a reference to a worksheet that isn't in the workbook, is written as text, because Excel calls a file that holds one damaged.
+- Styles, number formats, column widths, merged cells and comments aren't kept.
