@@ -206,7 +206,7 @@ export class ChartNodeView implements NodeView {
  */
 export function chartNodeViewFactory(
   options?: ChartNodeViewOptions,
-): (node: RichTextNode, view: AnyEditorView, getPos: () => number | undefined) => ChartNodeView {
+): (node: RichTextNode, view: AnyEditorView) => ChartNodeView {
   return (node, view) => new ChartNodeView(node, view, options);
 }
 

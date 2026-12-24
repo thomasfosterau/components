@@ -256,7 +256,7 @@ const resolveData: DataResolver = async (chart) =>
 const mount = Effect.fn('mount')(function* (place: HTMLElement) {
   const state = yield* EditorState.create({
     schema,
-    doc: schema.nodeUnsafe('doc', null, [schema.nodeUnsafe(CHART_NODE_NAME, { spec })]),
+    doc: schema.nodeUnsafe('doc', {}, [schema.nodeUnsafe(CHART_NODE_NAME, { spec })]),
   });
   // Destroyed when the scope closes.
   yield* EditorView.make(place, {

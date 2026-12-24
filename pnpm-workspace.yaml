@@ -112,7 +112,7 @@ catalogs:
     '@thomasfosterau/effect-forms-svelte': ^0.4.2 || ^0.6.0 || ^0.7.0 || ^0.8.0
     effect: ^4.0.0
     '@thomasfosterau/effect-document': ^0.3.0
-    '@thomasfosterau/effect-richtext': ^0.9.2
+    '@thomasfosterau/effect-richtext': ^0.3.0 || ^0.9.2
   published:
     effect: ^4.0.0
 

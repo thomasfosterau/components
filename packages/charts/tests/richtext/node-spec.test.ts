@@ -50,7 +50,7 @@ describe('createChartNodeSpec', () => {
 
   describe('document JSON persistence (the Layer 1 round-trip)', () => {
     it('preserves the spec through doc.toJSON() → Node.fromJSON()', () => {
-      const doc = schema.nodeUnsafe('doc', null, [
+      const doc = schema.nodeUnsafe('doc', {}, [
         schema.nodeUnsafe(CHART_NODE_NAME, { spec: chartSpec }),
       ]);
 
@@ -78,7 +78,7 @@ describe('createChartNodeSpec', () => {
     });
 
     it('round-trips a chart node through DOM serialisation and parsing', () => {
-      const doc = schema.nodeUnsafe('doc', null, [
+      const doc = schema.nodeUnsafe('doc', {}, [
         schema.nodeUnsafe(CHART_NODE_NAME, { spec: chartSpec }),
       ]);
 
