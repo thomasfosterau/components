@@ -621,7 +621,7 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
     onUnhighlight={() => {
       if (highlighted === CREATE_VALUE) highlighted = undefined;
     }}
-    class="rounded-field data-highlighted:bg-base-200 flex cursor-pointer items-center gap-3 px-3 py-2"
+    class="rounded-field data-highlighted:bg-base-200 forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2 forced-colors:data-highlighted:outline-[Highlight] flex cursor-pointer items-center gap-3 px-3 py-2"
   >
     {createLabel(trimmedQuery)}
   </Combobox.Item>
@@ -670,7 +670,7 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
               onUnhighlight={() => {
                 if (highlighted === entryId) highlighted = undefined;
               }}
-              class="rounded-field data-highlighted:bg-base-200 data-disabled:opacity-50 flex cursor-pointer items-center justify-between gap-3 px-3 py-2"
+              class="rounded-field data-highlighted:bg-base-200 forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2 forced-colors:data-highlighted:outline-[Highlight] data-disabled:opacity-50 flex cursor-pointer items-center justify-between gap-3 px-3 py-2"
             >
               {#if item}
                 {@render item(entry)}

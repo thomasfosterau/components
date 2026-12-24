@@ -73,7 +73,7 @@
   </div>
 </Story>
 
-<Story name="Variants and sizes" asChild>
+<Story name="Variants and sizes" tags={['vrt']} asChild>
   <div class="space-y-6">
     <Tabs {items} variant="box" size="sm" label="Boxed" />
     <Tabs {items} variant="lift" label="Lifted" />

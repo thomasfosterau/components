@@ -29,6 +29,7 @@ export const SingleLine: Story = {
 };
 
 export const FourSeries: Story = {
+  tags: ['vrt'],
   args: {
     spec: seriesSpec(
       [
@@ -53,6 +54,7 @@ export const Area: Story = {
 };
 
 export const Bars: Story = {
+  tags: ['vrt'],
   args: {
     spec: seriesSpec(
       [

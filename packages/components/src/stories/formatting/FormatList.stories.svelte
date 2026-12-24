@@ -16,7 +16,7 @@
   });
 </script>
 
-<Story name="Conjunction (and)">
+<Story name="Conjunction (and)" tags={['vrt']}>
   {#snippet template()}
     <p>
       <FormatList items={['tomatoes', 'basil', 'garlic']}>

@@ -26,7 +26,7 @@
   <Switch label="Email me a weekly summary" bind:checked={notifications} />
 </Story>
 
-<Story name="With a description" asChild>
+<Story name="With a description" tags={['vrt']} asChild>
   <Switch
     label="Notify this browser"
     description="Only this browser is registered — your other devices are asked separately."

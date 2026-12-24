@@ -17,7 +17,7 @@
   });
 </script>
 
-<Story name="View switcher" asChild>
+<Story name="View switcher" tags={['vrt']} asChild>
   <ToggleGroup
     type="single"
     label="View"

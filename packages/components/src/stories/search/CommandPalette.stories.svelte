@@ -34,7 +34,12 @@
   <PaletteDemo />
 </Story>
 
-<Story name="No registry, no search: bits-ui does the filtering" asChild>
+<Story
+  name="No registry, no search: bits-ui does the filtering"
+  tags={['vrt']}
+  parameters={{ vrt: { press: 'Open the palette' } }}
+  asChild
+>
   <PaletteDemo withSearch={false} />
 </Story>
 

@@ -23,7 +23,7 @@
   const garden: ErrorSummaryItem = { fieldId: 'summary-garden', message: 'Choose a garden' };
 </script>
 
-<Story name="Server-rendered errors" asChild>
+<Story name="Server-rendered errors" tags={['vrt']} asChild>
   <form class="space-y-4">
     <ErrorSummary
       titlePrefix=""

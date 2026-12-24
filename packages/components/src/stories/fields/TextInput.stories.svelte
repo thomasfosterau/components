@@ -63,7 +63,7 @@
   </div>
 </Story>
 
-<Story name="Prefix and suffix" asChild>
+<Story name="Prefix and suffix" tags={['vrt']} asChild>
   <div class="flex max-w-sm flex-col gap-3">
     <FormField label="Website">
       {#snippet children(control)}

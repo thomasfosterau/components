@@ -171,7 +171,7 @@
   </div>
 </Story>
 
-<Story name="Selectable rows" asChild>
+<Story name="Selectable rows" tags={['vrt']} asChild>
   <div class="space-y-2">
     <Table
       rows={plants}

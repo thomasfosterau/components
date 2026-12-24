@@ -31,7 +31,7 @@ Internal: the bits-ui submenu a `MenuSub` renders inside a `DropdownMenu` or `Co
     <DropdownMenu.SubContent class="z-50" sideOffset={4}>
       {#snippet child({ props, wrapperProps })}
         <MenuPanel {props} {wrapperProps}>
-          <ul role="none" class="menu bg-base-100 rounded-box w-56 p-2 shadow-md">
+          <ul role="none" class="menu bg-base-100 rounded-box w-56 p-2 shadow-md forced-colors:border">
             {@render children()}
           </ul>
         </MenuPanel>

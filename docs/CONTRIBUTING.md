@@ -77,6 +77,18 @@ Every browser test passes in Chromium, Firefox and WebKit. A component that enha
 | `tests/media/AudioPlayer.test.ts`, playback advances | Firefox, WebKit | The clock doesn't run without an audio device. |
 | `tests/layout/NavigationMenu.test.ts`, Tab past the panel | Firefox | [Tab goes back to the panel's first link](https://github.com/thomasfosterau/components/issues/894). |
 
+### Screenshots
+
+CI photographs every story tagged `vrt` in four modes (light, dark, right to left, forced colours) and compares each with `packages/components/.storybook/screenshots/`. Tag a story when its look can break without failing another test: every component family has at least one. `parameters: { vrt: { press: 'Filters' } }` presses that button first, for a popup. Keep dates, random values and remote images out of a tagged story.
+
+Only CI takes the screenshots, because fonts differ between machines. When its `screenshots` job fails:
+
+1. Open the run's `screenshots` artifact, which holds the pictures as they are now.
+2. If the change is a mistake, fix it. If it is intended, or the story is new, download them over the old ones with `gh run download <run-id> -n screenshots -D packages/components/.storybook/screenshots`, and commit.
+3. Review the changed images in the pull request as you would the code.
+
+`vp run --filter ./packages/components vrt` runs the comparison locally, where small differences in text are expected; don't commit screenshots it takes.
+
 ## Before pushing
 
 CI runs `vp run ci` on Node `lts` and `vp run ci:node` (the suites and builds) on `latest`, and the browser suites in Firefox and WebKit; the dev container builds only when its inputs change. Run `vp run ci` and `uvx zizmor@1.33.1 --offline .github` (or the gates one by one: `vp check`, `vp run check`, `vp run -r test:unit`, `vp run -r build`, `vp run --filter ./packages/components storybook:build`, `pnpm audit --audit-level high`). Say in the PR body which gates you couldn't run and why.

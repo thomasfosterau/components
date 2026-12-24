@@ -48,7 +48,7 @@
   ];
 </script>
 
-<Story name="Labels always" asChild>
+<Story name="Labels always" tags={['vrt']} asChild>
   <NavigationRail {destinations} header={compose} class="h-[32rem]" />
 </Story>
 

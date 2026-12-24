@@ -302,14 +302,14 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
     {#snippet track({ percents })}
       <span
         class={[
-          'relative grow overflow-hidden rounded-full bg-base-300',
+          'relative grow overflow-hidden rounded-full bg-base-300 forced-colors:border',
           vertical ? 'h-full w-[calc(var(--range-thumb-size)*0.5)]' : 'h-[calc(var(--range-thumb-size)*0.5)] w-full',
         ]}
       >
-        <span class="bg-current" style={fillStyle(percents)}></span>
+        <span class="bg-current forced-colors:bg-[Highlight]" style={fillStyle(percents)}></span>
       </span>
       {#each tickPercents as percent, index (index)}
-        <span aria-hidden="true" class="size-1 rounded-full bg-base-content/30" style={tickStyle(percent)}></span>
+        <span aria-hidden="true" class="size-1 rounded-full bg-base-content/30 forced-colors:bg-[CanvasText]" style={tickStyle(percent)}></span>
       {/each}
     {/snippet}
     {#snippet thumb({ index, value: entry, props })}

@@ -294,7 +294,7 @@ The ⌘K / Ctrl+K command palette: bits-ui’s `Command` inside this library’s
     value={`${entry.item.group}:${entry.item.id}`}
     keywords={[entry.item.label]}
     onSelect={() => activate(entry.item)}
-    class="data-selected:bg-base-200 flex cursor-pointer items-center justify-between gap-4 rounded px-3 py-2"
+    class="data-selected:bg-base-200 forced-colors:data-selected:outline-2 forced-colors:data-selected:-outline-offset-2 forced-colors:data-selected:outline-[Highlight] flex cursor-pointer items-center justify-between gap-4 rounded px-3 py-2"
   >
     {#if item}
       {@render item(entry.item)}

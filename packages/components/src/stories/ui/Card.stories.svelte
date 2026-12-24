@@ -26,7 +26,7 @@
   </Card>
 </Story>
 
-<Story name="With a title and actions" asChild>
+<Story name="With a title and actions" tags={['vrt']} asChild>
   <Card title="Tomato ‘Black Krim’">
     <p>Sown 14 September, transplanted 12 October. Two of six seedlings survived the frost.</p>
     {#snippet actions()}

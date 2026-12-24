@@ -125,6 +125,20 @@ export default defineConfig({
           output: [],
         },
       },
+      // Compares the stories tagged `vrt` with the screenshots CI took of them.
+      vrt: {
+        command: 'vp test run --config .storybook/vrt.config.ts',
+        dependsOn: [
+          'sync',
+          'build',
+          '@thomasfosterau/charts#build',
+          '@thomasfosterau/components-mapbox#sync',
+          '@thomasfosterau/components-maplibre#sync',
+          '@thomasfosterau/components-import#build',
+          '@thomasfosterau/monorepo#browser:install',
+        ],
+        cache: false,
+      },
     },
   },
 

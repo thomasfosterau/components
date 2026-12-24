@@ -75,7 +75,7 @@
   </div>
 </Story>
 
-<Story name="From typed rows" asChild>
+<Story name="From typed rows" tags={['vrt']} asChild>
   <Infobox title="Solanum lycopersicum" rows={taxonRows} />
 </Story>
 

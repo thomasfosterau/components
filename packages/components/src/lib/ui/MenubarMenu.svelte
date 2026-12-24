@@ -38,7 +38,7 @@ One top-level menu of a `Menubar`: its trigger ("File") and the menu it opens.
     <Menubar.Content {align} sideOffset={4} class="z-50">
       {#snippet child({ props, wrapperProps })}
         <MenuPanel {props} {wrapperProps}>
-          <ul role="none" class={['menu bg-base-100 rounded-box w-56 p-2 shadow-md', className]}>
+          <ul role="none" class={['menu bg-base-100 rounded-box w-56 p-2 shadow-md forced-colors:border', className]}>
             {@render children()}
           </ul>
         </MenuPanel>

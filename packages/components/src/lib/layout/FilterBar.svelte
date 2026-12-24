@@ -44,7 +44,7 @@ The row of filter options above a list, as links rather than a form.
   {#each options as option (option.key)}
     <a
       href={resolveSafeHref(option.href, false, (path) => context.href(path))}
-      class={['btn btn-sm', option.active && 'btn-active']}
+      class={['btn btn-sm', option.active && 'btn-active forced-colors:border-2 forced-colors:border-[Highlight]']}
       aria-current={option.active ? 'page' : undefined}
     >
       {option.label}

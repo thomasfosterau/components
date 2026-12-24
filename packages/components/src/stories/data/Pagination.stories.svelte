@@ -26,7 +26,7 @@
   let offset = $state(40);
 </script>
 
-<Story name="Window" asChild>
+<Story name="Window" tags={['vrt']} asChild>
   <Pagination {offset} limit={20} total={151} {href} showRange locales="en-AU" />
 </Story>
 

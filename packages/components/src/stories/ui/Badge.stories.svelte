@@ -16,7 +16,7 @@
   });
 </script>
 
-<Story name="Tones" asChild>
+<Story name="Tones" tags={['vrt']} asChild>
   <div class="flex flex-wrap gap-2">
     <Badge>Draft</Badge>
     <Badge tone="primary">Featured</Badge>

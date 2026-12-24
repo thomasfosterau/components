@@ -3,7 +3,8 @@
  *
  * Pressed is never colour alone: the unpressed `variant` (ghost, outline…)
  * is dropped for a filled tone plus daisyUI's `btn-active`, so the two
- * states differ in fill and depth as well as hue.
+ * states differ in fill and depth as well as hue. Forced colours drop both,
+ * so there it gets a wider border.
  *
  * @module
  */
@@ -13,7 +14,9 @@ import { buttonTone, buttonVariant, type ButtonVariant, type Tone } from './tone
 
 /** The classes of a toggle in `pressed` state, besides `btn` and the size. */
 export function toggleClasses(pressed: boolean, tone: Tone, variant: ButtonVariant): string {
-  return pressed ? `${buttonTone[tone]} btn-active` : buttonVariant[variant];
+  return pressed
+    ? `${buttonTone[tone]} btn-active forced-colors:border-2 forced-colors:border-[Highlight]`
+    : buttonVariant[variant];
 }
 
 /** One item of a `ToggleGroup`. */

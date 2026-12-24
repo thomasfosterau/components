@@ -25,7 +25,12 @@
   });
 </script>
 
-<Story name="Account menu" asChild>
+<Story
+  name="Account menu"
+  tags={['vrt']}
+  parameters={{ vrt: { press: 'Ada Lovelace' } }}
+  asChild
+>
   <div class="flex justify-end p-10">
     <DropdownMenu label="Account">
       {#snippet trigger({ props })}

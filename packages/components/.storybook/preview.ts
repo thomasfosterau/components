@@ -2,8 +2,8 @@ import type { Preview } from '@storybook/sveltekit';
 import './preview.css';
 
 /**
- * Stories render against the two daisyUI themes this package ships, toggled
- * from the toolbar so both palettes are reviewable without a second build.
+ * Stories render against the two daisyUI themes this package ships, and in either
+ * text direction, toggled from the toolbar without a second build.
  */
 const preview: Preview = {
   globalTypes: {
@@ -18,11 +18,23 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    direction: {
+      description: 'Text direction',
+      toolbar: {
+        icon: 'transfer',
+        items: [
+          { value: 'ltr', title: 'Left to right' },
+          { value: 'rtl', title: 'Right to left' },
+        ],
+        dynamicTitle: true,
+      },
+    },
   },
-  initialGlobals: { theme: 'light' },
+  initialGlobals: { theme: 'light', direction: 'ltr' },
   decorators: [
     (story, context) => {
       document.documentElement.dataset.theme = String(context.globals.theme);
+      document.documentElement.dir = String(context.globals.direction);
       return story();
     },
   ],

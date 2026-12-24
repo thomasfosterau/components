@@ -16,7 +16,7 @@
   });
 </script>
 
-<Story name="Tones" asChild>
+<Story name="Tones" tags={['vrt']} asChild>
   <div class="flex flex-col gap-3">
     <Alert live="off">Seedlings are watered automatically between 5am and 6am.</Alert>
     <Alert tone="success" live="off">Your garden was saved.</Alert>
