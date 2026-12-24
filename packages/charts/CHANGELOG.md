@@ -1,5 +1,21 @@
 # @thomasfosterau/charts
 
+## 0.14.0
+
+### Minor Changes
+
+- cb0d676: `NetworkGraph` lets the page scroll past it. The wheel zooms only with Ctrl or ⌘ held, one finger scrolls the page, and two fingers pan and zoom the graph; a plain wheel turn or one-finger move shows a short hint (`zoomHintLabel`, `zoomHintMacLabel`, `panHintLabel`). Set `cooperativeGestures={false}` for the old behaviour, where the graph takes every wheel turn and touch.
+
+  A node or edge kind missing from `kindColours` now draws in `--color-base-content` instead of `--color-neutral`, which nearly matched the background of daisyUI's dark theme.
+
+### Patch Changes
+
+- d90a6b7: `Chart` draws its title, axes and labels in the page's text colour, so they can be read in a dark theme, and lays its labels out correctly on a right-to-left page.
+
+  In forced-colours mode (Windows High Contrast), menus, tooltips and drawers have an edge, `Slider` shows its track and range, pressed toggles and the current `Pagination` page have a wider border, and the highlighted row of `CommandPalette`, `Combobox`, `MultiSelect`, `Autocomplete` and `TagsInput` is outlined.
+
+- 99bb99f: `encodeSpec` now throws a `SpecValidationError` carrying the schema's issue text when a document doesn't satisfy the spec, as `parseSpec` does. Before, it threw Effect's own schema error.
+
 ## 0.13.2
 
 ### Patch Changes

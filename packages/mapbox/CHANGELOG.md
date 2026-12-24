@@ -1,5 +1,23 @@
 # @thomasfosterau/components-mapbox
 
+## 0.14.0
+
+### Patch Changes
+
+- f04fd56: `DynamicMap`'s arrow keys move the view in their own direction again. Since the engine contract arrived they moved it the opposite way.
+- f04fd56: `/maps` adds `UpgradingMap`, which shows a picture of a map first and swaps in the live one on hydration, in view, or when the reader asks. It takes both halves as snippets, for engine packages to build a `Map` on. `components-mapbox`'s `Map` now uses it, with no change to its props or behaviour.
+- Updated dependencies [d90a6b7]
+- Updated dependencies [f04fd56]
+- Updated dependencies [d49938d]
+- Updated dependencies [181bae5]
+- Updated dependencies [16e445f]
+- Updated dependencies [f62d75e]
+- Updated dependencies [f04fd56]
+- Updated dependencies [522e6a5]
+- Updated dependencies [ef16081]
+- Updated dependencies [ab456d2]
+  - @thomasfosterau/components@0.14.0
+
 ## 0.13.2
 
 ### Patch Changes
