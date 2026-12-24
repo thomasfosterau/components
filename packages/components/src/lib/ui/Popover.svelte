@@ -247,13 +247,13 @@ A small floating panel anchored to a trigger, for interactive content.
   {@attach hovered && hover.follow}
 >
   {#if closeLabel !== undefined}
-    <Button variant="ghost" size="sm" class="absolute top-2 right-2 btn-square" onclick={close}>
+    <Button variant="ghost" size="sm" class="absolute top-2 end-2 btn-square" onclick={close}>
       <X class="size-4" aria-hidden="true" />
       <VisuallyHidden>{closeLabel}</VisuallyHidden>
     </Button>
   {/if}
   {#if title !== undefined}
-    <p id={titleId} class="mb-2 pr-8 font-semibold">{title}</p>
+    <p id={titleId} class="mb-2 pe-8 font-semibold">{title}</p>
   {/if}
   <BitsConfig {...panel === undefined ? {} : { defaultPortalTo: panel }}>
     {@render children()}

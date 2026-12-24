@@ -18,7 +18,7 @@ The row of filter options above a list, as links rather than a form.
   axis ("Filter by status", "Filter by licence") and an unnamed second
   navigation landmark on a page is one a reader cannot tell from the first.
   The active option carries `aria-current="page"` as well as daisyUI's
-  `btn-active`, because the highlight is a colour and the attribute is what
+  `btn-primary`, because the highlight is a colour and the attribute is what
   says so out loud. The options are anchors, not buttons, so the `btn` class
   here is a costume, not a role.
 -->
@@ -44,7 +44,7 @@ The row of filter options above a list, as links rather than a form.
   {#each options as option (option.key)}
     <a
       href={resolveSafeHref(option.href, false, (path) => context.href(path))}
-      class={['btn btn-sm', option.active && 'btn-active forced-colors:border-2 forced-colors:border-[Highlight]']}
+      class={['btn btn-sm', option.active && 'btn-primary forced-colors:border-2 forced-colors:border-[Highlight]']}
       aria-current={option.active ? 'page' : undefined}
     >
       {option.label}

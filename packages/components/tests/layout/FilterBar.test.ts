@@ -30,9 +30,9 @@ test('the active option says so out loud, not only in colour', async () => {
 
   const active = screen.getByRole('link', { name: 'Published' });
   await expect.element(active).toHaveAttribute('aria-current', 'page');
-  await expect.element(active).toHaveClass('btn-active');
+  await expect.element(active).toHaveClass('btn-primary');
 
   const inactive = screen.getByRole('link', { name: 'All' }).element();
   expect(inactive).not.toHaveAttribute('aria-current');
-  expect(inactive).not.toHaveClass('btn-active');
+  expect(inactive).not.toHaveClass('btn-primary');
 });
