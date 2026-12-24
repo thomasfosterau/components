@@ -1,3 +1,4 @@
+import * as Match from 'effect/Match';
 import { resolveChart, type Box, type DataRows } from '../core/index.ts';
 import { isDataRef, validateSpec, type ChartDocument } from '../spec/index.ts';
 import type { AnySchema, Node as RichTextNode } from '@thomasfosterau/effect-richtext/Model';
@@ -151,29 +152,28 @@ export class ChartNodeView implements NodeView {
    */
   private renderChart(spec: unknown, rows: DataRows | undefined): void {
     const resolved = resolveChart(spec, this.measureBox(), rows);
-    switch (resolved.kind) {
-      case 'error':
-        this.renderMessage(resolved.message);
-        return;
-      case 'unsupported': {
-        const fallback = document.createElement('div');
-        fallback.className = 'chart-node-view__unsupported';
-        fallback.dataset['chartUnsupported'] = '';
-        const message = document.createElement('p');
-        message.textContent = resolved.message;
-        fallback.append(message);
-        fallback.insertAdjacentHTML('beforeend', renderDataTable(resolved.table));
-        this.dom.replaceChildren(fallback);
-        return;
-      }
-      case 'ready': {
-        const { context, tables } = resolved;
-        this.dom.innerHTML =
-          renderContextToSvg(context, { title: resolved.spec.config?.title }) +
-          renderTreeOutline(context) +
-          tables.map((table) => renderDataTable(table, { hidden: true })).join('');
-      }
-    }
+    Match.value(resolved).pipe(
+      Match.withReturnType<void>(),
+      Match.discriminatorsExhaustive('kind')({
+        error: ({ message }) => this.renderMessage(message),
+        unsupported: ({ message: text, table }) => {
+          const fallback = document.createElement('div');
+          fallback.className = 'chart-node-view__unsupported';
+          fallback.dataset['chartUnsupported'] = '';
+          const message = document.createElement('p');
+          message.textContent = text;
+          fallback.append(message);
+          fallback.insertAdjacentHTML('beforeend', renderDataTable(table));
+          this.dom.replaceChildren(fallback);
+        },
+        ready: ({ context, tables, spec: { config } }) => {
+          this.dom.innerHTML =
+            renderContextToSvg(context, { title: config?.title }) +
+            renderTreeOutline(context) +
+            tables.map((table) => renderDataTable(table, { hidden: true })).join('');
+        },
+      }),
+    );
   }
 
   private renderMessage(message: string): void {

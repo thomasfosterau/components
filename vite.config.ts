@@ -12,6 +12,8 @@ import eslintPluginSvelte from 'eslint-plugin-svelte';
 /** The files that use Effect; the Effect lint presets apply to these. Add a file when it starts using Effect. */
 const effectFiles = [
   // packages/charts: Effect Schema parses the spec and emits its JSON Schema.
+  // The core and the interpreters use Effect too, but behind plain types and in
+  // per-datum loops, which the presets forbid, so they are not listed.
   'packages/charts/src/spec/parse.ts',
   'packages/charts/src/spec/internal/**',
   'packages/charts/tests/**/*.property.test.ts',

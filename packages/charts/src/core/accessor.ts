@@ -1,4 +1,7 @@
+import * as Match from 'effect/Match';
+import * as Option from 'effect/Option';
 import type { Channel, Datum, DatumValue } from '../spec/index.ts';
+import { parseDate } from './parse-date.ts';
 
 /**
  * A typed field value reconstructed from a datum according to the channel's
@@ -15,7 +18,7 @@ export type FieldValue = number | Date | string | null;
  * every interpreter must follow):
  *
  * - `quantitative` → finite number
- * - `temporal` → Date, parsed from ISO 8601 strings or epoch milliseconds
+ * - `temporal` → Date, parsed from ISO 8601 strings (UTC when they name no offset) or epoch milliseconds
  * - `ordinal` / `nominal` → category string (numbers/booleans are stringified)
  *
  * Missing fields and nulls yield `null`. Values that contradict the declared
@@ -23,15 +26,14 @@ export type FieldValue = number | Date | string | null;
  * the caller must surface, not hide.
  */
 export function makeAccessor(channel: Channel): (datum: Datum) => FieldValue {
-  switch (channel.type) {
-    case 'quantitative':
-      return (datum) => toQuantitative(datum[channel.field], channel.field);
-    case 'temporal':
-      return (datum) => toTemporal(datum[channel.field], channel.field);
-    case 'ordinal':
-    case 'nominal':
-      return (datum) => toCategory(datum[channel.field]);
-  }
+  const { field } = channel;
+  return Match.value(channel.type).pipe(
+    Match.withReturnType<(datum: Datum) => FieldValue>(),
+    Match.when('quantitative', () => (datum) => toQuantitative(datum[field], field)),
+    Match.when('temporal', () => (datum) => toTemporal(datum[field], field)),
+    Match.whenOr('ordinal', 'nominal', () => (datum) => toCategory(datum[field])),
+    Match.exhaustive,
+  );
 }
 
 function toQuantitative(value: DatumValue | undefined, field: string): number | null {
@@ -45,8 +47,8 @@ function toQuantitative(value: DatumValue | undefined, field: string): number | 
 function toTemporal(value: DatumValue | undefined, field: string): Date | null {
   if (value === null || value === undefined) return null;
   if (typeof value === 'number' || typeof value === 'string') {
-    const date = new Date(value);
-    if (!Number.isNaN(date.getTime())) return date;
+    const date = parseDate(value);
+    if (Option.isSome(date)) return date.value;
   }
   throw new TypeError(
     `Field "${field}" is declared temporal but datum value ${JSON.stringify(value)} is not a parseable date (expected ISO 8601 string or epoch milliseconds)`,

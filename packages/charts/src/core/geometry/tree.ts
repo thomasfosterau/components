@@ -1,3 +1,5 @@
+import * as Data from 'effect/Data';
+import * as Result from 'effect/Result';
 import type { Channel, Datum, TreeOptions } from '../../spec/index.ts';
 import { makeAccessor, type FieldValue } from '../accessor.ts';
 import type { Box, DataRows, ResolvedScale } from '../types.ts';
@@ -45,6 +47,43 @@ interface Placed {
   readonly parent: Placed | undefined;
 }
 
+/** A row with no id. */
+class MissingId extends Data.TaggedError('MissingId')<{ readonly row: number }> {
+  override get message(): string {
+    return `Tree row ${this.row}: missing id`;
+  }
+}
+
+/** A row whose id an earlier row has. */
+class DuplicateId extends Data.TaggedError('DuplicateId')<{
+  readonly row: number;
+  readonly id: string;
+}> {
+  override get message(): string {
+    return `Tree row ${this.row}: duplicate id "${this.id}"`;
+  }
+}
+
+/** A row whose parent is no row's id. */
+class UnknownParent extends Data.TaggedError('UnknownParent')<{
+  readonly row: number;
+  readonly parent: string;
+}> {
+  override get message(): string {
+    return `Tree row ${this.row}: parent "${this.parent}" is not an id`;
+  }
+}
+
+/** A row that no root leads to. */
+class ParentCycle extends Data.TaggedError('ParentCycle')<{ readonly row: number }> {
+  override get message(): string {
+    return `Tree row ${this.row}: its parents form a cycle`;
+  }
+}
+
+/** Why rows are not a forest, naming the offending row (1-based). */
+type TreeRowError = MissingId | DuplicateId | UnknownParent | ParentCycle;
+
 /** How a channel's value names a node: dates as ISO strings, everything else as text. */
 function keyOf(value: FieldValue): string | null {
   if (value === null) return null;
@@ -54,44 +93,43 @@ function keyOf(value: FieldValue): string | null {
 /**
  * Turns rows into a forest, checking the row-level rules `parseSpec` cannot:
  * ids are present and unique, every parent is an id, and there are no
- * cycles. Each error names the offending row (1-based), and is thrown, so
- * `resolveChart` shows it in place of the chart.
+ * cycles. Plain loops, because every row passes through them.
  */
 function buildForest(
   data: DataRows,
   id: Channel,
   parent: Channel,
   label: Channel | undefined,
-): TreeRow[] {
+): Result.Result<TreeRow[], TreeRowError> {
   const idOf = makeAccessor(id);
   const parentOf = makeAccessor(parent);
   const labelOf = label === undefined ? undefined : makeAccessor(label);
 
   const byId = new Map<string, TreeRow>();
   const parents = new Map<string, string | null>();
-  data.forEach((datum, index) => {
+  for (const [index, datum] of data.entries()) {
     const key = keyOf(idOf(datum));
-    if (key === null) throw new Error(`Tree row ${index + 1}: missing id`);
-    if (byId.has(key)) throw new Error(`Tree row ${index + 1}: duplicate id "${key}"`);
+    if (key === null) return Result.fail(new MissingId({ row: index + 1 }));
+    if (byId.has(key)) return Result.fail(new DuplicateId({ row: index + 1, id: key }));
     byId.set(key, { id: key, label: keyOf(labelOf?.(datum) ?? null) ?? key, datum, children: [] });
     parents.set(key, keyOf(parentOf(datum)));
-  });
+  }
 
   const roots: TreeRow[] = [];
-  data.forEach((datum, index) => {
-    const key = keyOf(idOf(datum)) ?? '';
-    const row = byId.get(key);
+  let position = 0;
+  // `byId` holds every row in input order.
+  for (const [key, row] of byId) {
+    position += 1;
     const parentKey = parents.get(key) ?? null;
-    if (row === undefined) return;
     if (parentKey === null) {
       roots.push(row);
-      return;
+      continue;
     }
     const parentRow = byId.get(parentKey);
     if (parentRow === undefined)
-      throw new Error(`Tree row ${index + 1}: parent "${parentKey}" is not an id`);
+      return Result.fail(new UnknownParent({ row: position, parent: parentKey }));
     parentRow.children.push(row);
-  });
+  }
 
   // Every row must hang from a root; one that does not sits on a cycle.
   const reached = new Set<string>();
@@ -100,9 +138,10 @@ function buildForest(
     row.children.forEach(visit);
   };
   roots.forEach(visit);
-  const stranded = data.findIndex((datum) => !reached.has(keyOf(idOf(datum)) ?? ''));
-  if (stranded !== -1) throw new Error(`Tree row ${stranded + 1}: its parents form a cycle`);
-  return roots;
+  const stranded = [...byId.keys()].findIndex((key) => !reached.has(key));
+  return stranded === -1
+    ? Result.succeed(roots)
+    : Result.fail(new ParentCycle({ row: stranded + 1 }));
 }
 
 /**
@@ -253,7 +292,10 @@ export function buildTreeGeometry(args: {
   readonly colorScale?: ResolvedScale | undefined;
   readonly options?: TreeOptions | undefined;
 }): TreeGeometry {
-  const roots = buildForest(args.data, args.id, args.parent, args.label);
+  const roots = Result.getOrThrowWith(
+    buildForest(args.data, args.id, args.parent, args.label),
+    (error) => new Error(error.message),
+  );
   const { nodes, leaves, depth } = place(roots);
   const vertical = args.options?.orientation !== 'horizontal';
   const curved = args.options?.linkStyle === 'curved';

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { makeAccessor } from '../../src/core/index.ts';
 import { instanceOf } from '../dom.ts';
 
@@ -37,6 +37,19 @@ describe('makeAccessor', () => {
       const result = accessor({ date: '2024-03-15' });
       expect(result).toBeInstanceOf(Date);
       expect(instanceOf(result, Date).getTime()).toBe(Date.UTC(2024, 2, 15));
+    });
+
+    describe('on a machine outside UTC', () => {
+      afterEach(() => {
+        vi.unstubAllEnvs();
+      });
+
+      it("reads a string with no offset as UTC, not in the machine's zone", () => {
+        vi.stubEnv('TZ', 'Australia/Melbourne');
+        expect(new Date('2024-03-15T12:00').getUTCHours()).not.toBe(12);
+        const result = accessor({ date: '2024-03-15T12:00' });
+        expect(instanceOf(result, Date).toISOString()).toBe('2024-03-15T12:00:00.000Z');
+      });
     });
 
     it('parses epoch milliseconds', () => {
