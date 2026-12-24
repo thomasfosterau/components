@@ -1,4 +1,4 @@
-import { page, server, userEvent } from 'vite-plus/test/browser';
+import { page, userEvent } from 'vite-plus/test/browser';
 import { afterEach, expect, test } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import NavigationMenu from '../../src/lib/layout/NavigationMenu.svelte';
@@ -112,24 +112,20 @@ test('Shift+Tab from the panel goes back to its trigger, and the panel stays ope
   await expect.element(plants).toHaveAttribute('aria-expanded', 'true');
 });
 
-// Playwright's Firefox goes back to the panel's first link: docs/CONTRIBUTING.md § Tests.
-test.skipIf(server.browser === 'firefox')(
-  'Tab past the panel moves on to the next trigger and closes the panel',
-  async () => {
-    await page.viewport(1280, 800);
-    const screen = await render(NavigationMenuFixture);
-    const plants = screen.getByRole('button', { name: 'Plants' });
+test('Tab past the panel moves on to the next trigger and closes the panel', async () => {
+  await page.viewport(1280, 800);
+  const screen = await render(NavigationMenuFixture);
+  const plants = screen.getByRole('button', { name: 'Plants' });
 
-    await plants.click();
-    await userEvent.tab();
-    await userEvent.tab();
-    await expect.element(screen.getByRole('link', { name: /Shrubs/ })).toHaveFocus();
-    await userEvent.tab();
+  await plants.click();
+  await userEvent.tab();
+  await userEvent.tab();
+  await expect.element(screen.getByRole('link', { name: /Shrubs/ })).toHaveFocus();
+  await userEvent.tab();
 
-    await expect.element(screen.getByRole('button', { name: 'Guides' })).toHaveFocus();
-    await expect.element(plants).toHaveAttribute('aria-expanded', 'false');
-  },
-);
+  await expect.element(screen.getByRole('button', { name: 'Guides' })).toHaveFocus();
+  await expect.element(plants).toHaveAttribute('aria-expanded', 'false');
+});
 
 test('a press soon after hover opened the panel keeps it open', async () => {
   await page.viewport(1280, 800);
