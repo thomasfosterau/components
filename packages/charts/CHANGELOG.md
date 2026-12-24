@@ -1,5 +1,11 @@
 # @thomasfosterau/charts
 
+## 0.14.2
+
+### Patch Changes
+
+- fd30e9e: `/richtext` works with `@thomasfosterau/effect-richtext` 0.9 as well as 0.3. `chartNodeViewFactory()`'s type no longer names the `getPos` argument, which it never used and whose result changed.
+
 ## 0.14.1
 
 ### Patch Changes
