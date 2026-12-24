@@ -7,10 +7,11 @@ It is a separate package so that an application that renders no map never instal
 ## Install
 
 ```sh
-pnpm add @thomasfosterau/components-maplibre @thomasfosterau/components maplibre-gl
+pnpm add @thomasfosterau/components-maplibre @thomasfosterau/components maplibre-gl \
+  effect @thomasfosterau/effect-ext
 ```
 
-`maplibre-gl` (`^6.23.1`) is a required peer. Its stylesheet is imported by the engine; you do not import it. Add this package's `dist/` to Tailwind's `@source` beside the core library's. The worker, peers and CSS are in the [setup guide](https://github.com/thomasfosterau/components/blob/trunk/packages/maplibre/docs/setup.md).
+`maplibre-gl` (`^6.23.1`), `effect` and `@thomasfosterau/effect-ext` are required peers. The engine's stylesheet is imported by the engine; you do not import it. Add this package's `dist/` to Tailwind's `@source` beside the core library's. The worker, peers and CSS are in the [setup guide](https://github.com/thomasfosterau/components/blob/trunk/packages/maplibre/docs/setup.md).
 
 ## Example
 

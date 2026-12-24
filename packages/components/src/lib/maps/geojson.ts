@@ -63,6 +63,7 @@
  */
 
 import { generateId, type Point } from '../canvas/index.ts';
+import { outlinesOf } from './geojson-outlines.ts';
 import { blankShape, isDrawable, shapeVertices, type MapShape } from './shapes.ts';
 import type { LngLat } from './types.ts';
 
@@ -121,7 +122,7 @@ export type Unrepresentable =
   | 'interior-ring'
   /** A position with a third ordinate; the editor is flat. */
   | 'altitude'
-  /** `coordinates` nested at a depth its `type` does not describe. */
+  /** `coordinates` that aren't what the `type` describes. */
   | 'malformed';
 
 /** The shapes an import produced, and everything it had to leave behind. */
@@ -160,36 +161,6 @@ export const geoFromCanvas = (frame: GeoFrame, point: Point): GeoPosition => {
   return [point.x / scale + frame.origin.longitude, -point.y / scale + frame.origin.latitude];
 };
 
-/** The nesting depth of a `coordinates` value; a bare position is 1. */
-const depthOf = (value: unknown): number =>
-  Array.isArray(value) ? 1 + (value.length === 0 ? 0 : depthOf(value[0])) : 0;
-
-/** Whether `value` is a position: an array of numbers. */
-const isPosition = (value: unknown): value is GeoPosition =>
-  Array.isArray(value) && value.every((ordinate) => typeof ordinate === 'number');
-
-/** Whether `value` is a list of positions. */
-const isPositions = (value: unknown): value is readonly GeoPosition[] =>
-  Array.isArray(value) && value.every(isPosition);
-
-/** Whether `value` is a list of position lists. */
-const isRings = (value: unknown): value is readonly (readonly GeoPosition[])[] =>
-  Array.isArray(value) && value.every(isPositions);
-
-/** Whether `value` is a list of ring lists. */
-const isPolygons = (value: unknown): value is readonly (readonly (readonly GeoPosition[])[])[] =>
-  Array.isArray(value) && value.every(isRings);
-
-/** The depth each geometry type's `coordinates` must have to mean what it says. */
-const DEPTHS = {
-  Point: 1,
-  MultiPoint: 2,
-  LineString: 2,
-  MultiLineString: 3,
-  Polygon: 3,
-  MultiPolygon: 4,
-} as const;
-
 /** The shape kind each geometry type edits as. */
 const KINDS = {
   Point: 'marker',
@@ -199,56 +170,6 @@ const KINDS = {
   Polygon: 'polygon',
   MultiPolygon: 'polygon',
 } as const;
-
-/**
- * Each polygon's exterior ring, and whether any interior ones had to be left
- * behind — the one place a bed with a hole is noticed.
- */
-const exteriorRings = (
-  polygons: readonly (readonly (readonly GeoPosition[])[])[],
-): {
-  readonly outlines: readonly (readonly GeoPosition[])[];
-  readonly refused: readonly Unrepresentable[];
-} => ({
-  outlines: polygons.flatMap((rings) => rings.slice(0, 1)),
-  refused: polygons.some((rings) => rings.length > 1) ? ['interior-ring'] : [],
-});
-
-/**
- * The geometry as a flat list of outlines, one per shape the editor will make,
- * alongside what had to be refused.
- *
- * The depth is checked rather than asserted because the stored column's schema
- * validates the four nesting depths as a UNION — a `Polygon` whose coordinates
- * are a bare position passes it. A cast here would be a lie about data that has
- * already been let through once.
- */
-const outlinesOf = (
-  geometry: GeoGeometry,
-): {
-  readonly outlines: readonly (readonly GeoPosition[])[];
-  readonly refused: readonly Unrepresentable[];
-} => {
-  const { coordinates } = geometry;
-  const malformed = { outlines: [], refused: ['malformed'] } as const;
-  if (depthOf(coordinates) !== DEPTHS[geometry.type]) return malformed;
-  switch (geometry.type) {
-    case 'Point':
-      return isPosition(coordinates) ? { outlines: [[coordinates]], refused: [] } : malformed;
-    case 'MultiPoint':
-      return isPositions(coordinates)
-        ? { outlines: coordinates.map((position) => [position]), refused: [] }
-        : malformed;
-    case 'LineString':
-      return isPositions(coordinates) ? { outlines: [coordinates], refused: [] } : malformed;
-    case 'MultiLineString':
-      return isRings(coordinates) ? { outlines: coordinates, refused: [] } : malformed;
-    case 'Polygon':
-      return isRings(coordinates) ? exteriorRings([coordinates]) : malformed;
-    case 'MultiPolygon':
-      return isPolygons(coordinates) ? exteriorRings(coordinates) : malformed;
-  }
-};
 
 /**
  * A ring with GeoJSON's repeated closing position dropped.
@@ -279,8 +200,6 @@ export const geometryFrame = (
   scaleExponent = DEFAULT_SCALE_EXPONENT,
 ): readonly GeoFrame[] => {
   const [longitude, latitude] = outlinesOf(geometry).outlines[0]?.[0] ?? [];
-  // Two ordinates or no frame — which is also the `first.length < 2` check,
-  // written as the destructuring `noUncheckedIndexedAccess` wants anyway.
   if (longitude === undefined || latitude === undefined) return [];
   return [geoFrame({ longitude, latitude }, scaleExponent)];
 };
@@ -292,9 +211,8 @@ export const geometryFrame = (
  * lines, `Polygon` and `MultiPolygon` polygons (the repeated closing position
  * dropped). Anything not representable is reported in `unrepresentable`
  * rather than flattened: a polygon's interior rings are dropped and reported,
- * while a position with an altitude, a position short of two ordinates, or
- * `coordinates` nested at the wrong depth for the `type` yields no shapes at
- * all. `newId` mints each shape's id.
+ * while a position with an altitude, or `coordinates` that aren't what the
+ * `type` describes, yields no shapes at all. `newId` mints each shape's id.
  *
  * Every shape is anchored at the canvas origin, its vertices carrying the whole
  * coordinate: adding a zero offset is exact, so a boundary nobody has dragged
@@ -310,12 +228,8 @@ export const geometryShapes = (
   const { outlines, refused } = outlinesOf(geometry);
   const kind = KINDS[geometry.type];
   const positions = outlines.flat();
-  const ordinates: readonly Unrepresentable[] = [
-    ...(positions.some((position) => position.length > 2) ? (['altitude'] as const) : []),
-    ...(positions.some((position) => position.length < 2) ? (['malformed'] as const) : []),
-  ];
-  if (ordinates.length > 0) {
-    return { shapes: [], unrepresentable: [...new Set([...refused, ...ordinates])] };
+  if (positions.some((position) => position.length > 2)) {
+    return { shapes: [], unrepresentable: [...refused, 'altitude'] };
   }
   const shapes = outlines.flatMap((outline): readonly MapShape[] => {
     if (kind === 'marker') {
@@ -332,7 +246,7 @@ export const geometryShapes = (
       },
     ];
   });
-  return { shapes, unrepresentable: [...new Set(refused)] };
+  return { shapes, unrepresentable: refused };
 };
 
 /**

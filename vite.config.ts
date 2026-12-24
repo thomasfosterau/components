@@ -28,6 +28,8 @@ const effectFiles = [
   'packages/components/src/stories/forms/entity-form-demo.ts',
   'packages/components/src/stories/forms/EntityForm.stories.svelte',
   'packages/components/tests/forms/fixtures/entity-form-definitions.ts',
+  // packages/components: the GeoJSON decoding of `/maps`.
+  'packages/components/src/lib/maps/geojson-outlines.ts',
   // packages/components: the `/toaster-service` entry and its test.
   'packages/components/src/lib/feedback/toaster-service.ts',
   'packages/components/tests/feedback/toaster-service.test.ts',

@@ -186,11 +186,31 @@ describe('importing a geometry', () => {
     expect(unrepresentable).toEqual(['altitude']);
   });
 
-  it('refuses coordinates nested at a depth the type does not describe', () => {
-    // Passes the stored column's schema, which validates the four depths as a
-    // union without tying either to `type`.
-    const wrong: GeoGeometry = { type: 'Polygon', coordinates: [144.963321, -37.8141079] };
-    expect(geometryShapes(frame, wrong, () => 'area').unrepresentable).toEqual(['malformed']);
+  it('refuses coordinates the type does not describe', () => {
+    // The first satisfies `GeoGeometry`, which doesn't tie the depth to `type`.
+    const wrong: readonly GeoGeometry[] = [
+      { type: 'Polygon', coordinates: [144.963321, -37.8141079] },
+      { type: 'MultiPoint', coordinates: [FIRST_CORNER, [144.963321]] },
+      { type: 'Point', coordinates: [144.963321, Number.NaN] },
+    ];
+    for (const geometry of wrong) {
+      expect(geometryShapes(frame, geometry, () => 'area')).toEqual({
+        shapes: [],
+        unrepresentable: ['malformed'],
+      });
+    }
+  });
+
+  it('takes a ring that was never closed, and closes it on the way out', () => {
+    const open: GeoGeometry = { type: 'Polygon', coordinates: [RING] };
+    const { shapes, unrepresentable } = geometryShapes(frame, open, () => 'area');
+    expect(unrepresentable).toEqual([]);
+    expect(shapesGeometry(frame, shapes)).toEqual([polygon]);
+  });
+
+  it('reads a Multi geometry with no members as nothing to edit, not as malformed', () => {
+    const none: GeoGeometry = { type: 'MultiPolygon', coordinates: [] };
+    expect(geometryShapes(frame, none)).toEqual({ shapes: [], unrepresentable: [] });
   });
 });
 

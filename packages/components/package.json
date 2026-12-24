@@ -134,6 +134,7 @@
     "@sveltejs/vite-plugin-svelte": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@testing-library/jest-dom": "catalog:",
+    "@thomasfosterau/effect-ext": "catalog:",
     "@thomasfosterau/effect-forms-svelte": "catalog:",
     "@types/node": "catalog:",
     "@vitest/browser-playwright": "catalog:",
@@ -149,11 +150,15 @@
     "vitest-browser-svelte": "catalog:"
   },
   "peerDependencies": {
+    "@thomasfosterau/effect-ext": "catalog:peers",
     "@thomasfosterau/effect-forms-svelte": "catalog:peers",
     "effect": "catalog:peers",
     "svelte": "catalog:peers"
   },
   "peerDependenciesMeta": {
+    "@thomasfosterau/effect-ext": {
+      "optional": true
+    },
     "@thomasfosterau/effect-forms-svelte": {
       "optional": true
     },

@@ -3,7 +3,8 @@
 The package is separate from `@thomasfosterau/components` so that an application that renders no map never installs `mapbox-gl` (about 800 kB of WebGL). Installing it is the decision to render a map. For maps without a Mapbox account, or on your own tiles, use [`@thomasfosterau/components-maplibre`](../../maplibre/docs/setup.md) instead.
 
 ```sh
-pnpm add @thomasfosterau/components-mapbox @thomasfosterau/components mapbox-gl
+pnpm add @thomasfosterau/components-mapbox @thomasfosterau/components mapbox-gl \
+  effect @thomasfosterau/effect-ext
 ```
 
 ## Peer requirements
@@ -13,6 +14,7 @@ pnpm add @thomasfosterau/components-mapbox @thomasfosterau/components mapbox-gl
 | `mapbox-gl` | `^3.33.0`, **required** | The engine `DynamicMap` (and therefore `Map`) renders with. It is reached only through a dynamic `import()` inside `MapboxEngine.create`, so it lands in the chunk for the route that renders a live map and nowhere else. |
 | `svelte` | `^5.40.0` | A declared peer. The components are compiled by your build, not pre-compiled. |
 | `@thomasfosterau/components` | the minor released alongside it (`^0.x.0`), **required** | A peer, so the map shares your app's copy: the adapter and re-exported editor use its `/maps` and `/canvas` entries. |
+| `@thomasfosterau/effect-ext`, `effect` | `^0.16.0`, `^4.2.0`, **required** | `@thomasfosterau/components/maps` checks GeoJSON with their schemas. Your code never has to touch either. |
 | `tailwindcss` | `^4.0.0` | Not a declared peer, but **required**: the components emit Tailwind classes and ship none. |
 | `daisyui` | `^5.0.0` | Same: the class vocabulary is daisyUI's (`bg-neutral`, `text-base-content`, `rounded-box`). |
 

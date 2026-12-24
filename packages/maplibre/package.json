@@ -44,8 +44,10 @@
     "@sveltejs/vite-plugin-svelte": "catalog:",
     "@testing-library/jest-dom": "catalog:",
     "@thomasfosterau/components": "workspace:*",
+    "@thomasfosterau/effect-ext": "catalog:",
     "@types/node": "catalog:",
     "@vitest/browser-playwright": "catalog:",
+    "effect": "catalog:",
     "maplibre-gl": "catalog:",
     "playwright": "catalog:",
     "svelte": "catalog:",
@@ -55,6 +57,8 @@
   },
   "peerDependencies": {
     "@thomasfosterau/components": "workspace:^",
+    "@thomasfosterau/effect-ext": "catalog:peers",
+    "effect": "catalog:peers",
     "maplibre-gl": "catalog:",
     "svelte": "catalog:peers"
   }

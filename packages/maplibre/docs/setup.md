@@ -1,7 +1,8 @@
 # Setting up `@thomasfosterau/components-maplibre`
 
 ```sh
-pnpm add @thomasfosterau/components-maplibre @thomasfosterau/components maplibre-gl
+pnpm add @thomasfosterau/components-maplibre @thomasfosterau/components maplibre-gl \
+  effect @thomasfosterau/effect-ext
 ```
 
 ## The worker
@@ -21,6 +22,7 @@ For other bundlers, see MapLibre's [installation guide](https://maplibre.org/map
 | `maplibre-gl` | `^6.23.1`, **required** | Reached only through a dynamic `import()` when a live map mounts, so it lands in the chunk for the route that renders one and nowhere else. |
 | `svelte` | `^5.40.0` | A declared peer. The components are compiled by your build, not pre-compiled. |
 | `@thomasfosterau/components` | the minor released alongside it (`^0.x.0`), **required** | A peer, so the map shares your app's copy. |
+| `@thomasfosterau/effect-ext`, `effect` | `^0.16.0`, `^4.2.0`, **required** | `@thomasfosterau/components/maps` checks GeoJSON with their schemas. Your code never has to touch either. |
 | `tailwindcss`, `daisyui` | `^4.0.0`, `^5.0.0` | Not declared, but **required**: the components emit their classes and ship none. |
 
 ## Tailwind sources
