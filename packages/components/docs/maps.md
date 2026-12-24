@@ -1,6 +1,6 @@
 # Engine-neutral maps
 
-`@thomasfosterau/components/maps` contains the interactive `DynamicMap`, the plan editor and shape renderer, the shape geometry, and the GeoJSON conversion seam. It has no dependency or peer on `mapbox-gl`, `maplibre-gl`, or any other map engine. The root barrel does not re-export this entry.
+`@thomasfosterau/components/maps` contains the interactive `DynamicMap`, the plan editor and shape renderer, the shape geometry, and the GeoJSON conversion seam. It has no dependency or peer on `mapbox-gl`, `maplibre-gl`, or any other map engine. It does need two of the package's optional peers, `effect` (`^4.2.0`) and `@thomasfosterau/effect-ext` (`^0.16.0`), whose GeoJSON schemas it checks a geometry with; nothing you pass in or get back is an Effect type. The root barrel does not re-export this entry.
 
 ## Supplying an engine
 

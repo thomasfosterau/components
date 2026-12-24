@@ -7,10 +7,11 @@ It is a separate package so that an application that renders no map never instal
 ## Install
 
 ```sh
-pnpm add @thomasfosterau/components-mapbox @thomasfosterau/components mapbox-gl
+pnpm add @thomasfosterau/components-mapbox @thomasfosterau/components mapbox-gl \
+  effect @thomasfosterau/effect-ext
 ```
 
-`mapbox-gl` (`^3.33.0`) is a required peer. Its stylesheet is imported by `MapboxEngine.create`; you do not import it. Add this package's `dist/` to Tailwind's `@source` beside the core library's. Peers and the CSS are in the [setup guide](https://github.com/thomasfosterau/components/blob/trunk/packages/mapbox/docs/setup.md).
+`mapbox-gl` (`^3.33.0`), `effect` and `@thomasfosterau/effect-ext` are required peers. The engine's stylesheet is imported by `MapboxEngine.create`; you do not import it. Add this package's `dist/` to Tailwind's `@source` beside the core library's. Peers and the CSS are in the [setup guide](https://github.com/thomasfosterau/components/blob/trunk/packages/mapbox/docs/setup.md).
 
 ## Example
 

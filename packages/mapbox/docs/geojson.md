@@ -35,5 +35,5 @@ if (frame !== undefined) {
 ```
 
 - `geometryFrame` returns a zero- or one-element array (empty when there is no coordinate to anchor on), so destructuring is the check. `shapesGeometry` follows the same idiom: empty when there are no shapes, the kinds are mixed, or an outline is not `isDrawable`.
-- `geometryShapes` reports what it cannot represent in `unrepresentable` rather than flattening it: `'interior-ring'` (a polygon's holes, dropped), `'altitude'` or `'malformed'` (no shapes at all). Refuse to save when it is non-empty, or the reader will save a donut as a disc.
+- `geometryShapes` reports what it cannot represent in `unrepresentable` rather than flattening it: `'interior-ring'` (a polygon's holes, dropped), `'altitude'` or `'malformed'` (no shapes at all). Refuse to save when it is non-empty, or the reader will save a donut as a disc. A ring that was never closed is taken, and closed by `shapesGeometry`.
 - `GeometryCollection` is not supported.
