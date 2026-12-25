@@ -23,6 +23,7 @@
     "packages/maplibre/src/lib/index.ts",
     "packages/code/src/lib/index.ts",
     "packages/sheet/src/lib/index.ts",
+    "packages/sheet/src/lib/xlsx.ts",
     "packages/code/src/lib/languages/*.ts",
     "packages/pdf/src/lib/index.ts",
     "packages/*/src/stories/**/*.stories.{ts,svelte}",

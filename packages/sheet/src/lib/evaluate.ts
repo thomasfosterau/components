@@ -339,6 +339,9 @@ const FUNCTIONS: Readonly<Record<string, Fn>> = {
   },
   AND: logic(true),
   OR: logic(false),
+  // Some applications write the constants as calls.
+  TRUE: () => true,
+  FALSE: () => false,
   NOT: (args, get) => {
     const value = toBoolean(argument(args, 0, get));
     return isError(value) ? value : !value;

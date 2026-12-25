@@ -117,9 +117,15 @@ catalogs:
     '@thomasfosterau/effect-forms-svelte': ^0.4.2 || ^0.6.0 || ^0.7.0 || ^0.8.0
     effect: ^4.0.0
     '@thomasfosterau/effect-document': ^0.3.0
+    # Optional peer of packages/sheet's `/xlsx`: effect-document's own range, and the release tested here.
+    '@thomasfosterau/effect-parse': ^0.6.2 || ^0.8.0
     '@thomasfosterau/effect-richtext': ^0.3.0 || ^0.9.2
   published:
     effect: ^4.0.0
+  # packages/sheet's `/xlsx`: 0.6 reads and writes dates and typed formula
+  # results. Merge into `catalog` and `peers` once packages/import is on it.
+  xlsx:
+    '@thomasfosterau/effect-document': ^0.6.0
 
 # Singletons whose duplication would break at runtime, not in any gate.
 overrides:

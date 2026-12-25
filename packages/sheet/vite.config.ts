@@ -19,7 +19,21 @@ export default defineConfig({
   // Pre-bundle every dependency the browser suite reaches: one Vite discovers
   // mid-run reloads the page.
   optimizeDeps: {
-    include: ['@testing-library/jest-dom/vitest', 'clsx', 'svelte', 'vitest-browser-svelte'],
+    include: [
+      '@testing-library/jest-dom/vitest',
+      '@thomasfosterau/effect-document',
+      '@thomasfosterau/effect-document/ooxml/xlsx',
+      'clsx',
+      'effect/Array',
+      'effect/Effect',
+      'effect/HashSet',
+      'effect/Match',
+      'effect/Option',
+      'effect/Predicate',
+      'effect/Record',
+      'svelte',
+      'vitest-browser-svelte',
+    ],
   },
 
   test: {
