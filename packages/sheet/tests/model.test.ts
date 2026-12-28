@@ -86,10 +86,10 @@ describe('formulas', () => {
     return sheet.get('E1');
   };
 
-  test('arithmetic follows precedence, with right-associative powers and percentages', () => {
+  test('arithmetic follows precedence, with left-associative powers and percentages', () => {
     expect(value('=1+2*3')).toBe(7);
     expect(value('=(1+2)*3')).toBe(9);
-    expect(value('=2^3^2')).toBe(512);
+    expect(value('=2^3^2')).toBe(64);
     expect(value('=-2^2')).toBe(4);
     expect(value('=50%*B2')).toBe(1.5);
     expect(value('=B2*C2')).toBe(7.5);

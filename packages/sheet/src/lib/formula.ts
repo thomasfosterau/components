@@ -162,8 +162,9 @@ class Parser {
         return left;
       }
       this.#index++;
-      // `^` is right-associative.
-      const right = token.value === '^' ? this.#binary(level) : this.#binary(level + 1);
+      // Operators of equal precedence group left to right, as Excel does —
+      // `=2^3^2` is `(2^3)^2`, not `2^(3^2)`.
+      const right = this.#binary(level + 1);
       left = { kind: 'binary', op: token.value, left, right };
     }
   }
