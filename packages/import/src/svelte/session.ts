@@ -110,7 +110,8 @@ export interface ImportReaderOptions {
  * inference, and previews them on a bounded read.
  */
 export interface ImportFormat extends Detectable {
-  readonly reader?: ImportReader | undefined;
+  /** The format's reader, `None` when it has none; an effect-document `Format`'s own `reader`. */
+  readonly reader: Option.Option<ImportReader>;
   /** Builds the format's reader with options; its presence offers them to the user. */
   readonly readerWith?: ((options: ImportReaderOptions) => ImportReader) | undefined;
 }
@@ -277,7 +278,10 @@ export const detectFile = (
 ): Promise<ReadonlyArray<DetectedFormat>> =>
   run(
     Effect.flatMap(fileBytes(file), (data) =>
-      detect(bytes(data), { formats, hints: { fileName: file.name, mimeType: file.type } }),
+      detect(bytes(data), {
+        formats,
+        hints: Option.some({ fileName: Option.some(file.name), mimeType: Option.some(file.type) }),
+      }),
     ),
     signal,
   );
@@ -329,7 +333,7 @@ export const readFile = (
   },
 ): Promise<FileRead> => {
   const plainRead = (data: Uint8Array): Effect.Effect<FileRead, StepError | ParseError> =>
-    Option.match(Option.fromUndefinedOr(format.reader), {
+    Option.match(format.reader, {
       onNone: () => Effect.fail(new StepError(`There is no reader for the format "${format.id}".`)),
       onSome: (reader) =>
         Effect.map(reader.read(bytes(data)), (doc) => ({

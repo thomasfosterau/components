@@ -64,8 +64,8 @@ const prose = new Table({
   head: [
     new TableRow({
       cells: [
-        new TableCell({ rowSpan: 2, content: [plainText('Plan')] }),
-        new TableCell({ colSpan: 2, content: [plainText('Contact')] }),
+        new TableCell({ rowSpan: Option.some(2), content: [plainText('Plan')] }),
+        new TableCell({ colSpan: Option.some(2), content: [plainText('Contact')] }),
       ],
     }),
     new TableRow({
@@ -78,7 +78,7 @@ const prose = new Table({
   body: [
     new TableRow({
       cells: [
-        new TableCell({ rowSpan: 2, content: [plainText('pro')] }),
+        new TableCell({ rowSpan: Option.some(2), content: [plainText('pro')] }),
         new TableCell({ content: [plainText('Ada')] }),
         new TableCell({ content: [plainText('ada@example.com')] }),
       ],
@@ -186,9 +186,10 @@ const fields = {
 /** Reads `csv` with the reader options, maps its one table and collects the rows. */
 const importCsv = (preview: Csv.CsvReaderOptions) =>
   Effect.gen(function* () {
-    const read = yield* Csv.makeCsvReader({ treatFirstRowAsHeader: true, ...preview }).read(
-      text(csv),
-    );
+    const read = yield* Csv.makeCsvReader({
+      treatFirstRowAsHeader: Option.some(true),
+      ...preview,
+    }).read(text(csv));
     const region = yield* Effect.fromOption(Arr.get(candidateTables(read), 0));
     // Every column is text, so `candidateTables` guesses no header; the
     // reader was told there is one, and the spec says so.
@@ -237,7 +238,7 @@ describe('a CSV read through effect-document', () => {
 
   it.effect('maps a bounded preview read, which says it is one', () =>
     Effect.gen(function* () {
-      const { truncated, rows } = yield* importCsv({ maxRows: 2 });
+      const { truncated, rows } = yield* importCsv({ maxRows: Option.some(2) });
       assert.isTrue(truncated);
       assert.deepStrictEqual(
         rows.map(({ row }) => row),

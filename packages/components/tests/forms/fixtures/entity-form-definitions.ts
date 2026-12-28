@@ -6,7 +6,7 @@
  * contributor-style row list. `flagForm` adds boolean-kind fields.
  */
 
-import { defineEntityForm } from '@thomasfosterau/effect-forms-svelte';
+import { defineEntityForm } from '@thomasfosterau/effect-forms-svelte/EntityForm';
 import * as Schema from 'effect/Schema';
 import Picker from './EntityFormPicker.svelte';
 import RowsWidget from './EntityFormRows.svelte';

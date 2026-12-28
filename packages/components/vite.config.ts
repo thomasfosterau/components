@@ -137,6 +137,8 @@ export default defineConfig({
       '@lucide/svelte',
       '@testing-library/jest-dom/vitest',
       '@thomasfosterau/effect-forms-svelte',
+      '@thomasfosterau/effect-forms-svelte/EntityForm',
+      '@thomasfosterau/effect-forms-svelte/FormStore',
       'effect/Array',
       'effect/Schema',
       'bits-ui',
@@ -177,7 +179,15 @@ export default defineConfig({
           // Its `*.svelte.ts` runes need the Svelte plugin. The plugin finds such
           // packages from the root it runs in, so a run from the repository root
           // leaves this one to Node, uncompiled.
-          server: { deps: { inline: ['@thomasfosterau/effect-forms-svelte'] } },
+          server: {
+            deps: {
+              inline: [
+                '@thomasfosterau/effect-forms-svelte',
+                '@thomasfosterau/effect-forms-svelte/EntityForm',
+                '@thomasfosterau/effect-forms-svelte/FormStore',
+              ],
+            },
+          },
         },
       },
     ],

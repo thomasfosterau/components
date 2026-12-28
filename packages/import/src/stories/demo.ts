@@ -10,12 +10,14 @@ import * as Csv from '@thomasfosterau/effect-document/csv';
 import { Docx, Xlsx } from '@thomasfosterau/effect-document/ooxml';
 import { candidateTables, type TableRegion } from '@thomasfosterau/effect-document/schema';
 import * as Effect from 'effect/Effect';
+import * as Option from 'effect/Option';
 import * as Schema from 'effect/Schema';
 import {
   defaultReaderChoice,
   readerOptionsOf,
   type ImportFile,
   type ImportFormat,
+  type ImportReaderOptions,
 } from '../svelte/session.ts';
 
 /** A contact list, the example target. */
@@ -46,8 +48,21 @@ export const personTarget = Effect.runSync(importTarget(Person));
 /** The formats the stories accept: CSV and TSV. */
 export const formats = [Csv.format, Csv.tsvFormat];
 
+/** The mapper's plain-JSON reader options as the CSV reader's: each set option wrapped in `Option.some`. */
+const csvReaderOptions = (options: ImportReaderOptions): Csv.CsvReaderOptions => ({
+  ...(options.dialect === undefined ? {} : { dialect: Option.some(options.dialect) }),
+  ...(options.allowVariableColumns === undefined
+    ? {}
+    : { allowVariableColumns: Option.some(options.allowVariableColumns) }),
+  ...(options.inferTypes === undefined ? {} : { inferTypes: Option.some(options.inferTypes) }),
+  ...(options.maxRows === undefined ? {} : { maxRows: Option.some(options.maxRows) }),
+});
+
 /** CSV with its reader factory. */
-const csvWithOptions: ImportFormat = { ...Csv.format, readerWith: Csv.makeCsvReader };
+const csvWithOptions: ImportFormat = {
+  ...Csv.format,
+  readerWith: (options) => Csv.makeCsvReader(csvReaderOptions(options)),
+};
 
 /**
  * The formats with their reader factories, so the read options step offers
@@ -58,8 +73,8 @@ export const readerFormats: readonly ImportFormat[] = [
   csvWithOptions,
   {
     ...Csv.tsvFormat,
-    readerWith: (options: Csv.CsvReaderOptions) =>
-      Csv.makeCsvReader({ dialect: Csv.TsvDialect, ...options }),
+    readerWith: (options) =>
+      Csv.makeCsvReader({ dialect: Option.some(Csv.TsvDialect), ...csvReaderOptions(options) }),
   },
 ];
 
@@ -111,8 +126,11 @@ export const sourceOf = (
   csv: string,
   format: ImportFormat = csvWithOptions,
 ): ImportFile => {
-  const reader = format.readerWith?.(readerOptionsOf(defaultReaderChoice)) ?? format.reader;
-  if (reader === undefined) throw new Error('The format has no reader.');
+  const reader =
+    format.readerWith?.(readerOptionsOf(defaultReaderChoice)) ??
+    Option.getOrElse(format.reader, () => {
+      throw new Error('The format has no reader.');
+    });
   const doc = Effect.runSync(reader.read(text(csv)));
   const [table] = candidateTables(doc);
   if (table === undefined) throw new Error('The CSV has no table.');
