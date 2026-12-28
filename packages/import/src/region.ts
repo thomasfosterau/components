@@ -49,8 +49,9 @@ import {
  * - `CellText`, `CellNumber`, `CellBoolean`: its value (a plain cell is one
  *   of these already);
  * - `CellDate`: its `Date`, which the engine hands the target as ISO 8601;
- * - `CellFormula`: its cached `result` text, or no value when the file
- *   carries none (the formula itself is never the value);
+ * - `CellFormula`: its cached `result` (a number, string, boolean or error
+ *   literal), or no value when the file carries none (the formula itself is
+ *   never the value);
  * - `CellRichText`: its runs' plain text (a hyperlink's text, not its URL);
  * - `CellError`: its literal, such as `"#DIV/0!"`, so the review step shows
  *   it and a `parse.nullValues` entry can empty it;
@@ -63,7 +64,11 @@ const sheetCellValue = (cell: SheetCell): SourceCell =>
     CellBoolean: ({ value }) => value,
     CellDate: ({ value }) => value,
     CellError: ({ value }) => value,
-    CellFormula: ({ result }) => result,
+    CellFormula: ({ result }) =>
+      Option.match(result, {
+        onNone: () => undefined,
+        onSome: (value) => (P.isTagged(value, 'CellError') ? value.value : value),
+      }),
     CellRichText: (rich) => cellToText(rich),
     CellBlank: () => undefined,
   });
@@ -72,7 +77,7 @@ const sheetCellValue = (cell: SheetCell): SourceCell =>
 const rowCellValue = (position: RowCell): SourceCell =>
   P.isString(position) || P.isNumber(position) || P.isBoolean(position)
     ? position
-    : Option.match(Option.fromUndefinedOr(cellOf(position)), {
+    : Option.match(cellOf(position), {
         onNone: () => undefined,
         onSome: sheetCellValue,
       });

@@ -4,7 +4,7 @@
  * summary, a date and an enum-kind status.
  */
 
-import { defineEntityForm } from '@thomasfosterau/effect-forms-svelte';
+import { defineEntityForm } from '@thomasfosterau/effect-forms-svelte/EntityForm';
 import * as Schema from 'effect/Schema';
 import ParentPicker from './EntityFormParentPicker.svelte';
 

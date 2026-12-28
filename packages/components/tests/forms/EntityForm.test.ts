@@ -1,7 +1,8 @@
 import { userEvent } from 'vite-plus/test/browser';
 import { describe, expect, it } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
-import type { EntityFormDefinition, FormStore } from '@thomasfosterau/effect-forms-svelte';
+import type { EntityFormDefinition } from '@thomasfosterau/effect-forms-svelte/EntityForm';
+import type { FormStore } from '@thomasfosterau/effect-forms-svelte/FormStore';
 import EntityForm from '../../src/lib/forms/EntityForm.svelte';
 import { flagForm, thingForm } from './fixtures/entity-form-definitions.ts';
 

@@ -11,6 +11,7 @@ import {
 } from '@thomasfosterau/effect-document';
 import { Docx, Xlsx } from '@thomasfosterau/effect-document/ooxml';
 import * as Effect from 'effect/Effect';
+import * as Option from 'effect/Option';
 
 /**
  * The stories' target and formats: `Contact` (a full name, an email that
@@ -49,8 +50,9 @@ export const workbookFile = async (
   sheets: Readonly<Record<string, ReadonlyArray<ReadonlyArray<string>>>>,
 ): Promise<File> => {
   const doc = document(Object.entries(sheets).map(([sheet, rows]) => worksheet(sheet, rows)));
-  const writer = Xlsx.format.writer;
-  if (writer === undefined) throw new Error('The XLSX format has no writer.');
+  const writer = Option.getOrElse(Xlsx.format.writer, () => {
+    throw new Error('The XLSX format has no writer.');
+  });
   const content = await Effect.runPromise(writer.write(narrow(doc, Xlsx.profile).document));
   // A copy, so the bytes sit in a plain `ArrayBuffer`, which `BlobPart` requires.
   return new File([new Uint8Array(contentToBytes(content))], name, {
@@ -74,8 +76,9 @@ export const wordFile = async (
       table({ rows: rows.map((row) => row.map((text) => [paragraph(text)])) }),
     ]),
   );
-  const writer = Docx.format.writer;
-  if (writer === undefined) throw new Error('The DOCX format has no writer.');
+  const writer = Option.getOrElse(Docx.format.writer, () => {
+    throw new Error('The DOCX format has no writer.');
+  });
   const content = await Effect.runPromise(writer.write(narrow(doc, Docx.profile).document));
   return new File([new Uint8Array(contentToBytes(content))], name, {
     type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',

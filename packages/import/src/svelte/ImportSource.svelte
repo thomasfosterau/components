@@ -21,6 +21,7 @@ The import's first step: pick a file, detect its format among the ones the app a
 <script lang="ts">
   import { Alert, FileInput, FormField, Select } from '@thomasfosterau/components';
   import type { TableRegion } from '@thomasfosterau/effect-document/schema';
+  import * as Option from 'effect/Option';
   import type { HTMLAttributes } from 'svelte/elements';
   import {
     acceptOf,
@@ -138,8 +139,8 @@ The import's first step: pick a file, detect its format among the ones the app a
     formatLabels[format.id] ?? defaultFormatLabels[format.id] ?? format.id.toUpperCase();
 
   const tableName = (table: TableRegion, position: number): string => {
-    const name = table._tag === 'WorksheetRegion' ? table.name : table.caption;
-    return name === undefined || name === '' ? untitledTableLabel(position, firstCells(table)) : name;
+    const name = table._tag === 'WorksheetRegion' ? table.name : Option.getOrElse(table.caption, () => '');
+    return name === '' ? untitledTableLabel(position, firstCells(table)) : name;
   };
 
   const chosen = $derived(candidates.find((candidate) => candidate.format.id === source?.format.id));

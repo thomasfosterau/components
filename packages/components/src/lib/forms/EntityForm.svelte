@@ -77,13 +77,13 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   option labels are its message thunks) is a prop with an English default.
 -->
 <script lang="ts">
-  import {
-    FormStore,
-    type EntityFormDefinition,
-    type ScalarEntry,
-    type SelectEntry,
-    type WidgetEntry,
-  } from '@thomasfosterau/effect-forms-svelte';
+  import type {
+    EntityFormDefinition,
+    ScalarEntry,
+    SelectEntry,
+    WidgetEntry,
+  } from '@thomasfosterau/effect-forms-svelte/EntityForm';
+  import { FormStore } from '@thomasfosterau/effect-forms-svelte/FormStore';
   import * as Layer from 'effect/Layer';
   import * as Option from 'effect/Option';
   import * as P from 'effect/Predicate';
