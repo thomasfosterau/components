@@ -360,8 +360,14 @@ A pan-and-zoom SVG surface over a `VectorDocument`, with each element drawn by a
       </pattern>
     </defs>
 
+    <!-- scaleX is a view-only horizontal stretch (a geo plan away from the equator);
+         strokes, handles, markers and the grid sit inside it and squash with the
+         plan on purpose: the grid cell is ground distance, and a hit test converts
+         the pointer through the same scale, so grips stay grabbable exactly where
+         they are drawn. With scaleX absent or 1 the transform is the plain one. -->
     <g
-      transform="translate({doc.viewport.offsetX},{doc.viewport.offsetY}) scale({doc.viewport.zoom})"
+      transform="translate({doc.viewport.offsetX},{doc.viewport.offsetY}) scale({doc.viewport.zoom *
+        (doc.viewport.scaleX ?? 1)},{doc.viewport.zoom})"
     >
       {#if doc.grid.visible}
         <!-- Sized to swamp any reachable pan rather than tracked to the

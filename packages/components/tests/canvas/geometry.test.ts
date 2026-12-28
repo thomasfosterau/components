@@ -132,4 +132,32 @@ describe('viewport', () => {
     expect(zoomAbout({ ...viewport, zoom: 9.5 }, pointer, 4).zoom).toBe(10);
     expect(zoomAbout({ ...viewport, zoom: 0.15 }, pointer, 0.1).zoom).toBe(0.1);
   });
+
+  describe('with a horizontal scale (a geo view away from the equator)', () => {
+    const scaled = { offsetX: 100, offsetY: 50, zoom: 2, scaleX: 0.5 };
+
+    it('round-trips a point through screen space', () => {
+      const point = { x: 12.5, y: -8 };
+      expect(canvasToScreen(screenToCanvas(point, scaled), scaled)).toEqual(point);
+    });
+
+    it('scales x by zoom × scaleX and y by zoom only', () => {
+      expect(screenToCanvas({ x: 200, y: 150 }, scaled)).toEqual({ x: 100, y: 50 });
+      expect(canvasToScreen({ x: 100, y: 50 }, scaled)).toEqual({ x: 200, y: 150 });
+    });
+
+    it('keeps the point under the cursor fixed while zooming, and keeps scaleX', () => {
+      const pointer = { x: 200, y: 150 };
+      const before = screenToCanvas(pointer, scaled);
+      const zoomed = zoomAbout(scaled, pointer, 1.1);
+      const after = screenToCanvas(pointer, zoomed);
+      expect(after.x).toBeCloseTo(before.x);
+      expect(after.y).toBeCloseTo(before.y);
+      expect(zoomed.scaleX).toBe(0.5);
+    });
+
+    it('pans one-for-one in screen pixels and keeps scaleX', () => {
+      expect(panBy(scaled, 10, -4)).toEqual({ offsetX: 110, offsetY: 46, zoom: 2, scaleX: 0.5 });
+    });
+  });
 });

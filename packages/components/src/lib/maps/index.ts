@@ -46,6 +46,7 @@ export {
   geometryFrame,
   geometryShapes,
   shapesGeometry,
+  viewScaleX,
   type GeoCoordinates,
   type GeoFrame,
   type GeoGeometry,

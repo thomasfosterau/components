@@ -38,7 +38,10 @@
  * an exactness the arithmetic does not have.
  *
  * The frame is equirectangular, chosen for exact invertibility rather than
- * looks: away from the equator a plan reads wider than it is on the ground. A
+ * looks: away from the equator a plan reads wider than it is on the ground. The
+ * VIEW corrects that — {@link viewScaleX} gives the viewport's horizontal scale
+ * as the cosine of the origin's latitude — while the frame itself stays exact, so
+ * a boundary comes back out of the editor as the same numbers it went in as. A
  * document in this frame wants `grid.snap: false`, or the grid quantises the
  * boundary.
  *
@@ -160,6 +163,23 @@ export const geoFromCanvas = (frame: GeoFrame, point: Point): GeoPosition => {
   const scale = scaleOf(frame);
   return [point.x / scale + frame.origin.longitude, -point.y / scale + frame.origin.latitude];
 };
+
+/** The least horizontal scale `viewScaleX` returns, so a frame at a pole stays pannable. */
+const MIN_VIEW_SCALE_X = 0.01;
+
+/**
+ * The horizontal scale a VIEW of `frame` needs to look right on screen: the
+ * cosine of the origin's latitude, which is how much a degree of longitude
+ * is worth on the ground there. At Melbourne's latitude a square bed would
+ * otherwise draw about 27% too wide.
+ *
+ * This is a view factor for the viewport's `scaleX`, NOT part of the frame:
+ * {@link canvasFromGeo} and {@link geoFromCanvas} stay exactly as they are, so the
+ * stored boundary round-trips bit-for-bit. Clamped away from zero so a frame
+ * at a pole cannot zero the view's scale.
+ */
+export const viewScaleX = (frame: GeoFrame): number =>
+  Math.max(Math.cos((frame.origin.latitude * Math.PI) / 180), MIN_VIEW_SCALE_X);
 
 /** The shape kind each geometry type edits as. */
 const KINDS = {
