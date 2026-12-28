@@ -21,15 +21,18 @@ import type { CanvasElement, ElementId, Point, Rect, Viewport } from './types.ts
  */
 export const generateId = (): ElementId => crypto.randomUUID();
 
+/** The viewport's horizontal scale: `scaleX` when set, else 1. */
+const scaleXOf = (viewport: Viewport): number => viewport.scaleX ?? 1;
+
 /** Screen (viewport-relative) coordinates → canvas coordinates. */
 export const screenToCanvas = (point: Point, viewport: Viewport): Point => ({
-  x: (point.x - viewport.offsetX) / viewport.zoom,
+  x: (point.x - viewport.offsetX) / (viewport.zoom * scaleXOf(viewport)),
   y: (point.y - viewport.offsetY) / viewport.zoom,
 });
 
 /** Canvas coordinates → screen (viewport-relative) coordinates. */
 export const canvasToScreen = (point: Point, viewport: Viewport): Point => ({
-  x: point.x * viewport.zoom + viewport.offsetX,
+  x: point.x * viewport.zoom * scaleXOf(viewport) + viewport.offsetX,
   y: point.y * viewport.zoom + viewport.offsetY,
 });
 
@@ -126,8 +129,9 @@ export const zoomAbout = (viewport: Viewport, pointer: Point, factor: number): V
   const zoom = Math.max(ZOOM_RANGE.min, Math.min(ZOOM_RANGE.max, viewport.zoom * factor));
   const anchor = screenToCanvas(pointer, viewport);
   return {
+    ...viewport,
     zoom,
-    offsetX: pointer.x - anchor.x * zoom,
+    offsetX: pointer.x - anchor.x * zoom * scaleXOf(viewport),
     offsetY: pointer.y - anchor.y * zoom,
   };
 };

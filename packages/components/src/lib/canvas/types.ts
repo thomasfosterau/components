@@ -49,6 +49,13 @@ export interface Viewport {
   readonly offsetY: number;
   /** 1 is 100%. */
   readonly zoom: number;
+  /**
+   * An extra HORIZONTAL scale on top of `zoom`, for a view of a geo frame away
+   * from the equator (cos of the origin's latitude — see `maps/geojson.ts`'s
+   * `viewScaleX`). Absent or 1 is no extra scale, so a plan in abstract units
+   * is unchanged. It is a view factor only: the document's data never sees it.
+   */
+  readonly scaleX?: number | undefined;
 }
 
 /** The background grid, and whether it captures positions. */

@@ -11,6 +11,12 @@
     type Viewport,
   } from '../../lib/canvas/index.ts';
   import MapEditor from '../../lib/maps/MapEditor.svelte';
+  import {
+    geometryFrame,
+    geometryShapes,
+    viewScaleX,
+    type GeoGeometry,
+  } from '../../lib/maps/geojson.ts';
   import { blankShape, type MapEdit, type MapShape } from '../../lib/maps/shapes.ts';
 
   const area = (
@@ -55,6 +61,53 @@
     label,
     radius: 7,
   });
+
+  /** Degrees of latitude per metre on the ground, roughly — a story, not a gazetteer. */
+  const DEG_PER_M = 1 / 111320;
+
+  /** A `widthM` × `heightM` rectangle of ground at `lng`/`lat`, as stored GeoJSON. */
+  const groundRectangle = (
+    lng: number,
+    lat: number,
+    widthM: number,
+    heightM: number,
+  ): GeoGeometry => {
+    const dLng = (widthM * DEG_PER_M) / Math.cos((lat * Math.PI) / 180);
+    const dLat = heightM * DEG_PER_M;
+    return {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [lng, lat],
+          [lng + dLng, lat],
+          [lng + dLng, lat - dLat],
+          [lng, lat - dLat],
+          [lng, lat],
+        ],
+      ],
+    };
+  };
+
+  // A 6 × 4 m bed in Melbourne, stored as GeoJSON. The frame maps it exactly; the
+  // view's horizontal scale (cos of the latitude) is what makes it render square.
+  const styled = (shape: MapShape): MapShape => ({
+    ...shape,
+    strokeColor: 'var(--color-base-300)',
+    strokeWidth: 1.5,
+    fillColor: 'var(--color-chart-1)',
+    opacity: 0.8,
+    label: 'Bed',
+  });
+  const bed = groundRectangle(144.963321, -37.8141079, 6, 4);
+  const [bedFrame] = geometryFrame(bed);
+  if (bedFrame === undefined) throw new Error('the bed has no coordinates');
+  const geoDoc: VectorDocument<MapShape> = {
+    version: '1',
+    metadata: {},
+    viewport: { offsetX: 80, offsetY: 60, zoom: 1, scaleX: viewScaleX(bedFrame) },
+    grid: { visible: true, size: 20, snap: false, color: 'var(--color-base-300)' },
+    elements: geometryShapes(bedFrame, bed, () => 'bed-1').shapes.map(styled),
+  };
 
   const base: VectorDocument<MapShape> = {
     version: '1',
@@ -234,4 +287,16 @@
 
 <Story name="Panning" asChild>
   <MapEditor doc={base} tool="pan" width={640} height={360} label="Site plan, pan tool" />
+</Story>
+
+<Story name="A bed at a high latitude" asChild>
+  <div class="space-y-2">
+    <p class="text-base-content/70 text-sm">
+      A 6 × 4 m bed in Melbourne, stored as GeoJSON and mapped through its geo frame. The frame
+      itself stays exactly invertible — the stored boundary round-trips bit-for-bit — so the
+      correction lives in the view: the viewport's <code>scaleX</code> is the cosine of the frame's
+      latitude, which is what makes the bed render 6:4 on screen instead of 27% too wide.
+    </p>
+    <MapEditor doc={geoDoc} tool="select" width={640} height={360} label="A bed in Melbourne" />
+  </div>
 </Story>

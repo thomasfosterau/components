@@ -21,6 +21,7 @@ import {
   geometryFrame,
   geometryShapes,
   shapesGeometry,
+  viewScaleX,
   type GeoFrame,
   type GeoGeometry,
   type GeoPosition,
@@ -131,6 +132,22 @@ describe('the geographic frame', () => {
   it("anchors a frame on the geometry's own first coordinate, and has none without one", () => {
     expect(frameOf(polygon).origin).toEqual({ longitude: RING[0]?.[0], latitude: RING[0]?.[1] });
     expect(geometryFrame({ type: 'MultiPoint', coordinates: [] })).toEqual([]);
+  });
+});
+
+describe('the view’s horizontal scale', () => {
+  it('is 1 at the equator, where a degree of longitude is a degree of latitude on the ground', () => {
+    expect(viewScaleX(geoFrame({ longitude: 0, latitude: 0 }))).toBe(1);
+  });
+
+  it('is the cosine of the origin’s latitude — Melbourne is about 0.79, so a bed draws ~27% too wide without it', () => {
+    const scaleX = viewScaleX(geoFrame({ longitude: 144.963321, latitude: -37.8141079 }));
+    expect(scaleX).toBeCloseTo(Math.cos((-37.8141079 * Math.PI) / 180), 15);
+    expect(scaleX).toBeLessThan(0.8);
+  });
+
+  it('is clamped away from zero at a pole, so the view cannot divide by zero', () => {
+    expect(viewScaleX(geoFrame({ longitude: 0, latitude: 90 }))).toBe(0.01);
   });
 });
 
