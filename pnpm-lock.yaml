@@ -365,10 +365,6 @@ catalogs:
     vitest-browser-svelte:
       specifier: ^3.1.0
       version: 3.1.0
-  xlsx:
-    '@thomasfosterau/effect-document':
-      specifier: ^0.6.0
-      version: 0.6.0
 
 overrides:
   '@thomasfosterau/alchemy-github>@distilled.cloud/github': 1.0.0-rc.20
@@ -935,7 +931,7 @@ importers:
         specifier: 'catalog:'
         version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.1)
       '@thomasfosterau/effect-document':
-        specifier: catalog:xlsx
+        specifier: 'catalog:'
         version: 0.6.0(@effect/platform-node@4.1.6(effect@4.2.1)(redis@6.4.0))(@thomasfosterau/effect-parse@0.10.0(effect@4.2.1))(effect@4.2.1)
       '@thomasfosterau/effect-parse':
         specifier: 'catalog:'

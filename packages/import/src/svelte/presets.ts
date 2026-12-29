@@ -29,7 +29,6 @@ import * as Eq from 'effect/Equal';
 import * as Option from 'effect/Option';
 import * as P from 'effect/Predicate';
 import * as R from 'effect/Record';
-import * as Schema from 'effect/Schema';
 import * as Str from 'effect/String';
 import {
   mappingOf,
@@ -64,14 +63,31 @@ export interface ImportPreset {
 export const readOf = ({ headerRow, skipRows }: ImportSource): SourceRead =>
   headerRow === undefined ? { skipRows } : { headerRow, skipRows };
 
-/** The part of a spec's reader options there are controls for. */
-const SavedReaderOptions = Schema.Struct({
-  dialect: Schema.optionalKey(Schema.Struct({ separator: Schema.String, wrapper: Schema.String })),
-  allowVariableColumns: Schema.optionalKey(Schema.Boolean),
-  inferTypes: Schema.optionalKey(Schema.Boolean),
-});
+/** A field of a spec's stored reader options, when present. */
+const field = (options: object, key: string): unknown =>
+  P.hasProperty(options, key) ? options[key] : undefined;
 
-const decodeReaderOptions = Schema.decodeUnknownOption(SavedReaderOptions);
+/**
+ * An `Option` as a stored spec holds it — `Some` with its value, or `None` —
+ * read back from JSON or held in memory alike.
+ */
+const storedOption = <A>(value: unknown, isA: P.Refinement<unknown, A>): Option.Option<A> =>
+  P.isObject(value) &&
+  P.hasProperty(value, '_tag') &&
+  value._tag === 'Some' &&
+  P.hasProperty(value, 'value') &&
+  isA(value.value)
+    ? Option.some(value.value)
+    : Option.none();
+
+const isDialect = (
+  value: unknown,
+): value is { readonly separator: string; readonly wrapper: string } =>
+  P.isObject(value) &&
+  P.hasProperty(value, 'separator') &&
+  P.isString(value.separator) &&
+  P.hasProperty(value, 'wrapper') &&
+  P.isString(value.wrapper);
 
 const SEPARATORS: ReadonlyArray<SeparatorChoice> = [',', ';', '\t'];
 
@@ -94,21 +110,24 @@ const encodingFor = (file: ImportFile, { encoding }: ImportSource): string | und
 
 /** How to read `file` as a spec's source was read. */
 export const readerFor = (file: ImportFile, source: ImportSource): ReaderChoice => {
-  const {
-    dialect,
-    allowVariableColumns = defaultReaderChoice.allowRaggedRows,
-    inferTypes = defaultReaderChoice.inferTypes,
-  } = Option.getOrElse(
-    decodeReaderOptions(source.readerOptions),
-    (): typeof SavedReaderOptions.Type => ({}),
+  const options = P.isObject(source.readerOptions) ? source.readerOptions : {};
+  const dialect = storedOption(field(options, 'dialect'), isDialect);
+  const separator = Arr.findFirst(
+    SEPARATORS,
+    (known) => known === Option.getOrUndefined(Option.map(dialect, ({ separator }) => separator)),
   );
-  const separator = Arr.findFirst(SEPARATORS, (known) => known === dialect?.separator);
   return {
     encoding: encodingFor(file, source),
     separator: Option.getOrElse(separator, () => defaultReaderChoice.separator),
-    quote: dialect?.wrapper === "'" ? "'" : '"',
-    allowRaggedRows: allowVariableColumns,
-    inferTypes,
+    quote: Option.exists(dialect, ({ wrapper }) => wrapper === "'") ? "'" : '"',
+    allowRaggedRows: Option.getOrElse(
+      storedOption(field(options, 'allowVariableColumns'), P.isBoolean),
+      () => defaultReaderChoice.allowRaggedRows,
+    ),
+    inferTypes: Option.getOrElse(
+      storedOption(field(options, 'inferTypes'), P.isBoolean),
+      () => defaultReaderChoice.inferTypes,
+    ),
   };
 };
 

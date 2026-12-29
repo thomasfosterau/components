@@ -198,7 +198,7 @@ const importCsv = (preview: Csv.CsvReaderOptions) =>
       version: 1,
       source: {
         format: 'csv',
-        readerOptions: { treatFirstRowAsHeader: true, ...preview },
+        readerOptions: { treatFirstRowAsHeader: Option.some(true), ...preview },
         table: region.locator,
         headerRow: 0,
         skipRows: 0,
