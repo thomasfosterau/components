@@ -69,10 +69,7 @@ export const readOf = ({ headerRow, skipRows }: ImportSource): SourceRead =>
  * read back from JSON or held in memory alike.
  */
 const StoredOption = <S extends Schema.Constraint>(schema: S) =>
-  Schema.Union([
-    Schema.Struct({ _tag: Schema.Literal('Some'), value: schema }),
-    Schema.Struct({ _tag: Schema.Literal('None') }),
-  ]);
+  Schema.Union([Schema.TaggedStruct('Some', { value: schema }), Schema.TaggedStruct('None', {})]);
 
 /** The part of a spec's reader options there are controls for. */
 const SavedReaderOptions = Schema.Struct({
