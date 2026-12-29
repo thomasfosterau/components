@@ -46,7 +46,9 @@ The control an editing `DataGrid` cell shows in edit mode; internal, not exporte
   const asNumber = (draft: unknown): number | undefined =>
     typeof draft === 'number' ? draft : undefined;
   const asDate = (draft: unknown): DateValue | undefined =>
-    draft instanceof CalendarDate || draft instanceof CalendarDateTime || draft instanceof ZonedDateTime
+    draft instanceof CalendarDate ||
+    draft instanceof CalendarDateTime ||
+    draft instanceof ZonedDateTime
       ? draft
       : undefined;
 </script>

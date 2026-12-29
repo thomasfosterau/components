@@ -15,7 +15,12 @@
 
 <button type="button" onclick={() => (rows = 2)}>Fewer</button>
 <button type="button" onclick={() => (rows = 40)}>More</button>
-<ScrollRegion label="Release notes" {dir} style="overflow: auto; width: 200px; height: 100px" data-testid="region">
+<ScrollRegion
+  label="Release notes"
+  {dir}
+  style="overflow: auto; width: 200px; height: 100px"
+  data-testid="region"
+>
   {#each { length: rows }, index (index)}
     <p style="margin: 0; height: 20px; width: {wide ? '600px' : 'auto'}">Line {index + 1}</p>
   {/each}

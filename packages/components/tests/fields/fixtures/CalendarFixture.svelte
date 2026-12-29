@@ -33,7 +33,9 @@
   if (contextLocale !== undefined) setComponentsContext({ locale: () => contextLocale });
 
   // svelte-ignore state_referenced_locally
-  let single = $state<DateValue | undefined>(initial === undefined ? undefined : parseDate(initial));
+  let single = $state<DateValue | undefined>(
+    initial === undefined ? undefined : parseDate(initial),
+  );
   let span = $state<{ start: DateValue | undefined; end: DateValue | undefined } | undefined>();
 
   const isDateUnavailable = (date: DateValue): boolean => unavailable.includes(date.toString());
@@ -71,5 +73,7 @@
   {/snippet}
 </FormField>
 <p data-testid="bound">
-  {range ? `${span?.start?.toString() ?? ''}..${span?.end?.toString() ?? ''}` : (single?.toString() ?? '')}
+  {range
+    ? `${span?.start?.toString() ?? ''}..${span?.end?.toString() ?? ''}`
+    : (single?.toString() ?? '')}
 </p>

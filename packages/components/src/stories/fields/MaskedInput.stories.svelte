@@ -64,9 +64,11 @@
     <div class="max-w-xs">
       <FormField
         label="Card number"
-        hint={card.length < 12
-          ? 'Grouped by brand as you type.'
-          : `${brandNames[cardBrand(card)]}, ${luhnValid(card) ? 'checksum valid' : 'checksum invalid'}`}
+        hint={
+          card.length < 12
+            ? 'Grouped by brand as you type.'
+            : `${brandNames[cardBrand(card)]}, ${luhnValid(card) ? 'checksum valid' : 'checksum invalid'}`
+        }
       >
         {#snippet children(control)}
           <MaskedInput {...control} mask={maskPresets.card} bind:value={card} />
@@ -79,7 +81,10 @@
 <Story name="Format on blur">
   {#snippet template()}
     <div class="max-w-xs">
-      <FormField label="Mobile" hint="Type or paste in any format; it is tidied when you leave the field.">
+      <FormField
+        label="Mobile"
+        hint="Type or paste in any format; it is tidied when you leave the field."
+      >
         {#snippet children(control)}
           <MaskedInput {...control} mask={maskPresets.auMobile} formatOn="blur" />
         {/snippet}

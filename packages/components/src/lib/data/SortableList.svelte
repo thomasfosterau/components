@@ -193,7 +193,8 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
   const landing = $derived.by((): { key: Key; position: 'before' | 'after' } | undefined => {
     if (held === undefined || draft === undefined) return undefined;
     const at = indexIn(draft, held.key);
-    const neighbour = at > held.origin ? draft[at - 1] : at < held.origin ? draft[at + 1] : undefined;
+    const neighbour =
+      at > held.origin ? draft[at - 1] : at < held.origin ? draft[at + 1] : undefined;
     if (neighbour === undefined) return undefined;
     return { key: key(neighbour), position: at > held.origin ? 'after' : 'before' };
   });
@@ -218,7 +219,8 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
     };
   };
 
-  const indexIn = (order: readonly T[], k: Key): number => order.findIndex((item) => key(item) === k);
+  const indexIn = (order: readonly T[], k: Key): number =>
+    order.findIndex((item) => key(item) === k);
   const nameOf = (k: Key): string => {
     const item = items.find((candidate) => key(candidate) === k);
     return item === undefined ? '' : itemLabel(item);
@@ -510,7 +512,9 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
     <MenuItem disabled={first} onSelect={() => menuMove(k, index - 1)}>{labels.up}</MenuItem>
     <MenuItem disabled={last} onSelect={() => menuMove(k, index + 1)}>{labels.down}</MenuItem>
     <MenuItem disabled={first} onSelect={() => menuMove(k, 0)}>{labels.top}</MenuItem>
-    <MenuItem disabled={last} onSelect={() => menuMove(k, view.length - 1)}>{labels.bottom}</MenuItem>
+    <MenuItem disabled={last} onSelect={() => menuMove(k, view.length - 1)}>
+      {labels.bottom}
+    </MenuItem>
   </DropdownMenu>
 {/snippet}
 

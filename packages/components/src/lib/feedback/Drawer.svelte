@@ -31,7 +31,13 @@ A modal panel that slides in from an edge: a filters sheet, a mobile action shee
   import DialogFrame from './DialogFrame.svelte';
   import type { CloseRequest } from './dismissal.ts';
   import { drawerSwipe } from './drawer-swipe.ts';
-  import { drawerHeight, drawerSide, drawerWidth, type DrawerSide, type DrawerSize } from './sizes.ts';
+  import {
+    drawerHeight,
+    drawerSide,
+    drawerWidth,
+    type DrawerSide,
+    type DrawerSize,
+  } from './sizes.ts';
 
   interface Props {
     /** Whether the drawer is shown. Bindable. */

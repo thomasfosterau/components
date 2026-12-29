@@ -39,9 +39,7 @@
   const onSearch = (query: string, signal: AbortSignal): Promise<readonly CommandItem[]> =>
     new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
-        resolve(
-          CATALOGUE.filter((row) => row.label.toLowerCase().includes(query.toLowerCase())),
-        );
+        resolve(CATALOGUE.filter((row) => row.label.toLowerCase().includes(query.toLowerCase())));
       }, latencyMs);
       signal.addEventListener('abort', () => {
         clearTimeout(timer);

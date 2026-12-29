@@ -13,7 +13,11 @@
 </script>
 
 {#snippet drawn({ value: item }: { value: unknown })}
-  {#if typeof item === 'string' && item.startsWith('https://')}<cite data-testid="url">{item}</cite>{:else}{String(item)}{/if}
+  {#if typeof item === 'string' && item.startsWith('https://')}
+    <cite data-testid="url">{item}</cite>
+  {:else}
+    {String(item)}
+  {/if}
 {/snippet}
 
 <JsonView

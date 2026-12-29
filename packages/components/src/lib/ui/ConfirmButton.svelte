@@ -150,7 +150,11 @@ A destructive action behind a two-step inline confirmation.
 {#if formAction !== undefined}
   <details class={['space-y-2', className]} bind:open>
     <summary class={['btn', buttonTone[tone]]}>{idleLabel}</summary>
-    <form method={formMethod} action={safeHref(formAction)} class="flex flex-wrap items-center gap-2">
+    <form
+      method={formMethod}
+      action={safeHref(formAction)}
+      class="flex flex-wrap items-center gap-2"
+    >
       {@render formFields?.()}
       <p class="text-sm">{confirmMessage}</p>
       <Button type="submit" {tone}>{confirmLabel}</Button>

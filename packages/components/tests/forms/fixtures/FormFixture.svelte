@@ -34,4 +34,6 @@
   <label>Name <input name="name" value="Fern" aria-invalid={isInvalid('name')} /></label>
   <button type="submit">Save</button>
 </Form>
-<label>Notes <textarea name="notes" form="plan" aria-invalid={isInvalid('notes')}></textarea></label>
+<label>
+  Notes <textarea name="notes" form="plan" aria-invalid={isInvalid('notes')}></textarea>
+</label>

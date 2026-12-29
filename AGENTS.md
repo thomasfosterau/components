@@ -39,4 +39,4 @@ Follow the shared [testing policy](https://github.com/thomasfosterau/create/blob
 
 The pre-commit hook runs `vp run fallow:audit`, which runs the test suites for coverage first, so commits are slow; don't bypass it because it is slow. Fix what it reports rather than working around it.
 
-The `fallow` agent skill is linked into `.claude/skills/` from the installed package after `vp install`.
+The `fallow` agent skill is linked into `.claude/skills/` and `.agents/skills/` from the installed package after `vp install`.

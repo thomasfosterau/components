@@ -42,7 +42,9 @@
 
 <Story name="With a skip link" asChild>
   <div class="space-y-4">
-    <p class="text-base-content/70">Press Tab: the skip link is the first stop, and Enter jumps into the content.</p>
+    <p class="text-base-content/70">
+      Press Tab: the skip link is the first stop, and Enter jumps into the content.
+    </p>
     <SkipLink target="story-main" />
     <nav aria-label="Site" class="flex gap-4">
       <a class="link" href="#home">Home</a>

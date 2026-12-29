@@ -54,7 +54,9 @@
 
 <Story name="Organizations, not people" asChild>
   <CreditList
-    credits={[{ name: 'Royal Botanic Gardens', itemtype: 'Organization', href: '/organisations/rbg' }]}
+    credits={[
+      { name: 'Royal Botanic Gardens', itemtype: 'Organization', href: '/organisations/rbg' },
+    ]}
     role="author"
   />
 </Story>

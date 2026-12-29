@@ -16,7 +16,16 @@
     gap?: number | undefined;
   }
 
-  let { open = true, modal, interactiveBelow, dismissible, detents, detentLabels, rows = 3, gap = 0 }: Props = $props();
+  let {
+    open = true,
+    modal,
+    interactiveBelow,
+    dismissible,
+    detents,
+    detentLabels,
+    rows = 3,
+    gap = 0,
+  }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   let shown = $state(open);

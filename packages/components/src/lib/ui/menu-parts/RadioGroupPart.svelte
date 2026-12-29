@@ -12,8 +12,7 @@ Internal: the bits-ui radio group a `MenuRadioGroup` renders inside a `DropdownM
   import { DropdownMenu } from 'bits-ui';
   import type { RadioGroupPartProps } from './menu-parts.ts';
 
-  let { value, onValueChange, label, class: className, children }: RadioGroupPartProps =
-    $props();
+  let { value, onValueChange, label, class: className, children }: RadioGroupPartProps = $props();
 </script>
 
 <li role="none" class={className}>

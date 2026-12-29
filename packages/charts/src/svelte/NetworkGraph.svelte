@@ -100,9 +100,7 @@
   const listCaption = $derived(listLabel === '' ? title : listLabel);
 
   let layout = $state<NetworkLayout>(
-    untrack(() =>
-      createNetworkLayout(selected.nodes, selected.edges, width, height, focusId),
-    ),
+    untrack(() => createNetworkLayout(selected.nodes, selected.edges, width, height, focusId)),
   );
   let viewport = $state<Viewport>({ offsetX: 0, offsetY: 0, zoom: 1 });
   let surface = $state<SVGSVGElement>();
@@ -406,9 +404,7 @@
       onwheel={wheel}
       onkeydown={keydown}
     >
-      <g
-        transform={`translate(${viewport.offsetX} ${viewport.offsetY}) scale(${viewport.zoom})`}
-      >
+      <g transform={`translate(${viewport.offsetX} ${viewport.offsetY}) scale(${viewport.zoom})`}>
         <g
           class="forced-color-adjust-none"
           fill="none"
@@ -459,7 +455,7 @@
                   <text
                     x="14"
                     y="4"
-                    class="fill-base-content forced-colors:fill-[CanvasText] text-[10px]"
+                    class="fill-base-content text-[10px] forced-colors:fill-[CanvasText]"
                     aria-hidden="true"
                   >
                     {node.label}

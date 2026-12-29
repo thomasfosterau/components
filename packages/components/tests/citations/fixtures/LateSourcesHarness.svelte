@@ -17,7 +17,9 @@
   Dog rose<Citation citation={{ id: 'flora', kind: 'book', title: 'Flora of New South Wales' }} />
   <Footnote id="hip" content="The fruit is a hip." />
   {#if more}
-    and sweet briar<Citation citation={{ id: 'revision', kind: 'article', title: 'A revision of Rosa section Caninae' }} />
+    and sweet briar<Citation
+      citation={{ id: 'revision', kind: 'article', title: 'A revision of Rosa section Caninae' }}
+    />
     <Footnote id="prickles" content="Strictly, prickles." />
   {/if}
 </p>

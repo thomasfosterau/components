@@ -10,7 +10,12 @@
     onListResize?: ((size: number) => void) | undefined;
   }
 
-  let { showDetail = $bindable(false), resizable, listSize = $bindable(undefined), onListResize }: Props = $props();
+  let {
+    showDetail = $bindable(false),
+    resizable,
+    listSize = $bindable(undefined),
+    onListResize,
+  }: Props = $props();
 </script>
 
 <ListDetailLayout

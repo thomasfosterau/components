@@ -19,9 +19,7 @@
 
   let { onReorder, moveMenu = true, handle = true, orientation = 'vertical' }: Props = $props();
 
-  let items = $state<Bed[]>(
-    [1, 2, 3, 4, 5, 6].map((id) => ({ id, name: `Bed ${id}` })),
-  );
+  let items = $state<Bed[]>([1, 2, 3, 4, 5, 6].map((id) => ({ id, name: `Bed ${id}` })));
 </script>
 
 <p data-testid="order">{items.map((bed) => bed.name).join(', ')}</p>

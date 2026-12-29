@@ -15,10 +15,12 @@
     { id: 'user:7', label: 'Tilly Ng', description: 'Volunteer' },
     { id: 'user:9', label: 'Aroha Walker', description: 'Volunteer' },
   ];
-  const plants: readonly MentionOption[] = ['tomato', 'thyme', 'tarragon', 'basil', 'beetroot'].map((name) => ({
-    id: `plant:${name}`,
-    label: name,
-  }));
+  const plants: readonly MentionOption[] = ['tomato', 'thyme', 'tarragon', 'basil', 'beetroot'].map(
+    (name) => ({
+      id: `plant:${name}`,
+      label: name,
+    }),
+  );
   const emoji: readonly (MentionOption & { glyph: string })[] = [
     { id: 'sun', label: 'sun', description: '☀️', glyph: '☀️' },
     { id: 'seedling', label: 'seedling', description: '🌱', glyph: '🌱' },
@@ -45,7 +47,9 @@
     },
   ];
 
-  let value = $state('Thanks @[Thomas Foster](user:42), the #[tomato](plant:tomato) seedlings are up ');
+  let value = $state(
+    'Thanks @[Thomas Foster](user:42), the #[tomato](plant:tomato) seedlings are up ',
+  );
 </script>
 
 <div class="max-w-lg space-y-3">

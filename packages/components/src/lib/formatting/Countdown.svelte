@@ -109,7 +109,11 @@ The time left until an instant, ticking every second in daisyUI's `countdown` di
   });
 
   const text = $derived(
-    formatDuration(Object.fromEntries(parts.map(({ unit, count }) => [unit, count])), locales, 'short'),
+    formatDuration(
+      Object.fromEntries(parts.map(({ unit, count }) => [unit, count])),
+      locales,
+      'short',
+    ),
   );
 
   /** The narrow unit label after each digit group ("d", "h", "m", "s" in English). */
@@ -140,14 +144,21 @@ The time left until an instant, ticking every second in daisyUI's `countdown` di
   });
 </script>
 
-<span {...rest} role="timer" aria-label={label} class={['inline-flex flex-wrap items-baseline gap-2', className]}>
+<span
+  {...rest}
+  role="timer"
+  aria-label={label}
+  class={['inline-flex flex-wrap items-baseline gap-2', className]}
+>
   <span aria-hidden="true">{label}</span>
   <span aria-hidden="true" class="inline-flex items-baseline gap-1 font-mono tabular-nums">
     {#if display === 'digits'}
       {#each parts as { unit, count } (unit)}
-        <span class="countdown motion-reduce:*:before:transition-none"
-          ><span style:--value={count} style:--digits={unit === largestUnit ? undefined : 2}>{count}</span></span
-        >{unitLabel(unit, count)}
+        <span class="countdown motion-reduce:*:before:transition-none">
+          <span style:--value={count} style:--digits={unit === largestUnit ? undefined : 2}>
+            {count}
+          </span>
+        </span>{unitLabel(unit, count)}
       {/each}
     {:else}
       {text}

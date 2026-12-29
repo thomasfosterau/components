@@ -138,7 +138,10 @@
                 menuLabel={labels.options(item.text)}
                 actions={actionsFor(zone, index, items.length, item.name)}
                 choice={zone === 'values' ? aggregateChoice(index) : undefined}
-                remove={{ label: labels.remove, run: () => change(removeFromZone(config, zone, index)) }}
+                remove={{
+                  label: labels.remove,
+                  run: () => change(removeFromZone(config, zone, index)),
+                }}
               />
             </li>
           {/each}

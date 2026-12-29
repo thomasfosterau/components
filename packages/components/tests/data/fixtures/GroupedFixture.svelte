@@ -11,7 +11,13 @@
     {#snippet avatar()}<img src="data:," alt="" class="w-8 rounded-full" />{/snippet}
     And mulch the path.
   </ChatBubble>
-  <ChatBubble author="Ada Lovelace" sentAt={now - 3 * 60_000} relative grouped data-testid="burst-2">
+  <ChatBubble
+    author="Ada Lovelace"
+    sentAt={now - 3 * 60_000}
+    relative
+    grouped
+    data-testid="burst-2"
+  >
     {#snippet avatar()}<img src="data:," alt="" class="w-8 rounded-full" />{/snippet}
     Straw, not bark.
   </ChatBubble>

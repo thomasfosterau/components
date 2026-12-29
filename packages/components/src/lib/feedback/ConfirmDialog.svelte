@@ -192,7 +192,9 @@ A destructive action behind a modal confirmation, run either as a callback (`onC
   {/if}
 
   {#snippet actions({ close })}
-    <Button variant="ghost" disabled={pending} onclick={close} {@attach keepCancel}>{cancelLabel}</Button>
+    <Button variant="ghost" disabled={pending} onclick={close} {@attach keepCancel}>
+      {cancelLabel}
+    </Button>
     {#if form === undefined}
       <Button {tone} loading={pending} onclick={confirm}>
         {pending ? pendingLabel : confirmLabel}

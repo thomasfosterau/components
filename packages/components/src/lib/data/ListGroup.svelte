@@ -64,7 +64,11 @@ An inset, rounded, divided group of `ListRow`s with an optional heading, descrip
   class={['flex flex-col gap-1', className]}
 >
   {#if title !== undefined}
-    <svelte:element this={`h${level}`} id={titleId} class="text-base-content/70 px-4 text-sm font-medium">
+    <svelte:element
+      this={`h${level}`}
+      id={titleId}
+      class="text-base-content/70 px-4 text-sm font-medium"
+    >
       {title}
     </svelte:element>
   {/if}

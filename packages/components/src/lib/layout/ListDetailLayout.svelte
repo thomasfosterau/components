@@ -231,7 +231,9 @@ An adaptive list / detail layout: both panes side by side on wide screens, one a
     {#if showDetail}
       <div class={['p-2', compactOnly[expandAt]]}>
         <LinkButton href={backHref} variant="ghost" size="sm">
-          {#snippet icon()}<ChevronLeft class="size-4 rtl:rotate-180" aria-hidden="true" />{/snippet}
+          {#snippet icon()}
+            <ChevronLeft class="size-4 rtl:rotate-180" aria-hidden="true" />
+          {/snippet}
           {backLabel}
         </LinkButton>
       </div>

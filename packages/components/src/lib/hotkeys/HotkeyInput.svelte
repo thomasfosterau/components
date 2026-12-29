@@ -146,11 +146,15 @@ A field that records a keyboard shortcut: focus it and press the keys. It reject
   });
 
   /** A rejected attempt: why, and the command it clashes with if that is the reason. */
-  let refusal = $state.raw<{ chord: HotkeyChord; message: string; clash?: HotkeyBinding } | undefined>();
+  let refusal = $state.raw<
+    { chord: HotkeyChord; message: string; clash?: HotkeyBinding } | undefined
+  >();
   let resume: (() => void) | undefined;
 
   const shown = $derived(
-    value === undefined ? '' : triggerText(value, shownChordNames(apple), apple ? '' : '+', thenLabel),
+    value === undefined
+      ? ''
+      : triggerText(value, shownChordNames(apple), apple ? '' : '+', thenLabel),
   );
   const spoken = $derived(
     value === undefined ? noneLabel : triggerText(value, spokenChordNames(apple), ' ', thenLabel),
@@ -194,7 +198,11 @@ A field that records a keyboard shortcut: focus it and press the keys. It reject
     event.preventDefault();
     if (event.key === 'Escape' && plain(event)) {
       refusal = undefined;
-    } else if ((event.key === 'Backspace' || event.key === 'Delete') && plain(event) && !event.shiftKey) {
+    } else if (
+      (event.key === 'Backspace' || event.key === 'Delete') &&
+      plain(event) &&
+      !event.shiftKey
+    ) {
       commit(undefined);
     } else {
       const chord = chordOf(event, apple);
@@ -231,7 +239,12 @@ A field that records a keyboard shortcut: focus it and press the keys. It reject
       autocomplete="off"
       aria-invalid={invalid || refusal ? 'true' : undefined}
       aria-describedby={description}
-      class={['input w-full font-mono', inputSize[size], (invalid || refusal) && 'input-error', className]}
+      class={[
+        'input w-full font-mono',
+        inputSize[size],
+        (invalid || refusal) && 'input-error',
+        className,
+      ]}
       onkeydown={(event) => {
         // The caller's handler runs first; one that calls `preventDefault()` keeps the key unrecorded.
         rest.onkeydown?.(event);
@@ -241,7 +254,13 @@ A field that records a keyboard shortcut: focus it and press the keys. It reject
       onblur={onBlur}
     />
     {#if value !== undefined && !disabled}
-      <IconButton label={clearLabel} icon={clearIcon} size="sm" variant="ghost" onclick={() => commit(undefined)} />
+      <IconButton
+        label={clearLabel}
+        icon={clearIcon}
+        size="sm"
+        variant="ghost"
+        onclick={() => commit(undefined)}
+      />
     {:else}
       <!-- Holds the clear button's place, so the field keeps its width when emptied. -->
       <span class="btn btn-sm btn-square invisible" aria-hidden="true"></span>
@@ -254,7 +273,9 @@ A field that records a keyboard shortcut: focus it and press the keys. It reject
       <p id={errorId} class="text-error flex items-center gap-2 text-sm">
         {refusal.message}
         {#if refusal.clash}
-          <button type="button" class="btn btn-xs btn-outline" onclick={replace}>{replaceLabel}</button>
+          <button type="button" class="btn btn-xs btn-outline" onclick={replace}>
+            {replaceLabel}
+          </button>
         {/if}
       </p>
     {/if}

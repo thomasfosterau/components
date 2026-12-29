@@ -31,7 +31,13 @@ A set of toggle buttons answering one question, exclusively or independently.
   import { Check } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
-  import { selectedValues, toggleClasses, toggleItemAttributes, toggleSetters, type ToggleGroupItem } from './toggle-classes.ts';
+  import {
+    selectedValues,
+    toggleClasses,
+    toggleItemAttributes,
+    toggleSetters,
+    type ToggleGroupItem,
+  } from './toggle-classes.ts';
   import { buttonSize, type ButtonVariant, type Size, type Tone } from './tones.ts';
   import { getComponentsContext } from '../context.svelte.ts';
   import { rovingFocus } from './roving-focus.ts';
@@ -152,7 +158,11 @@ A set of toggle buttons answering one question, exclusively or independently.
     if (type === 'single' && next !== undefined && next !== value) setters.single(next);
   }
 
-  function onItemClick(event: MouseEvent, entry: ToggleGroupItem<V>, extra: Record<string, unknown>): void {
+  function onItemClick(
+    event: MouseEvent,
+    entry: ToggleGroupItem<V>,
+    extra: Record<string, unknown>,
+  ): void {
     const tip = extra['onclick'];
     if (typeof tip === 'function') tip(event);
     setters.press(selected, entry.value);

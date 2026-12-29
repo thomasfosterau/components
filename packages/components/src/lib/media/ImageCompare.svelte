@@ -96,7 +96,9 @@ Two images (or any two snippets) stacked under a divider that reveals one over t
   <div style={layer}>{@render after()}</div>
   <div style={layer} style:clip-path={clip}>{@render before()}</div>
   {#if beforeLabel !== undefined}
-    <span class="badge badge-neutral pointer-events-none absolute start-2 top-2">{beforeLabel}</span>
+    <span class="badge badge-neutral pointer-events-none absolute start-2 top-2">
+      {beforeLabel}
+    </span>
   {/if}
   {#if afterLabel !== undefined}
     <span class="badge badge-neutral pointer-events-none absolute end-2 top-2">{afterLabel}</span>
@@ -121,12 +123,16 @@ Two images (or any two snippets) stacked under a divider that reveals one over t
         class="group flex w-10 items-center justify-center outline-none"
         style="{props['style']} top: 0; bottom: 0; height: 100%;"
       >
-        <span aria-hidden="true" class="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-base-100 shadow"></span>
         <span
           aria-hidden="true"
-          class="btn btn-circle btn-sm pointer-events-none relative group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-primary"
-          >⇔</span
+          class="bg-base-100 absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 shadow"
+        ></span>
+        <span
+          aria-hidden="true"
+          class="btn btn-circle btn-sm group-focus-visible:outline-primary pointer-events-none relative group-focus-visible:outline-2 group-focus-visible:outline-offset-2"
         >
+          ⇔
+        </span>
       </span>
     {/snippet}
   </SliderBase>

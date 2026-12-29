@@ -41,6 +41,7 @@ An ISSN rendered as a WorldCat lookup link that opens in a new tab.
     target="_blank"
     rel="noreferrer"
     class={['link link-primary link-hover', className]}
-    >{#if children}{@render children()}{:else}{issn}{/if}</a
   >
+    {#if children}{@render children()}{:else}{issn}{/if}
+  </a>
 </span>

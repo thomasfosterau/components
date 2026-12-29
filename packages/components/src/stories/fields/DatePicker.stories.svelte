@@ -34,7 +34,12 @@
 <Story name="Unavailable days" asChild>
   <FormField label="Delivery day">
     {#snippet children(control)}
-      <DatePicker {...control} locales="en-AU" value={parseDate('2026-10-14')} isDateUnavailable={weekend} />
+      <DatePicker
+        {...control}
+        locales="en-AU"
+        value={parseDate('2026-10-14')}
+        isDateUnavailable={weekend}
+      />
     {/snippet}
   </FormField>
 </Story>
@@ -42,7 +47,14 @@
 <Story name="Date range picker" asChild>
   <FormField label="Season">
     {#snippet children(control)}
-      <DateRangePicker {...control} locales="en-AU" minDays={3} numberOfMonths={2} startName="from" endName="to" />
+      <DateRangePicker
+        {...control}
+        locales="en-AU"
+        minDays={3}
+        numberOfMonths={2}
+        startName="from"
+        endName="to"
+      />
     {/snippet}
   </FormField>
 </Story>

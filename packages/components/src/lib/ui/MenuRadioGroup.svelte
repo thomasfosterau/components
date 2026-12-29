@@ -31,13 +31,7 @@ A set of mutually exclusive `MenuRadioItem`s in a `DropdownMenu` or `ContextMenu
     children: Snippet<[]>;
   }
 
-  let {
-    value = $bindable(''),
-    onValueChange,
-    label,
-    class: className,
-    children,
-  }: Props = $props();
+  let { value = $bindable(''), onValueChange, label, class: className, children }: Props = $props();
 
   const parts = getMenuParts();
   const change = (next: string): void => {

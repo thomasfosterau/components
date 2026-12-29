@@ -29,10 +29,7 @@ Label/value pairs as a `grid`, a bordered `card`, `divided` rows, `inline` pairs
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
-  import {
-    setDescriptionListStyle,
-    type DescriptionListStyle,
-  } from './description-context.ts';
+  import { setDescriptionListStyle, type DescriptionListStyle } from './description-context.ts';
 
   type Variant = DescriptionListStyle['variant'];
 

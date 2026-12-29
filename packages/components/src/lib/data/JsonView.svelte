@@ -261,7 +261,12 @@ A read-only, collapsible tree of structured data: keys beside typed values, a fi
         <input type="search" aria-label={filterLabel} aria-controls={treeId} bind:value={query} />
       </label>
     {/if}
-    <Button size="sm" variant="ghost" icon={expandIcon} onclick={() => reset(containerIds(filtered.nodes))}>
+    <Button
+      size="sm"
+      variant="ghost"
+      icon={expandIcon}
+      onclick={() => reset(containerIds(filtered.nodes))}
+    >
       {expandAllLabel}
     </Button>
     <Button size="sm" variant="ghost" icon={collapseIcon} onclick={() => reset([])}>

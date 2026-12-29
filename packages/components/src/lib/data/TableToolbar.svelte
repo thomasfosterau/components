@@ -100,7 +100,9 @@ The bar above a `Table`: the selection count, the bulk actions while rows are se
   );
   const countText = $derived.by(() => {
     if (count === 0) return '';
-    return everything && beyondPage !== undefined ? allSelectedLabel(beyondPage) : selectedCountLabel(count);
+    return everything && beyondPage !== undefined
+      ? allSelectedLabel(beyondPage)
+      : selectedCountLabel(count);
   });
 
   let bar: HTMLDivElement | undefined = $state();

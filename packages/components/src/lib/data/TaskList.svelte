@@ -5,7 +5,8 @@ A list of tasks done in any order, each with its status, optionally in sections 
   For tasks done in any order; a fixed sequence is `Steps`. Follows the GOV.UK
   task list: a heading and a `<ul>` per section. The summary is text and a
   `<progress>`, not a live region: the list is page content.
---><script lang="ts">
+-->
+<script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import ProgressBar from '../feedback/ProgressBar.svelte';
   import type { HeadingLevel } from '../ui/tones.ts';

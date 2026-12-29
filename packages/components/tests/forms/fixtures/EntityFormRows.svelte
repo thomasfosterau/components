@@ -14,7 +14,10 @@
 <fieldset>
   <legend>{label}</legend>
   <p>{value.length} rows</p>
-  <button type="button" onclick={() => onChange([...value, { agentId: 'x', orderingPosition: value.length }])}>
+  <button
+    type="button"
+    onclick={() => onChange([...value, { agentId: 'x', orderingPosition: value.length }])}
+  >
     Add row
   </button>
   <input type="hidden" {name} value={JSON.stringify(value)} />

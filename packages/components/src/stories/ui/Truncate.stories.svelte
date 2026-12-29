@@ -25,11 +25,18 @@
 
 <Story name="File names in a table" asChild>
   <table class="table w-72 table-fixed">
-    <thead><tr><th>File</th><th class="w-16">Size</th></tr></thead>
+    <thead>
+      <tr>
+        <th>File</th>
+        <th class="w-16">Size</th>
+      </tr>
+    </thead>
     <tbody>
       {#each files as file (file)}
         <tr>
-          <td><a class="link" href="#{file}"><Truncate text={file} position="middle" /></a></td>
+          <td>
+            <a class="link" href="#{file}"><Truncate text={file} position="middle" /></a>
+          </td>
           <td>2 MB</td>
         </tr>
       {/each}

@@ -81,11 +81,13 @@ One book as a compact author–date reference with Schema.org `Book` microdata.
   <cite itemprop="name">{book.title ?? untitledLabel}</cite>
   <CreditList credits={book.editors ?? []} role="editor" {locales} />
   <CreditList credits={book.translators ?? []} role="translator" {locales} />
-  ({#if book.edition !== undefined}{editionLabel(book.edition)}:{' '}{/if}{#if book.datePublished !== undefined}<Year
-      value={book.datePublished}
-      itemprop="datePublished"
-      {locales}
-    />{:else}{noDateLabel}{/if})
+  ({#if book.edition !== undefined}{editionLabel(book.edition)}:{' '}{/if}{#if
+    book.datePublished !== undefined
+  }
+    <Year value={book.datePublished} itemprop="datePublished" {locales} />
+  {:else}
+    {noDateLabel}
+  {/if})
   {#if book.series !== undefined}
     <span itemprop="isPartOf" itemscope itemtype="https://schema.org/BookSeries">
       <cite class="italic" itemprop="name">{book.series.name}</cite>

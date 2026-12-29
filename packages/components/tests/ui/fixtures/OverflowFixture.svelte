@@ -19,7 +19,13 @@
 </script>
 
 <div data-testid="frame" style="width: {width}px;">
-  <Overflow {items} {collapseFrom} aria-label="Sections" element="ul" style="list-style: none; margin: 0; padding: 0;">
+  <Overflow
+    {items}
+    {collapseFrom}
+    aria-label="Sections"
+    element="ul"
+    style="list-style: none; margin: 0; padding: 0;"
+  >
     {#snippet item(entry)}
       <a href={entry.href} style="display: inline-block; width: 80px;">{entry.label}</a>
     {/snippet}

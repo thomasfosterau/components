@@ -22,10 +22,18 @@
   }
 
   const plants: readonly Plant[] = [
-    { name: 'Tomatoes', note: 'Bed 4, planted in October', surface: 'bg-primary text-primary-content' },
+    {
+      name: 'Tomatoes',
+      note: 'Bed 4, planted in October',
+      surface: 'bg-primary text-primary-content',
+    },
     { name: 'Basil', note: 'Between the tomatoes', surface: 'bg-secondary text-secondary-content' },
     { name: 'Beans', note: 'Climbing the north trellis', surface: 'bg-accent text-accent-content' },
-    { name: 'Lettuce', note: 'Shade cloth from December', surface: 'bg-neutral text-neutral-content' },
+    {
+      name: 'Lettuce',
+      note: 'Shade cloth from December',
+      surface: 'bg-neutral text-neutral-content',
+    },
     { name: 'Garlic', note: 'Harvest in late spring', surface: 'bg-base-300 text-base-content' },
   ];
 </script>

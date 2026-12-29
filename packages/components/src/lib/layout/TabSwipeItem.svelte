@@ -54,7 +54,9 @@
 <li
   class="relative touch-pan-y"
   style:transform={swipe === undefined || swipe.dx === 0 ? undefined : `translateX(${swipe.dx}px)`}
-  style:opacity={swipe === undefined ? undefined : Math.max(1 - Math.abs(swipe.dx) / swipe.width, 0.2)}
+  style:opacity={
+    swipe === undefined ? undefined : Math.max(1 - Math.abs(swipe.dx) / swipe.width, 0.2)
+  }
   {onpointerdown}
   {onpointermove}
   {onpointerup}

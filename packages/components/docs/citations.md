@@ -10,17 +10,37 @@ Each component's props, defaults, snippets and ARIA contract are in its doc comm
 
 ```svelte
 <script lang="ts">
-  import { Citation, Footnote, ReferenceList, FootnoteList, setupBibliography, CreditList } from '@thomasfosterau/components/citations';
+  import {
+    Citation,
+    Footnote,
+    ReferenceList,
+    FootnoteList,
+    setupBibliography,
+    CreditList,
+  } from '@thomasfosterau/components/citations';
 
   setupBibliography(); // once, high in the page
-  const revision = { id: 'revision', kind: 'article', title: 'A revision of Rosa section Caninae', authors: ['Smith, J.'], year: 1998, container: 'Australian Systematic Botany' };
+  const revision = {
+    id: 'revision',
+    kind: 'article',
+    title: 'A revision of Rosa section Caninae',
+    authors: ['Smith, J.'],
+    year: 1998,
+    container: 'Australian Systematic Botany',
+  };
 </script>
 
 <p><em>Rosa canina</em> is circumscribed narrowly here<Citation citation={revision} />.</p>
 <ReferenceList />
 
 <!-- "Smith, J. and Jones, A." -->
-<CreditList role="author" credits={[{ name: 'Smith, J.', href: '/people/smith-j', itemtype: 'Person' }, { name: 'Jones, A.' }]} />
+<CreditList
+  role="author"
+  credits={[
+    { name: 'Smith, J.', href: '/people/smith-j', itemtype: 'Person' },
+    { name: 'Jones, A.' },
+  ]}
+/>
 ```
 
 A `Citation` or `Footnote` rendered with no `setupBibliography()` provider above it still works — `getBibliographyContext()` falls back to a fresh, standalone manager rather than throwing.

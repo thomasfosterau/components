@@ -5,8 +5,10 @@
   import UpgradingMap from '../../../src/lib/maps/UpgradingMap.svelte';
   import type { MapEngine } from '../../../src/lib/maps/engine.ts';
 
-  interface Props
-    extends Omit<ComponentProps<typeof UpgradingMap>, 'placeholder' | 'live' | 'alt'> {
+  interface Props extends Omit<
+    ComponentProps<typeof UpgradingMap>,
+    'placeholder' | 'live' | 'alt'
+  > {
     engine: MapEngine;
   }
 

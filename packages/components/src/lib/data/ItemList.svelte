@@ -117,7 +117,9 @@ A list in one of four shapes — `compact` links, `stacked` rows, a `grid` or `c
   const contentVisibility = $derived(lazyRender ? 'auto' : undefined);
   const intrinsicSize = $derived(lazyRender ? `auto ${estimateSize}px` : undefined);
 
-  function onFeedKeydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLElement }): void {
+  function onFeedKeydown(
+    event: KeyboardEvent & { currentTarget: EventTarget & HTMLElement },
+  ): void {
     onkeydown?.(event);
     if (!event.defaultPrevented) moveFeedFocus(event, event.currentTarget);
   }

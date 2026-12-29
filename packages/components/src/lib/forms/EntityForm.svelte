@@ -352,7 +352,8 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   );
   const gated = $derived(
     entries.some(
-      (entry) => P.isTagged(entry, 'widget') && entry.options.gate === true && getField(entry.key) === '',
+      (entry) =>
+        P.isTagged(entry, 'widget') && entry.options.gate === true && getField(entry.key) === '',
     ),
   );
   // The form's own (non-field) messages, then the caller's `messages` (a

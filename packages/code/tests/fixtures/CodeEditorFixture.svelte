@@ -11,8 +11,12 @@
     lint?: boolean;
   }
 
-  let { value = $bindable('{\n  "a": 1\n}'), readonly = false, tabIndents = true, lint = true }: Props =
-    $props();
+  let {
+    value = $bindable('{\n  "a": 1\n}'),
+    readonly = false,
+    tabIndents = true,
+    lint = true,
+  }: Props = $props();
   let cursorLine = $state(0);
   const trackCursor = EditorView.updateListener.of((update) => {
     cursorLine = update.state.doc.lineAt(update.state.selection.main.head).number;

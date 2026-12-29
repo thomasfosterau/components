@@ -63,11 +63,10 @@ A pan-and-zoom SVG surface over a `VectorDocument`, with each element drawn by a
 
   // The key and focus handlers are the surface's own; `onkey` and
   // `onFocusChange` are how a caller hears them.
-  interface Props
-    extends Omit<
-      SVGAttributes<SVGSVGElement>,
-      'width' | 'height' | 'class' | 'onkeydown' | 'onkeyup' | 'onfocus' | 'onblur'
-    > {
+  interface Props extends Omit<
+    SVGAttributes<SVGSVGElement>,
+    'width' | 'height' | 'class' | 'onkeydown' | 'onkeyup' | 'onfocus' | 'onblur'
+  > {
     /** The document to draw: its elements, viewport and grid. */
     doc: VectorDocument<T>;
     /**
@@ -235,7 +234,8 @@ A pan-and-zoom SVG surface over a `VectorDocument`, with each element drawn by a
     // Guarded rather than called bare: a test DOM (and an old browser) can
     // have the element without the method, and a TypeError here would take
     // the whole gesture with it.
-    if (typeof surface?.setPointerCapture === 'function') surface.setPointerCapture(event.pointerId);
+    if (typeof surface?.setPointerCapture === 'function')
+      surface.setPointerCapture(event.pointerId);
     dragging = event.pointerId;
     panning = tool === 'pan';
     lastScreen = { x: event.clientX, y: event.clientY };
@@ -367,7 +367,7 @@ A pan-and-zoom SVG surface over a `VectorDocument`, with each element drawn by a
          they are drawn. With scaleX absent or 1 the transform is the plain one. -->
     <g
       transform="translate({doc.viewport.offsetX},{doc.viewport.offsetY}) scale({doc.viewport.zoom *
-        (doc.viewport.scaleX ?? 1)},{doc.viewport.zoom})"
+      (doc.viewport.scaleX ?? 1)},{doc.viewport.zoom})"
     >
       {#if doc.grid.visible}
         <!-- Sized to swamp any reachable pan rather than tracked to the

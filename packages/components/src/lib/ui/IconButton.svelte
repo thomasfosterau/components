@@ -64,12 +64,7 @@ An icon-only button or link whose accessible name is a required `label`, shown a
 {#if tooltip}
   <Tooltip text={rest.label} side={tooltipSide}>
     {#snippet children({ props })}
-      <IconButtonCore
-        {...merge(props)}
-        label={rest.label}
-        icon={rest.icon}
-        focusableWhenDisabled
-      />
+      <IconButtonCore {...merge(props)} label={rest.label} icon={rest.icon} focusableWhenDisabled />
     {/snippet}
   </Tooltip>
 {:else}

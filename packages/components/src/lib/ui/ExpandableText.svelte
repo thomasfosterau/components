@@ -108,7 +108,9 @@ Long text clamped to a few lines with a "Show more" / "Show less" toggle that ap
     id={textId}
     class={[
       !expanded && !fade && lineClamp[lines],
-      !expanded && fade && 'overflow-hidden [mask-image:linear-gradient(to_bottom,black_60%,transparent)]',
+      !expanded &&
+        fade &&
+        'overflow-hidden [mask-image:linear-gradient(to_bottom,black_60%,transparent)]',
     ]}
     style:max-height={!expanded && fade ? `${lines}lh` : undefined}
   >

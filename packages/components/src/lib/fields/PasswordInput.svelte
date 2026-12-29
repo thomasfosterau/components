@@ -137,7 +137,15 @@ A password field with a "Show password" toggle and the `autocomplete` a password
   };
 </script>
 
-<div class={['input w-full', inputSize[size], invalid && 'input-error', revealable && 'pe-1', className]}>
+<div
+  class={[
+    'input w-full',
+    inputSize[size],
+    invalid && 'input-error',
+    revealable && 'pe-1',
+    className,
+  ]}
+>
   <input
     {...rest}
     bind:this={input}

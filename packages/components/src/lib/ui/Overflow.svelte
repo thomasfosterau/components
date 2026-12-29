@@ -137,7 +137,11 @@ A row that shows as many items as fit and moves the rest, lowest priority first,
 
   function attributesFor(entry: T, index: number): OverflowItemAttributes {
     return hidden.has(index)
-      ? { 'data-overflow-id': entry.id, 'data-overflow-hidden': '', style: 'flex-shrink: 0; display: none;' }
+      ? {
+          'data-overflow-id': entry.id,
+          'data-overflow-hidden': '',
+          style: 'flex-shrink: 0; display: none;',
+        }
       : { 'data-overflow-id': entry.id, style: 'flex-shrink: 0;' };
   }
 
@@ -160,7 +164,8 @@ A row that shows as many items as fit and moves the rest, lowest priority first,
     if (row === undefined) return;
     for (const wrapper of row.querySelectorAll<HTMLElement>(':scope > [data-overflow-id]')) {
       const id = wrapper.dataset['overflowId'];
-      if (id !== undefined && wrapper.style.display !== 'none') widths.set(id, wrapper.getBoundingClientRect().width);
+      if (id !== undefined && wrapper.style.display !== 'none')
+        widths.set(id, wrapper.getBoundingClientRect().width);
     }
     const style = getComputedStyle(row);
     const padding = Number.parseFloat(style.paddingLeft) + Number.parseFloat(style.paddingRight);
@@ -242,7 +247,12 @@ A row that shows as many items as fit and moves the rest, lowest priority first,
       {#if menuItem}
         {@render menuItem(entry, index)}
       {:else}
-        <MenuItem href={entry.href} onSelect={entry.onSelect} current={entry.current} disabled={entry.disabled}>
+        <MenuItem
+          href={entry.href}
+          onSelect={entry.onSelect}
+          current={entry.current}
+          disabled={entry.disabled}
+        >
           {entry.label}
         </MenuItem>
       {/if}

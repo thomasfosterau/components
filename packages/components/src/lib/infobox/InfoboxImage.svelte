@@ -17,8 +17,10 @@ The picture at the top of an `Infobox`, with its caption.
 <script lang="ts">
   import type { HTMLImgAttributes } from 'svelte/elements';
 
-  interface Props
-    extends Omit<HTMLImgAttributes, 'src' | 'alt' | 'width' | 'height' | 'loading' | 'class'> {
+  interface Props extends Omit<
+    HTMLImgAttributes,
+    'src' | 'alt' | 'width' | 'height' | 'loading' | 'class'
+  > {
     /** Image URL. */
     src: string;
     /** Alternative text; `''` only where the image is decoration. */

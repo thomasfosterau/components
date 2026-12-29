@@ -96,14 +96,13 @@
 
   const baseColumns = $derived(sortable ? columns : plainColumns);
   const shownColumns = $derived(
-    baseColumns.map(
-      (column, index): TableColumn<Row> =>
-        Object.assign(
-          {},
-          column,
-          rowHeader && index === 0 ? { rowHeader: true } : {},
-          index === baseColumns.length - 1 ? { headerClass, defaultHidden } : {},
-        ),
+    baseColumns.map((column, index): TableColumn<Row> =>
+      Object.assign(
+        {},
+        column,
+        rowHeader && index === 0 ? { rowHeader: true } : {},
+        index === baseColumns.length - 1 ? { headerClass, defaultHidden } : {},
+      ),
     ),
   );
 </script>
@@ -112,7 +111,13 @@
   <span>Sow something.</span>
 {/snippet}
 
-{#snippet bulkActions({ selected: chosen, clear }: { selected: ReadonlySet<string>; clear: () => void })}
+{#snippet bulkActions({
+  selected: chosen,
+  clear,
+}: {
+  selected: ReadonlySet<string>;
+  clear: () => void;
+})}
   <ToolbarButton
     onclick={() => {
       onArchive?.(chosen);

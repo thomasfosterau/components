@@ -43,21 +43,17 @@ The two-column detail-page shell: a header across the top, a body column and a s
     asideLabel?: string | undefined;
   }
 
-  let {
-    header,
-    body,
-    aside,
-    asideLabel = 'Summary',
-    class: className,
-    ...rest
-  }: Props = $props();
+  let { header, body, aside, asideLabel = 'Summary', class: className, ...rest }: Props = $props();
 </script>
 
 <div {...rest} class={['space-y-8', className]}>
   {@render header()}
 
   <div class="flex flex-col gap-8 lg:grid lg:grid-cols-3 lg:items-start">
-    <div data-testid="detail-body" class="min-w-0 space-y-8 lg:col-span-2 lg:col-start-1 lg:row-start-1">
+    <div
+      data-testid="detail-body"
+      class="min-w-0 space-y-8 lg:col-span-2 lg:col-start-1 lg:row-start-1"
+    >
       {@render body()}
     </div>
 

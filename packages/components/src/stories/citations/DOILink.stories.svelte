@@ -2,7 +2,11 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import DOILink from '../../lib/citations/DOILink.svelte';
 
-  const { Story } = defineMeta({ title: 'Citations/DOILink', component: DOILink, tags: ['autodocs'] });
+  const { Story } = defineMeta({
+    title: 'Citations/DOILink',
+    component: DOILink,
+    tags: ['autodocs'],
+  });
 </script>
 
 <Story name="Default" asChild>

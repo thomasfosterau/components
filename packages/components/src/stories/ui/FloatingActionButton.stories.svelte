@@ -42,18 +42,35 @@
   <!-- Scroll the list: the label folds away going down and returns going up. -->
   <div class="relative">
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-    <ul tabindex="0" aria-label="Planting log" class="divide-base-300 h-96 divide-y overflow-auto pb-24">
+    <ul
+      tabindex="0"
+      aria-label="Planting log"
+      class="divide-base-300 h-96 divide-y overflow-auto pb-24"
+    >
       {#each Array.from({ length: 40 }, (_, index) => index + 1) as row (row)}
         <li class="px-4 py-3">Planting {row}</li>
       {/each}
     </ul>
-    <FloatingActionButton label="New planting" icon={plus} extended collapseOnScroll class="absolute end-4 bottom-4" position="inline" />
+    <FloatingActionButton
+      label="New planting"
+      icon={plus}
+      extended
+      collapseOnScroll
+      class="absolute end-4 bottom-4"
+      position="inline"
+    />
   </div>
 </Story>
 
 <Story name="Link" asChild>
   <div class="p-4">
-    <FloatingActionButton label="New planting" icon={plus} href="/plantings/new" extended position="inline" />
+    <FloatingActionButton
+      label="New planting"
+      icon={plus}
+      href="/plantings/new"
+      extended
+      position="inline"
+    />
   </div>
 </Story>
 

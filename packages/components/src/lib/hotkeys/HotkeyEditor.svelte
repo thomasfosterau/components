@@ -183,7 +183,9 @@ A settings table of every registered command and its shortcut, each re-recordabl
           </td>
         </tr>
       {:else}
-        <tr><td colspan="3" class="text-base-content/60">{noMatchesLabel}</td></tr>
+        <tr>
+          <td colspan="3" class="text-base-content/60">{noMatchesLabel}</td>
+        </tr>
       {/each}
     </tbody>
   </table>

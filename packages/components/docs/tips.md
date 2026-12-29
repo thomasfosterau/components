@@ -40,7 +40,11 @@ store.register({
 
 <Tip config={{ id: 'welcome', title: 'Welcome', message: 'Track what you grow.' }} {store} />
 
-<PopoverTip config={{ id: 'search', title: 'Search across everything', message: 'One box, everything.' }} {store} placement="bottom">
+<PopoverTip
+  config={{ id: 'search', title: 'Search across everything', message: 'One box, everything.' }}
+  {store}
+  placement="bottom"
+>
   <button type="button" class="btn btn-primary">Search</button>
 </PopoverTip>
 ```
@@ -50,10 +54,20 @@ store.register({
 **A tour.** `Tour` strings several anchored steps into one guided sequence for first-run onboarding: wrap each target in a `TourAnchor step="…"` anywhere inside the `Tour`, and pass the steps (`{ id, title, message?, placement? }`) in order. The tour is one `TipConfig` in the same `TipStore`, registered like any tip: its `rules` and `frequency` decide whether it starts, Done `complete`s it and Skip or Escape `dismiss`es it, and `resetAll()` brings it back. A step whose anchor isn't mounted is skipped and left out of the count. Each step is a non-modal dialog that takes focus on its Next button; focus returns to where it was when the tour ends. Bind `step` to follow or move the reader's place, and pass the page's `stack` so Escape closes the topmost tip first.
 
 ```svelte
-<Tour config={{ id: 'garden-tour', title: 'Garden tour', frequency: 'once' }} {store} {stack} steps={[
-  { id: 'gardens', title: 'Your gardens', message: 'Every garden you keep is listed here.' },
-  { id: 'add', title: 'Add a plant', message: 'Start with what is already in the ground.', placement: 'right' },
-]}>
+<Tour
+  config={{ id: 'garden-tour', title: 'Garden tour', frequency: 'once' }}
+  {store}
+  {stack}
+  steps={[
+    { id: 'gardens', title: 'Your gardens', message: 'Every garden you keep is listed here.' },
+    {
+      id: 'add',
+      title: 'Add a plant',
+      message: 'Start with what is already in the ground.',
+      placement: 'right',
+    },
+  ]}
+>
   <TourAnchor step="gardens"><h2>Gardens</h2></TourAnchor>
   <TourAnchor step="add"><button type="button" class="btn">Add plant</button></TourAnchor>
 </Tour>

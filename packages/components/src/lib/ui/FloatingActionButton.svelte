@@ -84,7 +84,8 @@ The screen's one primary action as a floating button, optionally extended with i
   /** Collapse while the reader scrolls down, expand when they scroll up. */
   const followScroll: Attachment = () => {
     const target: HTMLElement | Window = scrollContainer ?? window;
-    const offset = (): number => (scrollContainer === undefined ? window.scrollY : scrollContainer.scrollTop);
+    const offset = (): number =>
+      scrollContainer === undefined ? window.scrollY : scrollContainer.scrollTop;
     let last = offset();
     const onscroll = (): void => {
       const now = offset();
@@ -113,11 +114,23 @@ The screen's one primary action as a floating button, optionally extended with i
 {/snippet}
 
 {#if resolved !== undefined}
-  <a {...linkAttributes} href={resolved} class={classes} data-fab {@attach tracksScroll ? followScroll : undefined}
-    >{@render body()}</a
+  <a
+    {...linkAttributes}
+    href={resolved}
+    class={classes}
+    data-fab
+    {@attach tracksScroll ? followScroll : undefined}
   >
+    {@render body()}
+  </a>
 {:else}
-  <button {...rest} type="button" class={classes} data-fab {@attach tracksScroll ? followScroll : undefined}
-    >{@render body()}</button
+  <button
+    {...rest}
+    type="button"
+    class={classes}
+    data-fab
+    {@attach tracksScroll ? followScroll : undefined}
   >
+    {@render body()}
+  </button>
 {/if}

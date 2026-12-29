@@ -31,16 +31,18 @@
 </script>
 
 <div style:width>
-<KanbanBoard
-  bind:columns
-  key={(card) => card.id}
-  cardLabel={(card) => card.name}
-  {onMove}
-  {enforceLimits}
->
-  {#snippet card(item)}<span>{item.name}</span>{/snippet}
-</KanbanBoard>
+  <KanbanBoard
+    bind:columns
+    key={(card) => card.id}
+    cardLabel={(card) => card.name}
+    {onMove}
+    {enforceLimits}
+  >
+    {#snippet card(item)}<span>{item.name}</span>{/snippet}
+  </KanbanBoard>
 </div>
-<output data-testid="columns"
-  >{columns.map((column) => `${column.id}: ${column.cards.map((c) => c.name).join(' ')}`).join(' | ')}</output
->
+<output data-testid="columns">
+  {columns
+    .map((column) => `${column.id}: ${column.cards.map((c) => c.name).join(' ')}`)
+    .join(' | ')}
+</output>

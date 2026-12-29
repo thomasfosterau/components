@@ -18,7 +18,9 @@
 
 {#snippet actions(direction: 'row' | 'column')}
   <div class={['flex gap-2', direction === 'column' && 'flex-col']}>
-    {#each ['Save', 'Share', 'Print'] as label (label)}<button type="button" class="btn">{label}</button>{/each}
+    {#each ['Save', 'Share', 'Print'] as label (label)}
+      <button type="button" class="btn">{label}</button>
+    {/each}
   </div>
 {/snippet}
 {#snippet row()}{@render actions('row')}{/snippet}

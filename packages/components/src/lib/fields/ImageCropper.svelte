@@ -174,7 +174,10 @@ Frames a chosen image: a fixed crop frame over an image the reader pans, zooms, 
     if (!(event.currentTarget instanceof HTMLImageElement)) {
       return;
     }
-    natural = { width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight };
+    natural = {
+      width: event.currentTarget.naturalWidth,
+      height: event.currentTarget.naturalHeight,
+    };
     const loaded: CropFrame = { source: natural, aspect, minZoom, maxZoom };
     const saved = untrack(() => area);
     view = saved ? viewOf(loaded, saved) : initialView(loaded);
@@ -237,7 +240,9 @@ Frames a chosen image: a fixed crop frame over an image the reader pans, zooms, 
 
   /** Home: centred and fully zoomed out, keeping the turn. */
   const recentre = (): void =>
-    update((f, v) => clampView(f, { ...initialView(f), rotation: v.rotation, straighten: v.straighten }));
+    update((f, v) =>
+      clampView(f, { ...initialView(f), rotation: v.rotation, straighten: v.straighten }),
+    );
 
   const keyChange = (event: KeyboardEvent): (() => void) | undefined => {
     const arrow = ARROWS[event.key];
@@ -270,14 +275,20 @@ Frames a chosen image: a fixed crop frame over an image the reader pans, zooms, 
     if (!a || !b) {
       return { centre: a ?? { x: 0, y: 0 }, spread: 0 };
     }
-    return { centre: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, spread: Math.hypot(a.x - b.x, a.y - b.y) };
+    return {
+      centre: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+      spread: Math.hypot(a.x - b.x, a.y - b.y),
+    };
   };
 
   /** A screen point as a vector from the frame's centre, in rotated-image pixels. */
   const focusOf = (node: HTMLElement, point: CropPoint): CropPoint => {
     const box = node.getBoundingClientRect();
     const scale = sourcePerPixel();
-    return { x: (point.x - box.left - box.width / 2) * scale, y: (point.y - box.top - box.height / 2) * scale };
+    return {
+      x: (point.x - box.left - box.width / 2) * scale,
+      y: (point.y - box.top - box.height / 2) * scale,
+    };
   };
 
   const onPointerDown = (event: PointerEvent): void => {
@@ -301,7 +312,10 @@ Frames a chosen image: a fixed crop frame over an image the reader pans, zooms, 
     const after = midpoint();
     const scale = sourcePerPixel();
     update((f, v) =>
-      panView(f, v, { x: (before.centre.x - after.centre.x) * scale, y: (before.centre.y - after.centre.y) * scale }),
+      panView(f, v, {
+        x: (before.centre.x - after.centre.x) * scale,
+        y: (before.centre.y - after.centre.y) * scale,
+      }),
     );
     if (before.spread > 0 && after.spread > 0) {
       zoomTo((view?.zoom ?? 1) * (after.spread / before.spread), focusOf(node, after.centre));
@@ -316,7 +330,10 @@ Frames a chosen image: a fixed crop frame over an image the reader pans, zooms, 
   const wheelZoom: Attachment<HTMLElement> = (node) => {
     const onWheel = (event: WheelEvent): void => {
       event.preventDefault();
-      zoomTo((view?.zoom ?? 1) * Math.exp(-event.deltaY * 0.002), focusOf(node, { x: event.clientX, y: event.clientY }));
+      zoomTo(
+        (view?.zoom ?? 1) * Math.exp(-event.deltaY * 0.002),
+        focusOf(node, { x: event.clientX, y: event.clientY }),
+      );
     };
     node.addEventListener('wheel', onWheel, { passive: false });
     return () => node.removeEventListener('wheel', onWheel);
@@ -374,7 +391,7 @@ Frames a chosen image: a fixed crop frame over an image the reader pans, zooms, 
       style:top="0"
       style:max-width="none"
       style:transform-origin="0 0"
-      style:transform={transform}
+      style:transform
       style:visibility={transform ? 'visible' : 'hidden'}
     />
     {#if round}

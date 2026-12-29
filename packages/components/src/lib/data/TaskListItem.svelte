@@ -6,7 +6,8 @@ One task in a `TaskList`: a linked title, an optional hint and a status tag.
   described by the hint and status ("Add beds, link, Completed") and stretched
   over the row. Without a link (`'cannot-start'`, or no `href`) the title is
   plain text: HTML has no disabled link.
---><script lang="ts">
+-->
+<script lang="ts">
   import type { HTMLLiAttributes } from 'svelte/elements';
   import { safeHref } from '../links/safe-href.ts';
   import Badge from '../ui/Badge.svelte';

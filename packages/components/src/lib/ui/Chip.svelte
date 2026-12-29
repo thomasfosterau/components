@@ -41,15 +41,7 @@ A colour swatch beside a short code, for legends, result rows and filter lists.
     size?: ChipSize | undefined;
   }
 
-  let {
-    label,
-    title,
-    href,
-    colourToken,
-    size = 'md',
-    class: className,
-    ...rest
-  }: Props = $props();
+  let { label, title, href, colourToken, size = 'md', class: className, ...rest }: Props = $props();
 
   const context = getComponentsContext();
   const resolved = $derived(resolveSafeHref(href, false, (path) => context.href(path)));

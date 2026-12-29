@@ -127,7 +127,9 @@ An application menu behind a trigger — a bits-ui dropdown of `MenuItem`s style
   let input = $state<HTMLInputElement | null>(null);
   // With a search box the frame moves out to the content, around box and list.
   const listClass = $derived(
-    filterable ? 'menu w-full p-2' : 'menu bg-base-100 rounded-box w-56 p-2 shadow-md forced-colors:border',
+    filterable
+      ? 'menu w-full p-2'
+      : 'menu bg-base-100 rounded-box w-56 p-2 shadow-md forced-colors:border',
   );
 
   /** Opened by a resting mouse, and not yet pinned by a click. */
@@ -204,8 +206,11 @@ An application menu behind a trigger — a bits-ui dropdown of `MenuItem`s style
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     event.preventDefault();
     const menu = input?.closest('[role="menu"]');
-    const candidates = menu?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([data-disabled])');
-    const target = event.key === 'ArrowDown' ? candidates?.[0] : candidates?.[candidates.length - 1];
+    const candidates = menu?.querySelectorAll<HTMLElement>(
+      '[role^="menuitem"]:not([data-disabled])',
+    );
+    const target =
+      event.key === 'ArrowDown' ? candidates?.[0] : candidates?.[candidates.length - 1];
     target?.focus();
   }
 </script>
@@ -250,7 +255,9 @@ An application menu behind a trigger — a bits-ui dropdown of `MenuItem`s style
             {@render children()}
           </ul>
           {#if filterable}
-            <p role="status" class="text-base-content/60 px-4 pb-2 text-sm empty:hidden">{empty ? emptyLabel : ''}</p>
+            <p role="status" class="text-base-content/60 px-4 pb-2 text-sm empty:hidden">
+              {empty ? emptyLabel : ''}
+            </p>
           {/if}
         </MenuPanel>
       {/snippet}

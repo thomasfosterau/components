@@ -18,7 +18,13 @@ An area for several `FloatingPanel`s, like a desktop's windows: a Window menu th
   import MenuRadioGroup from './MenuRadioGroup.svelte';
   import MenuRadioItem from './MenuRadioItem.svelte';
   import MenuSeparator from './MenuSeparator.svelte';
-  import { cascadeRects, innerSize, setPanelWorkspace, tileRects, type WorkspacePanel } from './panel-workspace.ts';
+  import {
+    cascadeRects,
+    innerSize,
+    setPanelWorkspace,
+    tileRects,
+    type WorkspacePanel,
+  } from './panel-workspace.ts';
   import Toolbar from './Toolbar.svelte';
   import ToolbarButton from './ToolbarButton.svelte';
 
@@ -138,7 +144,13 @@ An area for several `FloatingPanel`s, like a desktop's windows: a Window menu th
     };
 </script>
 
-<section {...rest} aria-label={label} class={className} style:display="flex" style:flex-direction="column">
+<section
+  {...rest}
+  aria-label={label}
+  class={className}
+  style:display="flex"
+  style:flex-direction="column"
+>
   {#if windowMenu}
     <div class="flex items-center gap-2 pb-1">
       <DropdownMenu label={windowMenuLabel} align="start">
@@ -155,9 +167,15 @@ An area for several `FloatingPanel`s, like a desktop's windows: a Window menu th
           {/each}
         </MenuRadioGroup>
         <MenuSeparator />
-        <MenuItem disabled={front === undefined} onSelect={() => front?.setStage('minimized')}>{minimizeLabel}</MenuItem>
-        <MenuItem disabled={placed.length === 0} onSelect={() => arrange(tileRects)}>{tileLabel}</MenuItem>
-        <MenuItem disabled={placed.length === 0} onSelect={() => arrange(cascadeRects)}>{cascadeLabel}</MenuItem>
+        <MenuItem disabled={front === undefined} onSelect={() => front?.setStage('minimized')}>
+          {minimizeLabel}
+        </MenuItem>
+        <MenuItem disabled={placed.length === 0} onSelect={() => arrange(tileRects)}>
+          {tileLabel}
+        </MenuItem>
+        <MenuItem disabled={placed.length === 0} onSelect={() => arrange(cascadeRects)}>
+          {cascadeLabel}
+        </MenuItem>
         <MenuItem disabled={open.length === 0} onSelect={closeAll}>{closeAllLabel}</MenuItem>
       </DropdownMenu>
     </div>
@@ -176,7 +194,12 @@ An area for several `FloatingPanel`s, like a desktop's windows: a Window menu th
   {#if tray.length > 0}
     <Toolbar label={trayLabel} class="pt-1">
       {#each tray as panel (panel)}
-        <ToolbarButton size="sm" {@attach trayButton(panel)} aria-label={restoreLabel(panel.title())} onclick={() => panel.activate()}>
+        <ToolbarButton
+          size="sm"
+          {@attach trayButton(panel)}
+          aria-label={restoreLabel(panel.title())}
+          onclick={() => panel.activate()}
+        >
           {panel.title()}
         </ToolbarButton>
       {/each}

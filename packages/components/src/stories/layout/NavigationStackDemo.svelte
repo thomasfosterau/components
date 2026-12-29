@@ -23,7 +23,11 @@
 
   const go = async (to: string): Promise<void> => {
     const { promise: complete, resolve } = Promise.withResolvers<void>();
-    const wait = stack.onNavigate({ type: 'link', to: { url: new URL(to, 'https://example.test') }, complete });
+    const wait = stack.onNavigate({
+      type: 'link',
+      to: { url: new URL(to, 'https://example.test') },
+      complete,
+    });
     if (wait) await wait;
     path = to;
     await tick();

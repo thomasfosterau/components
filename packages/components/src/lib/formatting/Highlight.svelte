@@ -63,5 +63,7 @@ Best-effort client-side highlighting of query tokens in a search result.
 {#each segments as segment, i (i)}
   {#if segment.match}
     <mark class="bg-warning/30 text-base-content rounded-sm px-0.5">{segment.text}</mark>
-  {:else}{segment.text}{/if}
+  {:else}
+    {segment.text}
+  {/if}
 {/each}

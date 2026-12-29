@@ -60,7 +60,10 @@
 </Story>
 
 <Story name="Paste" asChild>
-  <FormField label="Sign-in code" hint="Paste “123 456” from the email; spaces and hyphens are dropped.">
+  <FormField
+    label="Sign-in code"
+    hint="Paste “123 456” from the email; spaces and hyphens are dropped."
+  >
     {#snippet children(control)}
       <PinInput {...control} />
     {/snippet}

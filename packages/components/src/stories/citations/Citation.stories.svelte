@@ -27,7 +27,11 @@
     place: 'Sydney',
   };
 
-  const { Story } = defineMeta({ title: 'Citations/Citation', component: Citation, tags: ['autodocs'] });
+  const { Story } = defineMeta({
+    title: 'Citations/Citation',
+    component: Citation,
+    tags: ['autodocs'],
+  });
 </script>
 
 <!-- Each story gets its own `BibliographyProvider`, so the numbering in one
@@ -37,9 +41,10 @@
     {#snippet children()}
       <article class="prose max-w-none">
         <p>
-          <em>Rosa canina</em> is circumscribed narrowly here<Citation citation={revision} />, following
-          the revision that separated it from <em>R. corymbifera</em><Citation citation={revision} />. The
-          New South Wales treatment takes the broader view<Citation citation={flora} />.
+          <em>Rosa canina</em> is circumscribed narrowly here<Citation citation={revision} />,
+          following the revision that separated it from <em>R. corymbifera</em><Citation
+            citation={revision}
+          />. The New South Wales treatment takes the broader view<Citation citation={flora} />.
         </p>
       </article>
       <ReferenceList />

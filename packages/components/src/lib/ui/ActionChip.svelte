@@ -80,7 +80,16 @@ A compact pill control: an assist chip (a contextual action), a filter chip (a t
     {@render children()}
   </ToggleButton>
 {:else if href !== undefined}
-  <LinkButton {...rest} {href} shape="pill" {size} {disabled} {icon} variant="outline" class={classes}>
+  <LinkButton
+    {...rest}
+    {href}
+    shape="pill"
+    {size}
+    {disabled}
+    {icon}
+    variant="outline"
+    class={classes}
+  >
     {@render children()}
   </LinkButton>
 {:else}

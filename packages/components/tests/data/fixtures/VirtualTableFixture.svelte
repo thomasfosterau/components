@@ -12,7 +12,11 @@
   let { count = 10_000, total, measure = false }: Props = $props();
 
   const items = $derived(
-    Array.from({ length: count }, (_, index) => ({ id: index, taxon: `Taxon ${index + 1}`, count: index % 9 })),
+    Array.from({ length: count }, (_, index) => ({
+      id: index,
+      taxon: `Taxon ${index + 1}`,
+      count: index % 9,
+    })),
   );
 </script>
 

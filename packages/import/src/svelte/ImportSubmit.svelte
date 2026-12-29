@@ -299,7 +299,11 @@ The import's last step: map every row of the table, let the user fix or leave ou
   const invalidCount = $derived(kept?.invalid.length ?? 0);
   const blocked = $derived(invalidRows === 'block' && invalidCount > 0);
   const unlisted = $derived(Math.max(0, invalidCount - issueLimit));
-  const policyLabels = $derived({ block: blockedLabel, exclude: excludedLabel, allow: allowedLabel });
+  const policyLabels = $derived({
+    block: blockedLabel,
+    exclude: excludedLabel,
+    allow: allowedLabel,
+  });
   const policyLabel = $derived(policyLabels[invalidRows]);
   const counts = $derived(kept === undefined ? [] : issueCounts(kept));
   const rows = $derived(
@@ -430,7 +434,13 @@ The import's last step: map every row of the table, let the user fix or leave ou
 
   {#if ready !== undefined}
     <div>
-      <Button tone="primary" type="button" disabled={blocked || submitting || remapping > 0} loading={submitting} onclick={submit}>
+      <Button
+        tone="primary"
+        type="button"
+        disabled={blocked || submitting || remapping > 0}
+        loading={submitting}
+        onclick={submit}
+      >
         {submitMessage(ready.records.length)}
       </Button>
     </div>

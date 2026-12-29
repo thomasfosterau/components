@@ -72,7 +72,16 @@ Buttons, badges and surfaces — the family every other family builds on: `Alert
 
 ```svelte
 <script lang="ts">
-  import { Button, LinkButton, Link, Card, EmptyState, Alert, Heading, Disclosure } from '@thomasfosterau/components';
+  import {
+    Button,
+    LinkButton,
+    Link,
+    Card,
+    EmptyState,
+    Alert,
+    Heading,
+    Disclosure,
+  } from '@thomasfosterau/components';
   import { Plus } from '@lucide/svelte';
 </script>
 
@@ -102,7 +111,14 @@ Buttons, badges and surfaces — the family every other family builds on: `Alert
 
 ```svelte
 <script lang="ts">
-  import { Menu, DropdownMenu, MenuItem, MenuSeparator, Button, ThemeToggle } from '@thomasfosterau/components';
+  import {
+    Menu,
+    DropdownMenu,
+    MenuItem,
+    MenuSeparator,
+    Button,
+    ThemeToggle,
+  } from '@thomasfosterau/components';
   import { ChevronDown } from '@lucide/svelte';
 </script>
 
@@ -115,7 +131,9 @@ Buttons, badges and surfaces — the family every other family builds on: `Alert
 <!-- Account menu: bits-ui roving focus, typeahead, Escape, focus return. -->
 <DropdownMenu label="Account">
   {#snippet trigger({ props })}
-    <Button {...props} variant="ghost">Ada Lovelace<ChevronDown class="size-4" aria-hidden="true" /></Button>
+    <Button {...props} variant="ghost">
+      Ada Lovelace<ChevronDown class="size-4" aria-hidden="true" />
+    </Button>
   {/snippet}
   <MenuItem href="/account">Your profile</MenuItem>
   <MenuSeparator />

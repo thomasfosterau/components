@@ -17,7 +17,15 @@
     {#snippet avatar()}<img src="data:," alt="" class="w-8 rounded-full" />{/snippet}
     The tomatoes need staking.
   </ChatBubble>
-  <ChatBubble author="You" sentAt={now - 3 * 60_000} relative side="end" tone="primary" class="mt-2" data-testid="you">
+  <ChatBubble
+    author="You"
+    sentAt={now - 3 * 60_000}
+    relative
+    side="end"
+    tone="primary"
+    class="mt-2"
+    data-testid="you"
+  >
     On it this afternoon.
     {#snippet footer()}Delivered{/snippet}
   </ChatBubble>

@@ -15,11 +15,10 @@ A date on scrolling wheels (day | month | year in the locale's order): a touch-f
     type WheelDateLabels,
   } from './wheel-dates.ts';
 
-  interface Props
-    extends Omit<
-      ComponentProps<typeof WheelPicker>,
-      'columns' | 'value' | 'separators' | 'serialize' | 'onValueChange'
-    > {
+  interface Props extends Omit<
+    ComponentProps<typeof WheelPicker>,
+    'columns' | 'value' | 'separators' | 'serialize' | 'onValueChange'
+  > {
     /** The date; shows today (within range) while `undefined`. Bindable. */
     value?: CalendarDate | undefined;
     /** Earliest date. @defaultValue 1 January, 100 years ago */

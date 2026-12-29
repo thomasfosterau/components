@@ -1,6 +1,15 @@
 <script module lang="ts">
   import { defineMeta } from '@storybook/addon-svelte-csf';
-  import { AlignCenter, AlignLeft, Bold, Hand, Italic, MousePointer2, Pencil, Undo2 } from '@lucide/svelte';
+  import {
+    AlignCenter,
+    AlignLeft,
+    Bold,
+    Hand,
+    Italic,
+    MousePointer2,
+    Pencil,
+    Undo2,
+  } from '@lucide/svelte';
   import Button from '../../lib/ui/Button.svelte';
   import ButtonGroup from '../../lib/ui/ButtonGroup.svelte';
   import Toolbar from '../../lib/ui/Toolbar.svelte';
@@ -129,7 +138,11 @@
   <div class="flex flex-col gap-6">
     {#each widths as width (width)}
       <div style="width: {width}px;">
-        <ButtonGroup label="Bed actions" items={bedActions.filter((action) => action.href === undefined)} overflow>
+        <ButtonGroup
+          label="Bed actions"
+          items={bedActions.filter((action) => action.href === undefined)}
+          overflow
+        >
           {#snippet item(action, _index, attributes)}
             <Button {...attributes} class="join-item">{action.label}</Button>
           {/snippet}

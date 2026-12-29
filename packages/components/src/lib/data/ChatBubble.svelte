@@ -86,20 +86,35 @@ One message of a `MessageThread`: author, time, avatar, the body and a status li
 </script>
 
 <li>
-  <article {...rest} aria-labelledby={headerId} class={['chat', sideClass[side], grouped && 'pt-0', className]}>
+  <article
+    {...rest}
+    aria-labelledby={headerId}
+    class={['chat', sideClass[side], grouped && 'pt-0', className]}
+  >
     {#if avatar}
-      <div class={['chat-image avatar', grouped && 'invisible']} aria-hidden="true">{@render avatar()}</div>
+      <div class={['chat-image avatar', grouped && 'invisible']} aria-hidden="true">
+        {@render avatar()}
+      </div>
     {/if}
     <div class={['chat-header', grouped && 'sr-only']} id={headerId}>
-      {author}{#if sentAt !== undefined}<span class="sr-only">,</span>
+      {author}{#if sentAt !== undefined}
+        <span class="sr-only">,</span>
         {#if relative}
           <RelativeTime value={sentAt} {locales} class="text-xs opacity-60" />
         {:else}
-          <DateTime value={sentAt} {locales} dateStyle="medium" timeStyle="short" class="text-xs opacity-60" />
+          <DateTime
+            value={sentAt}
+            {locales}
+            dateStyle="medium"
+            timeStyle="short"
+            class="text-xs opacity-60"
+          />
         {/if}
       {/if}
     </div>
-    <div class={['chat-bubble', tone !== undefined && chatBubbleTone[tone]]}>{@render children()}</div>
+    <div class={['chat-bubble', tone !== undefined && chatBubbleTone[tone]]}>
+      {@render children()}
+    </div>
     {#if footer}
       <div class="chat-footer opacity-60">{@render footer()}</div>
     {/if}

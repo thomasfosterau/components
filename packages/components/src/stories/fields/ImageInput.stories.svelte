@@ -33,7 +33,8 @@
       {/snippet}
     </FormField>
     <p class="text-base-content/70 mt-3 text-sm">
-      Measured: {width !== undefined && height !== undefined ? `${width} × ${height}` : 'nothing yet'}
+      Measured:
+      {width !== undefined && height !== undefined ? `${width} × ${height}` : 'nothing yet'}
     </p>
   </div>
 </Story>
@@ -52,7 +53,8 @@
       {/snippet}
     </FormField>
     <p class="text-base-content/70 mt-3 text-sm">
-      Crop: {avatarArea
+      Crop:
+      {avatarArea
         ? `${Math.round(avatarArea.width)} × ${Math.round(avatarArea.height)} at ${Math.round(avatarArea.x)}, ${Math.round(avatarArea.y)}`
         : 'none yet'}
     </p>
@@ -66,13 +68,19 @@
         <ImageInput
           {...control}
           name="cover"
-          crop={{ aspect: 16 / 9, straighten: true, output: 'blob', encode: { type: 'image/webp', maxSize: 1600 } }}
+          crop={{
+            aspect: 16 / 9,
+            straighten: true,
+            output: 'blob',
+            encode: { type: 'image/webp', maxSize: 1600 },
+          }}
           bind:file={coverFile}
         />
       {/snippet}
     </FormField>
     <p class="text-base-content/70 mt-3 text-sm">
-      File: {coverFile ? `${coverFile.name}, ${coverFile.type}, ${coverFile.size} bytes` : 'none yet'}
+      File:
+      {coverFile ? `${coverFile.name}, ${coverFile.type}, ${coverFile.size} bytes` : 'none yet'}
     </p>
   </div>
 </Story>

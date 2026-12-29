@@ -210,7 +210,8 @@ A draggable, resizable, non-modal panel floating over the page or a boundary ele
     (first ?? handle ?? panel)?.focus();
   };
 
-  const joinRing: Attachment<HTMLElement> = (node) => panelRing.add({ element: node, focus: focusInside });
+  const joinRing: Attachment<HTMLElement> = (node) =>
+    panelRing.add({ element: node, focus: focusInside });
 
   /** In a workspace, a minimised panel leaves the area for the workspace's tray. */
   const inTray = $derived(workspace !== undefined && minimized);
@@ -336,7 +337,13 @@ A draggable, resizable, non-modal panel floating over the page or a boundary ele
       return resizeRect(current.start, dx, dy, bounds, limits);
     }
     const right = current.start.x + current.start.width;
-    const grown = resizeRect({ ...current.start, x: 0 }, -dx, dy, { ...bounds, width: right }, limits);
+    const grown = resizeRect(
+      { ...current.start, x: 0 },
+      -dx,
+      dy,
+      { ...bounds, width: right },
+      limits,
+    );
     return { ...grown, x: right - grown.width };
   };
 
@@ -441,7 +448,14 @@ A draggable, resizable, non-modal panel floating over the page or a boundary ele
     tooltip={false}
     onclick={() => toggleStage('maximized')}
   />
-  <IconButton label={closeLabel} icon={closeIcon} size="xs" variant="ghost" tooltip={false} onclick={close} />
+  <IconButton
+    label={closeLabel}
+    icon={closeIcon}
+    size="xs"
+    variant="ghost"
+    tooltip={false}
+    onclick={close}
+  />
 {/snippet}
 
 {#snippet grip()}

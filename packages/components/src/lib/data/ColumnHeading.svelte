@@ -27,7 +27,12 @@ A column header's content: the sort button when the column sorts, else its text;
 </script>
 
 {#if sortable}
-  <button {...rest} type="button" class="link link-hover inline-flex items-center gap-1" aria-label={label}>
+  <button
+    {...rest}
+    type="button"
+    class="link link-hover inline-flex items-center gap-1"
+    aria-label={label}
+  >
     {header}
     <span aria-hidden="true" class="text-xs">{indicator}</span>
   </button>

@@ -17,7 +17,16 @@
     },
   });
 
-  const tones = ['neutral', 'primary', 'secondary', 'accent', 'info', 'success', 'warning', 'error'] as const;
+  const tones = [
+    'neutral',
+    'primary',
+    'secondary',
+    'accent',
+    'info',
+    'success',
+    'warning',
+    'error',
+  ] as const;
 </script>
 
 <Story name="Horizontal" asChild>

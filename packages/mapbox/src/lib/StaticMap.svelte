@@ -31,11 +31,10 @@ A map as one raster image from the Mapbox Static Images API.
   // `style` is omitted from the spread because this component's `style` prop is
   // the MAP style, not the element's inline CSS — one of the two has to give,
   // and renaming the map one would diverge from every other component here.
-  interface Props
-    extends Omit<
-      HTMLImgAttributes,
-      'src' | 'srcset' | 'alt' | 'width' | 'height' | 'class' | 'style'
-    > {
+  interface Props extends Omit<
+    HTMLImgAttributes,
+    'src' | 'srcset' | 'alt' | 'width' | 'height' | 'class' | 'style'
+  > {
     /** The Mapbox style: its account (`mapbox` for the stock styles) and id. */
     style: MapStyle;
     /** A camera, a bounding box to fit, or `auto` to frame the overlay. */

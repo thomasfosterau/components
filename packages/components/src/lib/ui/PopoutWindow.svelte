@@ -25,8 +25,10 @@ Content that can be popped out into a separate always-on-top window (Document Pi
     type PopoutSize,
   } from './popout.ts';
 
-  interface Props
-    extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'placeholder'> {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    'title' | 'children' | 'placeholder'
+  > {
     /** The window's title, and what the placeholder says went out. */
     title: string;
     /** The content, rendered here or in the other window. */
@@ -127,7 +129,11 @@ Content that can be popped out into a separate always-on-top window (Document Pi
         win,
         title,
         content: (body) => {
-          const component = mount(PopoutBody, { target: body, props: { body, children }, context: contexts });
+          const component = mount(PopoutBody, {
+            target: body,
+            props: { body, children },
+            context: contexts,
+          });
           return () => void unmount(component);
         },
         onClosed: () => void dock(),

@@ -65,10 +65,18 @@
       >
         Back 10 seconds
       </button>
-      <button type="button" class="btn btn-sm" disabled={!ready} aria-pressed={muted} onclick={() => (muted = !muted)}>
+      <button
+        type="button"
+        class="btn btn-sm"
+        disabled={!ready}
+        aria-pressed={muted}
+        onclick={() => (muted = !muted)}
+      >
         Mute
       </button>
-      <output class="text-sm tabular-nums">{clock(currentTime)} / {clock(duration)} · {playerState ?? 'not loaded'}</output>
+      <output class="text-sm tabular-nums">
+        {clock(currentTime)} / {clock(duration)} · {playerState ?? 'not loaded'}
+      </output>
     </div>
   </div>
 </Story>

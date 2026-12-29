@@ -246,7 +246,7 @@ A bottom toolbar for an app's own tabs, as mobile Safari's address bar: swipe it
     {@attach followCurrent}
     {onscrollend}
     aria-hidden="true"
-    class="flex min-w-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
+    class="flex min-w-0 flex-1 snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain"
   >
     {#each tabs as tab (tab.id)}
       <span class="w-full shrink-0 snap-center snap-always truncate px-2 text-center font-medium">

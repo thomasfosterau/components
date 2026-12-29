@@ -27,7 +27,9 @@ One Schema.org JSON-LD node as an XSS-safe `<script type="application/ld+json">`
   // `<script>`.
   const open = '<script type="application/ld+json">';
   const close = '<' + '/script>';
-  const block = $derived(data === null || data === undefined ? undefined : open + serializeJsonLd(data) + close);
+  const block = $derived(
+    data === null || data === undefined ? undefined : open + serializeJsonLd(data) + close,
+  );
 </script>
 
 <svelte:head>

@@ -385,7 +385,10 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
   function navigationKey(event: KeyboardEvent, index: number, entry: VisibleTreeNode<T>): boolean {
     const { node } = entry;
     // In RTL a child sits to the left, so Left expands and Right collapses.
-    const inline = arrowKeys('horizontal', readingDirection(context, elementOf(event.currentTarget)));
+    const inline = arrowKeys(
+      'horizontal',
+      readingDirection(context, elementOf(event.currentTarget)),
+    );
     const key = inline.next.includes(event.key)
       ? 'ArrowRight'
       : inline.previous.includes(event.key)
@@ -395,7 +398,9 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
       case 'ArrowDown':
       case 'ArrowUp': {
         const target =
-          visible[event.key === 'ArrowDown' ? nextTreeIndex(visible, index) : previousTreeIndex(index)];
+          visible[
+            event.key === 'ArrowDown' ? nextTreeIndex(visible, index) : previousTreeIndex(index)
+          ];
         focusNode(target?.node);
         if (event.shiftKey && selection === 'multiple' && target !== undefined) select(target.node);
         return true;
@@ -480,7 +485,10 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
   };
 
   /** `aria-selected`, which a checkbox tree or `selection="none"` leaves out. */
-  function selectedState(isSelected: boolean, check: boolean | 'mixed' | undefined): boolean | undefined {
+  function selectedState(
+    isSelected: boolean,
+    check: boolean | 'mixed' | undefined,
+  ): boolean | undefined {
     return selection === 'none' || check !== undefined ? undefined : isSelected;
   }
 

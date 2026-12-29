@@ -39,7 +39,15 @@
   {#snippet template()}
     <FormField label="Slope angle" hint="From flat (0°) to vertical and over (180°).">
       {#snippet children(control)}
-        <AngleSlider {...control} min={0} max={180} zero="east" marks={slopeMarks} value={30} tone="secondary" />
+        <AngleSlider
+          {...control}
+          min={0}
+          max={180}
+          zero="east"
+          marks={slopeMarks}
+          value={30}
+          tone="secondary"
+        />
       {/snippet}
     </FormField>
   {/snippet}

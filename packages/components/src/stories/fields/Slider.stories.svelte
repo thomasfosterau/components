@@ -39,12 +39,25 @@
 
 <Story name="Ticks" asChild>
   <div class="max-w-sm">
-    <Slider label="Minimum hours of sun" min={0} max={8} value={4} ticks formatValue={(v) => `${v} h`} />
+    <Slider
+      label="Minimum hours of sun"
+      min={0}
+      max={8}
+      value={4}
+      ticks
+      formatValue={(v) => `${v} h`}
+    />
   </div>
 </Story>
 
 <Story name="Vertical" asChild>
-  <Slider label="Water level" orientation="vertical" value={60} tone="info" formatValue={(v) => `${v}%`} />
+  <Slider
+    label="Water level"
+    orientation="vertical"
+    value={60}
+    tone="info"
+    formatValue={(v) => `${v}%`}
+  />
 </Story>
 
 <Story name="Invalid" asChild>
@@ -56,7 +69,11 @@
 <Story name="Inside FormField" asChild>
   <!-- `{...control}` alone names it: every thumb is `aria-labelledby` the FormField's `labelId`. -->
   <div class="max-w-sm">
-    <FormField label="Hours of sun" hint="Full sun is six hours or more." errors={['Most roses need at least four hours.']}>
+    <FormField
+      label="Hours of sun"
+      hint="Full sun is six hours or more."
+      errors={['Most roses need at least four hours.']}
+    >
       {#snippet children(control)}
         <Slider {...control} name="sun" min={0} max={12} value={3} formatValue={(v) => `${v} h`} />
       {/snippet}

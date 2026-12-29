@@ -27,7 +27,6 @@
   const cssLength = (value: number | string): string =>
     typeof value === 'number' ? `${value}px` : value;
 
-
   const defaultReplaceHash = (hash: string): void => {
     history.replaceState(history.state, '', hash);
   };
@@ -179,7 +178,10 @@
     const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
     if (target === null || event.button !== 0 || modified) return;
     event.preventDefault();
-    target.scrollIntoView({ behavior: prefersReducedMotion.current ? 'auto' : 'smooth', block: 'start' });
+    target.scrollIntoView({
+      behavior: prefersReducedMotion.current ? 'auto' : 'smooth',
+      block: 'start',
+    });
     focusElement(target, { preventScroll: true });
     replaceHash(`#${id}`);
     active = id;

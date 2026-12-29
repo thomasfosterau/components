@@ -20,7 +20,9 @@ The overlay on a loading or expired `QRCode`; internal, not exported.
   <span class="bg-base-100/80 absolute inset-0 flex flex-col items-center justify-center gap-2">
     <span class="font-semibold">{expiredLabel}</span>
     {#if onRefresh}
-      <button type="button" class="btn btn-sm btn-primary" onclick={onRefresh}>{refreshLabel}</button>
+      <button type="button" class="btn btn-sm btn-primary" onclick={onRefresh}>
+        {refreshLabel}
+      </button>
     {/if}
   </span>
 {/if}

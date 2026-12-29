@@ -11,12 +11,27 @@
   let value = $state(50);
 </script>
 
-<ImageCompare aria-label="Bed 4, March and November" bind:value {dir} {valueText} beforeLabel="March" afterLabel="November">
+<ImageCompare
+  aria-label="Bed 4, March and November"
+  bind:value
+  {dir}
+  {valueText}
+  beforeLabel="March"
+  afterLabel="November"
+>
   {#snippet before()}
-    <div role="img" aria-label="Bed 4 in March" style="width: 400px; height: 200px; background: #686;"></div>
+    <div
+      role="img"
+      aria-label="Bed 4 in March"
+      style="width: 400px; height: 200px; background: #686;"
+    ></div>
   {/snippet}
   {#snippet after()}
-    <div role="img" aria-label="Bed 4 in November" style="width: 400px; height: 200px; background: #864;"></div>
+    <div
+      role="img"
+      aria-label="Bed 4 in November"
+      style="width: 400px; height: 200px; background: #864;"
+    ></div>
   {/snippet}
 </ImageCompare>
 <output data-testid="bound">{value}</output>

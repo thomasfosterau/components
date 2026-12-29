@@ -35,7 +35,16 @@
   }: Props = $props();
 </script>
 
-<Toaster {position} {regionLabel} {dismissLabel} {durationMs} {actionDurationMs} {actionHint} {formatActionError} {relay}>
+<Toaster
+  {position}
+  {regionLabel}
+  {dismissLabel}
+  {durationMs}
+  {actionDurationMs}
+  {actionHint}
+  {formatActionError}
+  {relay}
+>
   <ToasterPusher durationMs={toastDurationMs} {onAction} {work} />
   <button type="button">Elsewhere</button>
 </Toaster>

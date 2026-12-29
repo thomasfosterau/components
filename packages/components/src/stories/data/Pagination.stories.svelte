@@ -20,8 +20,7 @@
 <script lang="ts">
   // The link form keeps the page's own query string, which is what stops a
   // filtered list losing its filter on page two.
-  const href = (offset: number): string =>
-    pageHref('/contests?q=alb', { offset, limit: 20 });
+  const href = (offset: number): string => pageHref('/contests?q=alb', { offset, limit: 20 });
 
   let offset = $state(40);
 </script>

@@ -56,7 +56,9 @@ Beside a field label, pass it as `FormField`'s `help` snippet. It renders after 
 ```svelte
 <FormField label="Zone">
   {#snippet help()}
-    <ContextualHelp title="Hardiness zone">The coldest winter your plants can survive.</ContextualHelp>
+    <ContextualHelp title="Hardiness zone">
+      The coldest winter your plants can survive.
+    </ContextualHelp>
   {/snippet}
   {#snippet children(control)}
     <TextInput {...control} />
@@ -111,9 +113,16 @@ Which colour control: `ColorSwatchGroup` (in the barrel) when the reader picks f
 
 ```svelte
 <FormField label="Bed colour">
-  {#snippet children(control)}<ColorPicker {...control} name="colour" swatches={bedColours} bind:value={colour} />{/snippet}
+  {#snippet children(control)}
+    <ColorPicker {...control} name="colour" swatches={bedColours} bind:value={colour} />
+  {/snippet}
 </FormField>
-<ColorSwatchGroup label="Tag colour" name="tagColour" swatches={tagColours} bind:value={tagColour} />
+<ColorSwatchGroup
+  label="Tag colour"
+  name="tagColour"
+  swatches={tagColours}
+  bind:value={tagColour}
+/>
 ```
 
 The native `<input type="color">` remains an option where none of that is needed: it is sRGB `#rrggbb` only, with no alpha or presets, and its picker differs by browser and OS.
@@ -131,9 +140,16 @@ A static `Combobox` list is matched by `filter`: `'contains'` (the default) or `
 ```svelte
 <form method="GET" action="/search" class="join">
   <Combobox
-    label="Search" hideLabel name="query" postedValue="query" initialQuery={currentQuery}
-    onSearch={suggest} getId={(hit) => hit.id} getLabel={(hit) => hit.title}
-    inputClass="join-item" onSelect={(hit) => navigate(hit.href)}
+    label="Search"
+    hideLabel
+    name="query"
+    postedValue="query"
+    initialQuery={currentQuery}
+    onSearch={suggest}
+    getId={(hit) => hit.id}
+    getLabel={(hit) => hit.title}
+    inputClass="join-item"
+    onSelect={(hit) => navigate(hit.href)}
   />
   <button type="submit" class="btn join-item">Search</button>
 </form>
@@ -186,27 +202,58 @@ Prefer a plain `TextInput` with a hint ("For example, 0412 345 678") and validat
 
 ```svelte
 <script lang="ts">
-  import { FormField, TextInput, Select, Textarea, CheckboxGroup, RadioGroup, Switch, Combobox } from '@thomasfosterau/components';
+  import {
+    FormField,
+    TextInput,
+    Select,
+    Textarea,
+    CheckboxGroup,
+    RadioGroup,
+    Switch,
+    Combobox,
+  } from '@thomasfosterau/components';
 </script>
 
 <!-- One id becomes the label's `for`, the input's `aria-describedby`/`aria-invalid`, and the error region's id. -->
-<FormField label="Scientific name" hint="Genus and species, as published." errors={nameErrors} required>
-  {#snippet children(control)}<TextInput {...control} name="scientificName" bind:value={name} />{/snippet}
+<FormField
+  label="Scientific name"
+  hint="Genus and species, as published."
+  errors={nameErrors}
+  required
+>
+  {#snippet children(control)}
+    <TextInput {...control} name="scientificName" bind:value={name} />
+  {/snippet}
 </FormField>
 
 <FormField label="Rank">
-  {#snippet children(control)}<Select {...control} options={['Family', 'Genus', 'Species']} bind:value={rank} />{/snippet}
+  {#snippet children(control)}
+    <Select {...control} options={['Family', 'Genus', 'Species']} bind:value={rank} />
+  {/snippet}
 </FormField>
 
-<CheckboxGroup legend="Growing conditions" name="conditions" options={conditionOptions} bind:values={conditions} />
+<CheckboxGroup
+  legend="Growing conditions"
+  name="conditions"
+  options={conditionOptions}
+  bind:values={conditions}
+/>
 
 <!-- onCheckedRequest may refuse: whatever it resolves to is written back, so a denied permission never leaves the switch reading "on". -->
-<Switch label="Notify this browser" checked={registered} onCheckedRequest={(next) => (next ? registerPush() : unregisterPush())} />
+<Switch
+  label="Notify this browser"
+  checked={registered}
+  onCheckedRequest={(next) => (next ? registerPush() : unregisterPush())}
+/>
 
 <!-- Debounced, latest-wins, previous results stay on screen while the next are in flight. -->
 <Combobox
-  label="Taxon" name="taxonId" onSearch={searchTaxa}
-  getId={(taxon) => taxon.id} getLabel={(taxon) => taxon.name} getBadge={(taxon) => taxon.rank}
+  label="Taxon"
+  name="taxonId"
+  onSearch={searchTaxa}
+  getId={(taxon) => taxon.id}
+  getLabel={(taxon) => taxon.name}
+  getBadge={(taxon) => taxon.rank}
   bind:value={taxonId}
 />
 ```
@@ -223,7 +270,13 @@ The split from `fields` is by who owns the message: a `FormErrors` message has n
 
 ```svelte
 <script lang="ts">
-  import { FormActions, FormErrors, HiddenField, FormField, TextInput } from '@thomasfosterau/components';
+  import {
+    FormActions,
+    FormErrors,
+    HiddenField,
+    FormField,
+    TextInput,
+  } from '@thomasfosterau/components';
 </script>
 
 <form method="post" action="/gardens/42/plants">
@@ -232,14 +285,28 @@ The split from `fields` is by who owns the message: a `FormErrors` message has n
   <FormField label="Plant name" errors={form?.errors?.name} required>
     {#snippet children(control)}<TextInput {...control} name="name" bind:value={name} />{/snippet}
   </FormField>
-  <FormActions submitLabel="Add plant" pendingLabel="Adding…" pending={saving} cancelHref={`/gardens/${garden.id}`} />
+  <FormActions
+    submitLabel="Add plant"
+    pendingLabel="Adding…"
+    pending={saving}
+    cancelHref={`/gardens/${garden.id}`}
+  />
 </form>
 
 <!-- After a failed POST: a focused list of links, one per message. Give each FormField the id the summary links to, fieldId(formId, name), or pass ErrorSummaryItems with your own ids. -->
-<ErrorSummary formId="plant" errors={{ name: form?.errors?.name ?? [] }} formErrors={form?.errors?._errors} />
+<ErrorSummary
+  formId="plant"
+  errors={{ name: form?.errors?.name ?? [] }}
+  formErrors={form?.errors?._errors}
+/>
 
 <!-- A GET form on purpose: a search result should be a URL people can bookmark, share and go back to. -->
-<SearchForm action="/search" name="query" label="Search the site" placeholder="Scientific or common name" />
+<SearchForm
+  action="/search"
+  name="query"
+  label="Search the site"
+  placeholder="Scientific or common name"
+/>
 ```
 
 ### Auth pages: `AuthCard`

@@ -23,11 +23,7 @@
   `.svelte` source, so the consumer's Svelte compiles it.
 -->
 <script lang="ts">
-  import {
-    seriesChartExtension,
-    seriesLabelMap,
-    type ChartDocument,
-  } from '@thomasfosterau/charts';
+  import { seriesChartExtension, seriesLabelMap, type ChartDocument } from '@thomasfosterau/charts';
   import type { DataRows, Margins } from '@thomasfosterau/charts/core';
   import { resolveChart } from '@thomasfosterau/charts/core';
   import type { Snippet } from 'svelte';

@@ -23,7 +23,11 @@
 </Story>
 
 <Story name="Semicolons, with reader options" asChild>
-  <ImportReadOptions table={semicolons.table} source={semicolons} read={{ headerRow: 0, skipRows: 0 }} />
+  <ImportReadOptions
+    table={semicolons.table}
+    source={semicolons}
+    read={{ headerRow: 0, skipRows: 0 }}
+  />
 </Story>
 
 <Story name="A narrower title line, with reader options" asChild>

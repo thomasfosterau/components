@@ -3,7 +3,15 @@
   import Cluster from '../../lib/layout/Cluster.svelte';
 
   const { Story } = defineMeta({ title: 'Layout/Cluster', component: Cluster });
-  const tags = ['Annual', 'Full sun', 'Frost tender', 'Climber', 'Edible', 'Pollinator friendly', 'Heirloom'];
+  const tags = [
+    'Annual',
+    'Full sun',
+    'Frost tender',
+    'Climber',
+    'Edible',
+    'Pollinator friendly',
+    'Heirloom',
+  ];
 </script>
 
 <Story name="Wrapping tags" asChild>

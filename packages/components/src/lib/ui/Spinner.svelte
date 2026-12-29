@@ -23,7 +23,14 @@ An indeterminate loading indicator in daisyUI's `loading` shapes, named for assi
 -->
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
-  import { loadingSize, loadingVariant, textTone, type Size, type SpinnerVariant, type Tone } from './tones.ts';
+  import {
+    loadingSize,
+    loadingVariant,
+    textTone,
+    type Size,
+    type SpinnerVariant,
+    type Tone,
+  } from './tones.ts';
 
   interface Props extends HTMLAttributes<HTMLSpanElement> {
     /**
@@ -66,13 +73,23 @@ An indeterminate loading indicator in daisyUI's `loading` shapes, named for assi
     ...rest
   }: Props = $props();
 
-  const shape = $derived(['loading', loadingVariant[variant], loadingSize[size], tone !== undefined && textTone[tone]]);
+  const shape = $derived([
+    'loading',
+    loadingVariant[variant],
+    loadingSize[size],
+    tone !== undefined && textTone[tone],
+  ]);
 </script>
 
 {#if decorative}
   <span {...rest} aria-hidden="true" class={[shape, className]}></span>
 {:else}
-  <span {...rest} role="status" aria-label={label} class={['inline-flex items-center gap-2', className]}>
+  <span
+    {...rest}
+    role="status"
+    aria-label={label}
+    class={['inline-flex items-center gap-2', className]}
+  >
     <span aria-hidden="true" class={shape}></span>
     {#if showLabel}<span aria-hidden="true">{label}</span>{/if}
   </span>

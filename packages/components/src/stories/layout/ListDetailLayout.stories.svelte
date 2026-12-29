@@ -26,9 +26,9 @@
   <ul class="menu w-full">
     {#each beds as bed (bed.id)}
       <li>
-        <a id={bed.id} href={`#${bed.id}`} aria-current={bed.id === 'bed-4' ? 'true' : undefined}
-          >{bed.name}</a
-        >
+        <a id={bed.id} href={`#${bed.id}`} aria-current={bed.id === 'bed-4' ? 'true' : undefined}>
+          {bed.name}
+        </a>
       </li>
     {/each}
   </ul>

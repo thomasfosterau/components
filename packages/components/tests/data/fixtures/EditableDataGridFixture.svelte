@@ -77,7 +77,8 @@
       align: 'end',
       editable: true,
       editor: 'number',
-      validate: (value) => (typeof value === 'number' && value < 0 ? ['Must not be negative.'] : []),
+      validate: (value) =>
+        typeof value === 'number' && value < 0 ? ['Must not be negative.'] : [],
     },
     {
       key: 'kind',
@@ -125,7 +126,9 @@
   const commit = async (change: CellChange<Plant>, signal: AbortSignal): Promise<void> => {
     await onCellCommit?.(change, signal);
     if (persist) {
-      rows = rows.map((row) => (row.id === change.rowKey ? patch(row, change.column, change.to) : row));
+      rows = rows.map((row) =>
+        row.id === change.rowKey ? patch(row, change.column, change.to) : row,
+      );
     }
   };
 </script>
@@ -160,6 +163,10 @@
 
 <button type="button">After</button>
 <p data-testid="changes">
-  {changes.map((change) => `${change.rowKey}.${change.column}:${String(change.from)}>${String(change.to)}`).join(',')}
+  {changes
+    .map(
+      (change) => `${change.rowKey}.${change.column}:${String(change.from)}>${String(change.to)}`,
+    )
+    .join(',')}
 </p>
 <p data-testid="rows">{rows.map((row) => `${row.name}=${row.count}`).join(',')}</p>

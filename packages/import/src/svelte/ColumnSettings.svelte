@@ -6,12 +6,7 @@
 <script lang="ts">
   import { FormField, NumberField, Select, TextInput } from '@thomasfosterau/components';
   import type { FieldDescriptor, SourceTable } from '@thomasfosterau/components-import';
-  import {
-    columnValues,
-    seedValueMap,
-    type FieldChoice,
-    type FieldTransform,
-  } from './choices.ts';
+  import { columnValues, seedValueMap, type FieldChoice, type FieldTransform } from './choices.ts';
   import type { FieldMapLabels } from './labels.ts';
   import ParseSettings from './ParseSettings.svelte';
   import ValueInput from './ValueInput.svelte';

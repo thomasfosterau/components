@@ -154,7 +154,12 @@ A URL or text as an SVG QR code: one path, named by its value, with the value al
   {#if drawing === undefined}
     <p class="text-sm">{tooLongLabel}</p>
   {:else}
-    <div data-theme="light" class="rounded-box relative overflow-hidden" style:width="{size}px" style:height="{size}px">
+    <div
+      data-theme="light"
+      class="rounded-box relative overflow-hidden"
+      style:width="{size}px"
+      style:height="{size}px"
+    >
       <svg
         bind:this={svg}
         role="img"

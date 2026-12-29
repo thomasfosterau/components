@@ -20,7 +20,11 @@
 </script>
 
 <tr class={row.group === undefined || row.parent ? 'font-semibold' : undefined}>
-  <th id={row.id} scope="row" style:padding-inline-start="{0.75 + (row.group?.depth ?? 0) * 1.25}rem">
+  <th
+    id={row.id}
+    scope="row"
+    style:padding-inline-start="{0.75 + (row.group?.depth ?? 0) * 1.25}rem"
+  >
     {#if row.parent}
       <button
         type="button"

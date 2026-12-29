@@ -30,7 +30,14 @@ The import's read options: whether the table has a header row and how many rows 
   The step is `aria-busy` while a preview is read.
 -->
 <script lang="ts">
-  import { Alert, Checkbox, FormField, NumberField, Select, Table } from '@thomasfosterau/components';
+  import {
+    Alert,
+    Checkbox,
+    FormField,
+    NumberField,
+    Select,
+    Table,
+  } from '@thomasfosterau/components';
   import {
     sourceTableFromRegion,
     type SourceRead,
@@ -283,9 +290,7 @@ The import's read options: whether the table has a header row and how many rows 
     return () => controller.abort();
   });
 
-  const shown = $derived(
-    previewed !== undefined && 'table' in previewed ? previewed.table : table,
-  );
+  const shown = $derived(previewed !== undefined && 'table' in previewed ? previewed.table : table);
   const failure = $derived(
     previewed !== undefined && 'error' in previewed ? previewed.error : undefined,
   );

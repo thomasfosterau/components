@@ -17,8 +17,8 @@ The title block at the top of an `Infobox`.
   the page.
 -->
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements";
-  import type { HeadingLevel } from "../ui/tones.ts";
+  import type { HTMLAttributes } from 'svelte/elements';
+  import type { HeadingLevel } from '../ui/tones.ts';
 
   interface Props extends HTMLAttributes<HTMLDivElement> {
     /** The infobox heading text. */
@@ -33,23 +33,14 @@ The title block at the top of an `Infobox`.
     headingLevel?: Exclude<HeadingLevel, 1> | undefined;
   }
 
-  let {
-    title,
-    subtitle,
-    headingLevel = 3,
-    class: className,
-    ...rest
-  }: Props = $props();
+  let { title, subtitle, headingLevel = 3, class: className, ...rest }: Props = $props();
 </script>
 
-<div
-  {...rest}
-  class={["border-base-300 bg-base-300 border-b px-4 py-3", className]}
->
+<div {...rest} class={['border-base-300 bg-base-300 border-b px-4 py-3', className]}>
   <svelte:element this={`h${headingLevel}`} class="text-center text-lg font-bold select-none">
     {title}
   </svelte:element>
-  {#if subtitle !== undefined && subtitle !== ""}
+  {#if subtitle !== undefined && subtitle !== ''}
     <p class="text-base-content/60 mt-1 text-center text-sm select-none">
       {subtitle}
     </p>

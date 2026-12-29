@@ -18,14 +18,20 @@
 
 {#snippet properties()}
   <dl class="space-y-2 text-sm">
-    <div><dt class="font-medium">Size</dt><dd>2 × 1.2 m</dd></div>
-    <div><dt class="font-medium">Soil</dt><dd>Loam, pH 6.5</dd></div>
+    <div>
+      <dt class="font-medium">Size</dt>
+      <dd>2 × 1.2 m</dd>
+    </div>
+    <div>
+      <dt class="font-medium">Soil</dt>
+      <dd>Loam, pH 6.5</dd>
+    </div>
   </dl>
 {/snippet}
 
 <Story name="Inspector over a canvas" asChild>
   <SupportingPane title="Properties" toggleLabel="Properties" supporting={properties}>
-    <div class="bg-base-200 text-base-content/60 flex h-80 items-center justify-center rounded-box">
+    <div class="bg-base-200 text-base-content/60 rounded-box flex h-80 items-center justify-center">
       Plan canvas
     </div>
   </SupportingPane>
@@ -40,7 +46,7 @@
     open={false}
     sheetDetents={['content', 0.92]}
   >
-    <div class="bg-base-200 text-base-content/60 flex h-80 items-center justify-center rounded-box">
+    <div class="bg-base-200 text-base-content/60 rounded-box flex h-80 items-center justify-center">
       Plan canvas
     </div>
   </SupportingPane>

@@ -184,7 +184,9 @@ Offset-based page navigation: numbered links with gaps or a bare Previous/Next p
 
   /** A target offset's href, resolved through the context. */
   const linkTo = (target: number): string | undefined =>
-    href === undefined ? undefined : resolveSafeHref(href(target), false, (path) => context.href(path));
+    href === undefined
+      ? undefined
+      : resolveSafeHref(href(target), false, (path) => context.href(path));
 
   const itemClass = $derived(['btn join-item', buttonSize[size]]);
   const inertClass = $derived(['btn btn-disabled join-item', buttonSize[size]]);
@@ -243,7 +245,13 @@ Offset-based page navigation: numbered links with gaps or a bare Previous/Next p
             {#if item.kind === 'gap'}
               <span class={inertClass} aria-hidden="true">…</span>
             {:else if item.current}
-              <span class={['btn btn-primary join-item forced-colors:border-2 forced-colors:border-[Highlight]', buttonSize[size]]} aria-current="page">
+              <span
+                class={[
+                  'btn btn-primary join-item forced-colors:border-2 forced-colors:border-[Highlight]',
+                  buttonSize[size],
+                ]}
+                aria-current="page"
+              >
                 <span class="sr-only">{pageLabel(item.page)}</span>
                 <span aria-hidden="true">{formatPage(item.page)}</span>
               </span>

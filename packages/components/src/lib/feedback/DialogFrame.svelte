@@ -168,13 +168,21 @@ The modal body `Dialog` and `Drawer` share; internal, not exported.
   <div class={['flex shrink-0 items-start justify-between gap-4', part.header]}>
     <h2 id={titleId} class={hideTitle ? 'sr-only' : 'text-lg font-semibold'}>{title}</h2>
     {#if closeLabel !== undefined}
-      <IconButtonCore label={closeLabel} size="sm" class="-mt-1 -mr-1 ms-auto" onclick={closeFromButton}>
+      <IconButtonCore
+        label={closeLabel}
+        size="sm"
+        class="ms-auto -mt-1 -mr-1"
+        onclick={closeFromButton}
+      >
         {#snippet icon()}<X class="size-4" />{/snippet}
       </IconButtonCore>
     {/if}
   </div>
   {#if description !== undefined}
-    <p id={descriptionId} class={['text-base-content/70 mt-1 shrink-0 text-sm leading-6', part.description]}>
+    <p
+      id={descriptionId}
+      class={['text-base-content/70 mt-1 shrink-0 text-sm leading-6', part.description]}
+    >
       {description}
     </p>
   {/if}

@@ -4,10 +4,7 @@
      `registerHotkeys()`, and renders the registry's role-filtered `active`
      ids so the test can assert what the viewer can see. -->
 <script lang="ts">
-  import {
-    getHotkeyRegistry,
-    registerHotkeys,
-  } from '../../../src/lib/hotkeys/context.svelte.ts';
+  import { getHotkeyRegistry, registerHotkeys } from '../../../src/lib/hotkeys/context.svelte.ts';
   import type { HotkeyRegistry } from '../../../src/lib/hotkeys/registry.svelte.ts';
   import type { CommandAction } from '../../../src/lib/hotkeys/types.ts';
 

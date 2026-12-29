@@ -28,7 +28,13 @@
       pathname="/about"
       {canonicalHref}
       locales={['en-AU', 'es-419']}
-      defaultImage={{ url: 'https://example.org/og-default.png', alt: 'Example', width: 1200, height: 630, type: 'image/png' }}
+      defaultImage={{
+        url: 'https://example.org/og-default.png',
+        alt: 'Example',
+        width: 1200,
+        height: 630,
+        type: 'image/png',
+      }}
     />
   </HeadInspector>
 </Story>
@@ -42,7 +48,12 @@
       type="BlogPosting"
       pathname="/posts/pruning-dog-roses"
       {canonicalHref}
-      shareCard={{ id: 'pruning-dog-roses', title: 'Pruning dog roses', description: 'When and how far to cut back Rosa canina.', updatedAt: '2026-05-01T10:00:00Z' }}
+      shareCard={{
+        id: 'pruning-dog-roses',
+        title: 'Pruning dog roses',
+        description: 'When and how far to cut back Rosa canina.',
+        updatedAt: '2026-05-01T10:00:00Z',
+      }}
       published={new Date('2026-04-15T09:00:00Z')}
       section="Gardening"
       tags={['roses', 'pruning']}

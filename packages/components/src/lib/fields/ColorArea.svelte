@@ -107,7 +107,7 @@ The saturation and brightness square of `ColorPicker`'s custom editor. Internal:
   {onpointermove}
 >
   <div
-    class="rounded-full border-2 border-white shadow ring-1 ring-black/40 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary"
+    class="has-[:focus-visible]:outline-primary rounded-full border-2 border-white shadow ring-1 ring-black/40 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
     style:position="absolute"
     style:width="1rem"
     style:height="1rem"

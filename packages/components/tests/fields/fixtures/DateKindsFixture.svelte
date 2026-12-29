@@ -23,9 +23,12 @@
   const describe = (input: DateInput | undefined): string => {
     if (input === undefined) return '';
     if (DateTime.isDateTime(input)) {
-      return DateTime.isZoned(input) ? `DateTime ${DateTime.formatIsoZoned(input)}` : `DateTime ${DateTime.formatIso(input)}`;
+      return DateTime.isZoned(input)
+        ? `DateTime ${DateTime.formatIsoZoned(input)}`
+        : `DateTime ${DateTime.formatIso(input)}`;
     }
-    if (input instanceof Date) return `Date ${input.getFullYear()}-${input.getMonth() + 1}-${input.getDate()} ${input.getHours()}h`;
+    if (input instanceof Date)
+      return `Date ${input.getFullYear()}-${input.getMonth() + 1}-${input.getDate()} ${input.getHours()}h`;
     if (P.isString(input)) return `string ${input}`;
     return `DateValue ${input.toString()}`;
   };
@@ -36,5 +39,12 @@
   };
 </script>
 
-<Calendar calendarLabel="Sown on" locales="en-AU" bind:value bind:month {valueType} {isDateUnavailable} />
+<Calendar
+  calendarLabel="Sown on"
+  locales="en-AU"
+  bind:value
+  bind:month
+  {valueType}
+  {isDateUnavailable}
+/>
 <p data-testid="bound">{describe(value)}</p>

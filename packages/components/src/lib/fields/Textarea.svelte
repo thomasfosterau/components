@@ -119,7 +119,9 @@ A daisyUI `textarea` with a bindable `value` and `FieldControl` wiring. `rows` d
   const max = $derived(typeof maxlength === 'number' ? maxlength : undefined);
   const counting = $derived(showCount && max !== undefined);
   const description = $derived(
-    [describedBy, counting && countId].filter((part) => typeof part === 'string' && part !== '').join(' '),
+    [describedBy, counting && countId]
+      .filter((part) => typeof part === 'string' && part !== '')
+      .join(' '),
   );
 
   /** Measure the rows' heights from the textarea's own font and padding. */
@@ -134,7 +136,10 @@ A daisyUI `textarea` with a bindable `value` and `FieldControl` wiring. `rows` d
   // Note when the content has reached the cap, which turns manual resizing back on.
   $effect(() => {
     void value;
-    atCap = bounds !== undefined && textarea !== undefined && textarea.scrollHeight > textarea.clientHeight;
+    atCap =
+      bounds !== undefined &&
+      textarea !== undefined &&
+      textarea.scrollHeight > textarea.clientHeight;
   });
 
   const growStyle = $derived(

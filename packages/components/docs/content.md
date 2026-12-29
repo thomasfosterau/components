@@ -20,7 +20,25 @@ One family, two ways to fill it. Composed primitives (`InfoboxHeader`, `InfoboxI
 
 ```svelte
 <script lang="ts">
-  import { Infobox, InfoboxSection, InfoboxRow, type InfoboxRowSpec } from '@thomasfosterau/components';
+  import {
+    Infobox,
+    InfoboxSection,
+    InfoboxRow,
+    type InfoboxRowSpec,
+  } from '@thomasfosterau/components';
+</script>
+
+<!-- Typed rows — same primitives, one array. -->
+<script lang="ts">
+  const rows: InfoboxRowSpec[] = [
+    { kind: 'image', src: taxon.imageUrl, alt: taxon.name, eager: true },
+    { kind: 'fact', label: 'Family', value: taxon.family },
+    {
+      kind: 'links',
+      label: 'Synonyms',
+      links: taxon.synonyms.map((s) => ({ label: s.name, href: s.href })),
+    },
+  ];
 </script>
 
 <!-- Composed. -->
@@ -32,15 +50,6 @@ One family, two ways to fill it. Composed primitives (`InfoboxHeader`, `InfoboxI
     <InfoboxRow label="Frost tolerance" />
   </InfoboxSection>
 </Infobox>
-
-<!-- Typed rows — same primitives, one array. -->
-<script lang="ts">
-  const rows: InfoboxRowSpec[] = [
-    { kind: 'image', src: taxon.imageUrl, alt: taxon.name, eager: true },
-    { kind: 'fact', label: 'Family', value: taxon.family },
-    { kind: 'links', label: 'Synonyms', links: taxon.synonyms.map((s) => ({ label: s.name, href: s.href })) },
-  ];
-</script>
 <Infobox title={taxon.name} {rows} />
 ```
 
@@ -51,7 +60,11 @@ Locale-aware rendering of dates, numbers, lists, relative time and search-result
 ```svelte
 <DateTime value={post.publishedAt} dateStyle="long" />
 <NumberFormat value={price} style="currency" currency="AUD" />
-<p><FormatList items={tags}>{#snippet children(tag)}<Badge>{tag}</Badge>{/snippet}</FormatList></p>
+<p>
+  <FormatList items={tags}>
+    {#snippet children(tag)}<Badge>{tag}</Badge>{/snippet}
+  </FormatList>
+</p>
 <RelativeTime value={comment.createdAt} />
 <Year value={book.yearPublished} itemprop="datePublished" />
 <p><Highlight text={result.title} query={searchQuery} /></p>
@@ -74,21 +87,42 @@ Locale-aware rendering of dates, numbers, lists, relative time and search-result
 
 ```svelte
 <Image id={photo.id} alt="Tomato seedlings in early spring" width={1280} height={720} />
-<Video hlsUrl={video.hlsUrl} posterUrl={video.posterUrl} title="Spring garden tour" onReady={attachHlsJs} />
+<Video
+  hlsUrl={video.hlsUrl}
+  posterUrl={video.posterUrl}
+  title="Spring garden tour"
+  onReady={attachHlsJs}
+/>
 <Figure caption="A row of tomato seedlings"><img src={photo.src} alt="Tomato seedlings" /></Figure>
 <Carousel items={photos} label="Photos of Bed 4" autoplay={6000}>
   {#snippet slide(photo)}<Image id={photo.id} alt={photo.alt} width={1280} height={720} />{/snippet}
 </Carousel>
-<ImageCompare aria-label="Bed 4, March and November" beforeLabel="March" afterLabel="November" bind:value>
-  {#snippet before()}<Image id={march.id} alt="Bed 4 in March" width={1280} height={720} />{/snippet}
-  {#snippet after()}<Image id={november.id} alt="Bed 4 in November" width={1280} height={720} />{/snippet}
+<ImageCompare
+  aria-label="Bed 4, March and November"
+  beforeLabel="March"
+  afterLabel="November"
+  bind:value
+>
+  {#snippet before()}
+    <Image id={march.id} alt="Bed 4 in March" width={1280} height={720} />
+  {/snippet}
+  {#snippet after()}
+    <Image id={november.id} alt="Bed 4 in November" width={1280} height={720} />
+  {/snippet}
 </ImageCompare>
 ```
 
 While it loads, an `Image` can show a `placeholder` painted as the `<img>`'s own background, so it is server-rendered and needs no extra element: `{ kind: 'lqip', src, color? }` (a tiny preview, usually a `data:` URI from your pipeline), `{ kind: 'color', value }`, or `'skeleton'`. `thumbHashPlaceholder(hash)` turns a base64 [ThumbHash](https://evanw.github.io/thumbhash/) into an `lqip` placeholder, on the server or the client; it lives in its own module, so an app that never calls it doesn't ship the decoder. Without a placeholder the image fades in once loaded (`fade`, on by default, never animating under reduced motion). When it fails, the default fallback keeps the alt text visible with `errorLabel` and, with `retryable`, a Retry button that re-requests a same-origin URL with a `retry` query; pass `fallback` (given `{ retry }`) to draw your own. `bind:phase` reads `'loading'`, `'loaded'` or `'error'`.
 
 ```svelte
-<Image src={photo.url} alt={photo.alt} width={1280} height={720} placeholder={thumbHashPlaceholder(photo.thumbhash)} retryable />
+<Image
+  src={photo.url}
+  alt={photo.alt}
+  width={1280}
+  height={720}
+  placeholder={thumbHashPlaceholder(photo.thumbhash)}
+  retryable
+/>
 ```
 
 `ImageCompare`'s divider is a slider (`role="slider"`, named by `sliderLabel`), so it takes the arrow, Page, Home and End keys and announces `valueText(value)`; name the whole comparison with `aria-label`. Both images keep their own `alt`. `dir="rtl"` puts the leading image on the right.
@@ -99,7 +133,9 @@ While it loads, an `Image` can show a `placeholder` painted as the `<img>`'s own
 <MockupBrowser url="garden.example/beds/4">
   <Image src={screenshot.url} alt="The garden planner, showing Bed 4" width={1280} height={720} />
 </MockupBrowser>
-<MockupPhone><Image src={phone.url} alt="The planner on a phone, showing Bed 4" width={390} height={844} /></MockupPhone>
+<MockupPhone>
+  <Image src={phone.url} alt="The planner on a phone, showing Bed 4" width={390} height={844} />
+</MockupPhone>
 ```
 
 `Lightbox` opens an image, or a set, full screen on the native `<dialog>`. Give it `thumbnails` for a list of "View {alt}" buttons that open it, or bind `index` and set it yourself (`undefined` is closed). Every image needs `alt`, which the live region also reads ("Image 3 of 12: …"). ←/→ move between images and Home/End go to the ends, but **while zoomed the arrow keys pan instead**, and Escape resets the zoom before a second Escape closes. Pinch, Ctrl+wheel, double-click, swipe and swipe-down-to-close each have a button or key, and the zoom transition is off under `prefers-reduced-motion`.
@@ -112,7 +148,9 @@ While it loads, an `Image` can show a `placeholder` painted as the `<img>`'s own
 
 ```svelte
 <AudioPlayer src={clip.url} title="Blackbird song" artist="Turdus merula" artwork={clip.photo}>
-  {#snippet transcript()}<p>A blackbird sings from a rooftop at dusk, about twenty seconds.</p>{/snippet}
+  {#snippet transcript()}
+    <p>A blackbird sings from a rooftop at dusk, about twenty seconds.</p>
+  {/snippet}
 </AudioPlayer>
 ```
 
@@ -122,13 +160,26 @@ A daisyUI mask on an `Image` needs no prop: pass it as `class`, from the `maskSh
 
 ```svelte
 <Embed provider="youtube" id="dQw4w9WgXcQ" title="Planting garlic" start={30} />
-<Embed provider="google-maps" id={mapEmbedUrl} title="The community garden" aspect={4 / 3} consent={{ granted: consent.has('marketing'), grant: () => consent.grant('marketing') }} />
+<Embed
+  provider="google-maps"
+  id={mapEmbedUrl}
+  title="The community garden"
+  aspect={4 / 3}
+  consent={{ granted: consent.has('marketing'), grant: () => consent.grant('marketing') }}
+/>
 ```
 
 `YouTubePlayer` is that YouTube embed with the player under your control. Bind `paused`, `currentTime`, `volume` (0 to 1), `muted` and `playbackRate` to read them as the video plays and write them to play, pause, seek or change the sound; `duration`, `playerState` and `ready` are read-only, and `onReady`, `onStateChange`, `onEnded` and `onError` report the rest. `bind:this` also gives `play()`, `pause()`, `seek(seconds)` and `stop()`. It takes `Embed`'s facade props (`poster`, `aspect`, `consent`, `eager` and the labels), plus `start`, `end`, `loop`, `captions`, `language` (the context's locale otherwise) and `controls` (keep YouTube's unless you render your own). It speaks the IFrame Player API's message protocol itself rather than loading YouTube's `iframe_api` script, which can't carry a subresource-integrity hash, so nothing from YouTube runs in your page. It accepts messages only from its own iframe on `youtube-nocookie.com`, posts commands only to that origin, and sandboxes the iframe so it can't navigate your page. Values written before the player is ready are applied once it is: `bind:paused={false}` plays as soon as it can. If your app sends a Content Security Policy, allow `frame-src https://www.youtube-nocookie.com` and `img-src https://i.ytimg.com`.
 
 ```svelte
-<YouTubePlayer id="dQw4w9WgXcQ" title="Planting garlic" bind:paused bind:currentTime bind:duration onEnded={next} />
+<YouTubePlayer
+  id="dQw4w9WgXcQ"
+  title="Planting garlic"
+  bind:paused
+  bind:currentTime
+  bind:duration
+  onEnded={next}
+/>
 <button onclick={() => (currentTime = 95)}>Skip to planting</button>
 ```
 

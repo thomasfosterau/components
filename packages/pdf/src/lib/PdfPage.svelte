@@ -56,7 +56,13 @@
     const target = canvas;
     void (async () => {
       try {
-        const rendered = await renderPage(doc, number, scale, { canvas: target, textLayer }, controller.signal);
+        const rendered = await renderPage(
+          doc,
+          number,
+          scale,
+          { canvas: target, textLayer },
+          controller.signal,
+        );
         if (rendered) {
           spans = rendered.spans;
           links = rendered.links;
@@ -76,7 +82,10 @@
     if (spans.length === 0 || !items) {
       return;
     }
-    markMatches(spans, items, matches, current)?.scrollIntoView({ block: 'center', inline: 'nearest' });
+    markMatches(spans, items, matches, current)?.scrollIntoView({
+      block: 'center',
+      inline: 'nearest',
+    });
   };
 </script>
 
@@ -91,7 +100,11 @@
   style:--total-scale-factor={scale * CSS_UNITS}
   {@attach marks}
 >
-  <canvas bind:this={canvas} aria-hidden="true" style:visibility={near ? undefined : 'hidden'}></canvas>
+  <canvas
+    bind:this={canvas}
+    aria-hidden="true"
+    style:visibility={near ? undefined : 'hidden'}
+  ></canvas>
   <div class="textLayer" {@attach draw}></div>
   {#each links as link, index (index)}
     {#if safeHref(link.href) !== undefined}
@@ -103,8 +116,10 @@
         style:left="{link.left}px"
         style:top="{link.top}px"
         style:width="{link.width}px"
-        style:height="{link.height}px">{link.href}</a
+        style:height="{link.height}px"
       >
+        {link.href}
+      </a>
     {:else if link.page !== undefined}
       {@const target = link.page}
       <a
@@ -117,8 +132,10 @@
         onclick={(event) => {
           event.preventDefault();
           onnavigate(target);
-        }}>{goToPageLabel(target)}</a
+        }}
       >
+        {goToPageLabel(target)}
+      </a>
     {/if}
   {/each}
 </div>

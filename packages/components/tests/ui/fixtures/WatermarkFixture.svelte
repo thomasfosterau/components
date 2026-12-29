@@ -12,7 +12,7 @@
   let { theme = 'light', layer = 'under', print = true }: Props = $props();
 </script>
 
-<div data-theme={theme} data-testid="surface" class="bg-base-100 p-4 text-base-content">
+<div data-theme={theme} data-testid="surface" class="bg-base-100 text-base-content p-4">
   <Watermark content="Draft" {layer} {print} data-testid="watermark">
     <p data-testid="text">Bed 4: tomatoes and basil.</p>
     <a href="#bed-4">Open Bed 4</a>

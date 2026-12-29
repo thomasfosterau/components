@@ -42,8 +42,10 @@ One month cell's contents: the day number, its first events and an "n more" popo
   class={[
     'mb-0.5 inline-flex size-6 items-center justify-center rounded-full text-xs',
     isToday && 'bg-primary text-primary-content font-semibold',
-  ]}>{number}</span
+  ]}
 >
+  {number}
+</span>
 <div class="flex flex-col gap-0.5">
   {#each shown as placed (placed.event.id)}
     <CalendarEventItem
@@ -57,11 +59,7 @@ One month cell's contents: the day number, its first events and an "n more" popo
   {/each}
   {#if events.length > shown.length}
     <Popover.Root>
-      <Popover.Trigger
-        data-more
-        tabindex={-1}
-        class="link link-hover px-1 text-start text-xs"
-      >
+      <Popover.Trigger data-more tabindex={-1} class="link link-hover px-1 text-start text-xs">
         {moreLabel(events.length - shown.length)}
       </Popover.Trigger>
       <Popover.Portal>

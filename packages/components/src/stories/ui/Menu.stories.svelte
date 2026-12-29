@@ -20,7 +20,7 @@
 </script>
 
 <Story name="Navigation" asChild>
-  <div class="bg-base-100 max-w-xs rounded-box p-2">
+  <div class="bg-base-100 rounded-box max-w-xs p-2">
     <Menu label="Primary">
       <MenuItem href="/gardens" current>
         {#snippet icon()}<Sprout class="size-5" />{/snippet}

@@ -66,7 +66,10 @@ A small floating panel anchored to a trigger, for interactive content.
      * Space in pixels kept between the panel and the viewport edges.
      * @defaultValue `8`
      */
-    collisionPadding?: number | Partial<Record<'top' | 'right' | 'bottom' | 'left', number>> | undefined;
+    collisionPadding?:
+      | number
+      | Partial<Record<'top' | 'right' | 'bottom' | 'left', number>>
+      | undefined;
     /**
      * Hide the panel when the trigger is scrolled out of view.
      * @defaultValue `false`
@@ -238,7 +241,10 @@ A small floating panel anchored to a trigger, for interactive content.
   tabindex={-1}
   aria-labelledby={title === undefined ? undefined : titleId}
   data-popover-content=""
-  class={['card card-border bg-base-100 rounded-box z-50 w-72 p-4 shadow-md outline-hidden', className]}
+  class={[
+    'card card-border bg-base-100 rounded-box z-50 w-72 p-4 shadow-md outline-hidden',
+    className,
+  ]}
   onpointerdown={keep}
   onfocusin={keep}
   {@attach remember}
@@ -247,7 +253,7 @@ A small floating panel anchored to a trigger, for interactive content.
   {@attach hovered && hover.follow}
 >
   {#if closeLabel !== undefined}
-    <Button variant="ghost" size="sm" class="absolute top-2 end-2 btn-square" onclick={close}>
+    <Button variant="ghost" size="sm" class="btn-square absolute end-2 top-2" onclick={close}>
       <X class="size-4" aria-hidden="true" />
       <VisuallyHidden>{closeLabel}</VisuallyHidden>
     </Button>

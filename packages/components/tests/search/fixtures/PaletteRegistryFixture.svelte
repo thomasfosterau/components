@@ -38,8 +38,20 @@
           registry.paletteOpen = !registry.paletteOpen;
         },
       },
-      { id: 'post.create', label: 'New post', group: 'actions', trigger: 'c', run: run('post.create') },
-      { id: 'post.edit', label: 'Edit post', group: 'actions', trigger: 'e', run: run('post.edit') },
+      {
+        id: 'post.create',
+        label: 'New post',
+        group: 'actions',
+        trigger: 'c',
+        run: run('post.create'),
+      },
+      {
+        id: 'post.edit',
+        label: 'Edit post',
+        group: 'actions',
+        trigger: 'e',
+        run: run('post.edit'),
+      },
       { id: 'nav.posts', label: 'Go to posts', group: 'navigation', run: run('nav.posts') },
       {
         id: 'admin.purge',

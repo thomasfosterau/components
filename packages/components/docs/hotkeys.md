@@ -35,14 +35,47 @@ The matching rules `HotkeyProvider` runs are exported as pure functions, for a c
 ```svelte
 <!-- Root layout, once. -->
 <script lang="ts">
-  import { createHotkeyRegistry, registerHotkeys, HotkeyProvider, HotkeyHelpDialog, CommandPalette } from '@thomasfosterau/components';
+  import {
+    createHotkeyRegistry,
+    registerHotkeys,
+    HotkeyProvider,
+    HotkeyHelpDialog,
+    CommandPalette,
+  } from '@thomasfosterau/components';
 
   const hotkeys = createHotkeyRegistry({ isAdmin: () => user?.isAdmin === true, dev });
-  registerHotkeys(() => [
-    { id: 'palette.toggle', label: 'Open the command palette', group: 'actions', trigger: '$mod+k', allowInEditable: true, paletteVisible: false, run: () => { hotkeys.paletteOpen = !hotkeys.paletteOpen; } },
-    { id: 'help.toggle', label: 'Show keyboard shortcuts', group: 'actions', trigger: '?', run: () => { hotkeys.helpOpen = !hotkeys.helpOpen; } },
-    { id: 'nav.plants', label: 'Go to plants', group: 'navigation', trigger: ['g', 'p'], run: () => goto('/plants') },
-  ], { scope: 'global' });
+  registerHotkeys(
+    () => [
+      {
+        id: 'palette.toggle',
+        label: 'Open the command palette',
+        group: 'actions',
+        trigger: '$mod+k',
+        allowInEditable: true,
+        paletteVisible: false,
+        run: () => {
+          hotkeys.paletteOpen = !hotkeys.paletteOpen;
+        },
+      },
+      {
+        id: 'help.toggle',
+        label: 'Show keyboard shortcuts',
+        group: 'actions',
+        trigger: '?',
+        run: () => {
+          hotkeys.helpOpen = !hotkeys.helpOpen;
+        },
+      },
+      {
+        id: 'nav.plants',
+        label: 'Go to plants',
+        group: 'navigation',
+        trigger: ['g', 'p'],
+        run: () => goto('/plants'),
+      },
+    ],
+    { scope: 'global' },
+  );
 </script>
 
 <HotkeyProvider />
@@ -54,7 +87,19 @@ The matching rules `HotkeyProvider` runs are exported as pure functions, for a c
 <!-- A page, contributing its own actions for as long as it is mounted. -->
 <script lang="ts">
   import { registerHotkeys } from '@thomasfosterau/components';
-  registerHotkeys(() => bed.canEdit ? [{ id: 'bed.edit', label: 'Edit this bed', group: 'actions', trigger: 'e', run: () => goto(`/beds/${bed.id}/edit`) }] : []);
+  registerHotkeys(() =>
+    bed.canEdit
+      ? [
+          {
+            id: 'bed.edit',
+            label: 'Edit this bed',
+            group: 'actions',
+            trigger: 'e',
+            run: () => goto(`/beds/${bed.id}/edit`),
+          },
+        ]
+      : [],
+  );
 </script>
 ```
 
@@ -101,7 +146,12 @@ One component, because a palette is one thing: a dialog, a query box, and rows f
   ];
   const onSearch = async (query: string, signal: AbortSignal): Promise<readonly CommandItem[]> => {
     const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal });
-    return (await response.json()).map((row) => ({ id: row.id, label: row.name, group: 'results', href: `/plants/${row.id}` }));
+    return (await response.json()).map((row) => ({
+      id: row.id,
+      label: row.name,
+      group: 'results',
+      href: `/plants/${row.id}`,
+    }));
   };
 </script>
 

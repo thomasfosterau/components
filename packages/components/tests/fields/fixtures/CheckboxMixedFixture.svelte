@@ -18,7 +18,9 @@
 </script>
 
 <Checkbox label="All beds" bind:checked bind:indeterminate />
-<p data-testid="single">{checked ? 'checked' : 'unchecked'} {indeterminate ? 'mixed' : 'settled'}</p>
+<p data-testid="single">
+  {checked ? 'checked' : 'unchecked'} {indeterminate ? 'mixed' : 'settled'}
+</p>
 
 <form
   onsubmit={(event) => {

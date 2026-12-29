@@ -169,7 +169,12 @@ Pull-to-refresh around a scrolling list, with a Refresh button and an optional h
   };
 
   function pointerdown(event: PointerEvent, scroller: HTMLElement): void {
-    if (disabled || controller !== undefined || event.pointerType === 'mouse' || !isAtTop(scroller)) {
+    if (
+      disabled ||
+      controller !== undefined ||
+      event.pointerType === 'mouse' ||
+      !isAtTop(scroller)
+    ) {
       return;
     }
     gesture = { pointerId: event.pointerId, startY: event.clientY };

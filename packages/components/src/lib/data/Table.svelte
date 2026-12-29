@@ -186,7 +186,16 @@ A daisyUI `table` from column definitions and rows, with optional sortable heade
   const shownColumns = $derived(view.shown);
   const labels = $derived(
     choiceLabels(
-      { selectRowLabel, selectAllLabel, selectColumnLabel, selectedCountLabel, selectAllTotalLabel, allSelectedLabel, clearSelectionLabel, columnMenuLabel },
+      {
+        selectRowLabel,
+        selectAllLabel,
+        selectColumnLabel,
+        selectedCountLabel,
+        selectAllTotalLabel,
+        allSelectedLabel,
+        clearSelectionLabel,
+        columnMenuLabel,
+      },
       columns,
     ),
   );
@@ -313,7 +322,9 @@ A daisyUI `table` from column definitions and rows, with optional sortable heade
     {#if selectable}{@render selectCell(row, key)}{/if}
     {#each shownColumns as column (column.key)}
       {#if column.rowHeader}
-        <th scope="row" class={['font-normal', columnClass(column)]}>{@render cellBody(column, row)}</th>
+        <th scope="row" class={['font-normal', columnClass(column)]}>
+          {@render cellBody(column, row)}
+        </th>
       {:else}
         <td class={columnClass(column)}>{@render cellBody(column, row)}</td>
       {/if}
@@ -322,21 +333,24 @@ A daisyUI `table` from column definitions and rows, with optional sortable heade
 {/snippet}
 
 {#snippet body()}
-<tbody>
-  {#if rows.length === 0}
-    <tr>
-      <!-- Without the colspan the message sits under the first column and
+  <tbody>
+    {#if rows.length === 0}
+      <tr>
+        <!-- Without the colspan the message sits under the first column and
            the table looks like it lost its data rather than never had any. -->
-      <td colspan={shownColumns.length + (selectable ? 1 : 0)} class="text-base-content/60 py-8 text-center">
-        {#if emptyState}{@render emptyState()}{:else}{emptyMessage}{/if}
-      </td>
-    </tr>
-  {:else}
-    {#each rows as row (rowKey(row))}
-      {@render bodyRow(row)}
-    {/each}
-  {/if}
-</tbody>
+        <td
+          colspan={shownColumns.length + (selectable ? 1 : 0)}
+          class="text-base-content/60 py-8 text-center"
+        >
+          {#if emptyState}{@render emptyState()}{:else}{emptyMessage}{/if}
+        </td>
+      </tr>
+    {:else}
+      {#each rows as row (rowKey(row))}
+        {@render bodyRow(row)}
+      {/each}
+    {/if}
+  </tbody>
 {/snippet}
 
 {#if selectable || columnMenu}
@@ -388,7 +402,9 @@ A daisyUI `table` from column definitions and rows, with optional sortable heade
     {@render body()}
     {#if foot}
       <tfoot>
-        <tr>{@render foot()}</tr>
+        <tr>
+          {@render foot()}
+        </tr>
       </tfoot>
     {/if}
   </table>

@@ -342,7 +342,16 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
 
   /** The columns drawn, the strings, and where the data columns start (past the selection column). */
   const layout = $derived.by(() => {
-    const given = { selectRowLabel, selectAllLabel, selectColumnLabel, selectedCountLabel, selectAllTotalLabel, allSelectedLabel, clearSelectionLabel, columnMenuLabel };
+    const given = {
+      selectRowLabel,
+      selectAllLabel,
+      selectColumnLabel,
+      selectedCountLabel,
+      selectAllTotalLabel,
+      allSelectedLabel,
+      clearSelectionLabel,
+      columnMenuLabel,
+    };
     const withSelection = selection !== 'none';
     return {
       view: columnView(columns, hiddenColumns, columnMenu),
@@ -380,7 +389,9 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     measure: () => false,
   });
   /** Page Up / Page Down: a page of rows, or in `virtual` a viewport's worth. */
-  const page = $derived(virtual ? Math.max(1, Math.floor(rowWindow.viewportSize / pitch)) : pageStep);
+  const page = $derived(
+    virtual ? Math.max(1, Math.floor(rowWindow.viewportSize / pitch)) : pageStep,
+  );
   const bounds = $derived({ rows: rows.length + 1, cols: shownColumns.length + offset, page });
   const at = $derived(clampPoint(active, bounds));
   /** Range selection's fixed corner: where a Shift+arrow run started, or `undefined`. */
@@ -403,7 +414,9 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
    */
   const parts = $derived(virtual ? rowWindow.parts(at.row > 0 ? at.row - 1 : undefined) : []);
 
-  const batch = $derived(new Map(changes.map((change) => [cellKey(change.rowKey, change.column), change])));
+  const batch = $derived(
+    new Map(changes.map((change) => [cellKey(change.rowKey, change.column), change])),
+  );
   const lookup: CellLookup<T> = {
     rowKey: (row) => rowKey(row),
     overrides: {
@@ -416,7 +429,12 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     const found = cellErrors(allRows, columns, lookup, saves.errors);
     const open = edit;
     if (open === undefined || draftErrors.length === 0) return found;
-    const entry = { key: open.key, row: open.row, column: open.column, message: draftErrors.join(' ') };
+    const entry = {
+      key: open.key,
+      row: open.row,
+      column: open.column,
+      message: draftErrors.join(' '),
+    };
     return found.some((error) => error.key === open.key)
       ? found.map((error) => (error.key === open.key ? entry : error))
       : [...found, entry];
@@ -478,10 +496,14 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     table?.querySelector(`[data-grid-row="${point.row}"][data-grid-col="${point.col}"]`) ?? null;
 
   /** The body cell at a point, or `undefined` for the header row and the selection column. */
-  function cellAt(point: GridPoint): { readonly row: T; readonly column: TableColumn<T> } | undefined {
+  function cellAt(
+    point: GridPoint,
+  ): { readonly row: T; readonly column: TableColumn<T> } | undefined {
     const row = rows[point.row - 1];
     const column = shownColumns[point.col - offset];
-    return point.row === 0 || row === undefined || column === undefined ? undefined : { row, column };
+    return point.row === 0 || row === undefined || column === undefined
+      ? undefined
+      : { row, column };
   }
 
   function focusPoint(point: GridPoint): void {
@@ -549,12 +571,17 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     const commit = onCellCommit;
     if (commit === undefined || sameCellValue(change.from, change.to)) return;
     announcer.clear();
-    saves.save(key, change.to, (signal) => commit(change, signal), (reason) => {
-      const message = rejectionMessage(reason ?? saveFailedLabel, saveFailedLabel);
-      saves.errors.set(key, message);
-      announcer.say(commitErrorLabel({ row: change.row, column, message }));
-      onRejected();
-    });
+    saves.save(
+      key,
+      change.to,
+      (signal) => commit(change, signal),
+      (reason) => {
+        const message = rejectionMessage(reason ?? saveFailedLabel, saveFailedLabel);
+        saves.errors.set(key, message);
+        announcer.say(commitErrorLabel({ row: change.row, column, message }));
+        onRejected();
+      },
+    );
   }
 
   /**
@@ -563,7 +590,13 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
    */
   function write(row: T, column: TableColumn<T>, value: unknown, onRejected: OnRejected): void {
     const key = rowKey(row);
-    const change = { rowKey: key, column: column.key, row, from: originalValue(column, row), to: value };
+    const change = {
+      rowKey: key,
+      column: column.key,
+      row,
+      from: originalValue(column, row),
+      to: value,
+    };
     saves.errors.delete(cellKey(key, column.key));
     if (editing === 'batch') changes = withChange(changes, change);
     else save(change, column, onRejected);
@@ -576,7 +609,9 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
       write(row, column, value, () => {});
       return;
     }
-    const step: EditStep<T> = [{ rowKey: rowKey(row), column: column.key, row, from: previous, to: value }];
+    const step: EditStep<T> = [
+      { rowKey: rowKey(row), column: column.key, row, from: previous, to: value },
+    ];
     history.record(step);
     write(row, column, value, () => history.drop(step));
   }
@@ -602,12 +637,15 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   }
 
   /** A step's cells as they stand now, or `undefined` if any is gone or no longer editable. */
-  function stepTargets(step: EditStep<T>): (CellTarget<T> & { readonly change: CellChange<T> })[] | undefined {
+  function stepTargets(
+    step: EditStep<T>,
+  ): (CellTarget<T> & { readonly change: CellChange<T> })[] | undefined {
     const targets: (CellTarget<T> & { readonly change: CellChange<T> })[] = [];
     for (const change of step) {
       const row = allRows.find((candidate) => rowKey(candidate) === change.rowKey);
       const column = columns.find((candidate) => candidate.key === change.column);
-      if (row === undefined || column === undefined || !isCellEditable(column, row, editing)) return undefined;
+      if (row === undefined || column === undefined || !isCellEditable(column, row, editing))
+        return undefined;
       targets.push({ row, column, change });
     }
     return targets;
@@ -625,7 +663,9 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     }
     const restore = direction === 'undo' ? 'past' : 'future';
     for (const { row, column, change } of targets) {
-      write(row, column, direction === 'undo' ? change.from : change.to, () => history.drop(step, restore));
+      write(row, column, direction === 'undo' ? change.from : change.to, () =>
+        history.drop(step, restore),
+      );
     }
     const index = rows.findIndex((candidate) => rowKey(candidate) === rowKey(first.row));
     const col = shownColumns.indexOf(first.column);
@@ -681,7 +721,8 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     const next = gridMove(event, at, bounds, readingDirection(context));
     if (next !== undefined) {
       event.preventDefault();
-      const corner = extendsRange(event) && isBodyPoint(at) && isBodyPoint(next) ? (anchor ?? at) : undefined;
+      const corner =
+        extendsRange(event) && isBodyPoint(at) && isBodyPoint(next) ? (anchor ?? at) : undefined;
       focusPoint(next);
       // After the focus, whose `focusin` drops any range.
       anchor = corner;
@@ -697,7 +738,9 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     const target = cellAt(at);
     // Typing over a select or a date would type into nothing; those just open.
     const typesThrough =
-      start === 'type' && target !== undefined && ['text', 'number', undefined].includes(namedEditor(target.column));
+      start === 'type' &&
+      target !== undefined &&
+      ['text', 'number', undefined].includes(namedEditor(target.column));
     if (beginEdit(at, start) && !typesThrough) event.preventDefault();
   }
 
@@ -718,11 +761,14 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     rangePoints(range).map((line) => line.map(cellAt));
 
   const cellCopy = (target: ReturnType<typeof cellAt>): string =>
-    target === undefined ? '' : copyText(target.column, currentValue(lookup, target.column, target.row));
+    target === undefined
+      ? ''
+      : copyText(target.column, currentValue(lookup, target.column, target.row));
 
   /** What a copy takes: the selected range as a table, else the active cell. */
   function copied(): string | undefined {
-    if (selectedRange !== undefined) return tableText(rangeCells(selectedRange).map((line) => line.map(cellCopy)));
+    if (selectedRange !== undefined)
+      return tableText(rangeCells(selectedRange).map((line) => line.map(cellCopy)));
     const target = cellAt(at);
     return target === undefined ? undefined : cellCopy(target);
   }
@@ -745,8 +791,12 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   function pasteInto(
     target: CellTarget<T>,
     text: string,
-  ): { readonly ok: true; readonly value: unknown } | { readonly ok: false; readonly message: string } {
-    const result = isCellEditable(target.column, target.row, editing) ? pastedValue(target.column, text) : undefined;
+  ):
+    | { readonly ok: true; readonly value: unknown }
+    | { readonly ok: false; readonly message: string } {
+    const result = isCellEditable(target.column, target.row, editing)
+      ? pastedValue(target.column, text)
+      : undefined;
     if (result === undefined || !result.ok) return { ok: false, message: pasteFailedLabel };
     const messages = target.column.validate?.(result.value, target.row) ?? [];
     return messages.length > 0 ? { ok: false, message: messages.join(' ') } : result;
@@ -784,7 +834,8 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     });
     const [failure] = failures;
     if (failure !== undefined) {
-      for (const { row, column, message } of failures) saves.errors.set(cellKey(rowKey(row), column.key), message);
+      for (const { row, column, message } of failures)
+        saves.errors.set(cellKey(rowKey(row), column.key), message);
       announcer.say(failures.length === 1 ? cellErrorLabel(failure) : errorsLabel(failures.length));
       return;
     }
@@ -803,7 +854,6 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     event.preventDefault();
     pasteBlock(block, single);
   }
-
 
   function onfocusin(event: FocusEvent): void {
     if (!(event.target instanceof Element)) return;
@@ -845,7 +895,9 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
 
   const describedBy = (key: string, changed: boolean): string | undefined => {
     const index = errorIndex.get(key);
-    const ids = [index === undefined ? '' : errorId(index), changed ? changedId : ''].filter(Boolean);
+    const ids = [index === undefined ? '' : errorId(index), changed ? changedId : ''].filter(
+      Boolean,
+    );
     return ids.length === 0 ? undefined : ids.join(' ');
   };
 </script>
@@ -885,7 +937,8 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
       value={selection === 'single' ? key : undefined}
       checked={selected.has(key)}
       onToggle={(checked) =>
-        select(selection === 'single' ? new Set([key]) : withKeys(selected, [key], checked))}
+        select(selection === 'single' ? new Set([key]) : withKeys(selected, [key], checked))
+      }
     />
   </td>
 {/snippet}
@@ -1034,7 +1087,11 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
       <ul class="mt-1 space-y-0.5 text-sm">
         {#each errors as error (error.key)}
           <li>
-            <button type="button" class="link link-hover text-start" onclick={() => void reveal(error)}>
+            <button
+              type="button"
+              class="link link-hover text-start"
+              onclick={() => void reveal(error)}
+            >
               {cellErrorLabel(error)}
             </button>
           </li>
@@ -1067,7 +1124,9 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
 {/snippet}
 
 {#snippet virtualRows()}
-  {#each parts as part, position (part.kind === 'row' ? `r${pageKeys[part.index]}` : `s${position}`)}
+  {#each
+    parts as part, position (part.kind === 'row' ? `r${pageKeys[part.index]}` : `s${position}`)
+  }
     {#if part.kind === 'spacer'}
       {@render spacer(part.size)}
     {:else}
@@ -1081,7 +1140,11 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   <tbody bind:this={tbody}>
     {#if rows.length === 0}
       <tr>
-        <td role="gridcell" colspan={shownColumns.length + offset} class="text-base-content/60 py-8 text-center">
+        <td
+          role="gridcell"
+          colspan={shownColumns.length + offset}
+          class="text-base-content/60 py-8 text-center"
+        >
           {#if emptyState}{@render emptyState()}{:else}{emptyMessage}{/if}
         </td>
       </tr>
@@ -1128,7 +1191,9 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
   bind:this={viewport}
   {@attach virtual ? trackWindow : undefined}
   class="overflow-x-auto"
-  style={virtual ? `max-height: ${viewportHeight}; overflow-y: auto; scroll-axis-lock: none` : undefined}
+  style={
+    virtual ? `max-height: ${viewportHeight}; overflow-y: auto; scroll-axis-lock: none` : undefined
+  }
 >
   <table
     {...rest}
@@ -1154,7 +1219,10 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     onpaste={chain(rest.onpaste, onpaste)}
   >
     {#if caption !== undefined}
-      <caption id={captionId} class={captionHidden ? 'sr-only' : 'p-3 text-start text-sm font-medium'}>
+      <caption
+        id={captionId}
+        class={captionHidden ? 'sr-only' : 'p-3 text-start text-sm font-medium'}
+      >
         {caption}
       </caption>
     {/if}

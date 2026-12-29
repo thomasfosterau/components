@@ -40,11 +40,21 @@ The row of filter options above a list, as links rather than a form.
   const context = getComponentsContext();
 </script>
 
-<nav {...rest} aria-label={label} class={['flex flex-wrap items-center gap-2 supports-[flex-wrap:balance]:[flex-wrap:balance]', className]}>
+<nav
+  {...rest}
+  aria-label={label}
+  class={[
+    'flex flex-wrap items-center gap-2 supports-[flex-wrap:balance]:[flex-wrap:balance]',
+    className,
+  ]}
+>
   {#each options as option (option.key)}
     <a
       href={resolveSafeHref(option.href, false, (path) => context.href(path))}
-      class={['btn btn-sm', option.active && 'btn-primary forced-colors:border-2 forced-colors:border-[Highlight]']}
+      class={[
+        'btn btn-sm',
+        option.active && 'btn-primary forced-colors:border-2 forced-colors:border-[Highlight]',
+      ]}
       aria-current={option.active ? 'page' : undefined}
     >
       {option.label}

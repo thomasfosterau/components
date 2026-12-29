@@ -47,8 +47,10 @@
           font-family="system-ui, sans-serif"
           font-size="11"
           fill="currentColor"
-          style="forced-color-adjust: auto">{labels.get(line.key) ?? line.key}</text
+          style="forced-color-adjust: auto"
         >
+          {labels.get(line.key) ?? line.key}
+        </text>
       {/if}
     {/each}
   {/if}
@@ -56,7 +58,13 @@
 
 {#snippet bars(rects: ReadonlyArray<BarRect>)}
   {#each rects as bar, index (index)}
-    <rect x={bar.x} y={bar.y} width={bar.width} height={bar.height} fill={bar.color ?? DEFAULT_COLOR} />
+    <rect
+      x={bar.x}
+      y={bar.y}
+      width={bar.width}
+      height={bar.height}
+      fill={bar.color ?? DEFAULT_COLOR}
+    />
   {/each}
 {/snippet}
 
@@ -68,18 +76,21 @@
 
 {#snippet rules(lines: ReadonlyArray<RuleLine>)}
   {#each lines as rule, index (index)}
-    <line x1={rule.x1} y1={rule.y1} x2={rule.x2} y2={rule.y2} stroke={rule.color ?? 'currentColor'} stroke-width="1.5" />
+    <line
+      x1={rule.x1}
+      y1={rule.y1}
+      x2={rule.x2}
+      y2={rule.y2}
+      stroke={rule.color ?? 'currentColor'}
+      stroke-width="1.5"
+    />
   {/each}
 {/snippet}
 
 {#snippet sectors(shape: SectorGeometry)}
   <g transform="translate({shape.center.x},{shape.center.y})">
     {#each shape.sectors as slice, index (index)}
-      <path
-        d={slice.path}
-        fill={slice.color ?? themeChartColor(index)}
-        stroke="#ffffff"
-      />
+      <path d={slice.path} fill={slice.color ?? themeChartColor(index)} stroke="#ffffff" />
     {/each}
   </g>
 {/snippet}
@@ -107,8 +118,10 @@
         dominant-baseline="middle"
         font-family="system-ui, sans-serif"
         font-size="11"
-        fill={NODE_TEXT_COLOR}>{node.label}</text
+        fill={NODE_TEXT_COLOR}
       >
+        {node.label}
+      </text>
     </g>
   {/each}
 {/snippet}

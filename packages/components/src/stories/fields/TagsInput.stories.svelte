@@ -16,7 +16,14 @@
     },
   });
 
-  const traits = ['bee-friendly', 'bird-friendly', 'drought-tolerant', 'frost-hardy', 'native', 'edible'];
+  const traits = [
+    'bee-friendly',
+    'bird-friendly',
+    'drought-tolerant',
+    'frost-hardy',
+    'native',
+    'edible',
+  ];
   const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
   const searchTraits = async (query: string) => {
     await wait(300);

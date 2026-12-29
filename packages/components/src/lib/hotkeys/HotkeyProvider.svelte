@@ -65,8 +65,7 @@ The single global `keydown` listener that drives the hotkey registry; hotkeys ne
     // element, only `allowInEditable` actions (the palette toggle) may fire —
     // bits-ui owns keyboard interaction inside its dialogs, and typing must
     // never trigger actions.
-    const suppressed =
-      registry.paletteOpen || registry.helpOpen || isEditableTarget(event.target);
+    const suppressed = registry.paletteOpen || registry.helpOpen || isEditableTarget(event.target);
     const actions = suppressed
       ? registry.active.filter((entry) => entry.action.allowInEditable)
       : registry.active;

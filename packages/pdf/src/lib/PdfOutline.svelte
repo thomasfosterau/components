@@ -17,7 +17,11 @@
     <li>
       {#if entry.page !== undefined}
         {@const page = entry.page}
-        <button type="button" class="hover:bg-base-200 w-full rounded px-2 py-1 text-start text-sm outline-hidden focus-visible:outline-2" onclick={() => onselect(page)}>
+        <button
+          type="button"
+          class="hover:bg-base-200 w-full rounded px-2 py-1 text-start text-sm outline-hidden focus-visible:outline-2"
+          onclick={() => onselect(page)}
+        >
           {entry.title}
         </button>
       {:else}

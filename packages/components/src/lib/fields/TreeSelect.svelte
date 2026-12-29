@@ -174,7 +174,11 @@ A select-like field whose popover is a searchable tree: pick one node, or check 
   // Single choice with `leavesOnly`: parents are disabled, so they expand but are never picked.
   const shown = $derived(!multiple && leavesOnly ? disableParents(filtered.nodes) : filtered.nodes);
   const status = $derived(
-    query.trim() === '' ? '' : filtered.matches === 0 ? noResultsLabel : matchesLabel(filtered.matches),
+    query.trim() === ''
+      ? ''
+      : filtered.matches === 0
+        ? noResultsLabel
+        : matchesLabel(filtered.matches),
   );
 
   function disableParents(list: readonly TreeNode[]): TreeNode[] {
@@ -198,7 +202,9 @@ A select-like field whose popover is a searchable tree: pick one node, or check 
   const summary = $derived(
     chosenLabels.length <= maxShown
       ? chosenLabels.join(', ')
-      : [...chosenLabels.slice(0, maxShown), formatOverflow(chosenLabels.length - maxShown)].join(', '),
+      : [...chosenLabels.slice(0, maxShown), formatOverflow(chosenLabels.length - maxShown)].join(
+          ', ',
+        ),
   );
 
   /** A checkbox tree's state, from the full node: a filtered one may have lost children. */
@@ -217,7 +223,10 @@ A select-like field whose popover is a searchable tree: pick one node, or check 
   $effect.pre(() => {
     const current = value;
     untrack(() => {
-      if (current === undefined ? selected.size === 0 : selected.size === 1 && selected.has(current)) return;
+      if (
+        current === undefined ? selected.size === 0 : selected.size === 1 && selected.has(current)
+      )
+        return;
       selected.clear();
       if (current !== undefined) selected.add(current);
     });
@@ -244,7 +253,10 @@ A select-like field whose popover is a searchable tree: pick one node, or check 
   function onSearchKeydown(event: KeyboardEvent): void {
     if (event.key !== 'ArrowDown') return;
     event.preventDefault();
-    document.getElementById(treeId)?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]')?.focus();
+    document
+      .getElementById(treeId)
+      ?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]')
+      ?.focus();
   }
 </script>
 
@@ -304,7 +316,12 @@ A select-like field whose popover is a searchable tree: pick one node, or check 
     </Popover.Portal>
   </Popover.Root>
   {#if chosenIds.length > 0 && !disabled}
-    <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label={clearLabel} onclick={clear}>
+    <button
+      type="button"
+      class="btn btn-ghost btn-sm btn-square"
+      aria-label={clearLabel}
+      onclick={clear}
+    >
       <X class="size-4" aria-hidden="true" />
     </button>
   {/if}

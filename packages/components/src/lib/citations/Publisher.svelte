@@ -39,10 +39,11 @@ A publisher or awarding institution as Schema.org microdata: "Oxford, Oxfordshir
 
 <span {itemprop} itemscope itemtype={`https://schema.org/${publisher.itemtype ?? 'Organization'}`}>
   {#if placeParts.length > 0}
-    <span itemprop="location" itemscope itemtype="https://schema.org/PostalAddress"
-      >{#each placeParts as { prop, value }, index (prop)}<span itemprop={prop}>{value}</span
-        >{#if index < placeParts.length - 1},{' '}{/if}{/each}</span
-    >:
+    <span itemprop="location" itemscope itemtype="https://schema.org/PostalAddress">
+      {#each placeParts as { prop, value }, index (prop)}
+        <span itemprop={prop}>{value}</span>{#if index < placeParts.length - 1},{' '}{/if}
+      {/each}
+    </span>:
   {/if}
   <span itemprop="name">{publisher.name}</span>
 </span>

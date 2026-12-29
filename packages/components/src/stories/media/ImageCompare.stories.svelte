@@ -18,12 +18,25 @@
 
 <Story name="Before and after">
   {#snippet template()}
-    <ImageCompare aria-label="Bed 4, March and November" beforeLabel="March" afterLabel="November" class="max-w-xl">
+    <ImageCompare
+      aria-label="Bed 4, March and November"
+      beforeLabel="March"
+      afterLabel="November"
+      class="max-w-xl"
+    >
       {#snippet before()}
-        <img src="https://placehold.co/600x400/556b2f/fff?text=March" alt="Bed 4 in March, bare soil" class="block w-full" />
+        <img
+          src="https://placehold.co/600x400/556b2f/fff?text=March"
+          alt="Bed 4 in March, bare soil"
+          class="block w-full"
+        />
       {/snippet}
       {#snippet after()}
-        <img src="https://placehold.co/600x400/8b4513/fff?text=November" alt="Bed 4 in November, after harvest" class="block w-full" />
+        <img
+          src="https://placehold.co/600x400/8b4513/fff?text=November"
+          alt="Bed 4 in November, after harvest"
+          class="block w-full"
+        />
       {/snippet}
     </ImageCompare>
   {/snippet}
@@ -39,10 +52,18 @@
       class="max-w-xl"
     >
       {#snippet before()}
-        <img src="https://placehold.co/600x400/1e3a5f/fff?text=Plan" alt="The plan for Bed 4" class="block w-full" />
+        <img
+          src="https://placehold.co/600x400/1e3a5f/fff?text=Plan"
+          alt="The plan for Bed 4"
+          class="block w-full"
+        />
       {/snippet}
       {#snippet after()}
-        <img src="https://placehold.co/600x400/2f4f4f/fff?text=Built" alt="Bed 4 as built" class="block w-full" />
+        <img
+          src="https://placehold.co/600x400/2f4f4f/fff?text=Built"
+          alt="Bed 4 as built"
+          class="block w-full"
+        />
       {/snippet}
     </ImageCompare>
   {/snippet}

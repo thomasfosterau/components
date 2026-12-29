@@ -139,11 +139,13 @@
     onselect={(ids: ReadonlySet<string>) => {
       selected = ids;
     }}
-    newShape={drawable
-      ? (kind: 'polygon' | 'line', at: Point) => {
-          drawnCount += 1;
-          return blankShape(kind, `drawn-${drawnCount}`, at);
-        }
-      : undefined}
+    newShape={
+      drawable
+        ? (kind: 'polygon' | 'line', at: Point) => {
+            drawnCount += 1;
+            return blankShape(kind, `drawn-${drawnCount}`, at);
+          }
+        : undefined
+    }
   />
 </div>

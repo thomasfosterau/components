@@ -32,7 +32,12 @@ A responsive `<img>` from a URL or an uploaded image id, optionally wrapped in `
   import type { Snippet } from 'svelte';
   import type { HTMLImgAttributes } from 'svelte/elements';
   import ImageFallback from './ImageFallback.svelte';
-  import { placeholderStyle, retryUrl, type ImagePhase, type ImagePlaceholder } from './image-placeholder.ts';
+  import {
+    placeholderStyle,
+    retryUrl,
+    type ImagePhase,
+    type ImagePlaceholder,
+  } from './image-placeholder.ts';
 
   interface ImageSource {
     srcset: string;
@@ -143,15 +148,18 @@ A responsive `<img>` from a URL or an uploaded image id, optionally wrapped in `
   // The largest bucket as the plain `src`: the fallback a browser without
   // `srcset` support (and every crawler) fetches.
   const fallbackWidth = $derived(widths[widths.length - 1]);
-  const plainSrc = $derived(src ?? (bucketedHref === undefined ? undefined : `${bucketedHref}?w=${fallbackWidth}`));
+  const plainSrc = $derived(
+    src ?? (bucketedHref === undefined ? undefined : `${bucketedHref}?w=${fallbackWidth}`),
+  );
   const resolvedSrc = $derived(plainSrc === undefined ? undefined : retryUrl(plainSrc, attempt));
   const loading = $derived(eager ? 'eager' : 'lazy');
   const fetchpriority = $derived(eager ? 'high' : undefined);
 
   const pending = $derived(phase === 'loading');
   const imgStyle = $derived(
-    [pending ? placeholderStyle(placeholder) : undefined, style].filter((part) => part != null).join('; ') ||
-      undefined,
+    [pending ? placeholderStyle(placeholder) : undefined, style]
+      .filter((part) => part != null)
+      .join('; ') || undefined,
   );
   const fades = $derived(fade && placeholder === undefined && hydrated);
   const imgClass = $derived([
@@ -184,7 +192,6 @@ A responsive `<img>` from a URL or an uploaded image id, optionally wrapped in `
     attempt += 1;
     phase = 'loading';
   };
-
 </script>
 
 {#snippet image()}

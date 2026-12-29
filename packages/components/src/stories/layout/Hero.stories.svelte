@@ -30,11 +30,19 @@
 {/snippet}
 
 <Story name="Centred" asChild>
-  <Hero title="Grow more with less" description="Plan your beds by the season, and know what to sow next." actions={calls} />
+  <Hero
+    title="Grow more with less"
+    description="Plan your beds by the season, and know what to sow next."
+    actions={calls}
+  />
 </Story>
 
 <Story name="With a figure" asChild>
-  <Hero title="Grow more with less" description="Plan your beds by the season, and know what to sow next." actions={calls}>
+  <Hero
+    title="Grow more with less"
+    description="Plan your beds by the season, and know what to sow next."
+    actions={calls}
+  >
     {#snippet figure()}
       <div class="bg-base-300 rounded-box flex aspect-video items-center justify-center">
         <span class="text-base-content/70">A plan of the north bed</span>

@@ -81,15 +81,14 @@ A block card for a link that stands on its own line (site, title, description, i
 
   /** The URL, when it parses as an absolute one. */
   const url = $derived(URL.canParse(href) ? new URL(href) : undefined);
-  const resolved = $derived(
-    resolveSafeHref(href, url !== undefined, (path) => context.href(path)),
-  );
+  const resolved = $derived(resolveSafeHref(href, url !== undefined, (path) => context.href(path)));
   const host = $derived(url?.hostname.replace(/^www\./, ''));
   const heading = $derived(
-    title?.trim() || (url === undefined ? href : `${host ?? ''}${url.pathname === '/' ? '' : url.pathname}`),
+    title?.trim() ||
+      (url === undefined ? href : `${host ?? ''}${url.pathname === '/' ? '' : url.pathname}`),
   );
   const site = $derived(siteName?.trim() || host);
-  
+
   const rel = $derived(
     [newTab ? 'noreferrer' : undefined, untrusted ? 'nofollow' : undefined]
       .filter((part) => part !== undefined)
@@ -156,7 +155,13 @@ A block card for a link that stands on its own line (site, title, description, i
       {#if site !== undefined}
         <span class="text-base-content/70 mt-auto flex items-center gap-2 pt-1 text-xs">
           {#if faviconSrc !== undefined}
-            <img src={faviconSrc} alt="" loading="lazy" decoding="async" class="size-4 shrink-0 rounded-sm" />
+            <img
+              src={faviconSrc}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              class="size-4 shrink-0 rounded-sm"
+            />
           {/if}
           <span class="truncate">{site}</span>
         </span>

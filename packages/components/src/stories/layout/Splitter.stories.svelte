@@ -19,7 +19,9 @@
 </script>
 
 {#snippet pane(text: string)}
-  <div class="bg-base-200 text-base-content/70 flex h-full items-center justify-center p-4">{text}</div>
+  <div class="bg-base-200 text-base-content/70 flex h-full items-center justify-center p-4">
+    {text}
+  </div>
 {/snippet}
 
 <Story name="Side by side" asChild>
@@ -35,12 +37,20 @@
       {#snippet end()}{@render pane('Bed 4 properties')}{/snippet}
     </Splitter>
   </div>
-  <p class="mt-2 text-sm">Last committed: {committed === undefined ? 'nothing yet' : `${Math.round(committed)}%`}</p>
+  <p class="mt-2 text-sm">
+    Last committed: {committed === undefined ? 'nothing yet' : `${Math.round(committed)}%`}
+  </p>
 </Story>
 
 <Story name="Stacked, collapsible" asChild>
   <div class="h-96">
-    <Splitter class="h-full" orientation="vertical" collapsible size={60} handleLabel="Resize the map">
+    <Splitter
+      class="h-full"
+      orientation="vertical"
+      collapsible
+      size={60}
+      handleLabel="Resize the map"
+    >
       {#snippet start()}{@render pane('Map (press Enter on the handle to collapse it)')}{/snippet}
       {#snippet end()}{@render pane('Planting list')}{/snippet}
     </Splitter>

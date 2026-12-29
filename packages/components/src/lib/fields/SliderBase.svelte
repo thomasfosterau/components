@@ -111,7 +111,10 @@ The pointer and keyboard engine under `Slider`, `ColorEditor`'s channel sliders 
     }
     const others = values.filter((_, at) => at !== index);
     const landing = others.filter((other) => other < value).length;
-    const settled = write(next.toSorted((a, b) => a - b), 'swap');
+    const settled = write(
+      next.toSorted((a, b) => a - b),
+      'swap',
+    );
     if (landing !== index && settled[landing] === value) {
       active = landing;
       void tick().then(() => focusThumb(landing));
@@ -169,7 +172,9 @@ The pointer and keyboard engine under `Slider`, `ColorEditor`'s channel sliders 
     const side = vertical ? 'bottom' : dir === 'rtl' ? 'right' : 'left';
     const shift = vertical ? '0 50%' : dir === 'rtl' ? '50% 0' : '-50% 0';
     const offset =
-      thumbSize === undefined ? `${percent}%` : `calc(${percent}% + ${0.5 - percent / 100} * ${thumbSize})`;
+      thumbSize === undefined
+        ? `${percent}%`
+        : `calc(${percent}% + ${0.5 - percent / 100} * ${thumbSize})`;
     return `position: absolute; ${side}: ${offset}; translate: ${shift};`;
   }
 

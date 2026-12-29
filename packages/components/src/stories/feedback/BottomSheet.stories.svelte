@@ -11,7 +11,7 @@
       docs: {
         description: {
           component:
-            'A sheet that rests at detents. Drag the grabber, or focus it and use ↑/↓, Home and End. Modal by default, with the same dialog contract as `Drawer`; `modal={false}` is a named region over a page that stays usable, where Escape collapses rather than closes. `interactiveBelow` keeps a modal sheet\'s lower detents non-modal.',
+            "A sheet that rests at detents. Drag the grabber, or focus it and use ↑/↓, Home and End. Modal by default, with the same dialog contract as `Drawer`; `modal={false}` is a named region over a page that stays usable, where Escape collapses rather than closes. `interactiveBelow` keeps a modal sheet's lower detents non-modal.",
         },
       },
     },
@@ -93,7 +93,12 @@
 
 <Story name="Not dismissible by drag" asChild>
   <Button onclick={() => (pinnedOpen = true)}>Show the sheet</Button>
-  <BottomSheet bind:open={pinnedOpen} title="Planting plan" dismissible={false} detents={[0.4, 0.92]}>
+  <BottomSheet
+    bind:open={pinnedOpen}
+    title="Planting plan"
+    dismissible={false}
+    detents={[0.4, 0.92]}
+  >
     <p>Dragging below the lowest detent snaps back; the close button still closes it.</p>
   </BottomSheet>
 </Story>

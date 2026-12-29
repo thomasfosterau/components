@@ -23,7 +23,13 @@ Segmented day / month / year entry on bits-ui `DateField`, in the locale's order
   doesn't parse; emptying every segment is a clear, and stays clear.
 -->
 <script lang="ts" generics="T extends DateInput">
-  import { createDateBridge, originOf, toOptionalDateValue, type DateInput, type DateKind } from './date-value.ts';
+  import {
+    createDateBridge,
+    originOf,
+    toOptionalDateValue,
+    type DateInput,
+    type DateKind,
+  } from './date-value.ts';
   import DateSegmentField from './DateSegmentField.svelte';
   import type { SegmentedFieldProps } from './segmented-field.ts';
 

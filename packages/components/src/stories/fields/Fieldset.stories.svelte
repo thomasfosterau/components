@@ -27,11 +27,7 @@
 </Story>
 
 <Story name="Required, with errors" asChild>
-  <Fieldset
-    legend="Growing conditions"
-    required
-    errors={['Choose at least one condition.']}
-  >
+  <Fieldset legend="Growing conditions" required errors={['Choose at least one condition.']}>
     <Checkbox label="Full sun" />
     <Checkbox label="Part shade" />
     <Checkbox label="Full shade" />

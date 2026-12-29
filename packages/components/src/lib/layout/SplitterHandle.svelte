@@ -84,7 +84,9 @@ The APG window-splitter handle `Splitter` and `ListDetailLayout` share; internal
 
   const rtl = (): boolean => {
     const box = container();
-    return orientation === 'horizontal' && box !== undefined && getComputedStyle(box).direction === 'rtl';
+    return (
+      orientation === 'horizontal' && box !== undefined && getComputedStyle(box).direction === 'rtl'
+    );
   };
 
   const settle = (next: number): void => {
@@ -124,7 +126,8 @@ The APG window-splitter handle `Splitter` and `ListDetailLayout` share; internal
     const box = container();
     if (box === undefined) return current;
     const rect = box.getBoundingClientRect();
-    if (orientation === 'vertical') return bounded(((event.clientY - rect.top) / rect.height) * 100);
+    if (orientation === 'vertical')
+      return bounded(((event.clientY - rect.top) / rect.height) * 100);
     const offset = rtl() ? rect.right - event.clientX : event.clientX - rect.left;
     return bounded((offset / rect.width) * 100);
   };

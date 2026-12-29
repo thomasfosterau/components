@@ -380,7 +380,9 @@ A `Table` with client-side sorting, filtering across every column and paging, fo
   // One collator, not `localeCompare(…, locales)` per comparison, which
   // builds one each time for a list of locales.
   const collator = $derived(
-    new Intl.Collator(typeof locales === 'string' || locales === undefined ? locales : [...locales]),
+    new Intl.Collator(
+      typeof locales === 'string' || locales === undefined ? locales : [...locales],
+    ),
   );
 
   const sorted = $derived.by(() => {
@@ -419,9 +421,7 @@ A `Table` with client-side sorting, filtering across every column and paging, fo
   // it true however the page count changed — including a `rows` prop that
   // shrank without anyone typing.
   const current = $derived(Math.min(page, pageCount - 1));
-  const visible = $derived(
-    paged ? sorted.slice(current * limit, current * limit + limit) : sorted,
-  );
+  const visible = $derived(paged ? sorted.slice(current * limit, current * limit + limit) : sorted);
   const from = $derived(total === 0 ? 0 : current * limit + 1);
   const to = $derived(Math.min((current + 1) * limit, total));
 

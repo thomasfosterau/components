@@ -204,7 +204,8 @@ The label, hint and errors frame around one control, handing it the `FieldContro
     focused = false;
     touched = true;
     const element = validate ? nativeControl() : undefined;
-    if (element !== undefined) nativeMessage = element.validity.valid ? '' : element.validationMessage;
+    if (element !== undefined)
+      nativeMessage = element.validity.valid ? '' : element.validationMessage;
   }
 
   /** A submit (or `checkValidity()`) found the control invalid: show why, instead of the browser's bubble. */
@@ -217,10 +218,17 @@ The label, hint and errors frame around one control, handing it the `FieldContro
   }
 
   function hasValue(element: EventTarget | null): boolean | undefined {
-    if (element instanceof HTMLInputElement && (element.type === 'checkbox' || element.type === 'radio')) {
+    if (
+      element instanceof HTMLInputElement &&
+      (element.type === 'checkbox' || element.type === 'radio')
+    ) {
       return element.checked;
     }
-    if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) {
+    if (
+      element instanceof HTMLInputElement ||
+      element instanceof HTMLTextAreaElement ||
+      element instanceof HTMLSelectElement
+    ) {
       return element.value !== '';
     }
     return undefined;

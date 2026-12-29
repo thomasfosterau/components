@@ -9,11 +9,11 @@ A thesis as "Author, <cite>Title</cite> (2019) PhD thesis, University of Sydney"
   English default.
 -->
 <script lang="ts">
-  import { safeHref } from "../links/safe-href.ts";
-  import Year from "../formatting/Year.svelte";
-  import CreditList from "./CreditList.svelte";
-  import Publisher from "./Publisher.svelte";
-  import type { ThesisRecord } from "./csl.ts";
+  import { safeHref } from '../links/safe-href.ts';
+  import Year from '../formatting/Year.svelte';
+  import CreditList from './CreditList.svelte';
+  import Publisher from './Publisher.svelte';
+  import type { ThesisRecord } from './csl.ts';
 
   interface Props {
     /** The thesis record; absent fields are left out of the rendering. */
@@ -42,10 +42,9 @@ A thesis as "Author, <cite>Title</cite> (2019) PhD thesis, University of Sydney"
 
   let {
     thesis,
-    untitledLabel = "Untitled thesis",
-    degreeLabel = (degree) =>
-      degree === undefined ? "thesis" : `${degree} thesis`,
-    availableOnlineLabel = "available online at",
+    untitledLabel = 'Untitled thesis',
+    degreeLabel = (degree) => (degree === undefined ? 'thesis' : `${degree} thesis`),
+    availableOnlineLabel = 'available online at',
     locales,
   }: Props = $props();
 
@@ -63,8 +62,10 @@ A thesis as "Author, <cite>Title</cite> (2019) PhD thesis, University of Sydney"
     (<Year value={thesis.datePublished} itemprop="datePublished" {locales} />)
   {/if}
   {#if thesis.degree !== undefined || thesis.institution !== undefined}
-    <span itemprop="inSupportOf">{degreeLabel(thesis.degree)}</span
-    >{#if thesis.institution !== undefined},
+    <span itemprop="inSupportOf">{degreeLabel(thesis.degree)}</span>{#if
+      thesis.institution !== undefined
+    }
+      ,
       <Publisher publisher={thesis.institution} itemprop="sourceOrganization" />
     {/if}
   {/if}

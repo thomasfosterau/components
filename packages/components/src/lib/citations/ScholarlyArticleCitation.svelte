@@ -75,13 +75,18 @@ A journal article as "Authors, ‘Title’ (2019) <cite>Periodical</cite> 12 (3)
   {#if authors.length > 0}
     <CreditList credits={authors} role="author" {locales} />,
   {/if}
-  '<cite class="not-italic" itemprop="headline name">{article.title ?? untitledLabel}</cite>'
-  ({#if article.datePublished !== undefined}<Year
-      value={article.datePublished}
-      itemprop="datePublished"
-      {locales}
-    />{:else}{noDateLabel}{/if})
-  {#if article.periodical !== undefined || article.volumeNumber !== undefined || article.issueNumber !== undefined}
+  '<cite class="not-italic" itemprop="headline name">{article.title ?? untitledLabel}</cite>' ({#if
+    article.datePublished !== undefined
+  }
+    <Year value={article.datePublished} itemprop="datePublished" {locales} />
+  {:else}
+    {noDateLabel}
+  {/if})
+  {#if
+    article.periodical !== undefined ||
+    article.volumeNumber !== undefined ||
+    article.issueNumber !== undefined
+  }
     <span itemprop="isPartOf" itemscope itemtype="https://schema.org/PublicationIssue">
       <span itemprop="isPartOf" itemscope itemtype="https://schema.org/PublicationVolume">
         {#if article.periodical?.title !== undefined}
@@ -99,9 +104,9 @@ A journal article as "Authors, ‘Title’ (2019) <cite>Periodical</cite> 12 (3)
     </span>
   {/if}
   {#if article.pageStart !== undefined && article.pageEnd !== undefined}
-    {pagesLabel} <span itemprop="pageStart">{article.pageStart}</span>–<span itemprop="pageEnd"
-      >{article.pageEnd}</span
-    >
+    {pagesLabel} <span itemprop="pageStart">{article.pageStart}</span>–<span itemprop="pageEnd">
+      {article.pageEnd}
+    </span>
   {:else if article.pageStart !== undefined}
     {pageLabel} <span itemprop="pageStart">{article.pageStart}</span>
   {/if}

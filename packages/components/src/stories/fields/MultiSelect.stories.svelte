@@ -44,7 +44,12 @@
   <div class="max-w-sm">
     <FormField label="Show beds" hint="Pick any number.">
       {#snippet children(control)}
-        <MultiSelect {...control} options={beds} values={['Bed 1', 'Bed 4', 'Bed 7']} formatOverflow={(n) => `+${n} more`} />
+        <MultiSelect
+          {...control}
+          options={beds}
+          values={['Bed 1', 'Bed 4', 'Bed 7']}
+          formatOverflow={(n) => `+${n} more`}
+        />
       {/snippet}
     </FormField>
   </div>

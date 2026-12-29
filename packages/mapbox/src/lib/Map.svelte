@@ -75,7 +75,14 @@ A static raster map first, upgraded to the interactive map on hydration, when it
 
 <UpgradingMap {alt} {interactive} {upgrade} {exploreLabel} {eager} class={className}>
   {#snippet placeholder(props)}
-    <StaticMap {accessToken} {style} view={{ kind: 'camera', camera }} {width} {height} {...props} />
+    <StaticMap
+      {accessToken}
+      {style}
+      view={{ kind: 'camera', camera }}
+      {width}
+      {height}
+      {...props}
+    />
   {/snippet}
   {#snippet live(props)}
     <DynamicMap

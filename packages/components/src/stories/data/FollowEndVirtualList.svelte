@@ -21,7 +21,7 @@
   estimateSize={32}
   followEnd
   label="Sensor log"
-  class="border-base-300 h-64 rounded-box border"
+  class="border-base-300 rounded-box h-64 border"
 >
   {#snippet row(line)}
     <p class="px-3 py-1 font-mono text-sm">{line.text}</p>

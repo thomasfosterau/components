@@ -46,8 +46,18 @@
           {menuButton}
           leading={[{ label: 'Pin', icon: pinIcon, tone: 'info', onAction: () => undefined }]}
           trailing={[
-            { label: 'Delete', icon: trashIcon, destructive: true, onAction: () => remove(message.id) },
-            { label: 'Archive', icon: archiveIcon, tone: 'neutral', onAction: () => remove(message.id) },
+            {
+              label: 'Delete',
+              icon: trashIcon,
+              destructive: true,
+              onAction: () => remove(message.id),
+            },
+            {
+              label: 'Archive',
+              icon: archiveIcon,
+              tone: 'neutral',
+              onAction: () => remove(message.id),
+            },
           ]}
         >
           <div class="px-4 py-3">

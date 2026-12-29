@@ -15,7 +15,12 @@
 
   let { total = 500 }: Props = $props();
 
-  const species = ['Superb fairywren', 'Laughing kookaburra', 'Rainbow lorikeet', 'Australian magpie'];
+  const species = [
+    'Superb fairywren',
+    'Laughing kookaburra',
+    'Rainbow lorikeet',
+    'Australian magpie',
+  ];
   const page = (from: number): readonly Observation[] =>
     Array.from({ length: 50 }, (_, offset) => ({
       id: from + offset,
@@ -42,7 +47,7 @@
   estimateSize={48}
   label="Observations"
   onEndReached={loadMore}
-  class="border-base-300 h-96 rounded-box border"
+  class="border-base-300 rounded-box h-96 border"
 >
   {#snippet row(observation, { index })}
     <div class="border-base-300 flex h-full items-center gap-3 border-b px-4">

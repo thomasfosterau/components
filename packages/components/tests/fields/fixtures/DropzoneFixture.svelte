@@ -11,7 +11,9 @@
     maxBytes?: number | undefined;
     maxFiles?: number | undefined;
     multiple?: boolean | undefined;
-    onSelect?: ((accepted: readonly File[], rejected: readonly FileRejection[]) => void) | undefined;
+    onSelect?:
+      | ((accepted: readonly File[], rejected: readonly FileRejection[]) => void)
+      | undefined;
     /** Called when the wrapping form submits, with what it would post. */
     onSubmitted?: ((data: FormData) => void) | undefined;
   }
@@ -35,22 +37,22 @@
   }}
 >
   <fieldset disabled={fieldsetDisabled}>
-  <FormField label="Attachments" hint="Photos or PDFs.">
-    {#snippet children(control)}
-      <Dropzone
-        {...control}
-        name="attachments"
-        {accept}
-        {maxBytes}
-        {maxFiles}
-        {multiple}
-        {onSelect}
-        locales="en-AU"
-        data-testid="zone"
-        bind:files
-      />
-    {/snippet}
-  </FormField>
+    <FormField label="Attachments" hint="Photos or PDFs.">
+      {#snippet children(control)}
+        <Dropzone
+          {...control}
+          name="attachments"
+          {accept}
+          {maxBytes}
+          {maxFiles}
+          {multiple}
+          {onSelect}
+          locales="en-AU"
+          data-testid="zone"
+          bind:files
+        />
+      {/snippet}
+    </FormField>
   </fieldset>
   <button type="submit">Save</button>
 </form>

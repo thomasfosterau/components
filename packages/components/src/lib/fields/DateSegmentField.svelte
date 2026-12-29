@@ -27,13 +27,7 @@
     granularity?: 'day' | 'hour' | 'minute' | 'second' | undefined;
   }
 
-  let {
-    value = $bindable(),
-    minValue,
-    maxValue,
-    granularity = 'day',
-    ...shared
-  }: Props = $props();
+  let { value = $bindable(), minValue, maxValue, granularity = 'day', ...shared }: Props = $props();
 
   const context = getComponentsContext();
   const field = $derived(segmentedField(shared, context.locale()));
@@ -69,11 +63,17 @@
     const root = event.currentTarget;
     if (!(root instanceof HTMLElement) || root.contains(event.relatedTarget as Node | null)) return;
     if (value !== undefined || committed === undefined) return;
-    const segments = [...root.querySelectorAll('[role="spinbutton"]:not([data-segment="dayPeriod"])')];
+    const segments = [
+      ...root.querySelectorAll('[role="spinbutton"]:not([data-segment="dayPeriod"])'),
+    ];
     // bits-ui marks an empty segment with this valuetext, whatever the locale.
-    if (segments.some((segment) => segment.getAttribute('aria-valuetext') !== 'Empty')) value = committed;
+    if (segments.some((segment) => segment.getAttribute('aria-valuetext') !== 'Empty'))
+      value = committed;
   };
-  const group = $derived({ ...field.group, attributes: { ...field.group.attributes, onpaste, onfocusout } });
+  const group = $derived({
+    ...field.group,
+    attributes: { ...field.group.attributes, onpaste, onfocusout },
+  });
 </script>
 
 <DateField.Root

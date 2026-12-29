@@ -22,4 +22,6 @@ A visually hidden live region that reads an `Announcer`'s message.
   aria-live={politeness}
   aria-atomic="true"
   class="sr-only"
->{announcer.message}</div>
+>
+  {announcer.message}
+</div>

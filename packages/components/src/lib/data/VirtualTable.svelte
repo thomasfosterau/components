@@ -137,7 +137,10 @@ A table of thousands of rows that mounts only the rows in or near the viewport, 
     const headSize = header?.offsetHeight ?? 0;
     view.viewportSize = Math.max(0, viewport.clientHeight - headSize);
     view.scrollOffset =
-      viewport.getBoundingClientRect().top + viewport.clientTop + headSize - body.getBoundingClientRect().top;
+      viewport.getBoundingClientRect().top +
+      viewport.clientTop +
+      headSize -
+      body.getBoundingClientRect().top;
   }
 
   const track: Attachment<HTMLDivElement> = (node) => {
@@ -182,7 +185,10 @@ A table of thousands of rows that mounts only the rows in or near the viewport, 
   /** Pin whichever row now holds focus, or none. */
   function syncPin(): void {
     const found = document.activeElement?.closest('tr[data-index]');
-    const index = found instanceof HTMLElement && found.parentElement === body ? Number(found.dataset['index']) : undefined;
+    const index =
+      found instanceof HTMLElement && found.parentElement === body
+        ? Number(found.dataset['index'])
+        : undefined;
     pinnedKey = index === undefined ? undefined : keys[index];
   }
 
@@ -212,8 +218,16 @@ A table of thousands of rows that mounts only the rows in or near the viewport, 
     aria-rowcount={rowCount}
     aria-busy={busy}
   >
-    <thead bind:this={header} class={headClass} style:position="sticky" style:top="0" style:z-index="1">
-      <tr aria-rowindex={1}>{@render head()}</tr>
+    <thead
+      bind:this={header}
+      class={headClass}
+      style:position="sticky"
+      style:top="0"
+      style:z-index="1"
+    >
+      <tr aria-rowindex={1}>
+        {@render head()}
+      </tr>
     </thead>
     <tbody bind:this={body} onfocusin={syncPin} {onfocusout}>
       {#each parts as part (part.id)}

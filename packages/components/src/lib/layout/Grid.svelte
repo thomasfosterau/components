@@ -33,7 +33,14 @@ A responsive grid sized by the narrowest an item may get, not by breakpoints.
     children: Snippet<[]>;
   }
 
-  let { minItem = 'md', gap = 'md', as = 'div', children, class: className, ...rest }: Props = $props();
+  let {
+    minItem = 'md',
+    gap = 'md',
+    as = 'div',
+    children,
+    class: className,
+    ...rest
+  }: Props = $props();
 
   const list = $derived(as === 'ul' || as === 'ol');
 </script>

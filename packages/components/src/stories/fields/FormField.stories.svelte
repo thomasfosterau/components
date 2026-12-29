@@ -87,7 +87,11 @@
 
 <!-- No client schema: the browser's own checks, shown through FieldErrors once a field is left or the form submitted. -->
 <Story name="Native validation" asChild>
-  <Form novalidate={false} onsubmit={(event) => event.preventDefault()} class="flex max-w-sm flex-col gap-2">
+  <Form
+    novalidate={false}
+    onsubmit={(event) => event.preventDefault()}
+    class="flex max-w-sm flex-col gap-2"
+  >
     <FormField label="Name" required validate>
       {#snippet children(control)}
         <TextInput {...control} autocomplete="name" />

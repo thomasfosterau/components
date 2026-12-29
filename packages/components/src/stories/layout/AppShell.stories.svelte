@@ -22,28 +22,6 @@
   });
 </script>
 
-{#snippet nav()}
-  <Sidebar title="Garden">
-    <MenuItem href="#beds">Beds</MenuItem>
-    <MenuItem href="#plants">Plants</MenuItem>
-    <MenuItem href="#calendar">Calendar</MenuItem>
-  </Sidebar>
-{/snippet}
-
-<Story name="Wide" asChild>
-  <AppShell sidebar={nav}><main class="p-6"><h1 class="text-2xl font-semibold">Beds</h1></main></AppShell>
-</Story>
-
-<Story name="Narrow" parameters={{ viewport: { defaultViewport: 'mobile1' } }} asChild>
-  <AppShell sidebar={nav}><main class="p-6"><h1 class="text-2xl font-semibold">Beds</h1></main></AppShell>
-</Story>
-
-{#snippet beds()}<Sprout class="size-5" />{/snippet}
-{#snippet plants()}<Leaf class="size-5" />{/snippet}
-{#snippet inbox()}<Bell class="size-5" />{/snippet}
-{#snippet settings()}<Settings class="size-5" />{/snippet}
-{#snippet brand()}<a href="#home" rel="home" class="font-semibold">Garden</a>{/snippet}
-
 <script lang="ts">
   // A story has no router: mark one destination current by hand.
   setComponentsContext({ isCurrent: (href) => href === '#beds' });
@@ -55,6 +33,32 @@
     { href: '#settings', label: 'Settings', icon: settings, compact: false },
   ];
 </script>
+
+{#snippet nav()}
+  <Sidebar title="Garden">
+    <MenuItem href="#beds">Beds</MenuItem>
+    <MenuItem href="#plants">Plants</MenuItem>
+    <MenuItem href="#calendar">Calendar</MenuItem>
+  </Sidebar>
+{/snippet}
+
+<Story name="Wide" asChild>
+  <AppShell sidebar={nav}>
+    <main class="p-6"><h1 class="text-2xl font-semibold">Beds</h1></main>
+  </AppShell>
+</Story>
+
+<Story name="Narrow" parameters={{ viewport: { defaultViewport: 'mobile1' } }} asChild>
+  <AppShell sidebar={nav}>
+    <main class="p-6"><h1 class="text-2xl font-semibold">Beds</h1></main>
+  </AppShell>
+</Story>
+
+{#snippet beds()}<Sprout class="size-5" />{/snippet}
+{#snippet plants()}<Leaf class="size-5" />{/snippet}
+{#snippet inbox()}<Bell class="size-5" />{/snippet}
+{#snippet settings()}<Settings class="size-5" />{/snippet}
+{#snippet brand()}<a href="#home" rel="home" class="font-semibold">Garden</a>{/snippet}
 
 <Story name="Adaptive" asChild>
   <AppShell {destinations} {brand}>

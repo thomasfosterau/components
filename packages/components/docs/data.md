@@ -9,7 +9,16 @@ The tables, lists and pagers an index page and a detail page are built from. Two
 **A large import: `virtual`.** An editing grid pages by default; `virtual` windows it instead, for the thousands of rows an import review holds. The whole sorted, filtered result becomes one scrolling grid at most `viewportHeight` tall (`'32rem'`), with the header row pinned, and only the rows in view plus a few either side are in the DOM — drawn with `VirtualList`'s own windowing between two `aria-hidden` spacer rows. `aria-rowcount` still counts the whole result and every row's `aria-rowindex` is its place in it, so "row 4,201 of 5,001" is announced with thirty rows mounted. Rows are a fixed `rowHeight` (by `size`: 36, 40, 48, 64 or 76 px) and do not wrap, so choose one that fits a row with its editor open. Every move reaches every row: the arrows, Page Up / Page Down (a viewport of rows), Ctrl/⌘+Home / End, a commit's move down or across, and the error summary's buttons each scroll the target row into the window before focusing its cell. The row holding focus — the active cell, or an open editor — stays mounted however far the reader scrolls, until focus leaves it. `paginated` and the pager do not apply; `virtual` is ignored while `editing` is `'none'` (a long read-only list is a `VirtualList`), and the trade-off of windowing above applies: find-in-page and browse mode reach only the mounted rows, so offer `filterable`.
 
 ```svelte
-<DataGrid rows={imported} {columns} rowKey={(row) => row.line} caption="Imported contacts" editing="batch" virtual bind:changes filterable />
+<DataGrid
+  rows={imported}
+  {columns}
+  rowKey={(row) => row.line}
+  caption="Imported contacts"
+  editing="batch"
+  virtual
+  bind:changes
+  filterable
+/>
 ```
 
 **A settings screen: `ListGroup` and `ListRow`.** A `ListGroup` is an inset, rounded group of rows under a heading (a `region` named by it), and a `ListRow` is one row: `leading`, `overline` / `headline` / `supporting`, `trailing`. A row with `href` is one link and with `onclick` one button, named by the headline and the trailing value ("Units Metric"); any other row is a control row, whose `trailing` snippet gets `{ labelledBy, describedBy }` so the switch or select in it is named after the row, and a click on the row's text works the control. Pass a bare control (`<input type="checkbox" role="switch" class="toggle" aria-labelledby={labelledBy}>`, a `<select>`) rather than a field with its own visible label. An expander row is a control row whose `children` hold a `Disclosure`. A link or button row must not hold a focusable element in `trailing` (interactive elements can't nest); in development it logs a console warning if it does. `LinkListItem` is a preset over `ListRow`.
@@ -26,7 +35,14 @@ The tables, lists and pagers an index page and a detail page are built from. Two
 <ListGroup title="Notifications">
   <ListRow headline="Email digests" supporting="A summary every Monday.">
     {#snippet trailing({ labelledBy, describedBy })}
-      <input type="checkbox" role="switch" class="toggle" bind:checked={digests} aria-labelledby={labelledBy} aria-describedby={describedBy} />
+      <input
+        type="checkbox"
+        role="switch"
+        class="toggle"
+        bind:checked={digests}
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
+      />
     {/snippet}
   </ListRow>
   <ListRow headline="Units" href="/settings/units">{#snippet trailing()}Metric{/snippet}</ListRow>
@@ -55,37 +71,73 @@ The tables, lists and pagers an index page and a detail page are built from. Two
 
 ```svelte
 <script lang="ts">
-  import { Table, DataGrid, PaginationFooter, pageHref, ItemList, LinkListItem, DescriptionList, DescriptionRow, ExternalLink, type SortState, type TableColumn } from '@thomasfosterau/components';
+  import {
+    Table,
+    DataGrid,
+    PaginationFooter,
+    pageHref,
+    ItemList,
+    LinkListItem,
+    DescriptionList,
+    DescriptionRow,
+    ExternalLink,
+    type SortState,
+    type TableColumn,
+  } from '@thomasfosterau/components';
 
   let sort = $state<SortState | undefined>({ key: 'name', direction: 'asc' });
   const columns: readonly TableColumn<Plant>[] = [
     { key: 'name', header: 'Plant', value: (p) => p.name, sortable: true },
     { key: 'family', header: 'Family', value: (p) => p.family },
   ];
-  const href = (offset: number) => pageHref(page.url.search === '' ? '/plants' : `/plants${page.url.search}`, { offset, limit });
+  const href = (offset: number) =>
+    pageHref(page.url.search === '' ? '/plants' : `/plants${page.url.search}`, { offset, limit });
 </script>
 
-<Table rows={plants} {columns} rowKey={(p) => p.id} caption="Everything sown this season" bind:sort onSort={reload} />
+<Table
+  rows={plants}
+  {columns}
+  rowKey={(p) => p.id}
+  caption="Everything sown this season"
+  bind:sort
+  onSort={reload}
+/>
 
 <!-- A bounded set the page already holds — so the grid does the work. -->
-<DataGrid rows={devices} {columns} rowKey={(d) => d.id} filterable pageSize={10} caption="Your devices" />
+<DataGrid
+  rows={devices}
+  {columns}
+  rowKey={(d) => d.id}
+  filterable
+  pageSize={10}
+  caption="Your devices"
+/>
 
 <PaginationFooter shown={plants.length} {offset} {limit} total={meta.totalCount} {href} />
 
 <ItemList items={gardens} variant="cards" getKey={(g) => g.id} emptyMessage="No gardens yet.">
-  {#snippet item(garden)}<LinkListItem href={garden.href} title={garden.title} subtitle={garden.subtitle} />{/snippet}
+  {#snippet item(garden)}
+    <LinkListItem href={garden.href} title={garden.title} subtitle={garden.subtitle} />
+  {/snippet}
 </ItemList>
 
 <DescriptionList variant="card">
-  <DescriptionRow label="Captured"><DateTime value={media.capturedAt} dateStyle="long" /></DescriptionRow>
+  <DescriptionRow label="Captured">
+    <DateTime value={media.capturedAt} dateStyle="long" />
+  </DescriptionRow>
   <!-- No licence recorded? The row is simply not there. -->
-  <DescriptionRow label="Licence">{#if media.licence}<Link href={media.licence.href}>{media.licence.name}</Link>{/if}</DescriptionRow>
+  <DescriptionRow label="Licence">
+    {#if media.licence}<Link href={media.licence.href}>{media.licence.name}</Link>{/if}
+  </DescriptionRow>
 </DescriptionList>
 
 <!-- `bare`: the page owns the grid; rows and its own pairs share the two columns. -->
 <DescriptionList variant="bare" class="grid grid-cols-[auto_1fr] gap-x-4">
-  <dt>Name</dt><dd>{organisation.name}</dd>
-  <DescriptionRow label="Website"><ExternalLink href={organisation.website}>{organisation.website}</ExternalLink></DescriptionRow>
+  <dt>Name</dt>
+  <dd>{organisation.name}</dd>
+  <DescriptionRow label="Website">
+    <ExternalLink href={organisation.website}>{organisation.website}</ExternalLink>
+  </DescriptionRow>
 </DescriptionList>
 ```
 
@@ -99,7 +151,11 @@ It stays a plain `<table>`, never a grid, so a screen reader's table commands wo
 <PivotTable
   data={harvests}
   bind:config
-  fields={[{ name: 'bed', label: 'Bed' }, { name: 'picked', label: 'Picked' }, { name: 'kg', label: 'kg', kind: 'measure' }]}
+  fields={[
+    { name: 'bed', label: 'Bed' },
+    { name: 'picked', label: 'Picked' },
+    { name: 'kg', label: 'kg', kind: 'measure' },
+  ]}
   caption="Harvest by bed and month"
 />
 ```
@@ -111,7 +167,11 @@ It stays a plain `<table>`, never a grid, so a screen reader's table commands wo
 ```svelte
 <MessageThread label="Comments on Bed 4">
   {#each messages as m, i (m.id)}
-    <ChatBubble author={m.author} sentAt={m.sentAt} grouped={i > 0 && messages[i - 1].author === m.author}>
+    <ChatBubble
+      author={m.author}
+      sentAt={m.sentAt}
+      grouped={i > 0 && messages[i - 1].author === m.author}
+    >
       {#snippet avatar()}<Avatar name={m.author} src={m.avatarUrl} />{/snippet}
       {m.body}
     </ChatBubble>

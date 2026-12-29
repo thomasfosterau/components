@@ -16,11 +16,10 @@ A time of day on scrolling wheels (hours | minutes | AM/PM), in the locale's ord
     type WheelDateLabels,
   } from './wheel-dates.ts';
 
-  interface Props
-    extends Omit<
-      ComponentProps<typeof WheelPicker>,
-      'columns' | 'value' | 'separators' | 'serialize' | 'onValueChange'
-    > {
+  interface Props extends Omit<
+    ComponentProps<typeof WheelPicker>,
+    'columns' | 'value' | 'separators' | 'serialize' | 'onValueChange'
+  > {
     /** The time; shows midnight while `undefined`. Bindable. */
     value?: Time | undefined;
     /** Formatting locale(s); the components context's by default. */

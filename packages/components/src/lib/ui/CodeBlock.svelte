@@ -135,9 +135,10 @@ A block of code, a shell transcript or a config file on daisyUI `mockup-code`, w
         {#each lines as line, index (index)}
           <pre
             data-prefix={prefix === undefined ? undefined : prefixFor(index + 1)}
-            class={highlightLines.includes(index + 1)
-              ? 'bg-warning text-warning-content'
-              : undefined}><code class={languageClass}>{line}</code></pre>
+            class={
+              highlightLines.includes(index + 1) ? 'bg-warning text-warning-content' : undefined
+            }
+          ><code class={languageClass}>{line}</code></pre>
         {/each}
       {/if}
     </div>

@@ -80,7 +80,7 @@ A heading at any level with a stable `id`, optionally with a copyable anchor lin
   {#if anchor && headingId !== undefined}
     <a
       href={`#${headingId}`}
-      class="link link-hover text-base-content/40 ml-2 opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100"
+      class="link link-hover text-base-content/40 ml-2 opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
     >
       <span aria-hidden="true">#</span>
       <VisuallyHidden>{anchorLabel}</VisuallyHidden>

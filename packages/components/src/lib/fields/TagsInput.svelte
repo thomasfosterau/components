@@ -285,7 +285,11 @@ An open-ended list of short strings the reader types — tags, aliases, keywords
     if (values.length === 0) return false;
     if (event.key === 'Backspace') return text === '';
     const target = event.currentTarget as HTMLInputElement;
-    return tagKeys.previous.includes(event.key) && target.selectionStart === 0 && target.selectionEnd === 0;
+    return (
+      tagKeys.previous.includes(event.key) &&
+      target.selectionStart === 0 &&
+      target.selectionEnd === 0
+    );
   }
 
   function inputKeydown(event: KeyboardEvent): void {
@@ -373,14 +377,14 @@ An open-ended list of short strings the reader types — tags, aliases, keywords
   {/if}
 
   {#if suggesting}
-    <Combobox.Root
-      type="single"
-      bind:open
-      bind:value={() => '', pick}
-      inputValue={text}
-      {disabled}
-    >
-      <Combobox.Input {...inputProps} bind:ref={input} oninput={typed} onkeydown={inputKeydown} onpaste={paste} />
+    <Combobox.Root type="single" bind:open bind:value={() => '', pick} inputValue={text} {disabled}>
+      <Combobox.Input
+        {...inputProps}
+        bind:ref={input}
+        oninput={typed}
+        onkeydown={inputKeydown}
+        onpaste={paste}
+      />
       <Combobox.Portal>
         <Combobox.Content
           sideOffset={4}
@@ -395,7 +399,7 @@ An open-ended list of short strings the reader types — tags, aliases, keywords
                 onUnhighlight={() => {
                   if (highlighted === entry) highlighted = undefined;
                 }}
-                class="rounded-field data-highlighted:bg-base-200 forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2 forced-colors:data-highlighted:outline-[Highlight] cursor-pointer px-3 py-2"
+                class="rounded-field data-highlighted:bg-base-200 cursor-pointer px-3 py-2 forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2 forced-colors:data-highlighted:outline-[Highlight]"
               >
                 {entry}
               </Combobox.Item>
@@ -405,7 +409,15 @@ An open-ended list of short strings the reader types — tags, aliases, keywords
       </Combobox.Portal>
     </Combobox.Root>
   {:else}
-    <input {...inputProps} bind:this={input} {@attach validity} type="text" oninput={typed} onkeydown={inputKeydown} onpaste={paste} />
+    <input
+      {...inputProps}
+      bind:this={input}
+      {@attach validity}
+      type="text"
+      oninput={typed}
+      onkeydown={inputKeydown}
+      onpaste={paste}
+    />
   {/if}
 
   {#if name !== undefined}

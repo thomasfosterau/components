@@ -40,6 +40,7 @@ A DOI rendered as a `https://doi.org/<doi>` link that opens in a new tab.
     target="_blank"
     rel="noreferrer"
     class={['link link-primary link-hover', className]}
-    >{#if children}{@render children()}{:else}{doi}{/if}</a
   >
+    {#if children}{@render children()}{:else}{doi}{/if}
+  </a>
 </span>

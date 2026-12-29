@@ -39,7 +39,14 @@
   // A text, a number and a read-only column.
   const columns: readonly TableColumn<Plant>[] = [
     { key: 'name', header: 'Name', value: (row) => row.name, editable: true },
-    { key: 'count', header: 'Count', value: (row) => row.count, editable: true, editor: 'number', validate: notNegative },
+    {
+      key: 'count',
+      header: 'Count',
+      value: (row) => row.count,
+      editable: true,
+      editor: 'number',
+      validate: notNegative,
+    },
     { key: 'origin', header: 'Origin', value: (row) => row.origin },
   ];
 </script>
@@ -59,5 +66,9 @@
 
 <button type="button">After</button>
 <p data-testid="changes">
-  {changes.map((change) => `${change.rowKey}.${change.column}:${String(change.from)}>${String(change.to)}`).join(',')}
+  {changes
+    .map(
+      (change) => `${change.rowKey}.${change.column}:${String(change.from)}>${String(change.to)}`,
+    )
+    .join(',')}
 </p>

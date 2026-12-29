@@ -22,7 +22,9 @@
     {#snippet trigger({ props })}<Button {...props}>Filters</Button>{/snippet}
     <div class="space-y-4">
       {#each ['Colour', 'Height', 'Season', 'Sun'] as field (field)}
-        <label class="floating-label block"><span>{field}</span><input class="input w-full" placeholder={field} /></label>
+        <label class="floating-label block">
+          <span>{field}</span><input class="input w-full" placeholder={field} />
+        </label>
       {/each}
     </div>
     {#snippet actions({ close })}

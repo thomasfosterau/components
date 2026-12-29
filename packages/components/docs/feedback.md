@@ -26,7 +26,20 @@ A finger can swipe a `Drawer` back toward its edge: released past half its depth
 
 ```svelte
 <script lang="ts">
-  import { Dialog, ConfirmDialog, DialogHost, getDialogs, Toaster, getToaster, LoadingBoundary, ProgressBar, Stats, StatTile, Button, Skeleton } from '@thomasfosterau/components';
+  import {
+    Dialog,
+    ConfirmDialog,
+    DialogHost,
+    getDialogs,
+    Toaster,
+    getToaster,
+    LoadingBoundary,
+    ProgressBar,
+    Stats,
+    StatTile,
+    Button,
+    Skeleton,
+  } from '@thomasfosterau/components';
 </script>
 
 <Dialog title="Move this plant?" description="It keeps its history — only the bed changes.">
@@ -76,7 +89,10 @@ Apps built on Effect can post as a service instead: `@thomasfosterau/components/
   // One action per toast; it lives the Toaster's actionDurationMs (10 s) and pauses on hover or focus.
   async function deleteBed(bed: Bed) {
     hideBed(bed);
-    const id = toaster.add({ title: 'Bed deleted', action: { label: 'Undo', onAction: () => showBed(bed) } });
+    const id = toaster.add({
+      title: 'Bed deleted',
+      action: { label: 'Undo', onAction: () => showBed(bed) },
+    });
     if ((await toaster.result(id)) !== 'action') await purgeBed(bed); // 'dismissed' or 'timeout'
   }
 
@@ -92,7 +108,10 @@ Apps built on Effect can post as a service instead: `@thomasfosterau/components/
   // Anywhere below a DialogHost (one in the root layout, next to the Toaster).
   const dialogs = getDialogs();
   async function onDeleteKey(bed: Bed) {
-    if (await dialogs.confirm({ title: `Delete ${bed.name}?`, confirmLabel: 'Delete', tone: 'error' })) await deleteBed(bed);
+    if (
+      await dialogs.confirm({ title: `Delete ${bed.name}?`, confirmLabel: 'Delete', tone: 'error' })
+    )
+      await deleteBed(bed);
   }
   async function rename(bed: Bed) {
     const name = await dialogs.prompt({ title: 'Rename bed', label: 'Name', value: bed.name }); // undefined when cancelled
@@ -100,7 +119,15 @@ Apps built on Effect can post as a service instead: `@thomasfosterau/components/
   }
 
   // 'loading' only for a FIRST read; 'refreshing' while a re-fetch runs over content already on screen.
-  const state = $derived(query.error ? 'error' : query.data === undefined ? 'loading' : query.pending ? 'refreshing' : 'ready');
+  const state = $derived(
+    query.error
+      ? 'error'
+      : query.data === undefined
+        ? 'loading'
+        : query.pending
+          ? 'refreshing'
+          : 'ready',
+  );
 </script>
 
 <LoadingBoundary {state} loadingLabel="Loading beds…" errorLabel="The beds didn't load.">
@@ -120,7 +147,12 @@ Apps built on Effect can post as a service instead: `@thomasfosterau/components/
 
 ```svelte
 <script lang="ts">
-  import { ConsentBanner, cookieStorage, createConsent, setConsent } from '@thomasfosterau/components';
+  import {
+    ConsentBanner,
+    cookieStorage,
+    createConsent,
+    setConsent,
+  } from '@thomasfosterau/components';
 
   const consent = setConsent(
     createConsent({
@@ -152,7 +184,12 @@ Apps built on Effect can post as a service instead: `@thomasfosterau/components/
   });
 </script>
 
-<Embed provider="youtube" id={videoId} title="Planting garlic" consent={consent.category('video')} />
+<Embed
+  provider="youtube"
+  id={videoId}
+  title="Planting garlic"
+  consent={consent.category('video')}
+/>
 ```
 
 `hasConsent` is true for a `required` category and false for any other until the reader chooses. `category(id)` is live, so the embed loads as soon as consent is granted anywhere, and activating the embed grants it.
@@ -164,7 +201,16 @@ Accept and Reject are deliberately the same button: a prominent Accept beside a 
 `ProgressBar` is the completion of a task heading to done: an upload, a batch of seeds germinating. A measurement that is not "in progress" (storage used, soil moisture, a battery) is a `Meter`, which screen readers announce as a gauge rather than as something loading. `Meter` is a native `<meter>`: give it `low`, `high` and `optimum` and the platform picks good, fair or poor, drawn in the success, warning and error tokens. Colour alone never carries the threshold, so set `valueText` ("7.2 GB of 10 GB") or `showValue`. For a vertical or ring visual, its `children` snippet receives the unrounded percentage from 0 to 100; the native meter remains the accessible element and the custom visual is hidden from assistive technology. `RadialProgress` draws either as a daisyUI ring: `role="progressbar"` by default, `kind="meter"` for a measurement, and indeterminate when a progress ring has no `value`.
 
 ```svelte
-<Meter label="Storage used" value={7.2} max={10} low={5} high={8} optimum={0} valueText="7.2 GB of 10 GB" showValue />
+<Meter
+  label="Storage used"
+  value={7.2}
+  max={10}
+  low={5}
+  high={8}
+  optimum={0}
+  valueText="7.2 GB of 10 GB"
+  showValue
+/>
 <RadialProgress label="Soil moisture" kind="meter" value={0.34} max={1} />
 ```
 

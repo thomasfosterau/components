@@ -47,9 +47,18 @@
       {#snippet aside()}
         <Card title="Key facts" headingLevel={2}>
           <dl class="space-y-1 text-sm">
-            <div class="flex justify-between gap-4"><dt>Family</dt><dd>Rosaceae</dd></div>
-            <div class="flex justify-between gap-4"><dt>Genus</dt><dd><em>Rosa</em></dd></div>
-            <div class="flex justify-between gap-4"><dt>Habit</dt><dd>Climbing shrub</dd></div>
+            <div class="flex justify-between gap-4">
+              <dt>Family</dt>
+              <dd>Rosaceae</dd>
+            </div>
+            <div class="flex justify-between gap-4">
+              <dt>Genus</dt>
+              <dd><em>Rosa</em></dd>
+            </div>
+            <div class="flex justify-between gap-4">
+              <dt>Habit</dt>
+              <dd>Climbing shrub</dd>
+            </div>
           </dl>
         </Card>
       {/snippet}

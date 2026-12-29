@@ -35,9 +35,7 @@
 <Story name="With an attribution block" asChild>
   <Footer>
     {#snippet aside()}
-      <p class="max-w-xs text-sm leading-6">
-        Occurrence data under CC BY 4.0.
-      </p>
+      <p class="max-w-xs text-sm leading-6">Occurrence data under CC BY 4.0.</p>
     {/snippet}
     <nav aria-label="Browse">
       <h2 class="footer-title">Browse</h2>

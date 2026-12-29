@@ -8,7 +8,8 @@
     parameters: {
       docs: {
         description: {
-          component: 'A browser window around a screenshot or a live demo. The address bar is decoration, never an input.',
+          component:
+            'A browser window around a screenshot or a live demo. The address bar is decoration, never an input.',
         },
       },
     },

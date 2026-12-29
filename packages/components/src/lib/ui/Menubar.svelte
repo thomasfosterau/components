@@ -59,7 +59,14 @@ A desktop-app menu bar (File · Edit · View) on bits-ui's `Menubar`: one Tab st
     children: Snippet<[]>;
   }
 
-  let { label, value = $bindable(''), loop = true, children, class: className, ...rest }: Props = $props();
+  let {
+    label,
+    value = $bindable(''),
+    loop = true,
+    children,
+    class: className,
+    ...rest
+  }: Props = $props();
 
   const context = getComponentsContext();
   setMenuParts(menuParts('dropdown'));

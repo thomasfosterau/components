@@ -62,7 +62,7 @@
     row={taxonRow}
     estimateSize={64}
     label="Taxa"
-    class="border-base-300 h-96 rounded-box border"
+    class="border-base-300 rounded-box h-96 border"
   />
 </Story>
 
@@ -81,7 +81,7 @@
     estimateSize={72}
     label="Taxa"
     listClass="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-2 p-2"
-    class="border-base-300 h-96 rounded-box border"
+    class="border-base-300 rounded-box h-96 border"
   />
 </Story>
 
@@ -93,7 +93,7 @@
     measure
     estimateSize={72}
     label="Taxa"
-    class="border-base-300 h-96 rounded-box border"
+    class="border-base-300 rounded-box h-96 border"
   />
 </Story>
 
@@ -128,6 +128,6 @@
     estimateSize={72}
     semantics="feed"
     label="Recent records"
-    class="border-base-300 h-96 rounded-box border"
+    class="border-base-300 rounded-box h-96 border"
   />
 </Story>

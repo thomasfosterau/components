@@ -236,7 +236,9 @@ A colour, chosen from a popover of preset swatches and an optional custom editor
   const description = $derived(
     value === ''
       ? emptyLabel
-      : (matched?.label ?? describeColor?.(value) ?? (parseColor(value) === undefined ? value : hex)),
+      : (matched?.label ??
+          describeColor?.(value) ??
+          (parseColor(value) === undefined ? value : hex)),
   );
   const fill = $derived(value === '' ? 'transparent' : value);
   const triggerText = $derived(value === '' ? emptyLabel : (matched?.label ?? hex));

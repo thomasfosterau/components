@@ -16,8 +16,10 @@ A table's selection control — the select-all box, or a row's box or radio; int
 <script lang="ts">
   import type { HTMLInputAttributes } from 'svelte/elements';
 
-  interface Props
-    extends Omit<HTMLInputAttributes, 'checked' | 'indeterminate' | 'type' | 'onchange'> {
+  interface Props extends Omit<
+    HTMLInputAttributes,
+    'checked' | 'indeterminate' | 'type' | 'onchange'
+  > {
     /** The header's control rather than a row's. */
     header: boolean;
     /** One row (a radio) or many (checkboxes). */
@@ -32,7 +34,15 @@ A table's selection control — the select-all box, or a row's box or radio; int
     onToggle: (checked: boolean) => void;
   }
 
-  let { header, selection, label, checked, indeterminate = false, onToggle, ...rest }: Props = $props();
+  let {
+    header,
+    selection,
+    label,
+    checked,
+    indeterminate = false,
+    onToggle,
+    ...rest
+  }: Props = $props();
 </script>
 
 {#if selection === 'single' && header}

@@ -7,10 +7,7 @@
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import {
-    createHotkeyRegistry,
-    registerHotkeys,
-  } from '../../lib/hotkeys/context.svelte.ts';
+  import { createHotkeyRegistry, registerHotkeys } from '../../lib/hotkeys/context.svelte.ts';
   import HotkeyProvider from '../../lib/hotkeys/HotkeyProvider.svelte';
   import type { CommandAction } from '../../lib/hotkeys/types.ts';
 
@@ -50,8 +47,20 @@
         registry.helpOpen = true;
       },
     },
-    { id: 'nav.beds', label: 'Go to beds', group: 'navigation', trigger: ['g', 'b'], run: note('Went to beds') },
-    { id: 'nav.plants', label: 'Go to plants', group: 'navigation', trigger: ['g', 'p'], run: note('Went to plants') },
+    {
+      id: 'nav.beds',
+      label: 'Go to beds',
+      group: 'navigation',
+      trigger: ['g', 'b'],
+      run: note('Went to beds'),
+    },
+    {
+      id: 'nav.plants',
+      label: 'Go to plants',
+      group: 'navigation',
+      trigger: ['g', 'p'],
+      run: note('Went to plants'),
+    },
     {
       id: 'admin.reindex',
       label: 'Rebuild the search index',
@@ -62,8 +71,20 @@
   ];
 
   const pageActions: readonly CommandAction[] = [
-    { id: 'bed.create', label: 'New bed', group: 'actions', trigger: 'c', run: note('Created a bed') },
-    { id: 'bed.edit', label: 'Edit this bed', group: 'actions', trigger: 'e', run: note('Edited the bed') },
+    {
+      id: 'bed.create',
+      label: 'New bed',
+      group: 'actions',
+      trigger: 'c',
+      run: note('Created a bed'),
+    },
+    {
+      id: 'bed.edit',
+      label: 'Edit this bed',
+      group: 'actions',
+      trigger: 'e',
+      run: note('Edited the bed'),
+    },
   ];
 
   registerHotkeys(() => globalActions, { scope: 'global' });
@@ -72,9 +93,9 @@
 
 <div class="flex flex-col gap-4 p-4">
   <p class="text-base-content/70 text-sm">
-    Click here first, then press <kbd class="kbd kbd-sm">?</kbd>,
-    <kbd class="kbd kbd-sm">C</kbd>, <kbd class="kbd kbd-sm">E</kbd>, or
-    <kbd class="kbd kbd-sm">G</kbd> then <kbd class="kbd kbd-sm">B</kbd>.
+    Click here first, then press <kbd class="kbd kbd-sm">?</kbd>, <kbd class="kbd kbd-sm">C</kbd>,
+    <kbd class="kbd kbd-sm">E</kbd>, or <kbd class="kbd kbd-sm">G</kbd> then
+    <kbd class="kbd kbd-sm">B</kbd>.
   </p>
 
   {@render children()}

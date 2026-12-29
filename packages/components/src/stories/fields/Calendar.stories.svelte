@@ -42,10 +42,18 @@
 <Story name="Unavailable days and decorations" asChild>
   <FormField label="Planting day" hint="Struck-through days have a frost forecast.">
     {#snippet children(control)}
-      <Calendar {...control} month={parseDate('2026-10-01')} isDateUnavailable={isFrost} locales="en-AU">
+      <Calendar
+        {...control}
+        month={parseDate('2026-10-01')}
+        isDateUnavailable={isFrost}
+        locales="en-AU"
+      >
         {#snippet day({ date })}
           {#if planted.has(date.toString())}
-            <span class="bg-success absolute bottom-1 size-1 rounded-full" aria-hidden="true"></span>
+            <span
+              class="bg-success absolute bottom-1 size-1 rounded-full"
+              aria-hidden="true"
+            ></span>
           {/if}
         {/snippet}
       </Calendar>

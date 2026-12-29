@@ -30,7 +30,10 @@
     {#each plants as plant (plant)}
       <ContextMenu label={`Actions for ${plant}`}>
         {#snippet trigger({ props })}
-          <li {...props} class="focus-visible:outline-primary px-4 py-3 italic focus-visible:outline-2">
+          <li
+            {...props}
+            class="focus-visible:outline-primary px-4 py-3 italic focus-visible:outline-2"
+          >
             {plant}
           </li>
         {/snippet}
