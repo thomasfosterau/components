@@ -83,26 +83,25 @@ export interface ImportDialect {
 /**
  * The options the mapper builds a reader with: the ones effect-document's
  * delimited text reader (`Csv.makeCsvReader`) takes under the same names,
- * so a format's `readerWith` can be that factory itself. Plain JSON, so a
- * spec records them for a server to read the file the same way.
+ * each an `Option` as effect-document 0.6 makes them, so a format's
+ * `readerWith` can be that factory itself. A spec records them for a server
+ * to read the file the same way.
  */
 export interface ImportReaderOptions {
-  /** The separator and quote; absent, the reader's own default. */
-  readonly dialect?: ImportDialect | undefined;
+  /** The separator and quote; `None`, the reader's own default. */
+  readonly dialect?: Option.Option<ImportDialect>;
   /** Whether rows may have different numbers of fields. */
-  readonly allowVariableColumns?: boolean | undefined;
+  readonly allowVariableColumns?: Option.Option<boolean>;
   /** Whether numbers and true or false values are read as such, rather than as text. */
-  readonly inferTypes?: boolean | undefined;
+  readonly inferTypes?: Option.Option<boolean>;
   /** A preview read: at most this many records, the rest of the file left unread. */
-  readonly maxRows?: number | undefined;
+  readonly maxRows?: Option.Option<number>;
 }
 
 /**
  * What the mapper needs of a format: what `detect` needs (its id, sniffer,
  * extensions and MIME types) and a reader. Every effect-document `Format`
- * is one, such as `Csv.format`; the type is structural because `Format` is
- * invariant in its profiles, so a `Format<CsvFeature>` is not an
- * `ImportFormat`.
+ * is one, such as `Csv.format`: its `reader` is an `Option` on both sides.
  *
  * A delimited text format can add `readerWith`, a reader factory, such as
  * `{ ...Csv.format, readerWith: Csv.makeCsvReader }`: the read options step
@@ -162,7 +161,10 @@ export const sameReaderChoice = (
 
 /** The reader options a choice gives, as a format's `readerWith` takes them. */
 export const readerOptionsOf = (choice: ReaderChoice): ImportReaderOptions => {
-  const options = { allowVariableColumns: choice.allowRaggedRows, inferTypes: choice.inferTypes };
+  const options: ImportReaderOptions = {
+    allowVariableColumns: Option.some(choice.allowRaggedRows),
+    inferTypes: Option.some(choice.inferTypes),
+  };
   if (choice.separator === 'auto') return options;
   const dialect: ImportDialect = {
     separator: choice.separator,
@@ -170,7 +172,7 @@ export const readerOptionsOf = (choice: ReaderChoice): ImportReaderOptions => {
     wrapper: choice.quote,
     doubleWrapper: `${choice.quote}${choice.quote}`,
   };
-  return { ...options, dialect };
+  return { ...options, dialect: Option.some(dialect) };
 };
 
 /** A format `detect` found the file may be, with why. */
@@ -353,7 +355,7 @@ export const readFile = (
           const reader = readerWith(
             options.maxRows === undefined
               ? readerOptions
-              : { ...readerOptions, maxRows: options.maxRows },
+              : { ...readerOptions, maxRows: Option.some(options.maxRows) },
           );
           const doc = yield* reader.read(text.content);
           return {

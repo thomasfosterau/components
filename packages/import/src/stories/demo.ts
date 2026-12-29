@@ -17,7 +17,6 @@ import {
   readerOptionsOf,
   type ImportFile,
   type ImportFormat,
-  type ImportReaderOptions,
 } from '../svelte/session.ts';
 
 /** A contact list, the example target. */
@@ -46,23 +45,10 @@ const Person = Schema.Struct({
 export const personTarget = Effect.runSync(importTarget(Person));
 
 /** The formats the stories accept: CSV and TSV. */
-export const formats = [Csv.format, Csv.tsvFormat];
+export const formats: readonly ImportFormat[] = [Csv.format, Csv.tsvFormat];
 
-/** The mapper's plain-JSON reader options as the CSV reader's: each set option wrapped in `Option.some`. */
-const csvReaderOptions = (options: ImportReaderOptions): Csv.CsvReaderOptions => ({
-  ...(options.dialect === undefined ? {} : { dialect: Option.some(options.dialect) }),
-  ...(options.allowVariableColumns === undefined
-    ? {}
-    : { allowVariableColumns: Option.some(options.allowVariableColumns) }),
-  ...(options.inferTypes === undefined ? {} : { inferTypes: Option.some(options.inferTypes) }),
-  ...(options.maxRows === undefined ? {} : { maxRows: Option.some(options.maxRows) }),
-});
-
-/** CSV with its reader factory. */
-const csvWithOptions: ImportFormat = {
-  ...Csv.format,
-  readerWith: (options) => Csv.makeCsvReader(csvReaderOptions(options)),
-};
+/** CSV with its reader factory: `Csv.makeCsvReader` takes the mapper's options as they are. */
+const csvWithOptions: ImportFormat = { ...Csv.format, readerWith: Csv.makeCsvReader };
 
 /**
  * The formats with their reader factories, so the read options step offers
@@ -74,7 +60,7 @@ export const readerFormats: readonly ImportFormat[] = [
   {
     ...Csv.tsvFormat,
     readerWith: (options) =>
-      Csv.makeCsvReader({ dialect: Option.some(Csv.TsvDialect), ...csvReaderOptions(options) }),
+      Csv.makeCsvReader({ dialect: Option.some(Csv.TsvDialect), ...options }),
   },
 ];
 

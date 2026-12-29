@@ -4,6 +4,7 @@ import { render } from 'vitest-browser-svelte';
 import type { ImportPreset, ImportResult } from '../../src/svelte/index.ts';
 import ImportMapper from '../../src/svelte/ImportMapper.svelte';
 import { Xlsx } from '@thomasfosterau/effect-document/ooxml';
+import * as Option from 'effect/Option';
 import {
   cleanCsv,
   contactTarget,
@@ -280,9 +281,9 @@ test('a semicolon CSV, split by choosing the separator', async () => {
     format: 'csv',
     encoding: 'UTF-8',
     readerOptions: {
-      allowVariableColumns: true,
-      inferTypes: true,
-      dialect: { separator: ';', linebreak: '\n', wrapper: '"', doubleWrapper: '""' },
+      allowVariableColumns: Option.some(true),
+      inferTypes: Option.some(true),
+      dialect: Option.some({ separator: ';', linebreak: '\n', wrapper: '"', doubleWrapper: '""' }),
     },
     table: [0],
     headerRow: 0,
@@ -320,8 +321,8 @@ test('a title line narrower than the table, read with ragged rows and skipped', 
   ]);
   expect(result?.spec.source.skipRows).toBe(1);
   expect(result?.spec.source.readerOptions).toEqual({
-    allowVariableColumns: true,
-    inferTypes: true,
+    allowVariableColumns: Option.some(true),
+    inferTypes: Option.some(true),
   });
 });
 
@@ -439,9 +440,14 @@ const exportPreset: ImportPreset = {
       format: 'csv',
       encoding: 'UTF-8',
       readerOptions: {
-        allowVariableColumns: true,
-        inferTypes: true,
-        dialect: { separator: ';', linebreak: '\n', wrapper: '"', doubleWrapper: '""' },
+        allowVariableColumns: Option.some(true),
+        inferTypes: Option.some(true),
+        dialect: Option.some({
+          separator: ';',
+          linebreak: '\n',
+          wrapper: '"',
+          doubleWrapper: '""',
+        }),
       },
       table: [0],
       headerRow: 0,

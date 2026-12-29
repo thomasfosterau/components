@@ -50,7 +50,7 @@
     "@sveltejs/package": "catalog:",
     "@sveltejs/vite-plugin-svelte": "catalog:",
     "@testing-library/jest-dom": "catalog:",
-    "@thomasfosterau/effect-document": "catalog:xlsx",
+    "@thomasfosterau/effect-document": "catalog:",
     "@thomasfosterau/effect-parse": "catalog:",
     "@types/node": "catalog:",
     "@vitest/browser-playwright": "catalog:",
@@ -62,7 +62,7 @@
     "vitest-browser-svelte": "catalog:"
   },
   "peerDependencies": {
-    "@thomasfosterau/effect-document": "catalog:xlsx",
+    "@thomasfosterau/effect-document": "catalog:peers",
     "@thomasfosterau/effect-parse": "catalog:peers",
     "effect": "catalog:peers",
     "svelte": "catalog:peers"

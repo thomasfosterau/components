@@ -64,14 +64,28 @@ export interface ImportPreset {
 export const readOf = ({ headerRow, skipRows }: ImportSource): SourceRead =>
   headerRow === undefined ? { skipRows } : { headerRow, skipRows };
 
+/**
+ * An `Option` as a stored spec holds it — `Some` with its value, or `None` —
+ * read back from JSON or held in memory alike.
+ */
+const StoredOption = <S extends Schema.Constraint>(schema: S) =>
+  Schema.Union([Schema.TaggedStruct('Some', { value: schema }), Schema.TaggedStruct('None', {})]);
+
 /** The part of a spec's reader options there are controls for. */
 const SavedReaderOptions = Schema.Struct({
-  dialect: Schema.optionalKey(Schema.Struct({ separator: Schema.String, wrapper: Schema.String })),
-  allowVariableColumns: Schema.optionalKey(Schema.Boolean),
-  inferTypes: Schema.optionalKey(Schema.Boolean),
+  dialect: Schema.optionalKey(
+    StoredOption(Schema.Struct({ separator: Schema.String, wrapper: Schema.String })),
+  ),
+  allowVariableColumns: Schema.optionalKey(StoredOption(Schema.Boolean)),
+  inferTypes: Schema.optionalKey(StoredOption(Schema.Boolean)),
 });
 
 const decodeReaderOptions = Schema.decodeUnknownOption(SavedReaderOptions);
+
+/** A stored `Some`/`None` pair as the `Option` it was. */
+const toOption = <A>(
+  stored: { readonly _tag: 'Some'; readonly value: A } | { readonly _tag: 'None' },
+): Option.Option<A> => ('value' in stored ? Option.some(stored.value) : Option.none());
 
 const SEPARATORS: ReadonlyArray<SeparatorChoice> = [',', ';', '\t'];
 
@@ -94,21 +108,27 @@ const encodingFor = (file: ImportFile, { encoding }: ImportSource): string | und
 
 /** How to read `file` as a spec's source was read. */
 export const readerFor = (file: ImportFile, source: ImportSource): ReaderChoice => {
-  const {
-    dialect,
-    allowVariableColumns = defaultReaderChoice.allowRaggedRows,
-    inferTypes = defaultReaderChoice.inferTypes,
-  } = Option.getOrElse(
+  const saved = Option.getOrElse(
     decodeReaderOptions(source.readerOptions),
     (): typeof SavedReaderOptions.Type => ({}),
   );
-  const separator = Arr.findFirst(SEPARATORS, (known) => known === dialect?.separator);
+  const dialect = Option.flatten(Option.map(Option.fromUndefinedOr(saved.dialect), toOption));
+  const separator = Arr.findFirst(
+    SEPARATORS,
+    (known) => known === Option.getOrUndefined(Option.map(dialect, (d) => d.separator)),
+  );
   return {
     encoding: encodingFor(file, source),
     separator: Option.getOrElse(separator, () => defaultReaderChoice.separator),
-    quote: dialect?.wrapper === "'" ? "'" : '"',
-    allowRaggedRows: allowVariableColumns,
-    inferTypes,
+    quote: Option.exists(dialect, ({ wrapper }) => wrapper === "'") ? "'" : '"',
+    allowRaggedRows: Option.getOrElse(
+      Option.flatten(Option.map(Option.fromUndefinedOr(saved.allowVariableColumns), toOption)),
+      () => defaultReaderChoice.allowRaggedRows,
+    ),
+    inferTypes: Option.getOrElse(
+      Option.flatten(Option.map(Option.fromUndefinedOr(saved.inferTypes), toOption)),
+      () => defaultReaderChoice.inferTypes,
+    ),
   };
 };
 
