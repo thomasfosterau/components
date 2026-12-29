@@ -34,9 +34,16 @@
 >
   <FormField label="Tags" hint="Press Enter or comma after each." {errors} {required}>
     {#snippet children(control)}
-      <TagsInput {...control} name="tags" {max} {suggestions} {onSearch} {allowDuplicates}
+      <TagsInput
+        {...control}
+        name="tags"
+        {max}
+        {suggestions}
+        {onSearch}
+        {allowDuplicates}
         debounceMs={0}
-        bind:values />
+        bind:values
+      />
     {/snippet}
   </FormField>
   <button type="submit">Save</button>

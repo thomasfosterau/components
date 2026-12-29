@@ -82,7 +82,9 @@ The ancestor trail above a page title, as daisyUI `breadcrumbs` inside a labelle
 
 {#snippet overflowCrumb(entry: (typeof entries)[number], index: number)}
   {#if item}
-    <span aria-current={entry.current ? 'page' : undefined}>{@render item(entry.crumb, index)}</span>
+    <span aria-current={entry.current ? 'page' : undefined}>
+      {@render item(entry.crumb, index)}
+    </span>
   {:else}
     {@render contents(entry.crumb, entry.current)}
   {/if}
@@ -97,11 +99,7 @@ The ancestor trail above a page title, as daisyUI `breadcrumbs` inside a labelle
   {/if}
 {/snippet}
 
-<nav
-  {...rest}
-  aria-label={label}
-  class={['breadcrumbs text-base-content/70 text-sm', className]}
->
+<nav {...rest} aria-label={label} class={['breadcrumbs text-base-content/70 text-sm', className]}>
   {#if overflow}
     <Overflow
       element="ol"

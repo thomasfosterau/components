@@ -116,7 +116,9 @@ A guided sequence of anchored steps (Next, Back, Skip, "Step 2 of 4"), remembere
 
   /** The nearest live step from `from` in `direction`, or `undefined` past either end. */
   function nearest(from: number, direction: 1 | -1): number | undefined {
-    return direction === 1 ? live.find((index) => index >= from) : live.findLast((index) => index <= from);
+    return direction === 1
+      ? live.find((index) => index >= from)
+      : live.findLast((index) => index <= from);
   }
 
   function end(reason: 'completed' | 'dismissed'): void {
@@ -136,7 +138,13 @@ A guided sequence of anchored steps (Next, Back, Skip, "Step 2 of 4"), remembere
       return stack;
     },
     get labels() {
-      return { next: nextLabel, back: backLabel, done: doneLabel, skip: skipLabel, position: positionLabel };
+      return {
+        next: nextLabel,
+        back: backLabel,
+        done: doneLabel,
+        skip: skipLabel,
+        position: positionLabel,
+      };
     },
     current: () => {
       if (!running) return undefined;

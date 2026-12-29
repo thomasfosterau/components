@@ -31,7 +31,11 @@
     count += 1;
     void track(
       toaster.add(
-        { title: `Bed ${count} saved`, description: 'Every plant in it moved with it.', tone: 'success' },
+        {
+          title: `Bed ${count} saved`,
+          description: 'Every plant in it moved with it.',
+          tone: 'success',
+        },
         durationMs,
       ),
     );
@@ -46,7 +50,10 @@
     count += 1;
     void track(
       toaster.add(
-        { title: `Bed ${count} deleted`, action: { label: 'Undo', onAction: (signal) => onAction(signal) } },
+        {
+          title: `Bed ${count} deleted`,
+          action: { label: 'Undo', onAction: (signal) => onAction(signal) },
+        },
         durationMs,
       ),
     );

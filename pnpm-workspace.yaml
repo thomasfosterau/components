@@ -74,7 +74,7 @@ catalog:
   '@testing-library/jest-dom': ^8.0.0
   '@types/node': ^26.6.11
   # Pins `vitest` exactly, so it follows the `vitest` entry below.
-  '@vitest/browser-playwright': 5.1.1
+  '@vitest/browser-playwright': 5.1.2
   bits-ui: ^2.22.0
   daisyui: ^5.8.2
   # Exact: each release expects one Chromium revision. 1.56.1–1.59.x hang
@@ -89,17 +89,17 @@ catalog:
   # vite-plus pins oxlint, oxfmt and vitest exactly: `vitest`, `@vitest/*` and
   # the `vite` alias follow what it depends on (the alias no longer shares the
   # vite-plus version).
-  vite-plus: 1.8.0
-  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
-  vitest: 5.1.1
-  '@vitest/coverage-istanbul': 5.1.1
+  vite-plus: 1.12.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vitest: 5.1.2
+  '@vitest/coverage-istanbul': 5.1.2
   # `effect-tsgo patch` (the root `prepare`) supports only the TypeScript,
   # oxlint and tsrs versions in its `components` table
   # (node_modules/@effect/tsgo/dist/effect-tsgo.cjs); check it before bumping
   # this, `@typescript/native` or `vite-plus`.
-  '@effect/tsgo': 0.73.4
+  '@effect/tsgo': 0.80.0
   # TS7, Effect-patched by `prepare`; type-checks packages/charts and packages/import.
-  '@typescript/native': npm:typescript@7.0.2
+  '@typescript/native': npm:typescript@7.1.2
   '@enfect/oxlint': 0.10.0
   fallow: 3.48.0
   # Checks each packed package's manifest (`vp run publint`).
@@ -159,7 +159,7 @@ permissions:
     skills: [fallow]
 
 skills:
-  dirs: [.claude/skills]
+  dirs: [.claude/skills, .agents/skills]
 
 # storybook's `vite-plus` peer range (^0.1 || ^0.2) predates Vite+ 1.x.
 peerDependencyRules:

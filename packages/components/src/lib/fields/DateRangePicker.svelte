@@ -93,9 +93,15 @@ Two segmented date fields, a start and an end, with a range-calendar popover, on
 
 <DateRangePicker.Root
   bind:value={
-    () => ({ start: startBridge.read(value?.start, false), end: endBridge.read(value?.end, false) }),
+    () => ({
+      start: startBridge.read(value?.start, false),
+      end: endBridge.read(value?.end, false),
+    }),
     (next) =>
-      (value = { start: startBridge.write(next.start, origin), end: endBridge.write(next.end, origin) })
+      (value = {
+        start: startBridge.write(next.start, origin),
+        end: endBridge.write(next.end, origin),
+      })
   }
   bind:open
   {...picker.root}
@@ -124,9 +130,17 @@ Two segmented date fields, a start and an end, with a range-calendar popover, on
         className,
       ]}
     >
-      <SegmentGroup parts={DateRangePicker} {group} range={{ type: 'start', label: startLabel, name: startName }} />
+      <SegmentGroup
+        parts={DateRangePicker}
+        {group}
+        range={{ type: 'start', label: startLabel, name: startName }}
+      />
       <span aria-hidden="true" class="text-base-content/60 px-1.5">–</span>
-      <SegmentGroup parts={DateRangePicker} {group} range={{ type: 'end', label: endLabel, name: endName }} />
+      <SegmentGroup
+        parts={DateRangePicker}
+        {group}
+        range={{ type: 'end', label: endLabel, name: endName }}
+      />
       <PickerPopover
         parts={DateRangePicker}
         triggerLabel={picker.triggerLabel}

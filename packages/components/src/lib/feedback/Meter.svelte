@@ -27,11 +27,10 @@ A measurement within a known range (soil moisture, storage used) on a native `<m
   import { getComponentsContext } from '../context.svelte.ts';
   import { numberFormat } from '../formatting/intl-cache.ts';
 
-  interface Props
-    extends Omit<
-      HTMLMeterAttributes,
-      'value' | 'min' | 'max' | 'low' | 'high' | 'optimum' | 'children'
-    > {
+  interface Props extends Omit<
+    HTMLMeterAttributes,
+    'value' | 'min' | 'max' | 'low' | 'high' | 'optimum' | 'children'
+  > {
     /** Accessible name, e.g. `Soil moisture`. */
     label: string;
     /** The measurement, in `[min, max]`. */

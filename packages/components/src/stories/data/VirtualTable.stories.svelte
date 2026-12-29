@@ -73,7 +73,7 @@
     columns={3}
     estimateSize={41}
     label="Observations"
-    class="border-base-300 h-96 rounded-box border"
+    class="border-base-300 rounded-box h-96 border"
   />
 </Story>
 
@@ -87,6 +87,6 @@
     measure
     estimateSize={56}
     label="Observation notes"
-    class="border-base-300 h-96 rounded-box border"
+    class="border-base-300 rounded-box h-96 border"
   />
 </Story>

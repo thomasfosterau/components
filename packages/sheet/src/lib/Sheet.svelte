@@ -39,7 +39,11 @@
     rowHeight?: number | undefined;
     /** Each column's width in pixels. Bindable: resizing a column writes it. @defaultValue `96` each */
     columnWidths?: number[] | undefined;
-    labels?: Partial<Omit<SheetLabels, 'errorLabels'>> & { errorLabels?: Partial<SheetLabels['errorLabels']> } | undefined;
+    labels?:
+      | (Partial<Omit<SheetLabels, 'errorLabels'>> & {
+          errorLabels?: Partial<SheetLabels['errorLabels']>;
+        })
+      | undefined;
   }
 
   let {
@@ -87,11 +91,19 @@
   const rowOffsets = $derived(offsetsOf(Array.from({ length: sheet.rows }, () => rowHeight)));
   const frozenRows = $derived(Math.min(frozen.rows, sheet.rows));
   const frozenColumns = $derived(Math.min(frozen.columns, sheet.columns));
-  const rowSpan = $derived(visibleSpan(rowOffsets, frozenRows, scroll.top, size.height - rowHeight));
-  const columnSpan = $derived(visibleSpan(columnOffsets, frozenColumns, scroll.left, size.width - ROW_HEADER));
-  const range = (start: number, end: number): number[] => Array.from({ length: Math.max(0, end - start) }, (_, i) => start + i);
+  const rowSpan = $derived(
+    visibleSpan(rowOffsets, frozenRows, scroll.top, size.height - rowHeight),
+  );
+  const columnSpan = $derived(
+    visibleSpan(columnOffsets, frozenColumns, scroll.left, size.width - ROW_HEADER),
+  );
+  const range = (start: number, end: number): number[] =>
+    Array.from({ length: Math.max(0, end - start) }, (_, i) => start + i);
   const shownRows = $derived([...range(0, frozenRows), ...range(rowSpan.first, rowSpan.end)]);
-  const shownColumns = $derived([...range(0, frozenColumns), ...range(columnSpan.first, columnSpan.end)]);
+  const shownColumns = $derived([
+    ...range(0, frozenColumns),
+    ...range(columnSpan.first, columnSpan.end),
+  ]);
   const totalWidth = $derived(ROW_HEADER + (columnOffsets.at(-1) ?? 0));
 
   const cellId = ({ row, column }: Address): string => `${id}-${row}-${column}`;
@@ -112,8 +124,20 @@
     if (!grid) {
       return;
     }
-    grid.scrollTop = reveal(rowOffsets, frozenRows, view.active.row, grid.scrollTop, grid.clientHeight - rowHeight);
-    grid.scrollLeft = reveal(columnOffsets, frozenColumns, view.active.column, grid.scrollLeft, grid.clientWidth - ROW_HEADER);
+    grid.scrollTop = reveal(
+      rowOffsets,
+      frozenRows,
+      view.active.row,
+      grid.scrollTop,
+      grid.clientHeight - rowHeight,
+    );
+    grid.scrollLeft = reveal(
+      columnOffsets,
+      frozenColumns,
+      view.active.column,
+      grid.scrollLeft,
+      grid.clientWidth - ROW_HEADER,
+    );
   };
 
   const resize = (column: number, width: number): void => {
@@ -172,7 +196,9 @@
 
   const cellAt = (target: EventTarget | null): Address | undefined => {
     const cell = target instanceof Element ? target.closest<HTMLElement>('[data-row]') : null;
-    return cell ? { row: Number(cell.dataset['row']), column: Number(cell.dataset['column']) } : undefined;
+    return cell
+      ? { row: Number(cell.dataset['row']), column: Number(cell.dataset['column']) }
+      : undefined;
   };
 
   let dragging = false;
@@ -187,7 +213,9 @@
     dragging = true;
   };
   const onpointermove = (event: PointerEvent): void => {
-    const address = dragging ? cellAt(document.elementFromPoint(event.clientX, event.clientY)) : undefined;
+    const address = dragging
+      ? cellAt(document.elementFromPoint(event.clientX, event.clientY))
+      : undefined;
     if (address && (address.row !== view.active.row || address.column !== view.active.column)) {
       view.moveTo(address, true);
     }
@@ -241,7 +269,10 @@
   };
 
   const onBarKey = (event: KeyboardEvent): void => {
-    if (view.editing !== undefined && (event.key === 'Enter' || event.key === 'Escape' || event.key === 'Tab')) {
+    if (
+      view.editing !== undefined &&
+      (event.key === 'Enter' || event.key === 'Escape' || event.key === 'Tab')
+    ) {
       onEditorKey(event);
     } else if (event.key === 'Escape') {
       grid?.focus();
@@ -342,7 +373,7 @@
         class="input input-sm sheet-formula"
         aria-label={labels.formulaBarLabel}
         value={barText}
-        readonly={readonly}
+        {readonly}
         oninput={onBarInput}
         onkeydown={onBarKey}
         onblur={() => editIn === 'bar' && view.editing !== undefined && view.commit()}
@@ -367,16 +398,26 @@
     oncopy={clipboard('copy')}
     oncut={clipboard('cut')}
     onpaste={clipboard('paste')}
-    onscroll={(event) => (scroll = { top: event.currentTarget.scrollTop, left: event.currentTarget.scrollLeft })}
+    onscroll={(event) =>
+      (scroll = { top: event.currentTarget.scrollTop, left: event.currentTarget.scrollLeft })
+    }
     {@attach measure}
   >
-    <div role="row" aria-rowindex={1} class="sheet-row sheet-header-row" style:width="{totalWidth}px" style:height="{rowHeight}px">
+    <div
+      role="row"
+      aria-rowindex={1}
+      class="sheet-row sheet-header-row"
+      style:width="{totalWidth}px"
+      style:height="{rowHeight}px"
+    >
       <div role="columnheader" class="sheet-corner bg-base-200 border-base-300">
         <span class="sheet-hidden">{labels.rowHeaderLabel}</span>
       </div>
       {#each shownColumns as column, index (column)}
         {#if index === frozenColumns}
-          {@render spacer((columnOffsets[columnSpan.first] ?? 0) - (columnOffsets[frozenColumns] ?? 0))}
+          {@render spacer(
+            (columnOffsets[columnSpan.first] ?? 0) - (columnOffsets[frozenColumns] ?? 0),
+          )}
         {/if}
         <div
           role="columnheader"

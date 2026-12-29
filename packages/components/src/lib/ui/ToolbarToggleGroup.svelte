@@ -17,7 +17,13 @@ A set of toggles inside a `Toolbar` (Bold / Italic, alignment), sharing the tool
   the arrow-key order as `aria-disabled`, and pressing them does nothing.
 -->
 <script lang="ts" generics="V extends string">
-  import { selectedValues, toggleClasses, toggleItemAttributes, toggleSetters, type ToggleGroupItem } from './toggle-classes.ts';
+  import {
+    selectedValues,
+    toggleClasses,
+    toggleItemAttributes,
+    toggleSetters,
+    type ToggleGroupItem,
+  } from './toggle-classes.ts';
   import { buttonSize, type ButtonVariant, type Size, type Tone } from './tones.ts';
   import { toolbarDisabled } from './toolbar-context.ts';
 

@@ -41,7 +41,12 @@ The trigger and calendar popover `DatePicker` and `DateRangePicker` share; inter
 
 <P.Trigger {disabled}>
   {#snippet child({ props })}
-    <button {...props} type="button" class="btn btn-ghost btn-xs btn-square ms-1" aria-label={triggerLabel}>
+    <button
+      {...props}
+      type="button"
+      class="btn btn-ghost btn-xs btn-square ms-1"
+      aria-label={triggerLabel}
+    >
       <CalendarIcon class="size-4" aria-hidden="true" />
     </button>
   {/snippet}

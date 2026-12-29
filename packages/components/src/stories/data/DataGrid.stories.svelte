@@ -120,7 +120,9 @@
       value: (contact) => contact.email,
       editable: true,
       validate: (value) =>
-        typeof value === 'string' && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value) ? [] : ['Not an email address.'],
+        typeof value === 'string' && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)
+          ? []
+          : ['Not an email address.'],
     },
     {
       key: 'age',
@@ -129,14 +131,33 @@
       align: 'end',
       editable: true,
       editor: 'number',
-      validate: (value) => (typeof value === 'number' && value < 0 ? ['An age cannot be negative.'] : []),
+      validate: (value) =>
+        typeof value === 'number' && value < 0 ? ['An age cannot be negative.'] : [],
     },
   ];
 
   const lineKey = (contact: Contact): string => contact.line;
 
-  const givenNames = ['Ada', 'Grace', 'Alan', 'Katherine', 'Edsger', 'Barbara', 'Donald', 'Frances'];
-  const familyNames = ['Lovelace', 'Hopper', 'Turing', 'Johnson', 'Dijkstra', 'Liskov', 'Knuth', 'Allen'];
+  const givenNames = [
+    'Ada',
+    'Grace',
+    'Alan',
+    'Katherine',
+    'Edsger',
+    'Barbara',
+    'Donald',
+    'Frances',
+  ];
+  const familyNames = [
+    'Lovelace',
+    'Hopper',
+    'Turing',
+    'Johnson',
+    'Dijkstra',
+    'Liskov',
+    'Knuth',
+    'Allen',
+  ];
 
   // A 5,000-row import generated here (no network), with a problem every
   // 750 lines so the error summary has distant rows to reach.
@@ -149,12 +170,14 @@
     return {
       line: String(index + 2),
       name: index % 1500 === 1499 ? '' : `${given} ${family}`,
-      email: broken ? `${given.toLowerCase()}@example` : `${given.toLowerCase()}.${index}@example.org`,
+      email: broken
+        ? `${given.toLowerCase()}@example`
+        : `${given.toLowerCase()}.${index}@example.org`,
       age: 18 + ((index * 13) % 70),
     };
   });
 
-  const patch = <T,>(row: T, change: CellChange<T>): T => ({ ...row, [change.column]: change.to });
+  const patch = <T>(row: T, change: CellChange<T>): T => ({ ...row, [change.column]: change.to });
 
   const { Story } = defineMeta({
     title: 'Data/DataGrid',
@@ -185,12 +208,17 @@
     if (typeof change.to === 'number' && change.to > 100) {
       throw new Error('Prices over 100 need a manager’s approval.');
     }
-    prices = prices.map((product) => (product.sku === change.rowKey ? patch(product, change) : product));
+    prices = prices.map((product) =>
+      product.sku === change.rowKey ? patch(product, change) : product,
+    );
   }
 
   function saveBatch(): void {
     contacts = contacts.map((contact) =>
-      pending.reduce((row, change) => (change.rowKey === row.line ? patch(row, change) : row), contact),
+      pending.reduce(
+        (row, change) => (change.rowKey === row.line ? patch(row, change) : row),
+        contact,
+      ),
     );
     pending = [];
   }

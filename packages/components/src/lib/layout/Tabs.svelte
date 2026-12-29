@@ -362,7 +362,11 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
   {#if rendersPanel(item)}{@render render(item)}{/if}
 {/snippet}
 
-{#snippet overflowTab(entry: (typeof overflowEntries)[number], _index: number, attributes: OverflowItemAttributes)}
+{#snippet overflowTab(
+  entry: (typeof overflowEntries)[number],
+  _index: number,
+  attributes: OverflowItemAttributes,
+)}
   {@render linkTab(entry.item, attributes)}
 {/snippet}
 

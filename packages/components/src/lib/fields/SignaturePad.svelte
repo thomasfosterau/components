@@ -210,10 +210,13 @@ Capture a signature: draw it with a finger, pen or mouse, or type a name instead
       autocomplete="name"
       invalid={invalid || missing}
       {disabled}
-      bind:value={() => typedName, (next: string) => {
-        typedName = next;
-        update();
-      }}
+      bind:value={
+        () => typedName,
+        (next: string) => {
+          typedName = next;
+          update();
+        }
+      }
     />
     <p
       aria-hidden="true"
@@ -237,10 +240,13 @@ Capture a signature: draw it with a finger, pen or mouse, or type a name instead
   {#if allowTyped}
     <Tabs
       items={tabs}
-      bind:value={() => mode, (next: string) => {
-        mode = next;
-        update();
-      }}
+      bind:value={
+        () => mode,
+        (next: string) => {
+          mode = next;
+          update();
+        }
+      }
       label={modeLabel}
     >
       {#snippet panel(item)}
@@ -257,7 +263,7 @@ Capture a signature: draw it with a finger, pen or mouse, or type a name instead
       class="sr-only"
       tabindex="-1"
       aria-hidden="true"
-      name={name}
+      {name}
       value={value?.svg ?? ''}
       {required}
       oninvalid={(event) => {

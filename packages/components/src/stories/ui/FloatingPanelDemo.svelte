@@ -17,15 +17,24 @@
 
 <div
   bind:this={boundary}
-  class="bg-base-200 border-base-300 relative h-[28rem] overflow-hidden rounded-box border"
+  class="bg-base-200 border-base-300 rounded-box relative h-[28rem] overflow-hidden border"
   style="background-image: radial-gradient(var(--color-base-300) 1px, transparent 1px); background-size: 16px 16px;"
 >
   <p class="text-base-content/70 p-4 text-sm">Canvas: the page behind stays usable.</p>
   {#if boundary}
-    <FloatingPanel title="Layers" {boundary} {stage} rect={{ x: 24, y: 56, width: 220, height: 200 }}>
+    <FloatingPanel
+      title="Layers"
+      {boundary}
+      {stage}
+      rect={{ x: 24, y: 56, width: 220, height: 200 }}
+    >
       <ul class="space-y-1">
         {#each layers as layer (layer)}
-          <li><label class="flex items-center gap-2"><input type="checkbox" class="checkbox checkbox-sm" checked /> {layer}</label></li>
+          <li>
+            <label class="flex items-center gap-2">
+              <input type="checkbox" class="checkbox checkbox-sm" checked /> {layer}
+            </label>
+          </li>
         {/each}
       </ul>
     </FloatingPanel>

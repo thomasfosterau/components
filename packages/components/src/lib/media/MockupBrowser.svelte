@@ -25,7 +25,7 @@ A browser window drawn around its content (a screenshot or a live demo), on dais
   <div class="mockup-browser-toolbar" aria-hidden="true">
     <div class="input">{url ?? ''}</div>
   </div>
-  <div class="border-t border-base-300 bg-base-200">
+  <div class="border-base-300 bg-base-200 border-t">
     {@render children()}
   </div>
 </div>

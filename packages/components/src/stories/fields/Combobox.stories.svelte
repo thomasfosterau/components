@@ -52,7 +52,10 @@
   /** Stands in for a POST that creates the record: 600 ms. */
   const createTaxon = (name: string): Promise<Taxon> =>
     new Promise((resolve) => {
-      setTimeout(() => resolve({ id: name.toLowerCase().replace(/\s+/g, '-'), name, rank: 'new' }), 600);
+      setTimeout(
+        () => resolve({ id: name.toLowerCase().replace(/\s+/g, '-'), name, rank: 'new' }),
+        600,
+      );
     });
   let staticValue = $state<string | undefined>('rosa-canina');
   let manyValues = $state<string[]>([]);

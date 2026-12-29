@@ -86,8 +86,14 @@
     </ul>
     <Card shadow={false} size="sm">
       <dl>
-        <div class="flex justify-between"><dt>Sown</dt><dd>14 September</dd></div>
-        <div class="flex justify-between"><dt>Transplanted</dt><dd>12 October</dd></div>
+        <div class="flex justify-between">
+          <dt>Sown</dt>
+          <dd>14 September</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt>Transplanted</dt>
+          <dd>12 October</dd>
+        </div>
       </dl>
     </Card>
   </div>

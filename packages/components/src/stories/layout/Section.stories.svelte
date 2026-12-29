@@ -19,7 +19,11 @@
     },
   });
 
-  const observations = ['14 September — two seedlings', '2 September — sown', '30 August — soil turned'];
+  const observations = [
+    '14 September — two seedlings',
+    '2 September — sown',
+    '30 August — soil turned',
+  ];
 </script>
 
 <Story name="Rows, a count and an action" asChild>
@@ -61,7 +65,10 @@
   <section class="space-y-6">
     <h2 class="text-2xl font-semibold">Anatomy</h2>
     <Section title="Tissues" headingLevel={3} count={4}>
-      <ul class="list-inside list-disc"><li>Epidermis</li><li>Cortex</li></ul>
+      <ul class="list-inside list-disc">
+        <li>Epidermis</li>
+        <li>Cortex</li>
+      </ul>
     </Section>
   </section>
 </Story>

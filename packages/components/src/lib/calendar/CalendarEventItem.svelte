@@ -47,15 +47,16 @@ One event as a link (with an `href` that `safeHref` accepts) or a button: named 
     !block && (compact ? 'px-1 text-xs' : 'px-2 py-1'),
   ]);
   // Inline, so a block fills its slot even where no stylesheet has loaded.
-  const style = $derived(block ? 'width:100%;height:100%;overflow:hidden;box-sizing:border-box' : undefined);
+  const style = $derived(
+    block ? 'width:100%;height:100%;overflow:hidden;box-sizing:border-box' : undefined,
+  );
 </script>
 
 {#snippet body()}
-  <span
-    aria-hidden="true"
-    class={['status shrink-0', statusTone[event.tone ?? 'neutral']]}
-  ></span>
-  {#if time !== ''}<span aria-hidden="true" class="shrink-0 tabular-nums opacity-70">{time}</span>{/if}
+  <span aria-hidden="true" class={['status shrink-0', statusTone[event.tone ?? 'neutral']]}></span>
+  {#if time !== ''}
+    <span aria-hidden="true" class="shrink-0 tabular-nums opacity-70">{time}</span>
+  {/if}
   <span class={block ? 'line-clamp-3 basis-full font-medium' : 'truncate'}>{event.title}</span>
 {/snippet}
 

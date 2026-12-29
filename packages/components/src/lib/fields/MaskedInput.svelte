@@ -79,9 +79,7 @@ A `TextInput` that formats structured values as they are typed (`0412 345 678`),
     ...rest
   }: Props = $props();
 
-  const preset = $derived<MaskPreset>(
-    typeof mask === 'object' ? mask : { mask },
-  );
+  const preset = $derived<MaskPreset>(typeof mask === 'object' ? mask : { mask });
   const kind = $derived(slotKind(patternFor(preset.mask, value)));
   const rejectedText = $derived(
     rejectedLabel ??

@@ -10,7 +10,8 @@
     parameters: {
       docs: {
         description: {
-          component: 'A titled group of `InfoboxRow`s. Owns the `<dl>` — rows contribute the `dt`/`dd` pairs.',
+          component:
+            'A titled group of `InfoboxRow`s. Owns the `<dl>` — rows contribute the `dt`/`dd` pairs.',
         },
       },
     },

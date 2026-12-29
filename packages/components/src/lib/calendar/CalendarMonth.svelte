@@ -94,7 +94,10 @@
     ...cell.querySelectorAll<HTMLElement>('[data-event], [data-more]'),
   ];
 
-  const onCellKey = (event: KeyboardEvent & { currentTarget: HTMLElement }, day: CalendarDate): void => {
+  const onCellKey = (
+    event: KeyboardEvent & { currentTarget: HTMLElement },
+    day: CalendarDate,
+  ): void => {
     const cell = event.currentTarget;
     if (event.target !== cell) {
       onItemKey(event, cell);
@@ -103,7 +106,11 @@
     const move = moves[event.key];
     const target =
       move?.(day) ??
-      (event.key === 'Home' ? weekEdge(day, false) : event.key === 'End' ? weekEdge(day, true) : undefined);
+      (event.key === 'Home'
+        ? weekEdge(day, false)
+        : event.key === 'End'
+          ? weekEdge(day, true)
+          : undefined);
     if (target !== undefined) {
       event.preventDefault();
       void moveTo(target);

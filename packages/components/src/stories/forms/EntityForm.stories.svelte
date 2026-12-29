@@ -18,7 +18,12 @@
 </script>
 
 <Story name="Create" asChild>
-  <EntityForm definition={bedForm} mode="create" cancelHref="/beds" onsubmit={(event) => event.preventDefault()} />
+  <EntityForm
+    definition={bedForm}
+    mode="create"
+    cancelHref="/beds"
+    onsubmit={(event) => event.preventDefault()}
+  />
 </Story>
 
 <Story name="Update" asChild>

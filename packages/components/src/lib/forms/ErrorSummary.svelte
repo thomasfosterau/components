@@ -205,8 +205,10 @@ A focused "There is a problem" list of a form's field errors, each a link that m
             <a
               href={`#${item.fieldId}`}
               class="link link-hover font-medium"
-              onclick={(event) => goTo(event, item.fieldId)}>{item.message}</a
+              onclick={(event) => goTo(event, item.fieldId)}
             >
+              {item.message}
+            </a>
           </li>
         {/each}
       </ul>

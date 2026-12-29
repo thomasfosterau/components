@@ -90,9 +90,9 @@ A chapter as "Author, ‘Chapter title’, in <book> ch 4 (pp 101–130)", with 
     {chapterLabel} {chapter.chapterNumber}
   {/if}
   {#if chapter.pageStart !== undefined && chapter.pageEnd !== undefined}
-    ({pagesLabel} <span itemprop="pageStart">{chapter.pageStart}</span>–<span itemprop="pageEnd"
-      >{chapter.pageEnd}</span
-    >)
+    ({pagesLabel} <span itemprop="pageStart">{chapter.pageStart}</span>–<span itemprop="pageEnd">
+      {chapter.pageEnd}
+    </span>)
   {:else if chapter.pageStart !== undefined}
     ({pageLabel} <span itemprop="pageStart">{chapter.pageStart}</span>)
   {/if}

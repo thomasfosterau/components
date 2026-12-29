@@ -94,7 +94,11 @@ One piece of inline guidance that shows only when its store allows and closes fo
 </script>
 
 {#if visible}
-  <div class={['alert alert-info alert-soft items-start', className]} role="status" aria-live="polite">
+  <div
+    class={['alert alert-info alert-soft items-start', className]}
+    role="status"
+    aria-live="polite"
+  >
     <div class="flex-1 space-y-2">
       <p class="font-semibold">{config.title}</p>
       {#if config.message !== undefined && config.message !== ''}

@@ -65,7 +65,9 @@
       {/snippet}
       {#snippet children()}
         <p class="font-semibold">Ada Lovelace</p>
-        <p class="text-base-content/70 text-sm">Grows heritage tomatoes on a north-facing allotment.</p>
+        <p class="text-base-content/70 text-sm">
+          Grows heritage tomatoes on a north-facing allotment.
+        </p>
       {/snippet}
     </LinkPreview>.
   </p>

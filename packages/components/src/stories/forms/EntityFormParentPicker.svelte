@@ -19,6 +19,12 @@
 
 <FormField id={`picker-${name}`} {label} {errors} required>
   {#snippet children(control)}
-    <Select {...control} {name} {options} placeholder="Choose a garden" bind:value={() => value, onChange} />
+    <Select
+      {...control}
+      {name}
+      {options}
+      placeholder="Choose a garden"
+      bind:value={() => value, onChange}
+    />
   {/snippet}
 </FormField>

@@ -15,8 +15,13 @@ Internal: the bits-ui checkbox item a `MenuCheckboxItem` renders inside a `Dropd
   import { FilteredItem } from './menu-filter.svelte.ts';
   import type { CheckboxItemPartProps } from './menu-parts.ts';
 
-  let { checked, onCheckedChange, disabled, class: className, label }: CheckboxItemPartProps =
-    $props();
+  let {
+    checked,
+    onCheckedChange,
+    disabled,
+    class: className,
+    label,
+  }: CheckboxItemPartProps = $props();
 
   const filter = new FilteredItem();
 </script>

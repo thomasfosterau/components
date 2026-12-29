@@ -158,7 +158,11 @@ A cross-tab of flat rows: chosen fields on rows and columns, measures aggregated
       ),
   };
 
-  const groupText = (fieldList: readonly (keyof R & string)[], depth: number, key: string): string => {
+  const groupText = (
+    fieldList: readonly (keyof R & string)[],
+    depth: number,
+    key: string,
+  ): string => {
     const field = fieldList[depth];
     if (key === '') return blankLabel;
     if (field === undefined) return key;
@@ -208,11 +212,15 @@ A cross-tab of flat rows: chosen fields on rows and columns, measures aggregated
   {/if}
   <div class="overflow-x-auto">
     <table class="table-sm table w-auto">
-      <caption class="text-start font-semibold">{caption}</caption>
+      <caption class="text-start font-semibold">
+        {caption}
+      </caption>
       <PivotHead head={layout.head} {corner} text={headText} />
       <tbody>
         {#if empty}
-          <tr><td colspan={layout.width + 1} class="text-base-content/60">{emptyLabel}</td></tr>
+          <tr>
+            <td colspan={layout.width + 1} class="text-base-content/60">{emptyLabel}</td>
+          </tr>
         {:else}
           {#each layout.body as row (row.id)}
             <PivotRow

@@ -63,13 +63,21 @@ Opens `ConfirmDialog`, `PromptDialog` or an alert from code: wrap the app once, 
   }: Props = $props();
 
   type Entry =
-    | { readonly kind: 'confirm'; readonly request: ConfirmRequest; readonly settle: (value: boolean) => void }
+    | {
+        readonly kind: 'confirm';
+        readonly request: ConfirmRequest;
+        readonly settle: (value: boolean) => void;
+      }
     | {
         readonly kind: 'prompt';
         readonly request: PromptRequest;
         readonly settle: (value: string | undefined) => void;
       }
-    | { readonly kind: 'alert'; readonly request: AlertRequest; readonly settle: (value: undefined) => void };
+    | {
+        readonly kind: 'alert';
+        readonly request: AlertRequest;
+        readonly settle: (value: undefined) => void;
+      };
 
   type Queued = Entry & {
     readonly id: number;
@@ -117,9 +125,15 @@ Opens `ConfirmDialog`, `PromptDialog` or an alert from code: wrap the app once, 
     }
   };
 
-  const enqueue = <T,>(make: (settle: (value: T) => void) => Entry, cancelled: T, signal?: AbortSignal): Promise<T> => {
+  const enqueue = <T>(
+    make: (settle: (value: T) => void) => Entry,
+    cancelled: T,
+    signal?: AbortSignal,
+  ): Promise<T> => {
     if (typeof document === 'undefined') {
-      return Promise.reject(new Error('Dialogs are client-only: getDialogs() methods cannot run on the server.'));
+      return Promise.reject(
+        new Error('Dialogs are client-only: getDialogs() methods cannot run on the server.'),
+      );
     }
     if (signal?.aborted === true) return Promise.resolve(cancelled);
     return new Promise<T>((resolve) => {
@@ -141,10 +155,16 @@ Opens `ConfirmDialog`, `PromptDialog` or an alert from code: wrap the app once, 
   };
 
   const api: DialogsApi = {
-    confirm: (request, signal) => enqueue<boolean>((settle) => ({ kind: 'confirm', request, settle }), false, signal),
+    confirm: (request, signal) =>
+      enqueue<boolean>((settle) => ({ kind: 'confirm', request, settle }), false, signal),
     prompt: (request, signal) =>
-      enqueue<string | undefined>((settle) => ({ kind: 'prompt', request, settle }), undefined, signal),
-    alert: (request, signal) => enqueue<undefined>((settle) => ({ kind: 'alert', request, settle }), undefined, signal),
+      enqueue<string | undefined>(
+        (settle) => ({ kind: 'prompt', request, settle }),
+        undefined,
+        signal,
+      ),
+    alert: (request, signal) =>
+      enqueue<undefined>((settle) => ({ kind: 'alert', request, settle }), undefined, signal),
   };
   setDialogs(api);
 
@@ -214,7 +234,9 @@ Opens `ConfirmDialog`, `PromptDialog` or an alert from code: wrap the app once, 
       >
         {#snippet children()}{/snippet}
         {#snippet actions({ close })}
-          <Button tone={current.request.tone ?? tone} onclick={close}>{current.request.okLabel ?? okLabel}</Button>
+          <Button tone={current.request.tone ?? tone} onclick={close}>
+            {current.request.okLabel ?? okLabel}
+          </Button>
         {/snippet}
       </Dialog>
     {/if}

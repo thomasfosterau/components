@@ -16,7 +16,12 @@
   /** A stand-in router: report the navigation, swap the page, then complete it. */
   const go = async (to: string, type = 'link', delta?: number): Promise<void> => {
     const { promise: complete, resolve: done } = Promise.withResolvers<void>();
-    const wait = stack.onNavigate({ type, delta, to: { url: new URL(to, window.location.href) }, complete });
+    const wait = stack.onNavigate({
+      type,
+      delta,
+      to: { url: new URL(to, window.location.href) },
+      complete,
+    });
     if (wait) await wait;
     if (type !== 'popstate') trail = [...trail, path];
     history.replaceState(history.state, '', to);

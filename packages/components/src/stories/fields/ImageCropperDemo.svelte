@@ -27,8 +27,8 @@
   <ImageCropper {src} {aspect} {round} {straighten} bind:area />
   {#if area}
     <p class="text-base-content/70 text-sm">
-      Crop: {Math.round(area.width)} × {Math.round(area.height)} at ({Math.round(area.x)}, {Math.round(area.y)}),
-      turned {area.rotation}°, straightened {area.straighten}°
+      Crop: {Math.round(area.width)} × {Math.round(area.height)} at ({Math.round(area.x)},
+      {Math.round(area.y)}), turned {area.rotation}°, straightened {area.straighten}°
     </p>
   {/if}
 </div>

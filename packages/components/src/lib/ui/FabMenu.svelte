@@ -80,7 +80,8 @@ A floating action button that opens a short, labelled list of related actions (a
 
   function onfocusout(event: FocusEvent): void {
     const next = event.relatedTarget;
-    if (!(next instanceof Node) || !(event.currentTarget as HTMLElement).contains(next)) open = false;
+    if (!(next instanceof Node) || !(event.currentTarget as HTMLElement).contains(next))
+      open = false;
   }
 
   const itemClass = 'btn bg-base-100 border-base-300 rounded-full shadow-md';
@@ -110,15 +111,26 @@ A floating action button that opens a short, labelled list of related actions (a
     {#if icon}
       <span class="inline-flex" aria-hidden="true">{@render icon()}</span>
     {:else}
-      <Plus class={['size-6 motion-safe:transition-transform', open && 'rotate-45']} aria-hidden="true" />
+      <Plus
+        class={['size-6 motion-safe:transition-transform', open && 'rotate-45']}
+        aria-hidden="true"
+      />
     {/if}
   </button>
-  <div id={groupId} role="group" aria-label={label} class="flex flex-col-reverse items-end gap-2" hidden={!open}>
+  <div
+    id={groupId}
+    role="group"
+    aria-label={label}
+    class="flex flex-col-reverse items-end gap-2"
+    hidden={!open}
+  >
     {#each items as item (item.label)}
       {@const href = resolveSafeHref(item.href, false, (path) => context.href(path))}
       {#if href !== undefined}
         <a {href} class={itemClass} onclick={() => close(false)}>
-          {#if item.icon}<span class="inline-flex" aria-hidden="true">{@render item.icon()}</span>{/if}
+          {#if item.icon}
+            <span class="inline-flex" aria-hidden="true">{@render item.icon()}</span>
+          {/if}
           {item.label}
         </a>
       {:else}
@@ -130,7 +142,9 @@ A floating action button that opens a short, labelled list of related actions (a
             item.onSelect?.();
           }}
         >
-          {#if item.icon}<span class="inline-flex" aria-hidden="true">{@render item.icon()}</span>{/if}
+          {#if item.icon}
+            <span class="inline-flex" aria-hidden="true">{@render item.icon()}</span>
+          {/if}
           {item.label}
         </button>
       {/if}

@@ -54,8 +54,10 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
   import type { ThumbCollision } from './slider-keys.ts';
   import { numberFormat } from '../formatting/intl-cache.ts';
 
-  interface SliderBaseProps
-    extends Omit<HTMLAttributes<HTMLSpanElement>, 'dir' | 'onchange' | 'children'> {
+  interface SliderBaseProps extends Omit<
+    HTMLAttributes<HTMLSpanElement>,
+    'dir' | 'onchange' | 'children'
+  > {
     /**
      * The lowest value.
      * @defaultValue `0`
@@ -257,7 +259,8 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
   function fillStyle(percents: readonly number[]): string {
     const from = multiple ? (percents[0] ?? 0) : 0;
     const to = percents.at(-1) ?? 0;
-    if (vertical) return `position: absolute; left: 0; right: 0; bottom: ${from}%; top: ${100 - to}%;`;
+    if (vertical)
+      return `position: absolute; left: 0; right: 0; bottom: ${from}%; top: ${100 - to}%;`;
     const start = readingDirection(context) === 'rtl' ? 'right' : 'left';
     const end = start === 'left' ? 'right' : 'left';
     return `position: absolute; top: 0; bottom: 0; ${start}: ${from}%; ${end}: ${100 - to}%;`;
@@ -303,13 +306,19 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
       <span
         class={[
           'relative grow overflow-hidden rounded-full bg-base-300 forced-colors:border',
-          vertical ? 'h-full w-[calc(var(--range-thumb-size)*0.5)]' : 'h-[calc(var(--range-thumb-size)*0.5)] w-full',
+          vertical
+            ? 'h-full w-[calc(var(--range-thumb-size)*0.5)]'
+            : 'h-[calc(var(--range-thumb-size)*0.5)] w-full',
         ]}
       >
         <span class="bg-current forced-colors:bg-[Highlight]" style={fillStyle(percents)}></span>
       </span>
       {#each tickPercents as percent, index (index)}
-        <span aria-hidden="true" class="size-1 rounded-full bg-base-content/30 forced-colors:bg-[CanvasText]" style={tickStyle(percent)}></span>
+        <span
+          aria-hidden="true"
+          class="bg-base-content/30 size-1 rounded-full forced-colors:bg-[CanvasText]"
+          style={tickStyle(percent)}
+        ></span>
       {/each}
     {/snippet}
     {#snippet thumb({ index, value: entry, props })}
@@ -326,7 +335,9 @@ A number, or a `[low, high]` range, picked from a bounded, stepped scale by drag
     {/snippet}
   </SliderBase>
   {#if showValue}
-    <span aria-hidden="true" class="text-sm whitespace-nowrap text-base-content tabular-nums">{readout}</span>
+    <span aria-hidden="true" class="text-base-content text-sm whitespace-nowrap tabular-nums">
+      {readout}
+    </span>
   {/if}
   {#if name !== undefined}
     {#each values as entry, index (index)}

@@ -57,7 +57,12 @@ Choose one or many files by dropping them on a target or through a "Choose files
   import { chain } from '../ui/chain.ts';
   import LiveRegion from '../ui/LiveRegion.svelte';
   import FieldErrors from './FieldErrors.svelte';
-  import { acceptMatches, exceedsSize, formatFileSize, type FileRejection } from './file-validation.ts';
+  import {
+    acceptMatches,
+    exceedsSize,
+    formatFileSize,
+    type FileRejection,
+  } from './file-validation.ts';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'ondrop' | 'id'> {
     /**
@@ -79,7 +84,9 @@ Choose one or many files by dropping them on a target or through a "Choose files
     /** Posts the files under this name through the inner native input. */
     name?: string | undefined;
     /** Called after each pick or drop with the files accepted and the ones refused. */
-    onSelect?: ((accepted: readonly File[], rejected: readonly FileRejection[]) => void) | undefined;
+    onSelect?:
+      | ((accepted: readonly File[], rejected: readonly FileRejection[]) => void)
+      | undefined;
     /**
      * Show a thumbnail for image files.
      * @defaultValue `true`
@@ -169,7 +176,8 @@ Choose one or many files by dropping them on a target or through a "Choose files
     tooLargeMessage = (file: File) => `${file.name} is too large.`,
     wrongTypeMessage = (file: File) => `${file.name} is not an accepted file type.`,
     tooManyMessage = (max: number) => `Choose at most ${max} files.`,
-    selectedMessage = (count: number) => (count === 1 ? '1 file selected' : `${count} files selected`),
+    selectedMessage = (count: number) =>
+      count === 1 ? '1 file selected' : `${count} files selected`,
     locales = getComponentsContext().locale(),
     file: fileRow,
     disabled = false,
@@ -195,7 +203,9 @@ Choose one or many files by dropping them on a target or through a "Choose files
   const previewUrls = new SvelteMap<File, string>();
 
   const cap = $derived(multiple ? maxFiles : 1);
-  const acceptList = $derived(typeof accept === 'string' || accept === undefined ? accept : accept.join(','));
+  const acceptList = $derived(
+    typeof accept === 'string' || accept === undefined ? accept : accept.join(','),
+  );
   const messages = $derived(rejectionMessages(rejections));
   const described = $derived(
     [describedBy, messages.length > 0 ? errorsId : ''].filter((part) => part !== '').join(' '),
@@ -205,7 +215,9 @@ Choose one or many files by dropping them on a target or through a "Choose files
     const out = list
       .filter((rejection) => rejection.reason !== 'too-many')
       .map((rejection) =>
-        rejection.reason === 'too-large' ? tooLargeMessage(rejection.file) : wrongTypeMessage(rejection.file),
+        rejection.reason === 'too-large'
+          ? tooLargeMessage(rejection.file)
+          : wrongTypeMessage(rejection.file),
       );
     if (cap !== undefined && list.some((rejection) => rejection.reason === 'too-many')) {
       out.push(tooManyMessage(cap));
@@ -225,7 +237,10 @@ Choose one or many files by dropping them on a target or through a "Choose files
   function take(incoming: readonly File[]): void {
     if (incoming.length === 0) return;
     if (!multiple && incoming.length > 1) {
-      report([], incoming.map((candidate) => ({ file: candidate, reason: 'too-many' })));
+      report(
+        [],
+        incoming.map((candidate) => ({ file: candidate, reason: 'too-many' })),
+      );
       return;
     }
     const base = multiple ? files : [];
@@ -323,7 +338,9 @@ Choose one or many files by dropping them on a target or through a "Choose files
     <img src={preview} alt="" class="rounded-field size-10 object-cover" />
   {/if}
   <span class="min-w-0 grow truncate">{entry.name}</span>
-  <span class="text-base-content/70 text-sm tabular-nums">{formatFileSize(entry.size, locales)}</span>
+  <span class="text-base-content/70 text-sm tabular-nums">
+    {formatFileSize(entry.size, locales)}
+  </span>
   <button
     data-dropzone-remove
     type="button"

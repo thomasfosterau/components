@@ -28,9 +28,7 @@
         <FileInput {...control} accept="application/pdf,text/plain" bind:file={chosen} />
       {/snippet}
     </FormField>
-    <p class="text-base-content/70 mt-3 text-sm">
-      Chosen: {chosen?.name ?? 'nothing'}
-    </p>
+    <p class="text-base-content/70 mt-3 text-sm">Chosen: {chosen?.name ?? 'nothing'}</p>
   </div>
 </Story>
 
@@ -38,11 +36,7 @@
   <div class="max-w-md">
     <FormField label="Attachment" hint="Up to 1 kB, so anything real will be refused.">
       {#snippet children(control)}
-        <FileInput
-          {...control}
-          maxBytes={1024}
-          tooLargeMessage="That file is larger than 1 kB."
-        />
+        <FileInput {...control} maxBytes={1024} tooLargeMessage="That file is larger than 1 kB." />
       {/snippet}
     </FormField>
   </div>

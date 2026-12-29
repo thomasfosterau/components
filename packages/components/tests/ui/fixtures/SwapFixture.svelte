@@ -15,4 +15,11 @@
 {#snippet off()}<span>Play</span>{/snippet}
 {#snippet mixed()}<span>Some</span>{/snippet}
 
-<Swap {active} {effect} {on} {off} indeterminate={withIndeterminate ? mixed : undefined} data-testid="swap" />
+<Swap
+  {active}
+  {effect}
+  {on}
+  {off}
+  indeterminate={withIndeterminate ? mixed : undefined}
+  data-testid="swap"
+/>

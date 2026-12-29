@@ -165,14 +165,11 @@ One row of a list: leading content, a headline with an overline and supporting t
 {/snippet}
 
 {#snippet body()}
-  <svelte:element
-    this={tag}
-    {...rest}
-    {...targetAttributes}
-    class={rowClass}
-  >
+  <svelte:element this={tag} {...rest} {...targetAttributes} class={rowClass}>
     {#if leading}
-      <svelte:element this={box} class="flex shrink-0 items-center">{@render leading()}</svelte:element>
+      <svelte:element this={box} class="flex shrink-0 items-center">
+        {@render leading()}
+      </svelte:element>
     {/if}
     <svelte:element
       this={box}
@@ -182,7 +179,9 @@ One row of a list: leading content, a headline with an overline and supporting t
       {#if overline !== undefined}
         <span class="text-base-content/60 text-xs uppercase">{overline}</span>
       {/if}
-      <svelte:element this={box} id={headlineId} class="font-medium">{@render text(headline)}</svelte:element>
+      <svelte:element this={box} id={headlineId} class="font-medium">
+        {@render text(headline)}
+      </svelte:element>
       {#if supporting !== undefined}
         <svelte:element this={box} id={supportingId} class="text-base-content/70 text-sm">
           {@render text(supporting)}
@@ -191,7 +190,12 @@ One row of a list: leading content, a headline with an overline and supporting t
       {@render children?.()}
     </svelte:element>
     {#if trailing}
-      <svelte:element this={box} bind:this={trailingBox} id={trailingId} class="flex shrink-0 items-center gap-2">
+      <svelte:element
+        this={box}
+        bind:this={trailingBox}
+        id={trailingId}
+        class="flex shrink-0 items-center gap-2"
+      >
         {@render trailing({ labelledBy: headlineId, describedBy })}
       </svelte:element>
     {/if}

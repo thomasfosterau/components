@@ -19,11 +19,20 @@
 </script>
 
 <Story name="Shell" asChild>
-  <CodeBlock code={'pnpm add @thomasfosterau/components\npnpm exec playwright install'} prefix="$" />
+  <CodeBlock
+    code={'pnpm add @thomasfosterau/components\npnpm exec playwright install'}
+    prefix="$"
+  />
 </Story>
 
 <Story name="Numbered, with a caption and a highlighted line" asChild>
-  <CodeBlock code={config} language="ts" prefix="numbers" caption="vite.config.ts" highlightLines={[4]} />
+  <CodeBlock
+    code={config}
+    language="ts"
+    prefix="numbers"
+    caption="vite.config.ts"
+    highlightLines={[4]}
+  />
 </Story>
 
 <Story name="Pre-highlighted markup" asChild>
@@ -35,6 +44,9 @@
 
 <Story name="Overflowing, so its scroller is a focusable region" asChild>
   <div class="max-w-sm">
-    <CodeBlock code={'curl -fsSL https://example.com/a/very/long/install/script/that/does/not/fit.sh | bash'} language="bash" />
+    <CodeBlock
+      code={'curl -fsSL https://example.com/a/very/long/install/script/that/does/not/fit.sh | bash'}
+      language="bash"
+    />
   </div>
 </Story>

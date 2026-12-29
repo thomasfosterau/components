@@ -169,7 +169,13 @@ A click-to-load facade for a third-party iframe (YouTube, Vimeo, Google Maps, an
     ></iframe>
   {:else}
     {#if posterSrc !== undefined}
-      <img src={posterSrc} alt="" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover" />
+      <img
+        src={posterSrc}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        class="absolute inset-0 size-full object-cover"
+      />
     {/if}
     <figcaption
       class="bg-neutral/70 text-neutral-content absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center"

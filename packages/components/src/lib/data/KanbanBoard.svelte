@@ -177,12 +177,10 @@ A board of columns holding cards that move within and between columns by draggin
   /** The column shown in tabs mode. */
   let shown = $state('');
   const tabItems = $derived(
-    view.map(
-      (column): TabItem => ({
-        value: column.id,
-        label: `${column.title}, ${cardsLabel(column.cards.length, column.limit)}`,
-      }),
-    ),
+    view.map((column): TabItem => ({
+      value: column.id,
+      label: `${column.title}, ${cardsLabel(column.cards.length, column.limit)}`,
+    })),
   );
   /** In tabs mode, bring a column's tab forward, so a card moved there stays in view. */
   const showColumn = (on: readonly BoardColumn<C>[], column: number): void => {
@@ -222,7 +220,12 @@ A board of columns holding cards that move within and between columns by draggin
     relocating = false;
   };
 
-  const persist = (id: string, before: BoardColumn<C>[], from: BoardPlace, to: BoardPlace): void => {
+  const persist = (
+    id: string,
+    before: BoardColumn<C>[],
+    from: BoardPlace,
+    to: BoardPlace,
+  ): void => {
     pending?.abort();
     const controller = new AbortController();
     pending = controller;
@@ -266,14 +269,23 @@ A board of columns holding cards that move within and between columns by draggin
   };
 
   /** Where a card from `from` lands when aimed at `to` in `on`: clamped, or `undefined` if it would not move. */
-  const fit = (on: readonly BoardColumn<C>[], from: BoardPlace, to: BoardPlace): BoardPlace | undefined => {
+  const fit = (
+    on: readonly BoardColumn<C>[],
+    from: BoardPlace,
+    to: BoardPlace,
+  ): BoardPlace | undefined => {
     const across = to.column !== from.column;
     const room = lengthOf(on, to.column) - (across ? 0 : 1);
     const index = Math.min(Math.max(to.index, 0), room);
     return across || index !== from.index ? { column: to.column, index } : undefined;
   };
 
-  const shiftMessage = (id: string, across: boolean, place: BoardPlace, on: readonly BoardColumn<C>[]): string => {
+  const shiftMessage = (
+    id: string,
+    across: boolean,
+    place: BoardPlace,
+    on: readonly BoardColumn<C>[],
+  ): string => {
     const total = lengthOf(on, place.column);
     return across
       ? say.movedTo(nameOf(id), titleOf(on, place.column), place.index + 1, total)
@@ -292,7 +304,9 @@ A board of columns holding cards that move within and between columns by draggin
     if (held.via === 'keyboard') void refocus(handles, held.id);
   };
 
-  const release = (): { id: string; via: Via; origin: BoardPlace; final: BoardPlace } | undefined => {
+  const release = ():
+    | { id: string; via: Via; origin: BoardPlace; final: BoardPlace }
+    | undefined => {
     if (!held || !draft) return undefined;
     const final = locate(draft, key, held.id) ?? held.origin;
     const released = { ...held, final };
@@ -307,7 +321,12 @@ A board of columns holding cards that move within and between columns by draggin
     const { id, via, origin, final } = released;
     const name = nameOf(id);
     const announce = (): string =>
-      say.dropped(name, titleOf(columns, final.column), final.index + 1, lengthOf(columns, final.column));
+      say.dropped(
+        name,
+        titleOf(columns, final.column),
+        final.index + 1,
+        lengthOf(columns, final.column),
+      );
     if (origin.column === final.column && origin.index === final.index) announcer.say(announce());
     else commit(id, origin, final, announce);
     if (via === 'keyboard') void refocus(handles, id);
@@ -329,7 +348,12 @@ A board of columns holding cards that move within and between columns by draggin
     if (!place) return;
     const name = nameOf(id);
     commit(id, from, place, () =>
-      say.movedTo(name, titleOf(columns, place.column), place.index + 1, lengthOf(columns, place.column)),
+      say.movedTo(
+        name,
+        titleOf(columns, place.column),
+        place.index + 1,
+        lengthOf(columns, place.column),
+      ),
     );
     showColumn(columns, place.column);
     void refocus(triggers, id);
@@ -369,12 +393,17 @@ A board of columns holding cards that move within and between columns by draggin
     const step = Math.sign(to.column - at.column);
     if (!enforceLimits || step === 0) return to;
     let column = to.column;
-    for (let lane = on[column]; lane !== undefined && !hasRoom(lane); lane = on[column]) column += step;
+    for (let lane = on[column]; lane !== undefined && !hasRoom(lane); lane = on[column])
+      column += step;
     return on[column] ? { ...to, column } : to;
   };
 
   /** Where a key sends the held card, or `undefined` for a key the board does not use. */
-  const heldTarget = (on: readonly BoardColumn<C>[], id: string, keyName: string): BoardPlace | undefined => {
+  const heldTarget = (
+    on: readonly BoardColumn<C>[],
+    id: string,
+    keyName: string,
+  ): BoardPlace | undefined => {
     const at = locate(on, key, id);
     const raw = at ? keyTarget(keyName, at) : undefined;
     return at && raw ? pastFull(on, at, raw) : undefined;
@@ -405,7 +434,9 @@ A board of columns holding cards that move within and between columns by draggin
     let distance = Number.POSITIVE_INFINITY;
     for (const [index, column] of view.entries()) {
       const bounds = lists.get(column.id)?.getBoundingClientRect();
-      const gap = bounds ? Math.max(bounds.left - x, x - bounds.right, 0) : Number.POSITIVE_INFINITY;
+      const gap = bounds
+        ? Math.max(bounds.left - x, x - bounds.right, 0)
+        : Number.POSITIVE_INFINITY;
       if (gap < distance) {
         best = index;
         distance = gap;
@@ -541,7 +572,10 @@ A board of columns holding cards that move within and between columns by draggin
       {/each}
     </MenuRadioGroup>
     <MenuSeparator />
-    <MenuItem disabled={index === 0} onSelect={() => menuMove(id, { column: columnIndex, index: 0 })}>
+    <MenuItem
+      disabled={index === 0}
+      onSelect={() => menuMove(id, { column: columnIndex, index: 0 })}
+    >
       {moveToTopLabel}
     </MenuItem>
     <MenuItem
@@ -554,8 +588,15 @@ A board of columns holding cards that move within and between columns by draggin
 {/snippet}
 
 {#snippet heading(column: BoardColumn<C>, index: number)}
-  <h2 id={headingId(index)} class="flex items-center justify-between gap-2 px-3 pt-3 text-sm font-semibold">
-    <span>{column.title}<VisuallyHidden>, {cardsLabel(column.cards.length, column.limit)}</VisuallyHidden></span>
+  <h2
+    id={headingId(index)}
+    class="flex items-center justify-between gap-2 px-3 pt-3 text-sm font-semibold"
+  >
+    <span>
+      {column.title}<VisuallyHidden>
+        , {cardsLabel(column.cards.length, column.limit)}
+      </VisuallyHidden>
+    </span>
     <span
       aria-hidden="true"
       class={['badge badge-sm', isOverLimit(column) ? 'badge-warning' : 'badge-ghost']}
@@ -605,7 +646,11 @@ A board of columns holding cards that move within and between columns by draggin
   bind:this={board}
   bind:clientWidth={boardWidth}
   aria-label={label}
-  class={[!narrow && 'flex items-start gap-4 overflow-x-auto pb-2', held?.via === 'pointer' && 'select-none', className]}
+  class={[
+    !narrow && 'flex items-start gap-4 overflow-x-auto pb-2',
+    held?.via === 'pointer' && 'select-none',
+    className,
+  ]}
   style:display={narrow ? undefined : 'flex'}
   style:overflow-x={narrow ? undefined : 'auto'}
 >

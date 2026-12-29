@@ -25,8 +25,8 @@
 {#snippet body()}
   {#each paragraphs as paragraph (paragraph)}
     <p class="max-w-prose">
-      Bed {paragraph}: broad beans sown in autumn, netted against birds, watered twice a week
-      until they flower, then left to the bees.
+      Bed {paragraph}: broad beans sown in autumn, netted against birds, watered twice a week until
+      they flower, then left to the bees.
     </p>
   {/each}
 {/snippet}

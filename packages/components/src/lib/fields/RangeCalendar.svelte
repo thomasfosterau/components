@@ -85,9 +85,15 @@ An inline, always-visible month grid for picking a start–end date range, on bi
     }
   }
   bind:value={
-    () => ({ start: startBridge.read(value?.start, false), end: endBridge.read(value?.end, false) }),
+    () => ({
+      start: startBridge.read(value?.start, false),
+      end: endBridge.read(value?.end, false),
+    }),
     (next) => {
-      value = { start: startBridge.write(next.start, origin), end: endBridge.write(next.end, origin) };
+      value = {
+        start: startBridge.write(next.start, origin),
+        end: endBridge.write(next.end, origin),
+      };
     }
   }
 >

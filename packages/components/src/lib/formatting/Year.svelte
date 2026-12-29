@@ -54,9 +54,7 @@ A `<time>` element carrying just a year, for dates whose precision really is a y
     date.setUTCFullYear(value);
     return date;
   });
-  const format = $derived(
-    dateTimeFormat(locales, { year: representation, era, timeZone: 'UTC' }),
-  );
+  const format = $derived(dateTimeFormat(locales, { year: representation, era, timeZone: 'UTC' }));
   const formatted = $derived(format.format(instant));
   const year = $derived(instant.getUTCFullYear());
   const datetime = $derived(year >= 1 ? String(year).padStart(4, '0') : instant.toISOString());

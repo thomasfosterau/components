@@ -65,10 +65,7 @@ One label/value pair inside an `InfoboxSection`.
 {#if present || showEmpty}
   <div
     {...rest}
-    class={[
-      'hover:bg-base-100 grid grid-cols-3 gap-2 px-4 py-2 transition-colors',
-      className,
-    ]}
+    class={['hover:bg-base-100 grid grid-cols-3 gap-2 px-4 py-2 transition-colors', className]}
   >
     <dt class="text-base-content/70 col-span-1 text-sm font-semibold select-none">{label}</dt>
     <dd class="col-span-2 text-sm">

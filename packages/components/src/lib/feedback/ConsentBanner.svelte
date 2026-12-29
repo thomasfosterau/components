@@ -165,7 +165,12 @@ A cookie and third-party content consent banner: Accept and Reject with equal we
       {#if action === undefined}
         <div class="flex flex-wrap items-center gap-3">{@render buttons()}</div>
       {:else}
-        <form method="post" action={safeHref(action)} class="flex flex-wrap items-center gap-3" onsubmit={submit}>
+        <form
+          method="post"
+          action={safeHref(action)}
+          class="flex flex-wrap items-center gap-3"
+          onsubmit={submit}
+        >
           {@render buttons()}
         </form>
       {/if}

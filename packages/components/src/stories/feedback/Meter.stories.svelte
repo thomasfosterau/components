@@ -47,7 +47,14 @@
 <Story name="Radial: soil moisture (meter)" asChild>
   <div class="flex gap-6">
     <RadialProgress label="Bed 1 soil moisture" kind="meter" value={0.34} max={1} tone="info" />
-    <RadialProgress label="Bed 2 soil moisture" kind="meter" value={0.72} max={1} tone="success" size="lg" />
+    <RadialProgress
+      label="Bed 2 soil moisture"
+      kind="meter"
+      value={0.72}
+      max={1}
+      tone="success"
+      size="lg"
+    />
   </div>
 </Story>
 

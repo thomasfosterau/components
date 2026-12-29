@@ -4,7 +4,10 @@
   import HotkeyEditor from '../../../src/lib/hotkeys/HotkeyEditor.svelte';
   import HotkeyInput from '../../../src/lib/hotkeys/HotkeyInput.svelte';
   import HotkeyProvider from '../../../src/lib/hotkeys/HotkeyProvider.svelte';
-  import { createHotkeyRegistry, registerHotkeys } from '../../../src/lib/hotkeys/context.svelte.ts';
+  import {
+    createHotkeyRegistry,
+    registerHotkeys,
+  } from '../../../src/lib/hotkeys/context.svelte.ts';
   import type { HotkeyChord } from '../../../src/lib/hotkeys/types.ts';
 
   interface Props {
@@ -15,15 +18,43 @@
 
   let { editor = false, requireModifier = true, onOverridesChange }: Props = $props();
 
-  createHotkeyRegistry({ isAdmin: () => true, onOverridesChange: (next) => onOverridesChange?.(next) });
+  createHotkeyRegistry({
+    isAdmin: () => true,
+    onOverridesChange: (next) => onOverridesChange?.(next),
+  });
   let fired = $state<string[]>([]);
   let value = $state<HotkeyChord | undefined>();
 
   registerHotkeys(
     () => [
-      { id: 'search', label: 'Search', group: 'actions', trigger: '$mod+k', allowInEditable: true, run: () => { fired = [...fired, 'search']; } },
-      { id: 'archive', label: 'Archive', group: 'actions', trigger: 'e', run: () => { fired = [...fired, 'archive']; } },
-      { id: 'posts', label: 'Go to posts', group: 'navigation', trigger: ['g', 'p'], run: () => { fired = [...fired, 'posts']; } },
+      {
+        id: 'search',
+        label: 'Search',
+        group: 'actions',
+        trigger: '$mod+k',
+        allowInEditable: true,
+        run: () => {
+          fired = [...fired, 'search'];
+        },
+      },
+      {
+        id: 'archive',
+        label: 'Archive',
+        group: 'actions',
+        trigger: 'e',
+        run: () => {
+          fired = [...fired, 'archive'];
+        },
+      },
+      {
+        id: 'posts',
+        label: 'Go to posts',
+        group: 'navigation',
+        trigger: ['g', 'p'],
+        run: () => {
+          fired = [...fired, 'posts'];
+        },
+      },
     ],
     { scope: 'global' },
   );

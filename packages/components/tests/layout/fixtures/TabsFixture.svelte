@@ -52,7 +52,9 @@
     {keepMounted}
     {indicator}
     {variant}
-    bind:value label="Results views">
+    bind:value
+    label="Results views"
+  >
     {#snippet panel(item)}
       <p data-testid={`panel-${item.value}`}>Panel for {item.label}</p>
     {/snippet}

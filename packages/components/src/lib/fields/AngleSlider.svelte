@@ -190,7 +190,8 @@ A round dial for an angle or bearing (a bed's aspect, wind direction, rotation):
     const start = at(min, ring);
     const end = at(value, ring);
     const large = sweep > 180 ? 1 : 0;
-    if (sweep >= 360) return `M${start.x} ${start.y}A${ring} ${ring} 0 1 1 ${start.x - 0.01} ${start.y}`;
+    if (sweep >= 360)
+      return `M${start.x} ${start.y}A${ring} ${ring} 0 1 1 ${start.x - 0.01} ${start.y}`;
     return `M${start.x} ${start.y}A${ring} ${ring} 0 ${large} 1 ${end.x} ${end.y}`;
   });
   const thumb = $derived(at(value, ring));
@@ -311,8 +312,10 @@ A round dial for an angle or bearing (a bed's aspect, wind direction, rotation):
         y={mark.y}
         text-anchor="middle"
         dominant-baseline="central"
-        class="fill-base-content/70 text-[7px]">{mark.label}</text
+        class="fill-base-content/70 text-[7px]"
       >
+        {mark.label}
+      </text>
     {/each}
   </svg>
   <span
@@ -348,5 +351,5 @@ A round dial for an angle or bearing (a bed's aspect, wind direction, rotation):
   ></div>
 </div>
 {#if name !== undefined}
-  <input type="hidden" {name} value={value} />
+  <input type="hidden" {name} {value} />
 {/if}

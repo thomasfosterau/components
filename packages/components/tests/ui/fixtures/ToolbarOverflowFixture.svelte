@@ -21,7 +21,8 @@
     ...(i === 1 ? { href: '/help' } : {}),
   }));
 
-  const fixed = (style: string | undefined): string => `${style ?? ''} width: 80px; padding: 0; margin: 0;`;
+  const fixed = (style: string | undefined): string =>
+    `${style ?? ''} width: 80px; padding: 0; margin: 0;`;
 </script>
 
 <button type="button">Before</button>
@@ -29,9 +30,13 @@
   <Toolbar label="Actions" items={actions} overflow style="display: flex; gap: 0; padding: 0;">
     {#snippet item(action, _index, attributes)}
       {#if action.href === undefined}
-        <ToolbarButton {...attributes} style={fixed(attributes.style)} onclick={action.onSelect}>{action.label}</ToolbarButton>
+        <ToolbarButton {...attributes} style={fixed(attributes.style)} onclick={action.onSelect}>
+          {action.label}
+        </ToolbarButton>
       {:else}
-        <ToolbarLink {...attributes} href={action.href} style={fixed(attributes.style)}>{action.label}</ToolbarLink>
+        <ToolbarLink {...attributes} href={action.href} style={fixed(attributes.style)}>
+          {action.label}
+        </ToolbarLink>
       {/if}
     {/snippet}
   </Toolbar>
@@ -42,7 +47,9 @@
 <div style="width: {width}px;">
   <ButtonGroup label="Save options" items={actions} overflow style="gap: 0; padding: 0;">
     {#snippet item(action, _index, attributes)}
-      <Button {...attributes} class="join-item" style={fixed(attributes.style)}>{action.label}</Button>
+      <Button {...attributes} class="join-item" style={fixed(attributes.style)}>
+        {action.label}
+      </Button>
     {/snippet}
   </ButtonGroup>
 </div>

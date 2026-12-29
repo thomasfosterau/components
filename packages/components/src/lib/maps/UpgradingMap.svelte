@@ -155,7 +155,9 @@ A placeholder picture first, upgraded to a live map on hydration, when it scroll
       class="group col-start-1 row-start-1 flex cursor-pointer items-end justify-end p-3"
       onclick={explore}
     >
-      <span class="btn btn-sm btn-neutral shadow-lg group-focus-visible:outline-2">{exploreLabel}</span>
+      <span class="btn btn-sm btn-neutral shadow-lg group-focus-visible:outline-2">
+        {exploreLabel}
+      </span>
     </button>
   {/if}
 </div>

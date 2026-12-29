@@ -115,5 +115,6 @@
   caption={labels.caption}
   columnMenu
   cellErrorLabel={({ row, column, message }) =>
-    cellErrorLabel(row.index + 1, column.header, message)}
+    cellErrorLabel(row.index + 1, column.header, message)
+  }
 />

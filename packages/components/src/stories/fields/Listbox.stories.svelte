@@ -36,7 +36,10 @@
     cottage: 'Dense perennials, self-seeding annuals.',
     dry: 'Gravel, drought-tolerant planting, no irrigation.',
   };
-  const many = Array.from({ length: 120 }, (_, index) => `Plot ${String(index + 1).padStart(3, '0')}`);
+  const many = Array.from(
+    { length: 120 },
+    (_, index) => `Plot ${String(index + 1).padStart(3, '0')}`,
+  );
 </script>
 
 <Story name="Single" asChild>

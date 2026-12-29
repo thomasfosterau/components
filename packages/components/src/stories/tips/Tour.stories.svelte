@@ -22,7 +22,12 @@
       message: 'Start with what is already in the ground.',
       placement: 'right' as const,
     },
-    { id: 'plan', title: 'The plan', message: 'Your beds are drawn here.', placement: 'top' as const },
+    {
+      id: 'plan',
+      title: 'The plan',
+      message: 'Your beds are drawn here.',
+      placement: 'top' as const,
+    },
   ];
 
   const { Story } = defineMeta({
@@ -36,7 +41,9 @@
   <Tour {config} store={storyStore()} {steps}>
     <div class="flex flex-col items-start gap-16 p-8 pb-24">
       <TourAnchor step="gardens"><h2 class="text-xl font-semibold">Gardens</h2></TourAnchor>
-      <TourAnchor step="add"><button type="button" class="btn btn-primary">Add plant</button></TourAnchor>
+      <TourAnchor step="add">
+        <button type="button" class="btn btn-primary">Add plant</button>
+      </TourAnchor>
       <TourAnchor step="plan">
         <div class="bg-base-200 rounded-box h-32 w-64 p-4">Plan</div>
       </TourAnchor>

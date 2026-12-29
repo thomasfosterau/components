@@ -39,8 +39,19 @@ Each component's props, defaults, snippets and ARIA contract are in its doc comm
   pathname={page.url.pathname}
   {canonicalHref}
   {locales}
-  shareCard={{ id: post.id, title: post.title, description: post.summary, updatedAt: post.updatedAt }}
-  defaultImage={{ url: canonicalHref('/og-default.png'), alt: m.site_name(), width: 1200, height: 630, type: 'image/png' }}
+  shareCard={{
+    id: post.id,
+    title: post.title,
+    description: post.summary,
+    updatedAt: post.updatedAt,
+  }}
+  defaultImage={{
+    url: canonicalHref('/og-default.png'),
+    alt: m.site_name(),
+    width: 1200,
+    height: 630,
+    type: 'image/png',
+  }}
   feed={{ path: '/feed.json', title: m.feed_title() }}
 />
 <JsonLd data={buildBlogPostingJsonLd(post)} />
@@ -68,14 +79,25 @@ Each component's props, defaults, snippets and ARIA contract are in its doc comm
       { path: '/feed.json', title: m.feed_title() },
       { path: '/feed.xml', type: 'application/rss+xml', title: m.feed_title() },
     ],
-    defaultImage: { url: canonicalHref('/og-default.png'), alt: m.site_name(), width: 1200, height: 630, type: 'image/png' },
+    defaultImage: {
+      url: canonicalHref('/og-default.png'),
+      alt: m.site_name(),
+      width: 1200,
+      height: 630,
+      type: 'image/png',
+    },
   });
 </script>
 ```
 
 ```svelte
 <!-- a page -->
-<Head title={post.title} description={post.summary} type="BlogPosting" shareCard={{ id: post.id, title: post.title }} />
+<Head
+  title={post.title}
+  description={post.summary}
+  type="BlogPosting"
+  shareCard={{ id: post.id, title: post.title }}
+/>
 ```
 
 `SeoContext` covers `siteName`, `titleSeparator`, `description` (used when a page's is absent or blank), `pathname` (a function, read on every render), `canonicalHref`, `locales`, `ogLocale`, `feed`, `robots`, `defaultImage`, `shareCardPath`, `shareCardAlt`, `twitterCard` and `twitterSite`. `feed` takes one `FeedLink` or several, on the context and on `Head`.

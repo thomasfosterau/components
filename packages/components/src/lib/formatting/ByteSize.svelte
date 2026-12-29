@@ -89,7 +89,9 @@ A byte count as a locale-formatted size in the largest sensible unit ("4.2 MB", 
 
   const options = $derived({ style, maximumFractionDigits, allowedUnits, iecUnits, iecLongUnits });
   const zero = $derived(spellOutZero && bytes === 0);
-  const shown = $derived(zero ? zeroLabel : formatBytes(bytes, { ...options, unitDisplay }, locales));
+  const shown = $derived(
+    zero ? zeroLabel : formatBytes(bytes, { ...options, unitDisplay }, locales),
+  );
   const spoken = $derived(
     zero ? zeroLabel : formatBytes(bytes, { ...options, unitDisplay: 'long' }, locales),
   );
@@ -98,6 +100,14 @@ A byte count as a locale-formatted size in the largest sensible unit ("4.2 MB", 
   const separate = $derived(read !== shown);
 </script>
 
-<data {...rest} value={Number.isFinite(bytes) ? String(bytes) : ''} title={title ?? (exact || undefined)}>
-  {#if separate}<span aria-hidden="true">{shown}</span><VisuallyHidden>{read}</VisuallyHidden>{:else}{shown}{/if}
+<data
+  {...rest}
+  value={Number.isFinite(bytes) ? String(bytes) : ''}
+  title={title ?? (exact || undefined)}
+>
+  {#if separate}
+    <span aria-hidden="true">{shown}</span><VisuallyHidden>{read}</VisuallyHidden>
+  {:else}
+    {shown}
+  {/if}
 </data>

@@ -33,7 +33,16 @@
 </script>
 
 {#if surround}<button type="button">Before the feed</button>{/if}
-<ItemList {items} {variant} {feed} {busy} {label} {emptyMessage} {lazyRender} getKey={(item) => item.id}>
+<ItemList
+  {items}
+  {variant}
+  {feed}
+  {busy}
+  {label}
+  {emptyMessage}
+  {lazyRender}
+  getKey={(item) => item.id}
+>
   {#snippet item(entry)}
     <LinkListItem
       href={entry.href}

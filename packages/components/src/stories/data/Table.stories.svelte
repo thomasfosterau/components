@@ -16,10 +16,38 @@
   }
 
   const plants: readonly Plant[] = [
-    { id: '1', name: 'Basil ‘Genovese’', family: 'Lamiaceae', sown: '12 Sep', count: 30, status: 'Growing' },
-    { id: '2', name: 'Tomato ‘Black Krim’', family: 'Solanaceae', sown: '02 Sep', count: 9, status: 'Growing' },
-    { id: '3', name: 'Garlic ‘Monaro Purple’', family: 'Amaryllidaceae', sown: '21 Apr', count: 100, status: 'Harvested' },
-    { id: '4', name: 'Broad bean ‘Aquadulce’', family: 'Fabaceae', sown: '04 May', count: 0, status: 'Failed' },
+    {
+      id: '1',
+      name: 'Basil ‘Genovese’',
+      family: 'Lamiaceae',
+      sown: '12 Sep',
+      count: 30,
+      status: 'Growing',
+    },
+    {
+      id: '2',
+      name: 'Tomato ‘Black Krim’',
+      family: 'Solanaceae',
+      sown: '02 Sep',
+      count: 9,
+      status: 'Growing',
+    },
+    {
+      id: '3',
+      name: 'Garlic ‘Monaro Purple’',
+      family: 'Amaryllidaceae',
+      sown: '21 Apr',
+      count: 100,
+      status: 'Harvested',
+    },
+    {
+      id: '4',
+      name: 'Broad bean ‘Aquadulce’',
+      family: 'Fabaceae',
+      sown: '04 May',
+      count: 0,
+      status: 'Failed',
+    },
   ];
 
   const rowKey = (plant: Plant): string => plant.id;
@@ -48,7 +76,13 @@
     { key: 'name', header: 'Plant', value: (plant) => plant.name, sortable: true, cell: nameCell },
     { key: 'family', header: 'Family', value: (plant) => plant.family },
     { key: 'sown', header: 'Sown', value: (plant) => plant.sown },
-    { key: 'count', header: 'Seedlings', value: (plant) => plant.count, sortable: true, align: 'end' },
+    {
+      key: 'count',
+      header: 'Seedlings',
+      value: (plant) => plant.count,
+      sortable: true,
+      align: 'end',
+    },
     { key: 'status', header: 'Status', value: (plant) => plant.status, cell: statusCell },
   ]);
 
@@ -78,7 +112,13 @@
     { key: 'family', header: 'Family', value: (plant) => plant.family },
     { key: 'sown', header: 'Sown', value: (plant) => plant.sown },
     { key: 'count', header: 'Seedlings', value: (plant) => plant.count, align: 'end' },
-    { key: 'status', header: 'Status', value: (plant) => plant.status, cell: statusCell, hideable: false },
+    {
+      key: 'status',
+      header: 'Status',
+      value: (plant) => plant.status,
+      cell: statusCell,
+      hideable: false,
+    },
   ]);
 </script>
 
@@ -89,7 +129,10 @@
 {#snippet archiveActions({ selected: keys, clear }: TableBulkActions)}
   <ToolbarButton
     onclick={() => {
-      archived = [...archived, ...growing.filter((plant) => keys.has(plant.id)).map((plant) => plant.name)];
+      archived = [
+        ...archived,
+        ...growing.filter((plant) => keys.has(plant.id)).map((plant) => plant.name),
+      ];
       growing = growing.filter((plant) => !keys.has(plant.id));
       clear();
     }}
@@ -112,7 +155,9 @@
        "Seedlings" hears "Basil ‘Genovese’, 30" rather than a bare "30". -->
   <Table
     rows={plants}
-    columns={plainColumns.map((column) => (column.key === 'name' ? { ...column, rowHeader: true } : column))}
+    columns={plainColumns.map((column) =>
+      column.key === 'name' ? { ...column, rowHeader: true } : column,
+    )}
     {rowKey}
     caption="Seedlings per plant"
   />
@@ -166,7 +211,15 @@
   <!-- In browsers with single-axis scroll containers the header sticks to the
        top of the page as it scrolls; elsewhere it scrolls away. -->
   <div class="space-y-2">
-    <Table rows={[1, 2, 3].flatMap((round) => plants.map((plant) => ({ ...plant, id: `${plant.id}-${round}` })))} columns={plainColumns} {rowKey} caption="Pinned to the page" pinRows="page" />
+    <Table
+      rows={[1, 2, 3].flatMap((round) =>
+        plants.map((plant) => ({ ...plant, id: `${plant.id}-${round}` })),
+      )}
+      columns={plainColumns}
+      {rowKey}
+      caption="Pinned to the page"
+      pinRows="page"
+    />
     <div class="h-[150vh]"></div>
   </div>
 </Story>
@@ -218,7 +271,9 @@
       bind:selected={picked}
       bulkActions={archiveActions}
     />
-    <p class="text-base-content/70 text-sm">Archived: {archived.length === 0 ? '—' : archived.join(', ')}</p>
+    <p class="text-base-content/70 text-sm">
+      Archived: {archived.length === 0 ? '—' : archived.join(', ')}
+    </p>
   </div>
 </Story>
 
@@ -250,6 +305,8 @@
       columnMenu
       bind:hiddenColumns={hidden}
     />
-    <p class="text-base-content/70 text-sm">Saved preference: hidden = [{[...hidden].join(', ')}]</p>
+    <p class="text-base-content/70 text-sm">
+      Saved preference: hidden = [{[...hidden].join(', ')}]
+    </p>
   </div>
 </Story>

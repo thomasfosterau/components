@@ -132,37 +132,33 @@ Draws one area, path or point of a plan, with grips or indicators when selected.
    */
   const handles = $derived.by((): readonly Handle[] => {
     if (!selected || shape.type === 'marker') return [];
-    const vertices = (shape.points ?? []).map(
-      (point, index): Handle => ({
-        key: `vertex-${index}`,
-        point,
-        // Filled and larger when it can be dragged; a hollow ring when it is
-        // only telling the reader where the corner is.
-        radius: editable ? 3.5 : 2.5,
-        fill: editable ? 'var(--color-primary)' : 'none',
-        stroke: editable ? 'var(--color-base-100)' : 'var(--color-primary)',
-        dash: 'none',
-        cursor: editable ? 'cursor-grab' : '',
-        strokeWidth: 1,
-        attributes: {},
-      }),
-    );
+    const vertices = (shape.points ?? []).map((point, index): Handle => ({
+      key: `vertex-${index}`,
+      point,
+      // Filled and larger when it can be dragged; a hollow ring when it is
+      // only telling the reader where the corner is.
+      radius: editable ? 3.5 : 2.5,
+      fill: editable ? 'var(--color-primary)' : 'none',
+      stroke: editable ? 'var(--color-base-100)' : 'var(--color-primary)',
+      dash: 'none',
+      cursor: editable ? 'cursor-grab' : '',
+      strokeWidth: 1,
+      attributes: {},
+    }));
     // Hollow, dashed and smaller than a grip: this is not a vertex yet.
     // Dragging one splits its edge and the new vertex comes away under the
     // pointer.
-    const midpoints = edgeMidpoints(shape).map(
-      (midpoint): Handle => ({
-        key: `midpoint-${midpoint.index}`,
-        point: midpoint.point,
-        radius: 2.5,
-        fill: 'var(--color-base-100)',
-        stroke: 'var(--color-primary)',
-        dash: '1 1',
-        cursor: 'cursor-copy',
-        strokeWidth: 1,
-        attributes: {},
-      }),
-    );
+    const midpoints = edgeMidpoints(shape).map((midpoint): Handle => ({
+      key: `midpoint-${midpoint.index}`,
+      point: midpoint.point,
+      radius: 2.5,
+      fill: 'var(--color-base-100)',
+      stroke: 'var(--color-primary)',
+      dash: '1 1',
+      cursor: 'cursor-copy',
+      strokeWidth: 1,
+      attributes: {},
+    }));
     const drawn = editable ? vertices.concat(midpoints) : vertices;
     return drawn.flatMap((handle) => (handle.key === focus ? focused(handle) : [handle]));
   });

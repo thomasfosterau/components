@@ -44,7 +44,8 @@
         options={styles.map((value) => ({ value, label: labels.numberStyles[value] }))}
         value={parse.numbers ?? 'plain'}
         onchange={(event) =>
-          onParse({ ...parse, numbers: styles.find((s) => s === event.currentTarget.value) })}
+          onParse({ ...parse, numbers: styles.find((s) => s === event.currentTarget.value) })
+        }
       />
     {/snippet}
   </FormField>

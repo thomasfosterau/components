@@ -154,7 +154,9 @@ An always-visible list of options to choose one or several from, as a form field
 
   const entries = $derived(
     options.map((entry): ListboxOption =>
-      typeof entry === 'string' ? (toFieldOptions([entry])[0] ?? { value: entry, label: entry }) : entry,
+      typeof entry === 'string'
+        ? (toFieldOptions([entry])[0] ?? { value: entry, label: entry })
+        : entry,
     ),
   );
 
@@ -175,10 +177,7 @@ An always-visible list of options to choose one or several from, as a form field
   });
 
   /** Every option in rendered order: the order navigation walks. */
-  const ordered = $derived([
-    ...sections.ungrouped,
-    ...sections.groups.flatMap(([, list]) => list),
-  ]);
+  const ordered = $derived([...sections.ungrouped, ...sections.groups.flatMap(([, list]) => list)]);
 
   const optionId = (index: number): string => `${id}-option-${index}`;
   const groupId = (index: number): string => `${id}-group-${index}`;
@@ -315,7 +314,10 @@ An always-visible list of options to choose one or several from, as a form field
   const onfocus = (): void => {
     if (active >= 0 || ordered.length === 0) return;
     const firstSelected = ordered.findIndex((entry, index) => enabled(index) && isSelected(entry));
-    active = firstSelected >= 0 ? firstSelected : step({ index: -1, count: ordered.length, available: enabled }, 1);
+    active =
+      firstSelected >= 0
+        ? firstSelected
+        : step({ index: -1, count: ordered.length, available: enabled }, 1);
   };
 
   // In option order whatever order `values` arrived in (a caller's initial

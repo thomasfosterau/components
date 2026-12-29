@@ -160,7 +160,15 @@ A code field on CodeMirror 6: highlighting for the `language` given, line number
 
   const contentAttributes = (): Extension =>
     EditorView.contentAttributes.of(
-      textboxAttributes({ id, labelId, label, description, invalid: invalidNow, required, readonly }),
+      textboxAttributes({
+        id,
+        labelId,
+        label,
+        description,
+        invalid: invalidNow,
+        required,
+        readonly,
+      }),
     );
 
   onMount(() => {
@@ -240,8 +248,8 @@ A code field on CodeMirror 6: highlighting for the `language` given, line number
       aria-labelledby={labelId}
       aria-label={labelId ? undefined : label}
       aria-describedby={describedBy || undefined}
-      aria-invalid={invalid ? 'true' : undefined}>{value}</textarea
-    >
+      aria-invalid={invalid ? 'true' : undefined}
+      >{value}</textarea>
   {:else if name !== undefined}
     <input type="hidden" {name} {value} />
   {/if}

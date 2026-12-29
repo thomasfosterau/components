@@ -25,12 +25,7 @@
   });
 </script>
 
-<Story
-  name="Account menu"
-  tags={['vrt']}
-  parameters={{ vrt: { press: 'Ada Lovelace' } }}
-  asChild
->
+<Story name="Account menu" tags={['vrt']} parameters={{ vrt: { press: 'Ada Lovelace' } }} asChild>
   <div class="flex justify-end p-10">
     <DropdownMenu label="Account">
       {#snippet trigger({ props })}
@@ -130,7 +125,9 @@
   <div class="flex justify-start p-10">
     <DropdownMenu label="View" align="start" openOnHover>
       {#snippet trigger({ props })}
-        <Button {...props} variant="ghost">View <ChevronDown class="size-4" aria-hidden="true" /></Button>
+        <Button {...props} variant="ghost">
+          View <ChevronDown class="size-4" aria-hidden="true" />
+        </Button>
       {/snippet}
       <MenuItem>List</MenuItem>
       <MenuItem>Grid</MenuItem>

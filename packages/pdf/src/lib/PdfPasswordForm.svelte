@@ -11,7 +11,8 @@
     onsubmit: (password: string | undefined) => void;
   }
 
-  let { retry, passwordLabel, wrongPasswordLabel, openLabel, cancelLabel, onsubmit }: Props = $props();
+  let { retry, passwordLabel, wrongPasswordLabel, openLabel, cancelLabel, onsubmit }: Props =
+    $props();
 
   const id = $props.id();
   let value = $state('');
@@ -44,7 +45,9 @@
     <p id="{id}-error" class="text-error text-sm">{wrongPasswordLabel}</p>
   {/if}
   <div class="flex justify-end gap-2">
-    <button type="button" class="btn btn-sm btn-ghost" onclick={() => onsubmit(undefined)}>{cancelLabel}</button>
+    <button type="button" class="btn btn-sm btn-ghost" onclick={() => onsubmit(undefined)}>
+      {cancelLabel}
+    </button>
     <button type="submit" class="btn btn-sm btn-primary">{openLabel}</button>
   </div>
 </form>

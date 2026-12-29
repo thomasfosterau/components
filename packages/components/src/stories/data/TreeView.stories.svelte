@@ -28,7 +28,9 @@
           id: 'malus',
           label: 'Malus',
           data: { rank: 'genus' },
-          children: [{ id: 'malus-domestica', label: 'Malus domestica', data: { rank: 'species' } }],
+          children: [
+            { id: 'malus-domestica', label: 'Malus domestica', data: { rank: 'species' } },
+          ],
         },
         {
           id: 'fragaria',

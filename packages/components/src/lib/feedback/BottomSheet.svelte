@@ -159,7 +159,9 @@ A panel that rises from the bottom edge and rests at one of several heights (det
     value === undefined || value === 'content'
       ? 'max-height: calc(92dvh - var(--keyboard-inset, 0px))'
       : `height: ${value * 100}dvh; max-height: calc(100dvh - var(--keyboard-inset, 0px))`;
-  const style = $derived(dragHeight === undefined ? restingStyle(detents[index]) : `height: ${dragHeight}px`);
+  const style = $derived(
+    dragHeight === undefined ? restingStyle(detents[index]) : `height: ${dragHeight}px`,
+  );
 
   const panelClass = $derived([
     'bg-base-100 rounded-t-box fixed inset-x-0 top-auto bottom-[var(--keyboard-inset,0px)] z-50 flex w-full max-w-none flex-col overflow-visible pb-[env(safe-area-inset-bottom)] shadow-2xl outline-hidden',
@@ -398,7 +400,12 @@ A panel that rises from the bottom edge and rests at one of several heights (det
     layout="sheet"
     modal={modalNow}
     contentClass={panelClass}
-    contentProps={{ ...rest, style, 'data-bottom-sheet': '', [createAttachmentKey()]: keyboardInset() }}
+    contentProps={{
+      ...rest,
+      style,
+      'data-bottom-sheet': '',
+      [createAttachmentKey()]: keyboardInset(),
+    }}
   />
 {:else if open}
   <section
@@ -415,13 +422,15 @@ A panel that rises from the bottom edge and rests at one of several heights (det
     <div class="flex items-start justify-between gap-4 px-4">
       <h2 id={titleId} class={hideTitle ? 'sr-only' : 'text-lg font-semibold'}>{title}</h2>
       {#if dismissible}
-        <IconButtonCore label={closeLabel} size="sm" class="-mt-1 -mr-1 ms-auto" onclick={close}>
+        <IconButtonCore label={closeLabel} size="sm" class="ms-auto -mt-1 -mr-1" onclick={close}>
           {#snippet icon()}<X class="size-4" />{/snippet}
         </IconButtonCore>
       {/if}
     </div>
     {#if description !== undefined}
-      <p id={descriptionId} class="text-base-content/70 mt-1 px-4 text-sm leading-6">{description}</p>
+      <p id={descriptionId} class="text-base-content/70 mt-1 px-4 text-sm leading-6">
+        {description}
+      </p>
     {/if}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div
@@ -434,7 +443,9 @@ A panel that rises from the bottom edge and rests at one of several heights (det
       {@render children()}
     </div>
     {#if actions}
-      <div class="border-base-300 flex justify-end gap-2 border-t p-4">{@render actions({ close })}</div>
+      <div class="border-base-300 flex justify-end gap-2 border-t p-4">
+        {@render actions({ close })}
+      </div>
     {/if}
   </section>
 {/if}

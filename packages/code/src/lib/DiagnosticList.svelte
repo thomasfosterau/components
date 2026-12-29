@@ -29,7 +29,11 @@
   <ul class="flex flex-col gap-0.5 text-sm">
     {#each diagnostics as diagnostic, index (index)}
       <li>
-        <button type="button" class={['link link-hover text-start', tone(diagnostic)]} onclick={() => onselect(diagnostic)}>
+        <button
+          type="button"
+          class={['link link-hover text-start', tone(diagnostic)]}
+          onclick={() => onselect(diagnostic)}
+        >
           {diagnosticLabel(diagnostic, lineAt(text, diagnostic.from))}
         </button>
       </li>

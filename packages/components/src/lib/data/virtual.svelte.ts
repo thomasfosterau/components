@@ -277,7 +277,7 @@ export class VirtualWindow {
    * first resized row on, rather than summing every row's size again.
    */
   readonly offsets: Float64Array = $derived.by(() => {
-    void this.#version;
+    void this.#version.valueOf();
     const layout = this.#layout;
     const { count, estimate, keys, rows } = layout;
     const pending = [...this.#pending];

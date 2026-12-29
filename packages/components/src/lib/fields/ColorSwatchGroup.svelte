@@ -130,7 +130,14 @@ One colour from a palette of named swatches, on native radios: a tag's colour, a
       const fill = safeCssColor(swatch.value);
       const ink = fill === undefined ? undefined : `contrast-color(${fill})`;
       const { value: own, label: swatchLabel } = swatch;
-      return { value: own, label: swatchLabel, fill, ink, checked: own === value, tabindex: own === tabStop ? 0 : -1 };
+      return {
+        value: own,
+        label: swatchLabel,
+        fill,
+        ink,
+        checked: own === value,
+        tabindex: own === tabStop ? 0 : -1,
+      };
     }),
   );
   const swatchClass = $derived([
@@ -155,7 +162,7 @@ One colour from a palette of named swatches, on native radios: a tag's colour, a
   {...rest}
   bind:this={group}
   role="radiogroup"
-  id={id}
+  {id}
   aria-orientation="horizontal"
   aria-labelledby={labelId}
   aria-label={labelId === undefined ? label : undefined}

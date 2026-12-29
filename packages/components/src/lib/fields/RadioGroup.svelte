@@ -176,10 +176,17 @@ One choice from a short, known list, on native radios.
   let root: HTMLElement | null = $state(null);
 
   $effect(() => {
-    if (!DEV || !cards || root?.querySelector(`[data-choice-card] :is(${FOCUSABLE}):not([type="radio"])`) == null) return;
+    if (
+      !DEV ||
+      !cards ||
+      root?.querySelector(`[data-choice-card] :is(${FOCUSABLE}):not([type="radio"])`) == null
+    )
+      return;
     // A tile is a radio button, and interactive elements cannot nest: the
     // inner control would be unreachable by keyboard and confuse a screen reader.
-    console.warn('[RadioGroup] A card holds a focusable element. Nothing inside a choice card may be interactive.');
+    console.warn(
+      '[RadioGroup] A card holds a focusable element. Nothing inside a choice card may be interactive.',
+    );
   });
 </script>
 

@@ -44,6 +44,10 @@
 
 <Story name="A lone tile" asChild>
   <Stats orientation="horizontal">
-    <StatTile label="Swing" value="+4.1 pts" delta={{ value: 4.1, unit: 'points', label: 'swing' }} />
+    <StatTile
+      label="Swing"
+      value="+4.1 pts"
+      delta={{ value: 4.1, unit: 'points', label: 'swing' }}
+    />
   </Stats>
 </Story>

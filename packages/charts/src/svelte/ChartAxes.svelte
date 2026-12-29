@@ -39,13 +39,30 @@
       y1={baseline}
       x2={plot.width}
       y2={baseline}
-      stroke="currentColor" stroke-opacity="0.7"
+      stroke="currentColor"
+      stroke-opacity="0.7"
       stroke-width="1.5"
     />
   {:else}
-    <line data-x-axis="" x1="0" y1={plot.height} x2={plot.width} y2={plot.height} stroke="currentColor" stroke-opacity="0.4" />
+    <line
+      data-x-axis=""
+      x1="0"
+      y1={plot.height}
+      x2={plot.width}
+      y2={plot.height}
+      stroke="currentColor"
+      stroke-opacity="0.4"
+    />
   {/if}
-  <line data-y-axis="" x1="0" y1="0" x2="0" y2={plot.height} stroke="currentColor" stroke-opacity="0.4" />
+  <line
+    data-y-axis=""
+    x1="0"
+    y1="0"
+    x2="0"
+    y2={plot.height}
+    stroke="currentColor"
+    stroke-opacity="0.4"
+  />
   {#each ticks.x ?? [] as tick, index (index)}
     <g transform="translate({tick.position},{plot.height})">
       <line y2="6" stroke="currentColor" stroke-opacity="0.4" />
@@ -54,8 +71,10 @@
         text-anchor="middle"
         font-family={FONT_FAMILY}
         font-size="11"
-        fill-opacity="0.75">{tick.label}</text
+        fill-opacity="0.75"
       >
+        {tick.label}
+      </text>
     </g>
   {/each}
   {#each ticks.y ?? [] as tick, index (index)}
@@ -68,8 +87,9 @@
         font-family={FONT_FAMILY}
         font-size="11"
         fill-opacity="0.75"
-        >{typeof tick.value === 'number' ? formatValue(tick.value) : tick.label}</text
       >
+        {typeof tick.value === 'number' ? formatValue(tick.value) : tick.label}
+      </text>
     </g>
   {/each}
 </g>

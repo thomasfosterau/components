@@ -7,7 +7,11 @@
   import type { CalendarEvent, PlacedEvent } from './events.ts';
 
   interface Props {
-    days: readonly { readonly day: CalendarDate; readonly heading: string; readonly events: readonly PlacedEvent[] }[];
+    days: readonly {
+      readonly day: CalendarDate;
+      readonly heading: string;
+      readonly events: readonly PlacedEvent[];
+    }[];
     timeOf: (placed: PlacedEvent) => string;
     describe: (placed: PlacedEvent, day: CalendarDate) => string;
     noEventsLabel: string;

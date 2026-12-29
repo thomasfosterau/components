@@ -20,7 +20,9 @@ The passing gesture hint over a `NetworkGraph`; internal, not exported. Screen r
   data-network-hint
 >
   {#if label !== ''}
-    <p class="bg-neutral text-neutral-content rounded-box px-3 py-2 text-center text-sm forced-colors:border">
+    <p
+      class="bg-neutral text-neutral-content rounded-box px-3 py-2 text-center text-sm forced-colors:border"
+    >
       {label}
     </p>
   {/if}

@@ -39,7 +39,12 @@ An inline, always-visible month grid for picking a date, on bits-ui's `Calendar`
     value?: T | undefined;
   }
 
-  let { value = $bindable(), month = $bindable(), valueType = 'datetime', ...props }: Props = $props();
+  let {
+    value = $bindable(),
+    month = $bindable(),
+    valueType = 'datetime',
+    ...props
+  }: Props = $props();
 
   const context = getComponentsContext();
   // Kind and zone as primitives, so a new value of the same kind (each arrow

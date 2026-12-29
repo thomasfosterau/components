@@ -91,7 +91,9 @@ A locale-joined byline for one credited role (authors, editors, translators), ea
   };
 
   const resolvedRoleLabel = $derived(roleLabel ?? defaultRoleLabel);
-  const resolvedPosition = $derived(roleLabelPosition ?? (role === 'translator' ? 'before' : 'after'));
+  const resolvedPosition = $derived(
+    roleLabelPosition ?? (role === 'translator' ? 'before' : 'after'),
+  );
   const labelText = $derived(credits.length > 0 ? resolvedRoleLabel(credits.length) : '');
   const creditItemprop = $derived(itemprop ?? role);
   const parts = $derived(
@@ -109,7 +111,11 @@ A locale-joined byline for one credited role (authors, editors, translators), ea
         {@const credit = part.value}
         {@const href = safeHref(credit.href)}
         {#if credit.itemtype !== undefined}
-          <span itemprop={creditItemprop} itemscope itemtype={`https://schema.org/${credit.itemtype}`}>
+          <span
+            itemprop={creditItemprop}
+            itemscope
+            itemtype={`https://schema.org/${credit.itemtype}`}
+          >
             {#if href !== undefined}
               <a itemprop="name" href={ctx.href(href)}>{credit.name}</a>
             {:else}
@@ -124,6 +130,6 @@ A locale-joined byline for one credited role (authors, editors, translators), ea
       {:else}
         {part.value}
       {/if}
-    {/each}{#if labelText !== '' && resolvedPosition === 'after'}{' '}{labelText}{/if}</span
-  >
+    {/each}{#if labelText !== '' && resolvedPosition === 'after'}{' '}{labelText}{/if}
+  </span>
 {/if}

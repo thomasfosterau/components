@@ -199,14 +199,17 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
   const parts = $derived.by((): readonly Part[] => {
     const pinned = pinnedKey === undefined ? undefined : indexByKey.get(pinnedKey);
     const { lanes, gap } = grid;
-    return view.parts(pinned === undefined ? undefined : lineOf(pinned)).flatMap((part, position): Part[] => {
-      // A grid puts its gap after a spacer too, so the spacer gives it back.
-      if (part.kind === 'spacer') return [{ kind: 'spacer', id: `s${position}`, size: Math.max(0, part.size - gap) }];
-      return items.slice(part.index * lanes, (part.index + 1) * lanes).map((item, lane) => {
-        const index = part.index * lanes + lane;
-        return { kind: 'row', id: `r${String(keys[index])}`, item, index };
+    return view
+      .parts(pinned === undefined ? undefined : lineOf(pinned))
+      .flatMap((part, position): Part[] => {
+        // A grid puts its gap after a spacer too, so the spacer gives it back.
+        if (part.kind === 'spacer')
+          return [{ kind: 'spacer', id: `s${position}`, size: Math.max(0, part.size - gap) }];
+        return items.slice(part.index * lanes, (part.index + 1) * lanes).map((item, lane) => {
+          const index = part.index * lanes + lane;
+          return { kind: 'row', id: `r${String(keys[index])}`, item, index };
+        });
       });
-    });
   });
 
   /** The row at the viewport's top, and how far into it the viewport starts. */
@@ -244,7 +247,8 @@ A list of thousands of rows that mounts only the rows in or near the viewport, w
     const offsets = view.offsets;
     const index = anchor === undefined ? undefined : present.get(anchor.key);
     if (anchor === undefined || index === undefined) return;
-    const shift = offsetAt(offsets, lineOf(index)) + anchor.within - untrack(() => view.scrollOffset);
+    const shift =
+      offsetAt(offsets, lineOf(index)) + anchor.within - untrack(() => view.scrollOffset);
     if (Math.abs(shift) < 0.5) return;
     untrack(() => {
       scrollBy(shift);

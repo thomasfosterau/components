@@ -158,10 +158,12 @@ A menu that opens at the pointer on a right-click (or long-press) of a region, o
       onpointermove: (event: PointerEvent) => {
         if (mouse(event)) return bits.move?.(event);
         if (press?.id !== event.pointerId) return;
-        if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > LONG_PRESS_SLOP) cancelPress();
+        if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > LONG_PRESS_SLOP)
+          cancelPress();
       },
       onpointerup: (event: PointerEvent) => (mouse(event) ? bits.up?.(event) : cancelPress()),
-      onpointercancel: (event: PointerEvent) => (mouse(event) ? bits.cancel?.(event) : cancelPress()),
+      onpointercancel: (event: PointerEvent) =>
+        mouse(event) ? bits.cancel?.(event) : cancelPress(),
     };
   }
 
@@ -200,7 +202,13 @@ A menu that opens at the pointer on a right-click (or long-press) of a region, o
     >
       {#snippet child({ props, wrapperProps })}
         <MenuPanel {props} {wrapperProps}>
-          <ul role="none" class={['menu bg-base-100 rounded-box w-56 p-2 shadow-md forced-colors:border', className]}>
+          <ul
+            role="none"
+            class={[
+              'menu bg-base-100 rounded-box w-56 p-2 shadow-md forced-colors:border',
+              className,
+            ]}
+          >
             {@render children()}
           </ul>
         </MenuPanel>

@@ -2,7 +2,11 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import ISSNLink from '../../lib/citations/ISSNLink.svelte';
 
-  const { Story } = defineMeta({ title: 'Citations/ISSNLink', component: ISSNLink, tags: ['autodocs'] });
+  const { Story } = defineMeta({
+    title: 'Citations/ISSNLink',
+    component: ISSNLink,
+    tags: ['autodocs'],
+  });
 </script>
 
 <Story name="Default" asChild>

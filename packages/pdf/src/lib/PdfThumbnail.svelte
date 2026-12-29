@@ -39,11 +39,18 @@
     aria-current={current ? 'page' : undefined}
     class={[
       'flex w-full flex-col items-center gap-1 rounded p-1 text-xs outline-hidden focus-visible:outline-2',
-      current ? 'bg-base-300 forced-colors:outline-2 forced-colors:outline-[Highlight]' : 'hover:bg-base-200',
+      current
+        ? 'bg-base-300 forced-colors:outline-2 forced-colors:outline-[Highlight]'
+        : 'hover:bg-base-200',
     ]}
     onclick={() => onselect(number)}
   >
-    <canvas {@attach draw} aria-hidden="true" class="bg-base-100 shadow" style:width="{WIDTH}px"></canvas>
+    <canvas
+      {@attach draw}
+      aria-hidden="true"
+      class="bg-base-100 shadow"
+      style:width="{WIDTH}px"
+    ></canvas>
     <span aria-hidden="true">{number}</span>
   </button>
 </li>

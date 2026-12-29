@@ -169,7 +169,9 @@ A text field where a trigger character (`@`, `#`, `:`) opens suggestions at the 
   };
 
   const caret = (): number | undefined =>
-    field && field.selectionStart === field.selectionEnd ? (field.selectionStart ?? undefined) : undefined;
+    field && field.selectionStart === field.selectionEnd
+      ? (field.selectionStart ?? undefined)
+      : undefined;
 
   const sameQuery = (next: MentionQuery): boolean =>
     query !== undefined && query.start === next.start && query.query === next.query;
@@ -180,7 +182,9 @@ A text field where a trigger character (`@`, `#`, `:`) opens suggestions at the 
     if (composing || position === undefined) return undefined;
     const at = activeQuery(text, position, chars, mentions);
     const trigger = triggers.find((candidate) => candidate.char === at?.char);
-    return at && trigger && at.query.length >= (trigger.minChars ?? 0) ? { trigger, at } : undefined;
+    return at && trigger && at.query.length >= (trigger.minChars ?? 0)
+      ? { trigger, at }
+      : undefined;
   };
 
   /** Open, update or close the suggestions for wherever the caret now is. */
@@ -211,9 +215,15 @@ A text field where a trigger character (`@`, `#`, `:`) opens suggestions at the 
     if (trigger.replace) {
       const inserted = trigger.replace(picked);
       const next = text.slice(0, start) + inserted + text.slice(at);
-      void place({ text: next, mentions: applyEdit(text, next, mentions), caret: start + inserted.length });
+      void place({
+        text: next,
+        mentions: applyEdit(text, next, mentions),
+        caret: start + inserted.length,
+      });
     } else {
-      void place(insertMention(text, mentions, start, at, { char, id: picked.id, label: picked.label }));
+      void place(
+        insertMention(text, mentions, start, at, { char, id: picked.id, label: picked.label }),
+      );
     }
   };
 
@@ -263,7 +273,10 @@ A text field where a trigger character (`@`, `#`, `:`) opens suggestions at the 
       return;
     }
     const at = caret();
-    const removal = event.key === 'Backspace' && at !== undefined ? removeMentionBefore(text, mentions, at) : undefined;
+    const removal =
+      event.key === 'Backspace' && at !== undefined
+        ? removeMentionBefore(text, mentions, at)
+        : undefined;
     if (removal) {
       event.preventDefault();
       void place(removal);
@@ -307,7 +320,9 @@ A text field where a trigger character (`@`, `#`, `:`) opens suggestions at the 
 
 {#snippet defaultOption(item: MentionOption)}
   <span class="block truncate">{item.label}</span>
-  {#if item.description}<span class="text-base-content/60 block truncate text-xs">{item.description}</span>{/if}
+  {#if item.description}
+    <span class="text-base-content/60 block truncate text-xs">{item.description}</span>
+  {/if}
 {/snippet}
 
 <div class="relative" style:position="relative">
@@ -318,9 +333,11 @@ A text field where a trigger character (`@`, `#`, `:`) opens suggestions at the 
     bind:this={field}
     type={singleLine ? 'text' : undefined}
     rows={singleLine ? undefined : rows}
-    class={singleLine
-      ? ['input w-full', inputSize[size], invalid && 'input-error', className]
-      : ['textarea w-full', textareaSize[size], invalid && 'textarea-error', className]}
+    class={
+      singleLine
+        ? ['input w-full', inputSize[size], invalid && 'input-error', className]
+        : ['textarea w-full', textareaSize[size], invalid && 'textarea-error', className]
+    }
   />
   <div
     class="bg-base-100 border-base-300 rounded-box w-56 border p-1 shadow-lg"

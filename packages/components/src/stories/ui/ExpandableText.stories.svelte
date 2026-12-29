@@ -32,7 +32,7 @@
 </Story>
 
 <Story name="Resizable frame" asChild>
-  <div class="max-w-full resize-x overflow-auto border border-base-300 p-3" style="width: 20rem">
+  <div class="border-base-300 max-w-full resize-x overflow-auto border p-3" style="width: 20rem">
     <ExpandableText lines={2}><p>{description}</p></ExpandableText>
   </div>
 </Story>

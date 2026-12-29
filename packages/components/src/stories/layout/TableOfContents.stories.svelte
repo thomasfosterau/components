@@ -19,7 +19,11 @@
 
   const sections = [
     { id: 'choosing-a-site', title: 'Choosing a site', sub: ['Sun', 'Drainage'] },
-    { id: 'preparing-the-soil', title: 'Preparing the soil', sub: ['Testing pH', 'Adding compost'] },
+    {
+      id: 'preparing-the-soil',
+      title: 'Preparing the soil',
+      sub: ['Testing pH', 'Adding compost'],
+    },
     { id: 'sowing', title: 'Sowing', sub: [] },
     { id: 'aftercare', title: 'Aftercare', sub: ['Watering', 'Mulching'] },
   ];
@@ -32,8 +36,8 @@
     {#each sections as section (section.id)}
       <Heading level={2} id={`${id}-${section.id}`} anchor>{section.title}</Heading>
       <p class="mb-4">
-        A few paragraphs about {section.title.toLowerCase()}. Scroll to watch the contents mark
-        the section being read.
+        A few paragraphs about {section.title.toLowerCase()}. Scroll to watch the contents mark the
+        section being read.
       </p>
       <div class="bg-base-200 rounded-box mb-6 h-64"></div>
       {#each section.sub as sub (sub)}

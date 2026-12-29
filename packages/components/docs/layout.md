@@ -24,7 +24,13 @@ Structure only, never copy: every component takes the app's content as snippets 
   import { AppShell, type NavDestination } from '@thomasfosterau/components';
   const destinations: readonly NavDestination[] = [
     { href: '/gardens', label: 'Gardens', icon: gardensIcon },
-    { href: '/inbox', label: 'Inbox', icon: inboxIcon, currentIcon: inboxFilledIcon, badge: unread },
+    {
+      href: '/inbox',
+      label: 'Inbox',
+      icon: inboxIcon,
+      currentIcon: inboxFilledIcon,
+      badge: unread,
+    },
     { href: '/settings', label: 'Settings', icon: settingsIcon, compact: false },
   ];
 </script>
@@ -35,8 +41,7 @@ Structure only, never copy: every component takes the app's content as snippets 
 Without `AppShell`, `Sidebar` and `BottomNav` take the same list as `destinations`, so an app that lays out its own frame still declares them once. Both resolve hrefs and mark the current one through the components context; `BottomNav` leaves out `compact: false`, and either renders `children` after the destinations, so hand-written items still work. `AppShell` builds its sidebar and bottom bar this way.
 
 ```svelte
-<Sidebar class="hidden sm:block" {destinations} />
-<BottomNav class="sm:hidden" {destinations} />
+<Sidebar class="hidden sm:block" {destinations} /> <BottomNav class="sm:hidden" {destinations} />
 ```
 
 **Drill-down screens.** For list → item → sub-item flows on a phone, render each screen as a `StackPage` (`title`, `backHref`) inside a `NavigationStack`, and report navigations to the stack from the router. A push slides the new screen in and focuses its `h1`; a pop slides back and returns focus to the row the reader opened, the step most web apps miss. The Back link is a real link named for where it goes ("Back to Beds"), and on touch a swipe from the leading edge follows it. Routing stays the app's; in SvelteKit the root layout wires it in three lines:
@@ -67,11 +72,25 @@ Without `AppShell`, `Sidebar` and `BottomNav` take the same list as `destination
 
 ```svelte
 <script lang="ts">
-  import { Main, PageHeader, Breadcrumbs, Section, DetailLayout, Infobox, Tabs, Sidebar, MenuItem } from '@thomasfosterau/components';
+  import {
+    Main,
+    PageHeader,
+    Breadcrumbs,
+    Section,
+    DetailLayout,
+    Infobox,
+    Tabs,
+    Sidebar,
+    MenuItem,
+  } from '@thomasfosterau/components';
 </script>
 
 <Main class="mx-auto max-w-5xl space-y-8 p-6">
-  <PageHeader title="Tomato 'Black Krim'" subtitle="Solanum lycopersicum" actionsLabel="Plant actions">
+  <PageHeader
+    title="Tomato 'Black Krim'"
+    subtitle="Solanum lycopersicum"
+    actionsLabel="Plant actions"
+  >
     {#snippet eyebrow()}
       <Breadcrumbs items={[{ label: 'Gardens', href: '/gardens' }, { label: 'Tomato' }]} />
     {/snippet}
@@ -79,7 +98,9 @@ Without `AppShell`, `Sidebar` and `BottomNav` take the same list as `destination
 
   <!-- `count` is the unpaged total; the rows are a preview, so the two differ. -->
   <Section title="Observations" count={1284} description="The most recent three.">
-    <ul>{#each recent as row (row.id)}<li>{row.label}</li>{/each}</ul>
+    <ul>
+      {#each recent as row (row.id)}<li>{row.label}</li>{/each}
+    </ul>
   </Section>
 </Main>
 

@@ -253,9 +253,30 @@ Two lists side by side, the available options and the chosen ones, with buttons 
   /** What both panes share. */
   const pane = $derived({ searchable, option, rows, size, disabled, invalid, emptyLabel });
   const transfers = $derived([
-    { label: addLabel, Icon: ChevronRight, moves: toAdd, run: () => { add(toAdd); } },
-    { label: addAllLabel, Icon: ChevronsRight, moves: toAddAll, run: () => { add(toAddAll); } },
-    { label: removeLabel, Icon: ChevronLeft, moves: toRemove, run: () => { remove(toRemove); } },
+    {
+      label: addLabel,
+      Icon: ChevronRight,
+      moves: toAdd,
+      run: () => {
+        add(toAdd);
+      },
+    },
+    {
+      label: addAllLabel,
+      Icon: ChevronsRight,
+      moves: toAddAll,
+      run: () => {
+        add(toAddAll);
+      },
+    },
+    {
+      label: removeLabel,
+      Icon: ChevronLeft,
+      moves: toRemove,
+      run: () => {
+        remove(toRemove);
+      },
+    },
     {
       label: removeAllLabel,
       Icon: ChevronsLeft,
@@ -266,8 +287,22 @@ Two lists side by side, the available options and the chosen ones, with buttons 
     },
   ]);
   const reorders = $derived([
-    { label: moveUpLabel, Icon: ArrowUp, enabled: canUp, run: () => { shift('up'); } },
-    { label: moveDownLabel, Icon: ArrowDown, enabled: canDown, run: () => { shift('down'); } },
+    {
+      label: moveUpLabel,
+      Icon: ArrowUp,
+      enabled: canUp,
+      run: () => {
+        shift('up');
+      },
+    },
+    {
+      label: moveDownLabel,
+      Icon: ArrowDown,
+      enabled: canDown,
+      run: () => {
+        shift('down');
+      },
+    },
   ]);
 </script>
 

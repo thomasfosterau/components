@@ -179,7 +179,15 @@ Text that reads as plain content until its edit button opens an input; saves thr
         />
       </div>
       <div class="join">
-        <Button tone="primary" size="sm" class="join-item" loading={saving} onclick={() => void save()}>{saveLabel}</Button>
+        <Button
+          tone="primary"
+          size="sm"
+          class="join-item"
+          loading={saving}
+          onclick={() => void save()}
+        >
+          {saveLabel}
+        </Button>
         <Button size="sm" class="join-item" onclick={() => void close()}>{cancelLabel}</Button>
       </div>
     </div>

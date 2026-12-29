@@ -31,7 +31,14 @@
       id: 'south',
       label: 'South garden',
       children: [
-        { id: 'glasshouse', label: 'Glasshouse', children: [{ id: 'bench-1', label: 'Bench 1' }, { id: 'bench-2', label: 'Bench 2' }] },
+        {
+          id: 'glasshouse',
+          label: 'Glasshouse',
+          children: [
+            { id: 'bench-1', label: 'Bench 1' },
+            { id: 'bench-2', label: 'Bench 2' },
+          ],
+        },
         { id: 'south-4', label: 'Bed 4' },
         { id: 'south-5', label: 'Bed 5 (fallow)', disabled: true },
       ],

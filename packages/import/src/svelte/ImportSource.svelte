@@ -139,13 +139,19 @@ The import's first step: pick a file, detect its format among the ones the app a
     formatLabels[format.id] ?? defaultFormatLabels[format.id] ?? format.id.toUpperCase();
 
   const tableName = (table: TableRegion, position: number): string => {
-    const name = table._tag === 'WorksheetRegion' ? table.name : Option.getOrElse(table.caption, () => '');
+    const name =
+      table._tag === 'WorksheetRegion' ? table.name : Option.getOrElse(table.caption, () => '');
     return name === '' ? untitledTableLabel(position, firstCells(table)) : name;
   };
 
-  const chosen = $derived(candidates.find((candidate) => candidate.format.id === source?.format.id));
+  const chosen = $derived(
+    candidates.find((candidate) => candidate.format.id === source?.format.id),
+  );
   const formatOptions = $derived(
-    candidates.map((candidate) => ({ value: candidate.format.id, label: nameOf(candidate.format) })),
+    candidates.map((candidate) => ({
+      value: candidate.format.id,
+      label: nameOf(candidate.format),
+    })),
   );
   const tableOptions = $derived(
     (source?.tables ?? []).map((table, index) => ({

@@ -28,7 +28,11 @@
 <ListGroup title="Notifications" description="How we reach you." footer="Changes save at once.">
   <ListRow headline="Email digests" supporting="A summary every Monday.">
     {#snippet trailing({ labelledBy, describedBy })}
-      <input type="checkbox" {...switchAttributes(labelledBy, describedBy)} bind:checked={digests} />
+      <input
+        type="checkbox"
+        {...switchAttributes(labelledBy, describedBy)}
+        bind:checked={digests}
+      />
     {/snippet}
   </ListRow>
   <ListRow headline="Units" supporting="How distances read." href="/settings/units">

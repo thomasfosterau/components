@@ -21,7 +21,16 @@ Add this package's `dist/` to Tailwind's `@source` beside the core library's. Fo
   const sheet = createSheet({
     rows: 50,
     columns: 6,
-    cells: { A1: 'Item', B1: 'Cost', A2: 'Seeds', B2: 12, A3: 'Compost', B3: 18, A4: 'Total', B4: '=SUM(B2:B3)' },
+    cells: {
+      A1: 'Item',
+      B1: 'Cost',
+      A2: 'Seeds',
+      B2: 12,
+      A3: 'Compost',
+      B3: 18,
+      A4: 'Total',
+      B4: '=SUM(B2:B3)',
+    },
   });
 </script>
 

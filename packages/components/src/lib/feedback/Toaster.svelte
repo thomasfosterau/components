@@ -146,7 +146,8 @@ The notification region, plus the context that lets any descendant push a toast 
   const outcomes = new Map<number, ToastOutcome>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- bookkeeping that nothing renders or derives from.
   const aborter = new AbortController();
 
-  const held = (clock: Clock): boolean => clock.hovered || clock.focused || clock.busy || pageHidden;
+  const held = (clock: Clock): boolean =>
+    clock.hovered || clock.focused || clock.busy || pageHidden;
 
   const pause = (clock: Clock): void => {
     if (clock.timer === undefined) return;
@@ -283,11 +284,20 @@ The notification region, plus the context that lets any descendant push a toast 
     promise(work, states) {
       const id = add(states.loading, 0);
       const settle = (toast: NewToast, tone: Toast['tone']): void => {
-        update(id, { description: undefined, action: undefined, ...toast, tone: toast.tone ?? tone }, lifetimeOf(toast, undefined));
+        update(
+          id,
+          { description: undefined, action: undefined, ...toast, tone: toast.tone ?? tone },
+          lifetimeOf(toast, undefined),
+        );
       };
       work.then(
-        (value) => settle(typeof states.success === 'function' ? states.success(value) : states.success, 'success'),
-        (reason: unknown) => settle(typeof states.error === 'function' ? states.error(reason) : states.error, 'error'),
+        (value) =>
+          settle(
+            typeof states.success === 'function' ? states.success(value) : states.success,
+            'success',
+          ),
+        (reason: unknown) =>
+          settle(typeof states.error === 'function' ? states.error(reason) : states.error, 'error'),
       );
       return id;
     },
@@ -318,7 +328,8 @@ The notification region, plus the context that lets any descendant push a toast 
   let returnTo: HTMLElement | null = null;
 
   const onWindowKeydown = (event: KeyboardEvent): void => {
-    if (event.key !== 'F6' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'F6' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+      return;
     if (region === null) return;
     const active = document.activeElement;
     if (active instanceof Node && region.contains(active)) {
@@ -348,41 +359,53 @@ The notification region, plus the context that lets any descendant push a toast 
 
 <!-- Svelte removes a component by walking its siblings, so what stays put is this wrapper, not the region that moves. -->
 <div class="contents">
-<div
-  bind:this={region}
-  {@attach overDialogs}
-  class={['toast z-50 h-auto overflow-visible bg-transparent focus-visible:outline-hidden', toastPosition[position], className]}
-  role="region"
-  tabindex="-1"
-  data-toaster
-  style:pointer-events="auto"
-  aria-live="polite"
-  aria-label={regionLabel}
->
-  {#each toasts as toast (toast.id)}
-    {@const error = failed[toast.id]}
-    <div
-      class={['alert items-start shadow-lg', alertTone[error === undefined ? toast.tone : 'error']]}
-      {@attach holdWhileUsed(toast.id)}
-    >
-      <div>
-        <p class="font-semibold">{toast.title}</p>
-        {#if error !== undefined}
-          <p class="text-sm">{error}</p>
-        {:else if toast.description !== undefined}
-          <p class="text-sm">{toast.description}</p>
-        {/if}
+  <div
+    bind:this={region}
+    {@attach overDialogs}
+    class={[
+      'toast z-50 h-auto overflow-visible bg-transparent focus-visible:outline-hidden',
+      toastPosition[position],
+      className,
+    ]}
+    role="region"
+    tabindex="-1"
+    data-toaster
+    style:pointer-events="auto"
+    aria-live="polite"
+    aria-label={regionLabel}
+  >
+    {#each toasts as toast (toast.id)}
+      {@const error = failed[toast.id]}
+      <div
+        class={[
+          'alert items-start shadow-lg',
+          alertTone[error === undefined ? toast.tone : 'error'],
+        ]}
+        {@attach holdWhileUsed(toast.id)}
+      >
+        <div>
+          <p class="font-semibold">{toast.title}</p>
+          {#if error !== undefined}
+            <p class="text-sm">{error}</p>
+          {:else if toast.description !== undefined}
+            <p class="text-sm">{toast.description}</p>
+          {/if}
+          {#if toast.action !== undefined}
+            <span class="sr-only">{actionHint(toast.action.label)}</span>
+          {/if}
+        </div>
         {#if toast.action !== undefined}
-          <span class="sr-only">{actionHint(toast.action.label)}</span>
+          <Button
+            variant="outline"
+            size="sm"
+            loading={busy[toast.id] === true}
+            onclick={() => act(toast)}
+          >
+            {toast.action.label}
+          </Button>
         {/if}
+        <Button variant="ghost" size="sm" onclick={() => dismiss(toast.id)}>{dismissLabel}</Button>
       </div>
-      {#if toast.action !== undefined}
-        <Button variant="outline" size="sm" loading={busy[toast.id] === true} onclick={() => act(toast)}>
-          {toast.action.label}
-        </Button>
-      {/if}
-      <Button variant="ghost" size="sm" onclick={() => dismiss(toast.id)}>{dismissLabel}</Button>
-    </div>
-  {/each}
-</div>
+    {/each}
+  </div>
 </div>

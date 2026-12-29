@@ -256,7 +256,13 @@ A YouTube video you can drive from Svelte: bind `paused`, `currentTime`, `volume
         ready = false;
         playerState = undefined;
         duration = undefined;
-        Object.assign(reported, { paused: true, currentTime: 0, volume: 1, muted: false, playbackRate: 1 });
+        Object.assign(reported, {
+          paused: true,
+          currentTime: 0,
+          volume: 1,
+          muted: false,
+          playbackRate: 1,
+        });
       });
       const line = connectYouTubePlayer(frame, new URL(src).origin, receive);
       connection = line;

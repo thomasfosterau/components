@@ -110,7 +110,12 @@ The time since an instant, counting up every second ("12:04", "3 min"), read out
   });
 </script>
 
-<span {...rest} role="timer" aria-label={label} class={['inline-flex flex-wrap items-baseline gap-2', className]}>
+<span
+  {...rest}
+  role="timer"
+  aria-label={label}
+  class={['inline-flex flex-wrap items-baseline gap-2', className]}
+>
   <span aria-hidden="true">{label}</span>
   <span aria-hidden="true" class="font-mono tabular-nums">{shown}</span>
   <span class="sr-only">{spoken}</span>

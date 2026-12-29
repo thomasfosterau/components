@@ -266,62 +266,64 @@ A line, area or bar chart drawn as plain SVG from a declarative series spec, wit
 
       <!-- Colour tells the series apart, so forced colours must not flatten it. -->
       <g class="forced-color-adjust-none">
-      {#each series as entry, index (entry.key)}
-        {#if kind === 'bar'}
-          {#each entry.points as point, pointIndex (point.label)}
-            <rect
-              x={x(pointIndex) -
-                (barWidth * series.length + 2 * (series.length - 1)) / 2 +
-                index * (barWidth + 2)}
-              y={Math.min(y(point.value), y(0))}
-              width={barWidth}
-              height={Math.max(1, Math.abs(y(point.value) - y(0)))}
-              rx="4"
-              fill={colour(index)}
-              opacity={hovered === -1 || hovered === pointIndex ? 1 : 0.45}
-            />
-          {/each}
-        {:else}
-          {#if kind === 'area'}
-            <path d={areaPath(entry)} fill={colour(index)} opacity="0.15" />
-          {/if}
-          <path
-            d={path(entry)}
-            fill="none"
-            stroke={colour(index)}
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          {#if hovered >= 0}
-            {@const marked = entry.points[hovered]}
-            {#if marked !== undefined}
-              <!-- The 2px surface ring is what keeps two markers that land on
-                   the same value from reading as one mark. -->
-              <circle
-                cx={x(hovered)}
-                cy={y(marked.value)}
-                r="5"
+        {#each series as entry, index (entry.key)}
+          {#if kind === 'bar'}
+            {#each entry.points as point, pointIndex (point.label)}
+              <rect
+                x={
+                  x(pointIndex) -
+                  (barWidth * series.length + 2 * (series.length - 1)) / 2 +
+                  index * (barWidth + 2)
+                }
+                y={Math.min(y(point.value), y(0))}
+                width={barWidth}
+                height={Math.max(1, Math.abs(y(point.value) - y(0)))}
+                rx="4"
                 fill={colour(index)}
-                class="stroke-base-100"
-                stroke-width="2"
+                opacity={hovered === -1 || hovered === pointIndex ? 1 : 0.45}
               />
+            {/each}
+          {:else}
+            {#if kind === 'area'}
+              <path d={areaPath(entry)} fill={colour(index)} opacity="0.15" />
+            {/if}
+            <path
+              d={path(entry)}
+              fill="none"
+              stroke={colour(index)}
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            {#if hovered >= 0}
+              {@const marked = entry.points[hovered]}
+              {#if marked !== undefined}
+                <!-- The 2px surface ring is what keeps two markers that land on
+                   the same value from reading as one mark. -->
+                <circle
+                  cx={x(hovered)}
+                  cy={y(marked.value)}
+                  r="5"
+                  fill={colour(index)}
+                  class="stroke-base-100"
+                  stroke-width="2"
+                />
+              {/if}
+            {/if}
+            {#if series.length > 1 && series.length <= 4}
+              {@const last = entry.points.at(-1)}
+              {#if last !== undefined}
+                <text
+                  x={x(entry.points.length - 1) + 6}
+                  y={y(last.value) + 3}
+                  class="fill-base-content/70 text-[10px] forced-colors:fill-[CanvasText]"
+                >
+                  {entry.label}
+                </text>
+              {/if}
             {/if}
           {/if}
-          {#if series.length > 1 && series.length <= 4}
-            {@const last = entry.points.at(-1)}
-            {#if last !== undefined}
-              <text
-                x={x(entry.points.length - 1) + 6}
-                y={y(last.value) + 3}
-                class="fill-base-content/70 text-[10px] forced-colors:fill-[CanvasText]"
-              >
-                {entry.label}
-              </text>
-            {/if}
-          {/if}
-        {/if}
-      {/each}
+        {/each}
       </g>
     </svg>
 
@@ -357,8 +359,10 @@ A line, area or bar chart drawn as plain SVG from a declarative series spec, wit
   <!-- The same figures as text. Always present; `showTable` only decides
        whether sighted readers see it too. -->
   <div class={showTable ? 'overflow-x-auto' : 'sr-only'}>
-    <table class="table table-sm">
-      <caption class="sr-only">{caption}</caption>
+    <table class="table-sm table">
+      <caption class="sr-only">
+        {caption}
+      </caption>
       <thead>
         <tr>
           <th scope="col">{categories.length === 0 ? caption : categoryLabel}</th>

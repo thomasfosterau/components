@@ -20,16 +20,6 @@
   });
 </script>
 
-{#snippet gardens()}<Sprout class="size-6" />{/snippet}
-{#snippet taxa()}<Leaf class="size-6" />{/snippet}
-{#snippet notifications()}<Bell class="size-6" />{/snippet}
-{#snippet notificationsCurrent()}<BellRing class="size-6" />{/snippet}
-{#snippet settings()}<Settings class="size-6" />{/snippet}
-{#snippet pencil()}<Pencil class="size-5" />{/snippet}
-{#snippet compose()}
-  <IconButton label="New entry" icon={pencil} variant="soft" tone="primary" tooltipSide="right" />
-{/snippet}
-
 <script lang="ts">
   // A story has no router: mark one destination current by hand.
   setComponentsContext({ isCurrent: (href) => href === '#notifications' });
@@ -47,6 +37,16 @@
     { href: '#settings', label: 'Settings', icon: settings, compact: false },
   ];
 </script>
+
+{#snippet gardens()}<Sprout class="size-6" />{/snippet}
+{#snippet taxa()}<Leaf class="size-6" />{/snippet}
+{#snippet notifications()}<Bell class="size-6" />{/snippet}
+{#snippet notificationsCurrent()}<BellRing class="size-6" />{/snippet}
+{#snippet settings()}<Settings class="size-6" />{/snippet}
+{#snippet pencil()}<Pencil class="size-5" />{/snippet}
+{#snippet compose()}
+  <IconButton label="New entry" icon={pencil} variant="soft" tone="primary" tooltipSide="right" />
+{/snippet}
 
 <Story name="Labels always" tags={['vrt']} asChild>
   <NavigationRail {destinations} header={compose} class="h-[32rem]" />

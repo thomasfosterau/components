@@ -34,7 +34,14 @@
 
 <Story name="With a logo" args={{ value: 'https://example.org/p/1', logo: { src: logo } }} />
 
-<Story name="Expiring sign-in code" args={{ value: 'https://example.org/login/abc123', status: 'expired', onRefresh: () => undefined }} />
+<Story
+  name="Expiring sign-in code"
+  args={{
+    value: 'https://example.org/login/abc123',
+    status: 'expired',
+    onRefresh: () => undefined,
+  }}
+/>
 
 <Story name="In the dark theme" asChild>
   <div data-theme="dark" class="bg-base-100 text-base-content p-6">

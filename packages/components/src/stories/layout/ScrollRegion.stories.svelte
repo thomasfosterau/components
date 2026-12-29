@@ -26,7 +26,7 @@
 <Story name="Edge fade from the overflow variables" asChild>
   <ScrollRegion
     label="Release notes"
-    class="bg-base-200 rounded-box h-48 w-72 p-3 [mask-image:linear-gradient(to_bottom,transparent,black_min(2rem,var(--scroll-area-overflow-y-start)),black_calc(100%-min(2rem,var(--scroll-area-overflow-y-end))),transparent)]"
+    class="bg-base-200 rounded-box h-48 w-72 [mask-image:linear-gradient(to_bottom,transparent,black_min(2rem,var(--scroll-area-overflow-y-start)),black_calc(100%-min(2rem,var(--scroll-area-overflow-y-end))),transparent)] p-3"
   >
     <ul class="space-y-1">
       {#each notes as note (note)}

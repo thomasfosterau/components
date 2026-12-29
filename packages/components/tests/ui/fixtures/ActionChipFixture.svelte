@@ -10,7 +10,9 @@
   setComponentsContext({ href: (path) => `/base${path}` });
 </script>
 
-{#snippet pin()}<svg viewBox="0 0 16 16" data-testid="pin"><path d="M8 1v14" /></svg>{/snippet}
+{#snippet pin()}
+  <svg viewBox="0 0 16 16" data-testid="pin"><path d="M8 1v14" /></svg>
+{/snippet}
 
 <ChipGroup label="Plant type">
   <ActionChip kind="filter" bind:selected={annuals}>Annuals</ActionChip>

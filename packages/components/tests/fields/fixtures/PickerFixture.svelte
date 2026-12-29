@@ -26,13 +26,22 @@
   onsubmit={(event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    posted = range ? `${String(data.get('from'))}..${String(data.get('to'))}` : String(data.get('sown'));
+    posted = range
+      ? `${String(data.get('from'))}..${String(data.get('to'))}`
+      : String(data.get('sown'));
   }}
 >
   <FormField label={range ? 'Season' : 'Sown on'} hint="As on the seed packet.">
     {#snippet children(control)}
       {#if range}
-        <DateRangePicker {...control} bind:value={span} startName="from" endName="to" locales="en-AU" {minDays} />
+        <DateRangePicker
+          {...control}
+          bind:value={span}
+          startName="from"
+          endName="to"
+          locales="en-AU"
+          {minDays}
+        />
       {:else}
         <DatePicker {...control} bind:value={single} name="sown" locales="en-AU" />
       {/if}
@@ -41,6 +50,8 @@
   <button type="submit">Save</button>
 </form>
 <p data-testid="bound">
-  {range ? `${span.start?.toString() ?? ''}..${span.end?.toString() ?? ''}` : (single?.toString() ?? '')}
+  {range
+    ? `${span.start?.toString() ?? ''}..${span.end?.toString() ?? ''}`
+    : (single?.toString() ?? '')}
 </p>
 <p data-testid="posted">{posted}</p>

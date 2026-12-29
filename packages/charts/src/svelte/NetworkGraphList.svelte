@@ -25,10 +25,14 @@
     {#each nodes as node (node.id)}
       {@const links = neighbours.get(node.id) ?? []}
       <li>
-        <a class="link font-medium" href={safeNetworkHref(node.href)} tabindex={shown ? undefined : -1}>
+        <a
+          class="link font-medium"
+          href={safeNetworkHref(node.href)}
+          tabindex={shown ? undefined : -1}
+        >
           {node.label}
         </a>
-        <span class="text-base-content/70 text-sm"> ({node.kind})</span>
+        <span class="text-base-content/70 text-sm">({node.kind})</span>
         {#if links.length > 0}
           <ul class="ml-5 list-disc">
             {#each links as link, index (index)}

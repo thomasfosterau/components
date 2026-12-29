@@ -38,10 +38,14 @@
     });
     if (name === undefined) return;
     if (beds.includes(name)) {
-      await dialogs.alert({ title: 'That name is taken', description: `There is already a bed called ${name}.` });
+      await dialogs.alert({
+        title: 'That name is taken',
+        description: `There is already a bed called ${name}.`,
+      });
       return;
     }
-    if (await dialogs.confirm({ title: `Add ${name}?`, confirmLabel: 'Add' })) beds = [...beds, name];
+    if (await dialogs.confirm({ title: `Add ${name}?`, confirmLabel: 'Add' }))
+      beds = [...beds, name];
   };
 </script>
 
@@ -50,7 +54,13 @@
   <ul class="menu bg-base-200 rounded-box w-64" aria-label="Beds">
     {#each beds as bed (bed)}
       <li>
-        <button type="button" onkeydown={(event) => onkeydown(event, bed)} onclick={() => remove(bed)}>{bed}</button>
+        <button
+          type="button"
+          onkeydown={(event) => onkeydown(event, bed)}
+          onclick={() => remove(bed)}
+        >
+          {bed}
+        </button>
       </li>
     {/each}
   </ul>

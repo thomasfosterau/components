@@ -286,7 +286,10 @@ A grid of tiles the reader can rearrange: in edit mode each tile moves by its ha
 
   const rtl = (): boolean => grid !== undefined && getComputedStyle(grid).direction === 'rtl';
 
-  const keyTargets = (event: KeyboardEvent, tile: TileLayout): { x: number; y: number } | undefined => {
+  const keyTargets = (
+    event: KeyboardEvent,
+    tile: TileLayout,
+  ): { x: number; y: number } | undefined => {
     const forward = rtl() ? -1 : 1;
     const steps: Record<string, { x: number; y: number }> = {
       ArrowUp: { x: tile.x, y: tile.y - 1 },
@@ -349,7 +352,15 @@ A grid of tiles the reader can rearrange: in edit mode each tile moves by its ha
   let grid: HTMLElement | undefined = $state();
   /** A press on a handle, with where the pointer sits on its tile. */
   let press:
-    | { id: string; pointerId: number; x: number; y: number; left: number; right: number; top: number }
+    | {
+        id: string;
+        pointerId: number;
+        x: number;
+        y: number;
+        left: number;
+        right: number;
+        top: number;
+      }
     | undefined;
   let pointer = { x: 0, y: 0 };
   let frame: number | undefined;

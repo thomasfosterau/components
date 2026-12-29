@@ -70,7 +70,13 @@
       class="mt-1"
     />
   {:else}
-    <ToggleGroup type="multiple" label="Formatting" items={formatting} bind:value={multiple} name="choice" />
+    <ToggleGroup
+      type="multiple"
+      label="Formatting"
+      items={formatting}
+      bind:value={multiple}
+      name="choice"
+    />
   {/if}
   <button type="submit">Save</button>
 </form>

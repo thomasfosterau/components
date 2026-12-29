@@ -208,7 +208,11 @@ A plan-drawing surface for areas, paths and points on a snapping grid: select, d
      * @defaultValue e.g. `'Lawn, area, locked'`
      */
     shapeLabel?:
-      | ((shape: { readonly kind: string; readonly label: string; readonly locked: boolean }) => string)
+      | ((shape: {
+          readonly kind: string;
+          readonly label: string;
+          readonly locked: boolean;
+        }) => string)
       | undefined;
     /**
      * Names the focused vertex; `index` is 1-based and the coordinates are formatted.
@@ -760,12 +764,10 @@ A plan-drawing surface for areas, paths and points on a snapping grid: select, d
     return true;
   };
 
-  const claim =
-    (act: () => void) =>
-    (): boolean => {
-      act();
-      return true;
-    };
+  const claim = (act: () => void) => (): boolean => {
+    act();
+    return true;
+  };
 
   /** The select tool's keys, other than the arrows; each says whether it claimed the key. */
   const SELECT_KEYS = new Map<string, () => boolean>([

@@ -194,7 +194,9 @@ Per-page `<head>` metadata: title, description, canonical URL, `hreflang` altern
   const resolvedTitle = $derived.by(() => {
     const trimmed = title.trim();
     if (trimmed === '') return siteName ?? '';
-    return siteName === undefined || siteName === '' ? trimmed : `${trimmed}${titleSeparator}${siteName}`;
+    return siteName === undefined || siteName === ''
+      ? trimmed
+      : `${trimmed}${titleSeparator}${siteName}`;
   });
 
   const isBlank = (text: string | null | undefined): boolean =>

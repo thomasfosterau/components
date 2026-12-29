@@ -15,7 +15,9 @@
 </script>
 
 <table {style} data-chart-table="">
-  <caption>{caption}</caption>
+  <caption>
+    {caption}
+  </caption>
   <thead>
     <tr>
       {#each table.columns as column, index (index)}

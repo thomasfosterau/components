@@ -49,7 +49,10 @@ The thin bar across the top of the viewport while a client-side navigation or a 
   import { prefersReducedMotion } from 'svelte/motion';
   import { onMount, untrack } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
-  import { getNavigationProgress, type NavigationProgressApi } from './navigation-progress.svelte.ts';
+  import {
+    getNavigationProgress,
+    type NavigationProgressApi,
+  } from './navigation-progress.svelte.ts';
 
   interface Props extends HTMLAttributes<HTMLDivElement> {
     /** The store to draw; the one `setNavigationProgress` published when omitted. */
@@ -165,7 +168,9 @@ The thin bar across the top of the viewport while a client-side navigation or a 
   onMount(() => stopTimers);
 
   const fraction = $derived(phase === 'finishing' ? 1 : (progress.value ?? trickle));
-  const percent = $derived(progress.value === undefined ? undefined : Math.round(progress.value * 100));
+  const percent = $derived(
+    progress.value === undefined ? undefined : Math.round(progress.value * 100),
+  );
 </script>
 
 {#if phase === 'showing' || phase === 'finishing'}

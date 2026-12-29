@@ -20,8 +20,14 @@ The box `Image` shows when it fails to load; internal, not exported.
 
   /** A CSS length for a `width` attribute value. */
   const length = (value: number | string | undefined): string | undefined =>
-    value === undefined ? undefined : /^\d+(\.\d+)?$/.test(String(value)) ? `${value}px` : String(value);
-  const ratio = $derived(Number(width) > 0 && Number(height) > 0 ? `${width} / ${height}` : undefined);
+    value === undefined
+      ? undefined
+      : /^\d+(\.\d+)?$/.test(String(value))
+        ? `${value}px`
+        : String(value);
+  const ratio = $derived(
+    Number(width) > 0 && Number(height) > 0 ? `${width} / ${height}` : undefined,
+  );
 </script>
 
 <!-- A decorative image's failure says nothing: the box only keeps the layout. -->

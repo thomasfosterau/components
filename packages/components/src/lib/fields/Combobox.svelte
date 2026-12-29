@@ -111,7 +111,12 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
   import { getComponentsContext, readingDirection } from '../context.svelte.ts';
   import { arrowKeys } from '../ui/list-navigation.ts';
   import { inputSize, type FieldSize } from './field-types.ts';
-  import { createTextFilter, foldText, type TextFilter, type TextFilterMode } from './text-filter.ts';
+  import {
+    createTextFilter,
+    foldText,
+    type TextFilter,
+    type TextFilterMode,
+  } from './text-filter.ts';
   import { LatestSearch } from './latest-search.svelte.ts';
   import ChipBox from './ChipBox.svelte';
 
@@ -361,12 +366,16 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
     return all.filter((entry) => matches(getLabel(entry), query));
   });
   /** With `multiple`, a chosen item leaves the list: its chip stands for it. */
-  const visible = $derived(multiple ? listed.filter((entry) => !values.includes(getId(entry))) : listed);
+  const visible = $derived(
+    multiple ? listed.filter((entry) => !values.includes(getId(entry))) : listed,
+  );
 
   /** Chosen items by id, so a chip keeps its label after the search that found it moves on. */
   const picked = new SvelteMap<string, T>();
   const labelOf = (entryId: string): string => {
-    const known = picked.get(entryId) ?? [...(items ?? []), ...created].find((entry) => getId(entry) === entryId);
+    const known =
+      picked.get(entryId) ??
+      [...(items ?? []), ...created].find((entry) => getId(entry) === entryId);
     return known === undefined ? entryId : getLabel(known);
   };
   const chips = $derived(values.map((entryId) => ({ key: entryId, label: labelOf(entryId) })));
@@ -399,13 +408,16 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
    * `required`; none in query mode, where the visible input does both.
    */
   const constraint = $derived.by(() => {
-    if (postsQuery || !((!multiple && name !== undefined) || (required && !disabled))) return undefined;
+    if (postsQuery || !((!multiple && name !== undefined) || (required && !disabled)))
+      return undefined;
     return multiple ? { name: undefined, value: values.join(' ') } : { name, value: value ?? '' };
   });
 
   /** With `multiple` the input is bare: the chip box around it wears the daisyUI `input`. */
   const inputClasses = $derived(
-    multiple ? ['min-w-24 grow', inputClass] : ['input w-full', inputSize[size], invalid && 'input-error', inputClass],
+    multiple
+      ? ['min-w-24 grow', inputClass]
+      : ['input w-full', inputSize[size], invalid && 'input-error', inputClass],
   );
 
   const visibleError = $derived(
@@ -550,7 +562,11 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
     if (!multiple || values.length === 0) return false;
     if (event.key === 'Backspace') return query === '';
     const target = event.currentTarget as HTMLInputElement;
-    return chipKeys.previous.includes(event.key) && target.selectionStart === 0 && target.selectionEnd === 0;
+    return (
+      chipKeys.previous.includes(event.key) &&
+      target.selectionStart === 0 &&
+      target.selectionEnd === 0
+    );
   };
 
   const removeKeys = new Set(['Delete', 'Backspace']);
@@ -621,7 +637,7 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
     onUnhighlight={() => {
       if (highlighted === CREATE_VALUE) highlighted = undefined;
     }}
-    class="rounded-field data-highlighted:bg-base-200 forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2 forced-colors:data-highlighted:outline-[Highlight] flex cursor-pointer items-center gap-3 px-3 py-2"
+    class="rounded-field data-highlighted:bg-base-200 flex cursor-pointer items-center gap-3 px-3 py-2 forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2 forced-colors:data-highlighted:outline-[Highlight]"
   >
     {createLabel(trimmedQuery)}
   </Combobox.Item>
@@ -670,7 +686,7 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
               onUnhighlight={() => {
                 if (highlighted === entryId) highlighted = undefined;
               }}
-              class="rounded-field data-highlighted:bg-base-200 forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2 forced-colors:data-highlighted:outline-[Highlight] data-disabled:opacity-50 flex cursor-pointer items-center justify-between gap-3 px-3 py-2"
+              class="rounded-field data-highlighted:bg-base-200 flex cursor-pointer items-center justify-between gap-3 px-3 py-2 data-disabled:opacity-50 forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2 forced-colors:data-highlighted:outline-[Highlight]"
             >
               {#if item}
                 {@render item(entry)}

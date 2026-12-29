@@ -17,6 +17,8 @@
     <TextInput {...control} aria-controls="suggestions" />
   {/snippet}
 </FormField>
-<ul id="suggestions"><li><button type="button">Dog rose</button></li></ul>
+<ul id="suggestions">
+  <li><button type="button">Dog rose</button></li>
+</ul>
 <button type="button">Elsewhere</button>
 <button type="button" onclick={() => (touched = true)}>Submit</button>

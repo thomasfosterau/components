@@ -71,9 +71,7 @@ A language switcher naming each locale in its own language: a toggle to the othe
 
   const endonyms = $derived(languageEndonyms(locales, names));
   const nameOf = (locale: string): string => endonyms.get(locale) ?? locale;
-  const isToggle = $derived(
-    variant === 'toggle' || (variant === 'auto' && locales.length === 2),
-  );
+  const isToggle = $derived(variant === 'toggle' || (variant === 'auto' && locales.length === 2));
   const other = $derived(locales.find((locale) => locale !== current) ?? current);
 </script>
 

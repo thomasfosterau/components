@@ -56,7 +56,9 @@ One collapsible node of a hierarchy: an always-visible summary row and a subtree
       >
         {#if typeof title === 'string'}{title}{:else}{@render title()}{/if}
       </summary>
-      <ul>{@render children?.()}</ul>
+      <ul>
+        {@render children?.()}
+      </ul>
     </details>
   </li>
 </ul>

@@ -84,87 +84,92 @@ The custom editor of `ColorPicker`: the saturation and brightness square, the hu
   }
 </script>
 
-    <ColorArea
-      hue={hsva.h}
-      saturation={hsva.s}
-      brightness={hsva.v}
-      label={areaLabel}
-      {saturationLabel}
-      {brightnessLabel}
-      onChange={(s, v) => onChange({ ...hsva, s, v })}
-    />
-    <SliderBase
-      values={[Math.round(hsva.h)]}
-      onValues={([h = 0]) => onChange({ ...hsva, h })}
-      min={0}
-      max={360}
-      step={1}
-      orientation="horizontal"
-      dir="ltr"
-      class="relative flex h-4 w-full touch-none items-center"
+<ColorArea
+  hue={hsva.h}
+  saturation={hsva.s}
+  brightness={hsva.v}
+  label={areaLabel}
+  {saturationLabel}
+  {brightnessLabel}
+  onChange={(s, v) => onChange({ ...hsva, s, v })}
+/>
+<SliderBase
+  values={[Math.round(hsva.h)]}
+  onValues={([h = 0]) => onChange({ ...hsva, h })}
+  min={0}
+  max={360}
+  step={1}
+  orientation="horizontal"
+  dir="ltr"
+  class="relative flex h-4 w-full touch-none items-center"
+>
+  {#snippet track()}
+    <span
+      class="h-3 w-full rounded-full"
+      style:background="linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%))"
+    ></span>
+  {/snippet}
+  {#snippet thumb({ props })}
+    <span
+      {...props}
+      aria-label={hueLabel}
+      aria-valuetext="{Math.round(hsva.h)}°"
+      class="focus-visible:outline-primary size-4 rounded-full border-2 border-white shadow ring-1 ring-black/40 focus-visible:outline-2 focus-visible:outline-offset-2"
+      style="{props['style']} background-color: hsl({hsva.h} 100% 50%);"
+    ></span>
+  {/snippet}
+</SliderBase>
+{#if alpha}
+  <SliderBase
+    values={[Math.round(hsva.alpha * 100)]}
+    onValues={([a = 0]) => onChange({ ...hsva, alpha: a / 100 })}
+    min={0}
+    max={100}
+    step={1}
+    orientation="horizontal"
+    dir="ltr"
+    class="relative flex h-4 w-full touch-none items-center"
+  >
+    {#snippet track()}
+      <span
+        class="h-3 w-full rounded-full"
+        style:background="linear-gradient(to right, transparent, {opaqueCss}), {checkerboard}"
+      ></span>
+    {/snippet}
+    {#snippet thumb({ props })}
+      <span
+        {...props}
+        aria-label={alphaLabel}
+        aria-valuetext="{Math.round(hsva.alpha * 100)}%"
+        class="focus-visible:outline-primary bg-base-100 size-4 rounded-full border-2 border-white shadow ring-1 ring-black/40 focus-visible:outline-2 focus-visible:outline-offset-2"
+      ></span>
+    {/snippet}
+  </SliderBase>
+{/if}
+<div class="flex items-center gap-2">
+  <input
+    type="text"
+    class="input input-sm grow font-mono"
+    aria-label={hexLabel}
+    spellcheck="false"
+    autocomplete="off"
+    value={hex}
+    onblur={(event) => commitHex(event.currentTarget)}
+    onkeydown={(event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        commitHex(event.currentTarget);
+      }
+    }}
+  />
+  {#if eyeDropper && canEyeDrop}
+    <button
+      type="button"
+      class="btn btn-sm btn-square"
+      aria-label={eyeDropperLabel}
+      onclick={pickFromScreen}
     >
-      {#snippet track()}
-        <span
-          class="h-3 w-full rounded-full"
-          style:background="linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%))"
-        ></span>
-      {/snippet}
-      {#snippet thumb({ props })}
-        <span
-          {...props}
-          aria-label={hueLabel}
-          aria-valuetext="{Math.round(hsva.h)}°"
-          class="focus-visible:outline-primary size-4 rounded-full border-2 border-white shadow ring-1 ring-black/40 focus-visible:outline-2 focus-visible:outline-offset-2"
-          style="{props['style']} background-color: hsl({hsva.h} 100% 50%);"
-        ></span>
-      {/snippet}
-    </SliderBase>
-    {#if alpha}
-      <SliderBase
-        values={[Math.round(hsva.alpha * 100)]}
-        onValues={([a = 0]) => onChange({ ...hsva, alpha: a / 100 })}
-        min={0}
-        max={100}
-        step={1}
-        orientation="horizontal"
-        dir="ltr"
-        class="relative flex h-4 w-full touch-none items-center"
-      >
-        {#snippet track()}
-          <span
-            class="h-3 w-full rounded-full"
-            style:background="linear-gradient(to right, transparent, {opaqueCss}), {checkerboard}"
-          ></span>
-        {/snippet}
-        {#snippet thumb({ props })}
-          <span
-            {...props}
-            aria-label={alphaLabel}
-            aria-valuetext="{Math.round(hsva.alpha * 100)}%"
-            class="focus-visible:outline-primary bg-base-100 size-4 rounded-full border-2 border-white shadow ring-1 ring-black/40 focus-visible:outline-2 focus-visible:outline-offset-2"
-          ></span>
-        {/snippet}
-      </SliderBase>
-    {/if}
-    <div class="flex items-center gap-2">
-      <input
-        type="text"
-        class="input input-sm grow font-mono"
-        aria-label={hexLabel}
-        spellcheck="false"
-        autocomplete="off"
-        value={hex}
-        onblur={(event) => commitHex(event.currentTarget)}
-        onkeydown={(event) => {
-          if (event.key === 'Enter') {
-            event.preventDefault();
-            commitHex(event.currentTarget);
-          }
-        }}
-      />
-      {#if eyeDropper && canEyeDrop}
-        <button type="button" class="btn btn-sm btn-square" aria-label={eyeDropperLabel} onclick={pickFromScreen}>
-          <Pipette class="size-4" aria-hidden="true" />
-        </button>
-      {/if}
-    </div>
+      <Pipette class="size-4" aria-hidden="true" />
+    </button>
+  {/if}
+</div>

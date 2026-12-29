@@ -48,11 +48,10 @@ A fixed-length code — a sign-in code, a TOTP, an invite code — typed one cha
   import type { HTMLInputAttributes } from 'svelte/elements';
   import { pinCellSize, type FieldSize } from './field-types.ts';
 
-  interface Props
-    extends Omit<
-      HTMLInputAttributes,
-      'value' | 'size' | 'type' | 'maxlength' | 'pattern' | 'children' | 'inputmode'
-    > {
+  interface Props extends Omit<
+    HTMLInputAttributes,
+    'value' | 'size' | 'type' | 'maxlength' | 'pattern' | 'children' | 'inputmode'
+  > {
     /**
      * The code typed so far. Bindable.
      * @defaultValue `''`
@@ -144,7 +143,9 @@ A fixed-length code — a sign-in code, a TOTP, an invite code — typed one cha
 
   const uid = $props.id();
   const inputId = $derived(id ?? uid);
-  const pattern = $derived(charset === 'numeric' ? REGEXP_ONLY_DIGITS : REGEXP_ONLY_DIGITS_AND_CHARS);
+  const pattern = $derived(
+    charset === 'numeric' ? REGEXP_ONLY_DIGITS : REGEXP_ONLY_DIGITS_AND_CHARS,
+  );
   let input = $state<HTMLInputElement | null>(null);
 
   function reject(text: string): void {
@@ -173,7 +174,8 @@ A fixed-length code — a sign-in code, a TOTP, an invite code — typed one cha
   {pasteTransformer}
   onComplete={(code: string) => void complete(code)}
   onbeforeinput={(event: InputEvent & { currentTarget: EventTarget & HTMLInputElement }) => {
-    if (event.inputType.startsWith('insert') && event.inputType !== 'insertFromPaste') reject(event.data ?? '');
+    if (event.inputType.startsWith('insert') && event.inputType !== 'insertFromPaste')
+      reject(event.data ?? '');
     onbeforeinput?.(event);
   }}
   onkeydown={(event: KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement }) => {
@@ -197,7 +199,9 @@ A fixed-length code — a sign-in code, a TOTP, an invite code — typed one cha
         class={[
           'relative flex items-center justify-center rounded-field border bg-base-100 font-mono',
           'data-active:outline-2 data-active:outline-offset-2',
-          invalid ? 'border-error data-active:outline-error' : 'border-base-content/20 data-active:outline-primary',
+          invalid
+            ? 'border-error data-active:outline-error'
+            : 'border-base-content/20 data-active:outline-primary',
           pinCellSize[size],
         ]}
       >
@@ -205,7 +209,7 @@ A fixed-length code — a sign-in code, a TOTP, an invite code — typed one cha
           {masked ? '•' : cell.char}
         {/if}
         {#if cell.hasFakeCaret}
-          <span class="h-1/2 w-px animate-pulse bg-base-content motion-reduce:animate-none"></span>
+          <span class="bg-base-content h-1/2 w-px animate-pulse motion-reduce:animate-none"></span>
         {/if}
       </PinInput.Cell>
     {/each}

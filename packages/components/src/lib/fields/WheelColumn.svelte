@@ -57,7 +57,6 @@ One column of a `WheelPicker`: a `role="spinbutton"` over a scroll-snapping list
   const selected = $derived(column.options[index]);
   const range = $derived(numericRange(column.options, selected?.value ?? ''));
 
-
   const measure = (): number => {
     const row = list?.querySelector<HTMLElement>('[data-index]');
     rowHeight = row?.offsetHeight ?? rowHeight;
@@ -139,7 +138,7 @@ One column of a `WheelPicker`: a `role="spinbutton"` over a scroll-snapping list
   <div
     bind:this={list}
     aria-hidden="true"
-    class="overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    class="[scrollbar-width:none] overscroll-contain [&::-webkit-scrollbar]:hidden"
     style:overflow-y="scroll"
     style:box-sizing="border-box"
     style:height="calc(var(--wheel-row) * {visibleRows})"
@@ -164,4 +163,3 @@ One column of a `WheelPicker`: a `role="spinbutton"` over a scroll-snapping list
     {/each}
   </div>
 </div>
-

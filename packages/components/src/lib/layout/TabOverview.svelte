@@ -225,7 +225,6 @@ A Safari-style overview of an app's open tabs: the current page zooms out into a
     event.preventDefault();
     void focusEntry(entry);
   }
-
 </script>
 
 {#snippet defaultCard(tab: AppTabCard, isCurrent: boolean)}
@@ -273,7 +272,7 @@ A Safari-style overview of an app's open tabs: the current page zooms out into a
             tabindex={tabIndexOf(tab.id)}
             aria-current={isCurrent || undefined}
             aria-keyshortcuts="Delete"
-            class="block h-full w-full rounded-box"
+            class="rounded-box block h-full w-full"
             style:view-transition-name={zoomName(zoomTarget === tab.id)}
             onfocus={() => (active = tab.id)}
             onclick={() => void pick(tab.id)}
@@ -298,7 +297,7 @@ A Safari-style overview of an app's open tabs: the current page zooms out into a
             data-tab-entry
             {onkeydown}
             tabindex={tabIndexOf(NEW_TAB)}
-            class="border-base-300 flex aspect-video h-full w-full flex-col items-center justify-center gap-2 rounded-box border-2 border-dashed"
+            class="border-base-300 rounded-box flex aspect-video h-full w-full flex-col items-center justify-center gap-2 border-2 border-dashed"
             onfocus={() => (active = NEW_TAB)}
             onclick={newTab}
           >

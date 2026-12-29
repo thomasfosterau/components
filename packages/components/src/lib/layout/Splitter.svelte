@@ -107,7 +107,9 @@ Two panes side by side (or stacked) with a draggable, keyboard-operable divider 
   let container = $state<HTMLDivElement | undefined>(undefined);
 
   // The handle clamps and commits; this is the same reading of `size`, for the pane.
-  const current = $derived(collapsible && size === 0 ? 0 : Math.min(maxSize, Math.max(minSize, size)));
+  const current = $derived(
+    collapsible && size === 0 ? 0 : Math.min(maxSize, Math.max(minSize, size)),
+  );
 </script>
 
 <div

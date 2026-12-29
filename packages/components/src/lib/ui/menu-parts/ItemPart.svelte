@@ -34,12 +34,7 @@ Internal: the bits-ui item a `MenuItem` renders inside a `DropdownMenu` or `Cont
   <DropdownMenu.Item disabled={disabled || filter.hidden} {onSelect}>
     {#snippet child({ props })}
       {#if href === undefined}
-        <button
-          {...props}
-          type="button"
-          class={itemClass}
-          aria-keyshortcuts={keyshortcuts}
-        >
+        <button {...props} type="button" class={itemClass} aria-keyshortcuts={keyshortcuts}>
           {@render label()}
         </button>
       {:else}

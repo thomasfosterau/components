@@ -26,7 +26,9 @@ One top-level entry of a horizontal `NavigationMenu`: a trigger and its panel, o
 
   /** Tab from the last thing in the panel, which leaves it. */
   const leavesForward = (event: KeyboardEvent & { currentTarget: HTMLElement }): boolean =>
-    event.key === 'Tab' && !event.shiftKey && event.target === tabbables(event.currentTarget).at(-1);
+    event.key === 'Tab' &&
+    !event.shiftKey &&
+    event.target === tabbables(event.currentTarget).at(-1);
 
   /**
    * The browser alone takes that Tab to the next trigger. bits-ui would first

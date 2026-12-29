@@ -12,7 +12,12 @@ One line of text that may not fit, cut at the end, start or middle ("IMG_2024…
   import { chain } from './chain.ts';
   import Tooltip from './Tooltip.svelte';
   import VisuallyHidden from './VisuallyHidden.svelte';
-  import { canvasMeasure, defaultKeepEnd, truncateText, type TruncatePosition } from './truncate.ts';
+  import {
+    canvasMeasure,
+    defaultKeepEnd,
+    truncateText,
+    type TruncatePosition,
+  } from './truncate.ts';
 
   type TruncateWidth = 'xs' | 'sm' | 'md' | 'lg' | 'full';
 
@@ -82,7 +87,13 @@ One line of text that may not fit, cut at the end, start or middle ("IMG_2024…
         return;
       }
       const measure = canvasMeasure(node);
-      const fitted = truncateText(text, node.clientWidth, measure, position, keepEnd ?? defaultKeepEnd(text));
+      const fitted = truncateText(
+        text,
+        node.clientWidth,
+        measure,
+        position,
+        keepEnd ?? defaultKeepEnd(text),
+      );
       shown = fitted;
       cut = fitted !== text;
     };

@@ -15,7 +15,21 @@
     },
   });
 
-  const plants = ['Basil', 'Coriander', 'Dill', 'Fennel', 'Lovage', 'Mint', 'Oregano', 'Parsley', 'Rosemary', 'Sage', 'Sorrel', 'Tarragon', 'Thyme'];
+  const plants = [
+    'Basil',
+    'Coriander',
+    'Dill',
+    'Fennel',
+    'Lovage',
+    'Mint',
+    'Oregano',
+    'Parsley',
+    'Rosemary',
+    'Sage',
+    'Sorrel',
+    'Tarragon',
+    'Thyme',
+  ];
 
   /** Waits, then resolves, unless the signal aborts first. */
   function wait(ms: number, signal: AbortSignal): Promise<void> {

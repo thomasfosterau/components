@@ -1,11 +1,11 @@
 <script module lang="ts">
-  import { defineMeta } from "@storybook/addon-svelte-csf";
-  import InfoboxRow from "../../lib/infobox/InfoboxRow.svelte";
+  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import InfoboxRow from '../../lib/infobox/InfoboxRow.svelte';
 
   const { Story } = defineMeta({
-    title: "Infobox/InfoboxRow",
+    title: 'Infobox/InfoboxRow',
     component: InfoboxRow,
-    tags: ["autodocs"],
+    tags: ['autodocs'],
     parameters: {
       docs: {
         description: {

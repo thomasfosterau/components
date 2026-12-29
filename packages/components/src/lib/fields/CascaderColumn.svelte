@@ -92,7 +92,10 @@ One column of a `Cascader`: a listbox of one level's nodes, with `aria-activedes
   };
 
   const onkeydown = (event: KeyboardEvent & { currentTarget: HTMLElement }): void => {
-    const run = action(event.key, arrowKeys('horizontal', readingDirection(context, event.currentTarget)));
+    const run = action(
+      event.key,
+      arrowKeys('horizontal', readingDirection(context, event.currentTarget)),
+    );
     const typed = isPrintable(event);
     if (run === undefined && !typed) return;
     event.preventDefault();

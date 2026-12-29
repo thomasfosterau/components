@@ -89,14 +89,22 @@
   >
     {allDayLabel}
   </div>
-  <div aria-hidden="true" style:grid-column="1" style:grid-row="3" style:position="relative" style:height>
+  <div
+    aria-hidden="true"
+    style:grid-column="1"
+    style:grid-row="3"
+    style:position="relative"
+    style:height
+  >
     {#each gutter as entry (entry.hour)}
       <span
         class="text-base-content/60 px-1 text-xs tabular-nums"
         style:position="absolute"
         style:inset-inline-end="0"
-        style:top={entry.top}>{entry.label}</span
+        style:top={entry.top}
       >
+        {entry.label}
+      </span>
     {/each}
   </div>
   {#each columns as entry (entry.key)}

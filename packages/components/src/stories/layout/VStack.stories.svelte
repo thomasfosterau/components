@@ -9,7 +9,9 @@
   <div class="flex gap-8">
     {#each ['xs', 'sm', 'md', 'lg', 'xl'] as const as gap (gap)}
       <VStack {gap}>
-        <span class="badge">{gap}</span><span class="badge">Sow</span><span class="badge">Water</span>
+        <span class="badge">{gap}</span><span class="badge">Sow</span><span class="badge">
+          Water
+        </span>
       </VStack>
     {/each}
   </div>

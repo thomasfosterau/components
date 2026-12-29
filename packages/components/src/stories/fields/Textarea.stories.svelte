@@ -23,7 +23,9 @@
       {#snippet children(control)}
         <Textarea
           {...control}
-          value={'Two of six seedlings survived the frost on 14 September.\nThe survivors are both in the north bed.'}
+          value={
+            'Two of six seedlings survived the frost on 14 September.\nThe survivors are both in the north bed.'
+          }
         />
       {/snippet}
     </FormField>

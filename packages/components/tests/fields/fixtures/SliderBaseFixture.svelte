@@ -25,7 +25,10 @@
   style="display: block; width: 200px; height: 20px;"
 >
   {#snippet thumb({ index, props })}
-    <span {...props} aria-label={index === 0 ? 'Low' : 'High'} style="{props['style']} top: 0; width: 10px; height: 20px;"
+    <span
+      {...props}
+      aria-label={index === 0 ? 'Low' : 'High'}
+      style="{props['style']} top: 0; width: 10px; height: 20px;"
     ></span>
   {/snippet}
 </SliderBase>

@@ -136,7 +136,9 @@ The centred card for a sign-in, sign-up or password-reset page: a POST form with
       {/if}
 
       <div class="space-y-2">
-        <svelte:element this={`h${headingLevel}`} class="text-3xl font-bold">{title}</svelte:element>
+        <svelte:element this={`h${headingLevel}`} class="text-3xl font-bold">
+          {title}
+        </svelte:element>
         {#if description !== undefined}
           <p class="text-base-content/70">{description}</p>
         {/if}
@@ -149,7 +151,13 @@ The centred card for a sign-in, sign-up or password-reset page: a POST form with
       {#if showEmail}
         <FormField label={emailLabel} errors={emailErrors} required>
           {#snippet children(control)}
-            <TextInput {...control} type="email" name="email" autocomplete="email" value={email ?? ''} />
+            <TextInput
+              {...control}
+              type="email"
+              name="email"
+              autocomplete="email"
+              value={email ?? ''}
+            />
           {/snippet}
         </FormField>
       {/if}
@@ -158,7 +166,12 @@ The centred card for a sign-in, sign-up or password-reset page: a POST form with
 
       <div class="card-actions mt-2 items-center justify-between gap-3">
         {#if altHref !== undefined && altLabel !== undefined}
-          <a class="link link-primary link-hover" href={resolveSafeHref(altHref, false, (path) => context.href(path))}>{altLabel}</a>
+          <a
+            class="link link-primary link-hover"
+            href={resolveSafeHref(altHref, false, (path) => context.href(path))}
+          >
+            {altLabel}
+          </a>
         {/if}
         <Button type="submit" tone="primary" loading={pending} class="ms-auto">
           {pending ? (pendingLabel ?? submitLabel) : submitLabel}

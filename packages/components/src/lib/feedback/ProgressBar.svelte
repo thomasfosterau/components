@@ -88,6 +88,8 @@ A native `<progress>` in a daisyUI tone.
     aria-valuetext={valueText}
   ></progress>
   {#if showValue && valueText !== undefined}
-    <span class="min-w-14 shrink-0 text-right text-sm tabular-nums" aria-hidden="true">{valueText}</span>
+    <span class="min-w-14 shrink-0 text-right text-sm tabular-nums" aria-hidden="true">
+      {valueText}
+    </span>
   {/if}
 </div>

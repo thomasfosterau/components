@@ -23,8 +23,16 @@
 
   const plans = [
     { value: 'free', label: 'Free', description: 'One garden, ten plants, community support.' },
-    { value: 'grower', label: 'Grower', description: 'Unlimited gardens, harvest logs and reminders.' },
-    { value: 'market', label: 'Market', description: 'Everything in Grower, plus sales and stock tracking.' },
+    {
+      value: 'grower',
+      label: 'Grower',
+      description: 'Unlimited gardens, harvest logs and reminders.',
+    },
+    {
+      value: 'market',
+      label: 'Market',
+      description: 'Everything in Grower, plus sales and stock tracking.',
+    },
     { value: 'co-op', label: 'Co-op', description: 'Shared gardens for groups.', disabled: true },
   ];
 </script>
@@ -73,7 +81,14 @@
 </Story>
 
 <Story name="Cards, custom body" asChild>
-  <RadioGroup legend="Plan" variant="cards" columns={2} indicator="start" options={plans} value="free">
+  <RadioGroup
+    legend="Plan"
+    variant="cards"
+    columns={2}
+    indicator="start"
+    options={plans}
+    value="free"
+  >
     {#snippet card(option, { checked })}
       <span class="font-semibold">{option.label}</span>
       <span class="text-base-content/70 text-sm">{option.description}</span>

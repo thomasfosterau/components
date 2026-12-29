@@ -46,7 +46,12 @@
   {#snippet template()}
     <FormField label="Harvest" hint="Tonnes are disabled: no bed yields that much.">
       {#snippet children(control)}
-        <WheelPicker {...control} columns={quantity} value={{ amount: '3', unit: 'kg' }} name="harvest" />
+        <WheelPicker
+          {...control}
+          columns={quantity}
+          value={{ amount: '3', unit: 'kg' }}
+          name="harvest"
+        />
       {/snippet}
     </FormField>
   {/snippet}

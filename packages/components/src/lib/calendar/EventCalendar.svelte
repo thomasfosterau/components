@@ -249,7 +249,12 @@ Dated events on a calendar: a month grid, week and day time grids and an agenda 
 
   const monthFormat = $derived(new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }));
   const dayFormat = $derived(
-    new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }),
+    new Intl.DateTimeFormat(locale, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      timeZone: 'UTC',
+    }),
   );
   const fullDayFormat = $derived(
     new Intl.DateTimeFormat(locale, {
@@ -269,7 +274,12 @@ Dated events on a calendar: a month grid, week and day time grids and an agenda 
 
   const asDate = (day: CalendarDate): Date => day.toDate('UTC');
   const rangeFormat = $derived(
-    new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
+    new Intl.DateTimeFormat(locale, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }),
   );
   const heading = $derived.by(() => {
     if (current === 'week') return rangeFormat.formatRange(asDate(range.start), asDate(range.end));
@@ -306,8 +316,12 @@ Dated events on a calendar: a month grid, week and day time grids and an agenda 
   const weeks = $derived(monthWeeks(focused, firstDay));
   const weekdays = $derived(
     (weeks[0] ?? []).map((day) => ({
-      short: new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(asDate(day)),
-      long: new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(asDate(day)),
+      short: new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(
+        asDate(day),
+      ),
+      long: new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(
+        asDate(day),
+      ),
     })),
   );
 
@@ -315,7 +329,8 @@ Dated events on a calendar: a month grid, week and day time grids and an agenda 
     const days = [];
     for (let day = range.start; day.compare(range.end) <= 0; day = day.add({ days: 1 })) {
       const onDay = eventsOn(placed, day);
-      if (onDay.length > 0) days.push({ day, heading: dayFormat.format(asDate(day)), events: onDay });
+      if (onDay.length > 0)
+        days.push({ day, heading: dayFormat.format(asDate(day)), events: onDay });
     }
     return days;
   });
@@ -331,7 +346,9 @@ Dated events on a calendar: a month grid, week and day time grids and an agenda 
   );
 
   const hours = $derived(gridHours(hoursProp));
-  const hourFormat = $derived(new Intl.DateTimeFormat(locale, { hour: 'numeric', timeZone: 'UTC' }));
+  const hourFormat = $derived(
+    new Intl.DateTimeFormat(locale, { hour: 'numeric', timeZone: 'UTC' }),
+  );
   const shortWeekdayFormat = $derived(
     new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', timeZone: 'UTC' }),
   );
@@ -346,7 +363,12 @@ Dated events on a calendar: a month grid, week and day time grids and an agenda 
   };
 </script>
 
-<section {...rest} bind:this={root} aria-labelledby={headingId} class={['flex flex-col gap-3', className]}>
+<section
+  {...rest}
+  bind:this={root}
+  aria-labelledby={headingId}
+  class={['flex flex-col gap-3', className]}
+>
   <header class="flex flex-wrap items-center gap-2">
     <h2 id={headingId} aria-live="polite" class="me-auto text-lg font-semibold">{heading}</h2>
     <button type="button" class="btn btn-sm" onclick={() => setDate(now)}>{todayLabel}</button>
@@ -389,7 +411,9 @@ Dated events on a calendar: a month grid, week and day time grids and an agenda 
         labelledBy={headingId}
         {weekdays}
         eventsFor={(day) => eventsOn(placed, day)}
-        cellLabel={(day, count) => `${fullDayFormat.format(asDate(day))}, ${eventCountLabel(count)}`}
+        cellLabel={(day, count) =>
+          `${fullDayFormat.format(asDate(day))}, ${eventCountLabel(count)}`
+        }
         {maxPerDay}
         {moreLabel}
         {timeOf}
@@ -414,15 +438,26 @@ Dated events on a calendar: a month grid, week and day time grids and an agenda 
         {nameOf}
         {describe}
         onSelect={onEventSelect}
-        onNew={onSlotSelect === undefined
-          ? undefined
-          : (day) => selectSlot(defaultSlot(day, hours, nowIn(timeZone), timeZone))}
-        onDrag={onSlotSelect === undefined
-          ? undefined
-          : (day, from, to) => selectSlot(slotBetween(day, from, to, hours, slotMinutes, timeZone))}
+        onNew={
+          onSlotSelect === undefined
+            ? undefined
+            : (day) => selectSlot(defaultSlot(day, hours, nowIn(timeZone), timeZone))
+        }
+        onDrag={
+          onSlotSelect === undefined
+            ? undefined
+            : (day, from, to) =>
+                selectSlot(slotBetween(day, from, to, hours, slotMinutes, timeZone))
+        }
       />
     {:else}
-      <CalendarAgenda days={agendaDays} {timeOf} {describe} {noEventsLabel} onSelect={onEventSelect} />
+      <CalendarAgenda
+        days={agendaDays}
+        {timeOf}
+        {describe}
+        {noEventsLabel}
+        onSelect={onEventSelect}
+      />
     {/if}
   </div>
 </section>

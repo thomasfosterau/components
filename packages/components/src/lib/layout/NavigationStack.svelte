@@ -39,7 +39,12 @@ The frame for drill-down screens (`StackPage`s): reports nothing itself, but add
     const rtl = getComputedStyle(frame).direction === 'rtl';
     const fromEdge = rtl ? bounds.right - event.clientX : event.clientX - bounds.left;
     if (fromEdge <= EDGE) {
-      swipe = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, sign: rtl ? -1 : 1 };
+      swipe = {
+        pointerId: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        sign: rtl ? -1 : 1,
+      };
     }
   };
 

@@ -35,14 +35,16 @@
   onclose={(id) => {
     tabs = tabs.filter((tab) => tab.id !== id);
   }}
-  onnew={withNew
-    ? () => {
-        created += 1;
-        const tab = { id: `new-${created}`, title: `New page ${created}` };
-        tabs = [...tabs, tab];
-        current = tab.id;
-      }
-    : undefined}
+  onnew={
+    withNew
+      ? () => {
+          created += 1;
+          const tab = { id: `new-${created}`, title: `New page ${created}` };
+          tabs = [...tabs, tab];
+          current = tab.id;
+        }
+      : undefined
+  }
   oncloseall={async () => {
     tabs = [];
   }}

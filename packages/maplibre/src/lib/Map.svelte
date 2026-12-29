@@ -6,8 +6,7 @@ Your own picture of the map first, upgraded to the interactive map on hydration,
   import { UpgradingMap } from '@thomasfosterau/components/maps';
   import DynamicMap from './DynamicMap.svelte';
 
-  interface Props
-    extends Omit<ComponentProps<typeof DynamicMap>, 'height' | 'label' | 'onSettle'> {
+  interface Props extends Omit<ComponentProps<typeof DynamicMap>, 'height' | 'label' | 'onSettle'> {
     /** The URL of the picture shown until the live map has painted: a screenshot of the same view. */
     placeholder: string;
     /** Intrinsic width of the picture; the live map fills its container's width. */

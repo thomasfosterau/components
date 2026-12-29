@@ -21,7 +21,9 @@
 
 {#snippet initials(text: string)}
   <div class="avatar avatar-placeholder">
-    <div class="bg-neutral text-neutral-content w-8 rounded-full"><span class="text-xs">{text}</span></div>
+    <div class="bg-neutral text-neutral-content w-8 rounded-full">
+      <span class="text-xs">{text}</span>
+    </div>
   </div>
 {/snippet}
 
@@ -45,20 +47,40 @@
 
 <Story name="Grouped burst" asChild>
   <MessageThread label="A burst from one author" class="max-w-md">
-    {#each ['The tomatoes need staking.', 'Before the wind on Thursday.', 'Use the soft ties, not wire.'] as text, i (text)}
+    {#each
+      [
+        'The tomatoes need staking.',
+        'Before the wind on Thursday.',
+        'Use the soft ties, not wire.',
+      ] as text, i (text)
+    }
       <ChatBubble author="Ada Lovelace" sentAt={now - 5 * 60_000} relative grouped={i > 0}>
         {#snippet avatar()}{@render initials('AL')}{/snippet}
         {text}
       </ChatBubble>
     {/each}
-    <ChatBubble author="You" sentAt={now - 60_000} relative side="end" tone="primary">On it.</ChatBubble>
+    <ChatBubble author="You" sentAt={now - 60_000} relative side="end" tone="primary">
+      On it.
+    </ChatBubble>
   </MessageThread>
 </Story>
 
 <Story name="Tones, absolute time" asChild>
   <MessageThread label="Tones" class="max-w-md">
-    {#each ['neutral', 'secondary', 'accent', 'info', 'success', 'warning', 'error'] as const as tone (tone)}
-      <ChatBubble author="Garden coordinator" sentAt="2026-10-14T09:30:00Z" locales="en-AU" {tone}>{tone}</ChatBubble>
+    {#each
+      [
+        'neutral',
+        'secondary',
+        'accent',
+        'info',
+        'success',
+        'warning',
+        'error',
+      ] as const as tone (tone)
+    }
+      <ChatBubble author="Garden coordinator" sentAt="2026-10-14T09:30:00Z" locales="en-AU" {tone}>
+        {tone}
+      </ChatBubble>
     {/each}
   </MessageThread>
 </Story>

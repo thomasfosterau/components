@@ -144,7 +144,10 @@ A card of supplementary detail shown while a link is hovered or keyboard-focused
     },
     onpointermove: (event: PointerEvent) => track(event),
     onfocus: (event: FocusEvent) => {
-      if (!(event.currentTarget instanceof Element && event.currentTarget.matches(':focus-visible'))) return;
+      if (!(
+        event.currentTarget instanceof Element && event.currentTarget.matches(':focus-visible')
+      ))
+        return;
       if (!open) line = 0;
       focused = true;
       hover.open();
@@ -170,9 +173,7 @@ A card of supplementary detail shown while a link is hovered or keyboard-focused
   const selecting = (): boolean => {
     const selection = document.getSelection();
     return (
-      card !== undefined &&
-      selection?.isCollapsed === false &&
-      card.contains(selection.anchorNode)
+      card !== undefined && selection?.isCollapsed === false && card.contains(selection.anchorNode)
     );
   };
 

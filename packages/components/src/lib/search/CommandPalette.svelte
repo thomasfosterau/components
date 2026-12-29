@@ -93,7 +93,9 @@ The ⌘K / Ctrl+K command palette: bits-ui’s `Command` inside this library’s
      * Fetch rows for a query. Debounced by `debounceMs`; `signal` aborts when
      * a newer query supersedes this one, so pass it to `fetch`.
      */
-    onSearch?: ((query: string, signal: AbortSignal) => Promise<readonly CommandItem[]>) | undefined;
+    onSearch?:
+      | ((query: string, signal: AbortSignal) => Promise<readonly CommandItem[]>)
+      | undefined;
     /**
      * Quiet period before a search starts, in milliseconds.
      * @defaultValue `150`
@@ -294,7 +296,7 @@ The ⌘K / Ctrl+K command palette: bits-ui’s `Command` inside this library’s
     value={`${entry.item.group}:${entry.item.id}`}
     keywords={[entry.item.label]}
     onSelect={() => activate(entry.item)}
-    class="data-selected:bg-base-200 forced-colors:data-selected:outline-2 forced-colors:data-selected:-outline-offset-2 forced-colors:data-selected:outline-[Highlight] flex cursor-pointer items-center justify-between gap-4 rounded px-3 py-2"
+    class="data-selected:bg-base-200 flex cursor-pointer items-center justify-between gap-4 rounded px-3 py-2 forced-colors:data-selected:outline-2 forced-colors:data-selected:-outline-offset-2 forced-colors:data-selected:outline-[Highlight]"
   >
     {#if item}
       {@render item(entry.item)}
@@ -345,7 +347,11 @@ The ⌘K / Ctrl+K command palette: bits-ui’s `Command` inside this library’s
                and in this library the name of anything is a prop. -->
           <Command.Loading>
             {#snippet child({ props })}
-              <div {...props} aria-label={loadingLabel} class="text-base-content/60 px-3 py-2 text-sm">
+              <div
+                {...props}
+                aria-label={loadingLabel}
+                class="text-base-content/60 px-3 py-2 text-sm"
+              >
                 {loadingLabel}
               </div>
             {/snippet}

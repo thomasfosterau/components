@@ -82,7 +82,12 @@ A named cluster of independent buttons in a daisyUI `join`; each stays its own T
     class={['join', overflowEnd, className]}
   />
 {:else}
-  <div {...rest} role="group" aria-label={label} class={['join', orientationClass[orientation], className]}>
+  <div
+    {...rest}
+    role="group"
+    aria-label={label}
+    class={['join', orientationClass[orientation], className]}
+  >
     <ItemsOrChildren {items} {item} {children} />
   </div>
 {/if}

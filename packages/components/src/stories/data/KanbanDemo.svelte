@@ -19,19 +19,42 @@
 
   let { limits = false, slow = false }: Props = $props();
 
-  const p = (crop: string, bed: string): Planting => ({ id: `${crop}-${bed}`.toLowerCase(), crop, bed });
+  const p = (crop: string, bed: string): Planting => ({
+    id: `${crop}-${bed}`.toLowerCase(),
+    crop,
+    bed,
+  });
 
   let columns: BoardColumn<Planting>[] = $state(
     untrack(() => [
-      { id: 'planned', title: 'Planned', cards: [p('Tomato', 'Bed 1'), p('Basil', 'Bed 1'), p('Carrot', 'Bed 3')] },
-      { id: 'sown', title: 'Sown', cards: [p('Pea', 'Bed 2'), p('Lettuce', 'Bed 4')], limit: limits ? 2 : undefined },
-      { id: 'growing', title: 'Growing', cards: [p('Garlic', 'Bed 5')], limit: limits ? 3 : undefined },
+      {
+        id: 'planned',
+        title: 'Planned',
+        cards: [p('Tomato', 'Bed 1'), p('Basil', 'Bed 1'), p('Carrot', 'Bed 3')],
+      },
+      {
+        id: 'sown',
+        title: 'Sown',
+        cards: [p('Pea', 'Bed 2'), p('Lettuce', 'Bed 4')],
+        limit: limits ? 2 : undefined,
+      },
+      {
+        id: 'growing',
+        title: 'Growing',
+        cards: [p('Garlic', 'Bed 5')],
+        limit: limits ? 3 : undefined,
+      },
       { id: 'harvested', title: 'Harvested', cards: [p('Radish', 'Bed 2')] },
     ]),
   );
 
   let moves = 0;
-  const onMove = async (_card: string, _column: string, _index: number, signal: AbortSignal): Promise<void> => {
+  const onMove = async (
+    _card: string,
+    _column: string,
+    _index: number,
+    signal: AbortSignal,
+  ): Promise<void> => {
     if (!slow) return;
     moves += 1;
     const fail = moves % 3 === 0;

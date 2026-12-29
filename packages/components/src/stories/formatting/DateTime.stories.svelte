@@ -10,7 +10,7 @@
       docs: {
         description: {
           component:
-            'A `<time>` element: the ISO instant in `datetime`, `Intl.DateTimeFormat`\'s locale rendering as the visible text (or `children`, when given, which replaces only the text).',
+            "A `<time>` element: the ISO instant in `datetime`, `Intl.DateTimeFormat`'s locale rendering as the visible text (or `children`, when given, which replaces only the text).",
         },
       },
     },

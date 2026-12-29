@@ -275,7 +275,12 @@ An audio player over a native `<audio>`: play/pause, seek with elapsed and remai
 {#snippet soundIcon()}<Volume2 class="size-4" />{/snippet}
 {#snippet mutedIcon()}<VolumeX class="size-4" />{/snippet}
 
-<div {...rest} role="group" aria-label={title} class={['bg-base-200 rounded-box flex flex-col gap-2 p-3', className]}>
+<div
+  {...rest}
+  role="group"
+  aria-label={title}
+  class={['bg-base-200 rounded-box flex flex-col gap-2 p-3', className]}
+>
   <!-- svelte-ignore a11y_media_has_caption -->
   <audio
     bind:currentTime

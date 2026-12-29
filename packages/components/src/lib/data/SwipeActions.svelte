@@ -207,12 +207,18 @@ A list row that reveals actions when swiped sideways, with a "More actions" menu
     style:inset-inline-end={side === 'trailing' ? '0' : undefined}
     style:display="flex"
     inert={openSide !== side}
-    bind:clientWidth={null, (width) => (side === 'leading' ? (leadingWidth = width ?? 0) : (trailingWidth = width ?? 0))}
+    bind:clientWidth={
+      null,
+      (width) => (side === 'leading' ? (leadingWidth = width ?? 0) : (trailingWidth = width ?? 0))
+    }
   >
     {#each actions as action (action.label)}
       <button
         type="button"
-        class={['flex min-w-20 flex-col items-center justify-center gap-1 px-3 text-xs', swipeActionTone[toneOf(action)]]}
+        class={[
+          'flex min-w-20 flex-col items-center justify-center gap-1 px-3 text-xs',
+          swipeActionTone[toneOf(action)],
+        ]}
         onclick={() => run(action)}
       >
         {#if action.icon}<span aria-hidden="true">{@render action.icon()}</span>{/if}
@@ -240,7 +246,9 @@ A list row that reveals actions when swiped sideways, with a "More actions" menu
     class="bg-base-100 flex items-center gap-2"
     style:position="relative"
     style:transform="translateX({offset}px)"
-    style:transition={dragOffset !== undefined || prefersReducedMotion.current ? 'none' : 'transform 150ms ease-out'}
+    style:transition={
+      dragOffset !== undefined || prefersReducedMotion.current ? 'none' : 'transform 150ms ease-out'
+    }
   >
     <div class="min-w-0 flex-1">{@render children()}</div>
     {#if menuActions.length > 0}

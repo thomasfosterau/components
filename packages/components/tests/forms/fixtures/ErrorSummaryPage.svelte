@@ -29,7 +29,10 @@
 
 <button type="button" onclick={() => (current = [bed, garden])}>Fail two</button>
 <button type="button" onclick={() => (current = [])}>Clear</button>
-<button type="button" onclick={() => (current = [{ ...bed, message: 'Bed name is too short' }, garden])}>
+<button
+  type="button"
+  onclick={() => (current = [{ ...bed, message: 'Bed name is too short' }, garden])}
+>
   Reword
 </button>
 <button type="button" onclick={() => (current = [garden])}>Fix bed</button>

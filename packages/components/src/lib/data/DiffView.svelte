@@ -154,9 +154,16 @@ A line-by-line diff of two texts, unified or side by side, with word highlights 
   const textCell = 'px-2 align-top break-words whitespace-pre-wrap';
 </script>
 
-{#snippet text(line: DiffLine)}<DiffLineText {line} {addedLabel} {removedLabel} {noNewlineLabel} />{/snippet}
+{#snippet text(line: DiffLine)}
+  <DiffLineText {line} {addedLabel} {removedLabel} {noNewlineLabel} />
+{/snippet}
 
-{#snippet side(line: DiffLine | undefined, number: number | undefined, focusTarget: string | undefined, hidden: boolean)}
+{#snippet side(
+  line: DiffLine | undefined,
+  number: number | undefined,
+  focusTarget: string | undefined,
+  hidden: boolean,
+)}
   {#if lineNumbers}
     <td class={[numberCell, line ? rowTone[line.kind] : 'bg-base-200']}>{number ?? ''}</td>
   {/if}
@@ -165,13 +172,20 @@ A line-by-line diff of two texts, unified or side by side, with word highlights 
     tabindex={focusTarget === undefined ? undefined : -1}
     data-revealed={focusTarget}
     aria-hidden={hidden ? 'true' : undefined}
-  >{#if line}{@render text(line)}{/if}</td>
+  >
+    {#if line}{@render text(line)}{/if}
+  </td>
 {/snippet}
 
 {#snippet sideBySide(block: DiffBlock, revealed: string | undefined)}
   {#each splitRows(block.lines) as row, index (index)}
     <tr>
-      {@render side(row.before, row.before?.beforeNumber, index === 0 ? revealed : undefined, false)}
+      {@render side(
+        row.before,
+        row.before?.beforeNumber,
+        index === 0 ? revealed : undefined,
+        false,
+      )}
       <!-- An unchanged line is on both sides; it is read once, on the left. -->
       {@render side(row.after, row.after?.afterNumber, undefined, row.after?.kind === 'equal')}
     </tr>
@@ -186,7 +200,13 @@ A line-by-line diff of two texts, unified or side by side, with word highlights 
         <td class={numberCell}>{line.beforeNumber ?? ''}</td>
         <td class={numberCell}>{line.afterNumber ?? ''}</td>
       {/if}
-      <td class={textCell} tabindex={focusTarget === undefined ? undefined : -1} data-revealed={focusTarget}>{@render text(line)}</td>
+      <td
+        class={textCell}
+        tabindex={focusTarget === undefined ? undefined : -1}
+        data-revealed={focusTarget}
+      >
+        {@render text(line)}
+      </td>
     </tr>
   {/each}
 {/snippet}
@@ -231,11 +251,16 @@ A line-by-line diff of two texts, unified or side by side, with word highlights 
   {#if diff.added === 0 && diff.removed === 0}
     <p class="text-base-content/70">{noChangesLabel}</p>
   {:else}
-    <table bind:this={table} class={['w-full border-collapse text-sm leading-6', mono && 'font-mono']}>
+    <table
+      bind:this={table}
+      class={['w-full border-collapse text-sm leading-6', mono && 'font-mono']}
+    >
       <caption class="text-base-content/70 caption-top pb-2 text-start">
         {summaryLabel(diff.added, diff.removed)}
       </caption>
-      <thead class={[!split && 'sr-only']}>{@render head()}</thead>
+      <thead class={[!split && 'sr-only']}>
+        {@render head()}
+      </thead>
       <tbody>
         {#each blocks as block (blockKey(block))}
           {@render body(block)}

@@ -168,7 +168,12 @@
 </script>
 
 <!-- fallow-ignore-next-line complexity -->
-<section {...rest} aria-label={name} class={['bg-base-300 flex flex-col overflow-hidden', className]} {@attach load}>
+<section
+  {...rest}
+  aria-label={name}
+  class={['bg-base-300 flex flex-col overflow-hidden', className]}
+  {@attach load}
+>
   {#if toolbar && pdf.status === 'ready'}
     <PdfToolbar
       {labels}
@@ -194,7 +199,14 @@
   {/if}
   <div class="flex min-h-0 flex-1">
     {#if pdf.doc && hasSidebar && sidebarOpen}
-      <PdfSidebar doc={pdf.doc} {labels} {page} outline={outline ? pdf.outline : undefined} {thumbnails} onselect={(target) => goTo(target)} />
+      <PdfSidebar
+        doc={pdf.doc}
+        {labels}
+        {page}
+        outline={outline ? pdf.outline : undefined}
+        {thumbnails}
+        onselect={(target) => goTo(target)}
+      />
     {/if}
     <!-- The scroll container takes focus so the keyboard can scroll it, and N / P move a page. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->

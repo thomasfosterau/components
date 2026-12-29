@@ -121,9 +121,7 @@ A vertical daisyUI `timeline` of dated entries.
       <div
         class={[
           'timeline-middle',
-          entry.colourToken === undefined
-            ? 'text-base-content/60'
-            : 'text-(--timeline-colour)',
+          entry.colourToken === undefined ? 'text-base-content/60' : 'text-(--timeline-colour)',
         ]}
       >
         {#if current}

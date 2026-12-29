@@ -4,7 +4,11 @@
   import FootnoteList from '../../lib/citations/FootnoteList.svelte';
   import BibliographyProvider from './BibliographyProvider.svelte';
 
-  const { Story } = defineMeta({ title: 'Citations/Footnote', component: Footnote, tags: ['autodocs'] });
+  const { Story } = defineMeta({
+    title: 'Citations/Footnote',
+    component: Footnote,
+    tags: ['autodocs'],
+  });
 </script>
 
 <Story name="Numbered, with its list" asChild>
@@ -25,7 +29,11 @@
   <BibliographyProvider>
     {#snippet children()}
       <p class="text-base-content">
-        A note that stands apart from the numbering<Footnote id="aside" content="See also." symbol="†" />.
+        A note that stands apart from the numbering<Footnote
+          id="aside"
+          content="See also."
+          symbol="†"
+        />.
       </p>
     {/snippet}
   </BibliographyProvider>

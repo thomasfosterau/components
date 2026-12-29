@@ -143,9 +143,7 @@ Several checkboxes answering one question, inside one `Fieldset`.
   };
 
   /** The options the parent can change: a disabled one is never touched. */
-  const changeable = $derived(
-    disabled ? [] : entries.filter((option) => option.disabled !== true),
-  );
+  const changeable = $derived(disabled ? [] : entries.filter((option) => option.disabled !== true));
   const tickedCount = $derived(changeable.filter((option) => values.includes(option.value)).length);
   const allTicked = $derived(changeable.length > 0 && tickedCount === changeable.length);
   const someTicked = $derived(tickedCount > 0 && !allTicked);
@@ -157,7 +155,8 @@ Several checkboxes answering one question, inside one `Fieldset`.
     const kept = values.filter((value) => !ownSet.has(value));
     if (someTicked) lastMix = values.filter((value) => ownSet.has(value));
     if (allTicked) values = kept;
-    else if (tickedCount === 0 && lastMix !== undefined) values = [...kept, ...lastMix.filter((value) => ownSet.has(value))];
+    else if (tickedCount === 0 && lastMix !== undefined)
+      values = [...kept, ...lastMix.filter((value) => ownSet.has(value))];
     else values = [...kept, ...own];
   };
 </script>
@@ -178,7 +177,12 @@ Several checkboxes answering one question, inside one `Fieldset`.
       aria-labelledby={titleId}
       aria-describedby={option.description === undefined ? undefined : descriptionId}
       aria-invalid={invalid ? 'true' : undefined}
-      class={['checkbox shrink-0', checkboxSize[size], invalid && 'checkbox-error', indicator === 'hidden' && 'sr-only']}
+      class={[
+        'checkbox shrink-0',
+        checkboxSize[size],
+        invalid && 'checkbox-error',
+        indicator === 'hidden' && 'sr-only',
+      ]}
       onchange={(event) => toggle(option.value, event.currentTarget.checked)}
     />
   {/snippet}

@@ -35,7 +35,12 @@ A length of time ("2 hr, 30 min") in a `<time>` element whose `datetime` is the 
     locales?: string | readonly string[] | undefined;
   }
 
-  let { value, style = 'short', locales = getComponentsContext().locale(), ...rest }: Props = $props();
+  let {
+    value,
+    style = 'short',
+    locales = getComponentsContext().locale(),
+    ...rest
+  }: Props = $props();
 
   const duration = $derived(typeof value === 'number' ? durationFromMilliseconds(value) : value);
 </script>

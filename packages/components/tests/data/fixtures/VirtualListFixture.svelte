@@ -41,7 +41,10 @@
   // Measured rows vary between 20 and 80 px so a fixed estimate is wrong for most.
   const rows = $derived(
     items ??
-      Array.from({ length: count }, (_, index): Row => ({ id: index, height: 20 + (index % 7) * 10 })),
+      Array.from({ length: count }, (_, index): Row => ({
+        id: index,
+        height: 20 + (index % 7) * 10,
+      })),
   );
 
   let api: VirtualListApi | undefined = $state();

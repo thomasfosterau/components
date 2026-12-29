@@ -11,8 +11,22 @@
   import { Chart } from '@thomasfosterau/charts/svelte';
 
   const series: ChartSeries[] = [
-    { key: 'flowering', label: 'Flowering', points: [{ label: 'Sep', value: 4 }, { label: 'Oct', value: 9 }] },
-    { key: 'pest', label: 'Pest', points: [{ label: 'Sep', value: 6 }, { label: 'Oct', value: 5 }] },
+    {
+      key: 'flowering',
+      label: 'Flowering',
+      points: [
+        { label: 'Sep', value: 4 },
+        { label: 'Oct', value: 9 },
+      ],
+    },
+    {
+      key: 'pest',
+      label: 'Pest',
+      points: [
+        { label: 'Sep', value: 6 },
+        { label: 'Oct', value: 5 },
+      ],
+    },
   ];
   const spec = seriesSpec(series, 'bar', {
     title: 'Observations by kind',

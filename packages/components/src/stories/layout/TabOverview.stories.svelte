@@ -21,13 +21,15 @@
       id: 'ada',
       title: 'Ada Lovelace',
       description: 'English mathematician (1815–1852)',
-      extract: 'Ada Lovelace was an English mathematician and writer, chiefly known for her work on the Analytical Engine.',
+      extract:
+        'Ada Lovelace was an English mathematician and writer, chiefly known for her work on the Analytical Engine.',
     },
     {
       id: 'engine',
       title: 'Analytical Engine',
       description: 'Proposed mechanical general-purpose computer',
-      extract: 'The Analytical Engine was a proposed digital mechanical general-purpose computer designed by Charles Babbage.',
+      extract:
+        'The Analytical Engine was a proposed digital mechanical general-purpose computer designed by Charles Babbage.',
     },
     { id: 'babbage', title: 'Charles Babbage', description: 'English polymath (1791–1871)' },
   ];

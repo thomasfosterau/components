@@ -13,7 +13,15 @@
     autoSubmit?: boolean | undefined;
   }
 
-  let { onSubmitted, onComplete, errors, charset, onReject, autoSubmit, value = $bindable('') }: Props = $props();
+  let {
+    onSubmitted,
+    onComplete,
+    errors,
+    charset,
+    onReject,
+    autoSubmit,
+    value = $bindable(''),
+  }: Props = $props();
 </script>
 
 <form
@@ -24,7 +32,15 @@
 >
   <FormField label="Sign-in code" hint="We emailed you a six-digit code." {errors}>
     {#snippet children(control)}
-      <PinInput {...control} name="code" {charset} {onComplete} {onReject} {autoSubmit} bind:value />
+      <PinInput
+        {...control}
+        name="code"
+        {charset}
+        {onComplete}
+        {onReject}
+        {autoSubmit}
+        bind:value
+      />
     {/snippet}
   </FormField>
   <button type="submit">Sign in</button>

@@ -76,7 +76,9 @@ A `Tip` anchored beside the trigger it is about, which renders inside it.
   let wrapper: HTMLSpanElement | undefined = $state();
   // The wrapper has no box of its own; the caller's element inside it has.
   const trigger = (): HTMLElement | null =>
-    wrapper?.firstElementChild instanceof HTMLElement ? wrapper.firstElementChild : (wrapper ?? null);
+    wrapper?.firstElementChild instanceof HTMLElement
+      ? wrapper.firstElementChild
+      : (wrapper ?? null);
 
   const scope = focusScope({ trigger, entersOnOpen: () => true, traps: () => true });
 </script>

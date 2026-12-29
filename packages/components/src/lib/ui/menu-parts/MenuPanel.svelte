@@ -22,7 +22,9 @@ The popup of every menu, in the browser's top layer; internal, not exported.
 <div
   {...wrapperProps}
   popover="manual"
-  style="right: auto; bottom: auto; margin: 0; border: 0; padding: 0; overflow: visible; background: none; color: inherit; {wrapperProps['style']}"
+  style="right: auto; bottom: auto; margin: 0; border: 0; padding: 0; overflow: visible; background: none; color: inherit; {wrapperProps[
+    'style'
+  ]}"
   {@attach show}
 >
   <div {...props}>{@render children()}</div>

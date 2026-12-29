@@ -58,13 +58,7 @@ A data import as a guided flow: pick a file, check how it is read, match its col
   import PresetPicker from './PresetPicker.svelte';
   import PresetSave from './PresetSave.svelte';
   import type { FieldChoices, TransformChoice } from './choices.ts';
-  import {
-    choicesFrom,
-    matchingPreset,
-    readerFor,
-    readOf,
-    type ImportPreset,
-  } from './presets.ts';
+  import { choicesFrom, matchingPreset, readerFor, readOf, type ImportPreset } from './presets.ts';
   import {
     canMap,
     defaultRead,
@@ -381,7 +375,10 @@ A data import as a guided flow: pick a file, check how it is read, match its col
     busy = true;
     readError = undefined;
     try {
-      const { tables, encoding } = await readFile(file.file, file.format, { reader: choice, signal });
+      const { tables, encoding } = await readFile(file.file, file.format, {
+        reader: choice,
+        signal,
+      });
       if (signal.aborted) return false;
       const next = tables[file.tables.indexOf(file.table)] ?? tables[0];
       if (next === undefined) {
@@ -404,7 +401,9 @@ A data import as a guided flow: pick a file, check how it is read, match its col
     }
   };
 
-  const table = $derived(source === undefined ? undefined : sourceTableFromRegion(source.table, read));
+  const table = $derived(
+    source === undefined ? undefined : sourceTableFromRegion(source.table, read),
+  );
   const spec = $derived(
     source === undefined || table === undefined ? undefined : specFor(source, read, table, choices),
   );
@@ -418,9 +417,7 @@ A data import as a guided flow: pick a file, check how it is read, match its col
   /** Back to the field map, at the field with this key. */
   const reviseField = async (key: string): Promise<void> => {
     await goTo(2);
-    panel
-      ?.querySelector<HTMLElement>(`[data-import-field="${CSS.escape(key)}"] select`)
-      ?.focus();
+    panel?.querySelector<HTMLElement>(`[data-import-field="${CSS.escape(key)}"] select`)?.focus();
   };
 
   /** Whether the field map can be applied to `rows`. */
@@ -545,12 +542,7 @@ A data import as a guided flow: pick a file, check how it is read, match its col
       <Button type="button" variant="ghost" onclick={() => goTo(step - 1)}>{backLabel}</Button>
     {/if}
     {#if step < last}
-      <Button
-        type="button"
-        tone="primary"
-        disabled={isWaiting}
-        onclick={advance}
-      >
+      <Button type="button" tone="primary" disabled={isWaiting} onclick={advance}>
         {continueLabel}
       </Button>
     {/if}

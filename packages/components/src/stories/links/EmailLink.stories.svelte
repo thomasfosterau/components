@@ -19,9 +19,15 @@
 
 <Story name="Default (address as text)" />
 
-<Story name="With subject and body" args={{ subject: 'Question about your garden', body: 'Hi there,' }} />
+<Story
+  name="With subject and body"
+  args={{ subject: 'Question about your garden', body: 'Hi there,' }}
+/>
 
-<Story name="With cc and bcc" args={{ cc: 'team@thomasfoster.au', bcc: 'archive@thomasfoster.au' }} />
+<Story
+  name="With cc and bcc"
+  args={{ cc: 'team@thomasfoster.au', bcc: 'archive@thomasfoster.au' }}
+/>
 
 <Story name="Custom link text">
   {#snippet template(args)}

@@ -28,8 +28,10 @@
 <div style="width: 300px;">
   <ImageCropper {src} {aspect} {straighten} bind:area bind:api />
 </div>
-<output data-testid="area"
-  >{#if area}{round(area.x)},{round(area.y)},{round(area.width)},{round(area.height)},{area.rotation}{/if}</output
->
+<output data-testid="area">
+  {#if area}
+    {round(area.x)},{round(area.y)},{round(area.width)},{round(area.height)},{area.rotation}
+  {/if}
+</output>
 <button type="button" onclick={exportWebp}>Export</button>
 <output data-testid="exported">{exported}</output>

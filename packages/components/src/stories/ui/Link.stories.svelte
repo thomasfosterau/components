@@ -27,7 +27,8 @@
 
 <Story name="External" asChild>
   <p class="text-base-content max-w-prose">
-    The record is mirrored at <Link href="https://example.org/records/42" external>example.org</Link
-    >, which opens in a new tab.
+    The record is mirrored at
+    <Link href="https://example.org/records/42" external>example.org</Link>, which opens in a new
+    tab.
   </p>
 </Story>

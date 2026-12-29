@@ -39,7 +39,9 @@
       {#snippet children(control)}<TextInput {...control} name="name" bind:value={name} />{/snippet}
     </FormField>
     <FormField label="Email" errors={errors.email}>
-      {#snippet children(control)}<TextInput {...control} name="email" bind:value={email} />{/snippet}
+      {#snippet children(control)}
+        <TextInput {...control} name="email" bind:value={email} />
+      {/snippet}
     </FormField>
     <Button type="submit">Add plant</Button>
   </Form>

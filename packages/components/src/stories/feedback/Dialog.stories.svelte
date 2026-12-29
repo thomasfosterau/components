@@ -65,7 +65,11 @@
 
 <Story name="Non-modal" asChild>
   <div class="flex gap-2">
-    <Dialog title="Planting notes" modal={false} description="Click elsewhere on the page and it closes.">
+    <Dialog
+      title="Planting notes"
+      modal={false}
+      description="Click elsewhere on the page and it closes."
+    >
       {#snippet trigger({ props })}
         <Button {...props}>Open notes</Button>
       {/snippet}

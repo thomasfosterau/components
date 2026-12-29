@@ -73,9 +73,23 @@
 </Story>
 
 <Story name="Cards" asChild>
-  <CheckboxGroup legend="Where do you grow?" name="beds" variant="cards" columns="auto" options={beds} values={['raised']} />
+  <CheckboxGroup
+    legend="Where do you grow?"
+    name="beds"
+    variant="cards"
+    columns="auto"
+    options={beds}
+    values={['raised']}
+  />
 </Story>
 
 <Story name="Cards, no checkbox" asChild>
-  <CheckboxGroup legend="Where do you grow?" variant="cards" columns={2} indicator="hidden" options={beds} values={['containers']} />
+  <CheckboxGroup
+    legend="Where do you grow?"
+    variant="cards"
+    columns={2}
+    indicator="hidden"
+    options={beds}
+    values={['containers']}
+  />
 </Story>

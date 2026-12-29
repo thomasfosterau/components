@@ -92,7 +92,7 @@ An HLS video player (Cloudflare Stream shape) with a placeholder while the uploa
       {/if}
     </video>
   {:else}
-    <div class="aspect-video relative flex w-full items-center justify-center">
+    <div class="relative flex aspect-video w-full items-center justify-center">
       {#if posterUrl}
         <img src={posterUrl} alt="" class="h-full w-full object-cover opacity-60" />
       {/if}

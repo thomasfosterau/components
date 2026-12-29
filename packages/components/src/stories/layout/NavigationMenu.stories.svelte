@@ -57,7 +57,10 @@
   <NavigationMenu {sections} label="Sections">
     {#snippet panel(section)}
       <div class="grid gap-4 sm:grid-cols-[10rem_1fr]">
-        <a href="/featured" class="bg-primary text-primary-content rounded-box flex flex-col justify-end p-4">
+        <a
+          href="/featured"
+          class="bg-primary text-primary-content rounded-box flex flex-col justify-end p-4"
+        >
           <span class="font-semibold">This month</span>
           <span class="text-sm">What to plant in {section.label.toLowerCase()} now</span>
         </a>

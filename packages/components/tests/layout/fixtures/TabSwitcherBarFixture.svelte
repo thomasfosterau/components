@@ -45,20 +45,24 @@
   onoverview={() => {
     log = [...log, 'overview'];
   }}
-  onnew={withActions
-    ? () => {
-        created += 1;
-        const tab = { id: `new-${created}`, title: `New page ${created}` };
-        tabs = [...tabs, tab];
-        current = tab.id;
-      }
-    : undefined}
-  onclosetab={withActions
-    ? (id) => {
-        const at = tabs.findIndex((tab) => tab.id === id);
-        tabs = tabs.filter((tab) => tab.id !== id);
-        current = tabs[Math.min(at, tabs.length - 1)]?.id ?? '';
-      }
-    : undefined}
+  onnew={
+    withActions
+      ? () => {
+          created += 1;
+          const tab = { id: `new-${created}`, title: `New page ${created}` };
+          tabs = [...tabs, tab];
+          current = tab.id;
+        }
+      : undefined
+  }
+  onclosetab={
+    withActions
+      ? (id) => {
+          const at = tabs.findIndex((tab) => tab.id === id);
+          tabs = tabs.filter((tab) => tab.id !== id);
+          current = tabs[Math.min(at, tabs.length - 1)]?.id ?? '';
+        }
+      : undefined
+  }
 />
 <HotkeyProvider />

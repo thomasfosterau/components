@@ -108,6 +108,13 @@ The light/dark switch: sets `data-theme` on the document element and remembers t
     className,
   ]}
 >
-  <input type="checkbox" role="switch" class="sr-only" checked={dark} aria-label={label} {onchange} />
+  <input
+    type="checkbox"
+    role="switch"
+    class="sr-only"
+    checked={dark}
+    aria-label={label}
+    {onchange}
+  />
   <Swap active={dark} effect="rotate" off={sun} on={moon} />
 </label>

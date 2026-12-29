@@ -19,7 +19,11 @@
 </script>
 
 <Story name="Two locales" asChild>
-  <LanguageSwitcher locales={['en-AU', 'es-419']} {current} onSelect={(locale) => (current = locale)} />
+  <LanguageSwitcher
+    locales={['en-AU', 'es-419']}
+    {current}
+    onSelect={(locale) => (current = locale)}
+  />
 </Story>
 
 <Story name="Menu" asChild>

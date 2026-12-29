@@ -38,15 +38,31 @@
     <Cluster {as} {gap} data-testid="root">{@render three()}</Cluster>
   {:else if kind === 'grid'}
     <Grid {as} {gap} {minItem} data-testid="root">
-      {#each Array.from({ length: 6 }, (_, index) => index) as index (index)}<div>Card {index}</div>{/each}
+      {#each Array.from({ length: 6 }, (_, index) => index) as index (index)}
+        <div>Card {index}</div>
+      {/each}
     </Grid>
   {:else if kind === 'spacer'}
-    <HStack data-testid="root"><button type="button">Back</button><Spacer /><button type="button">Next</button></HStack>
+    <HStack data-testid="root">
+      <button type="button">Back</button><Spacer /><button type="button">Next</button>
+    </HStack>
   {:else}
     <Fits breakpoints={['48rem', '28rem']} data-testid="root" layouts={[row, column, menu]} />
   {/if}
 </div>
 
-{#snippet row()}<div data-testid="row"><button type="button">Save</button><button type="button">Share</button></div>{/snippet}
-{#snippet column()}<div data-testid="column"><button type="button">Save</button><button type="button">Share</button></div>{/snippet}
-{#snippet menu()}<div data-testid="menu"><button type="button">Save</button><button type="button">More</button></div>{/snippet}
+{#snippet row()}
+  <div data-testid="row">
+    <button type="button">Save</button><button type="button">Share</button>
+  </div>
+{/snippet}
+{#snippet column()}
+  <div data-testid="column">
+    <button type="button">Save</button><button type="button">Share</button>
+  </div>
+{/snippet}
+{#snippet menu()}
+  <div data-testid="menu">
+    <button type="button">Save</button><button type="button">More</button>
+  </div>
+{/snippet}

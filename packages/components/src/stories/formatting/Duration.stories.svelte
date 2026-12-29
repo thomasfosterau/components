@@ -22,8 +22,24 @@
 
 <Story name="Locales and styles" asChild>
   <ul class="space-y-1">
-    {#each [['en', 'long'], ['en', 'short'], ['en', 'narrow'], ['en', 'digital'], ['de', 'long'], ['fr', 'short'], ['ja', 'short']] as const as [locale, style] (`${locale}-${style}`)}
-      <li><code class="me-2">{locale} {style}</code><Duration value={{ hours: 2, minutes: 30 }} locales={locale} {style} /></li>
+    {#each
+      [
+        ['en', 'long'],
+        ['en', 'short'],
+        ['en', 'narrow'],
+        ['en', 'digital'],
+        ['de', 'long'],
+        ['fr', 'short'],
+        ['ja', 'short'],
+      ] as const as [locale, style] (`${locale}-${style}`)
+    }
+      <li>
+        <code class="me-2">{locale} {style}</code><Duration
+          value={{ hours: 2, minutes: 30 }}
+          locales={locale}
+          {style}
+        />
+      </li>
     {/each}
   </ul>
 </Story>
@@ -33,5 +49,10 @@
 </Story>
 
 <Story name="Countdown, text, to zero" asChild>
-  <Countdown until={loaded + 12_000} label="Watering ends in" display="text" largestUnit="minutes" />
+  <Countdown
+    until={loaded + 12_000}
+    label="Watering ends in"
+    display="text"
+    largestUnit="minutes"
+  />
 </Story>

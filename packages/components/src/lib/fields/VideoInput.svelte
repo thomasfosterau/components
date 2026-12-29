@@ -84,7 +84,11 @@ A `FileInput` plus the progress readout for an upload the caller performs.
 <div class={['flex flex-col gap-2', className]}>
   <FileInput {...rest} {accept} bind:file onSelect={select} />
   {#if uploading}
-    <progress class="progress progress-primary w-full" value={progress} max="100" aria-label={progressLabel}
+    <progress
+      class="progress progress-primary w-full"
+      value={progress}
+      max="100"
+      aria-label={progressLabel}
     ></progress>
   {/if}
 </div>

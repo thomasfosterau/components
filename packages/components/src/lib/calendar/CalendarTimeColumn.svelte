@@ -117,8 +117,9 @@ One day of `EventCalendar`'s time grid: its heading, a "New event" button, the a
       <span
         aria-hidden="true"
         class={[isToday && 'bg-primary text-primary-content rounded-full px-1.5 font-semibold']}
-        >{shortName}</span
       >
+        {shortName}
+      </span>
       <span class="sr-only">{longName}</span>
     </h3>
     {#if onNew !== undefined}

@@ -47,7 +47,11 @@
       label: 'New Zealand',
       children: [
         { value: 'akl', label: 'Auckland', children: [{ value: 'akl-city', label: 'Auckland' }] },
-        { value: 'wgn', label: 'Wellington', children: [{ value: 'wgn-city', label: 'Wellington' }] },
+        {
+          value: 'wgn',
+          label: 'Wellington',
+          children: [{ value: 'wgn-city', label: 'Wellington' }],
+        },
       ],
     },
     { value: 'other', label: 'Somewhere else' },

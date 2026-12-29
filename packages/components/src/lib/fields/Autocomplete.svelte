@@ -228,7 +228,7 @@ A text input that suggests completions as you type; the text is the value, and p
       onUnhighlight={() => {
         if (highlighted === entry) highlighted = undefined;
       }}
-      class="rounded-field data-highlighted:bg-base-200 forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2 forced-colors:data-highlighted:outline-[Highlight] flex cursor-pointer items-center gap-3 px-3 py-2"
+      class="rounded-field data-highlighted:bg-base-200 flex cursor-pointer items-center gap-3 px-3 py-2 forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2 forced-colors:data-highlighted:outline-[Highlight]"
     >
       {#if suggestion}{@render suggestion(entry)}{:else}{entry}{/if}
     </Combobox.Item>
@@ -263,7 +263,9 @@ A text input that suggests completions as you type; the text is the value, and p
     />
 
     {#if inline}
-      <Combobox.ContentStatic class="menu bg-base-100 rounded-box border-base-300 mt-2 w-full border p-2">
+      <Combobox.ContentStatic
+        class="menu bg-base-100 rounded-box border-base-300 mt-2 w-full border p-2"
+      >
         <Combobox.Viewport>{@render rows()}</Combobox.Viewport>
       </Combobox.ContentStatic>
     {:else}

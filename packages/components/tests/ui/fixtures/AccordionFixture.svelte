@@ -35,18 +35,23 @@
 </script>
 
 {#snippet seasons()}
-  <AccordionItem
-    value="spring"
-    title="Spring"
-    contentClass={transition ? 'fade' : undefined}
-  >Sow broad beans.</AccordionItem>
+  <AccordionItem value="spring" title="Spring" contentClass={transition ? 'fade' : undefined}>
+    Sow broad beans.
+  </AccordionItem>
   <AccordionItem value="summer" title="Summer">Water at dusk.</AccordionItem>
   <AccordionItem value="autumn" title="Autumn" disabled>Lift the potatoes.</AccordionItem>
 {/snippet}
 
 <DirectionProvider {dir}>
   {#if type === 'single'}
-    <Accordion type="single" bind:value={single} {required} {headingLevel} {searchable} {orientation}>
+    <Accordion
+      type="single"
+      bind:value={single}
+      {required}
+      {headingLevel}
+      {searchable}
+      {orientation}
+    >
       {@render seasons()}
     </Accordion>
     <output data-testid="value">{single}</output>

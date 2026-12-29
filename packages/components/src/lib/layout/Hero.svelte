@@ -76,7 +76,9 @@ The large introductory block at the top of a landing or "about" page: a headline
   // `JSON.stringify` quotes the URL, so a value with parentheses or spaces
   // cannot break out of `url(...)`.
   const background = $derived(
-    backgroundImage === undefined ? undefined : `background-image: url(${JSON.stringify(backgroundImage)});`,
+    backgroundImage === undefined
+      ? undefined
+      : `background-image: url(${JSON.stringify(backgroundImage)});`,
   );
 </script>
 
@@ -110,10 +112,16 @@ The large introductory block at the top of a landing or "about" page: a headline
         {@render text(title)}
       </svelte:element>
       {#if description !== undefined}
-        <p class={['text-lg leading-8', !overlaid && 'text-base-content/80']}>{@render text(description)}</p>
+        <p class={['text-lg leading-8', !overlaid && 'text-base-content/80']}>
+          {@render text(description)}
+        </p>
       {/if}
       {#if actions}
-        <div role="group" aria-label={actionsLabel} class={['flex flex-wrap gap-3', centred && 'justify-center']}>
+        <div
+          role="group"
+          aria-label={actionsLabel}
+          class={['flex flex-wrap gap-3', centred && 'justify-center']}
+        >
           {@render actions()}
         </div>
       {/if}

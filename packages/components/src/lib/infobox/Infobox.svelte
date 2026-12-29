@@ -100,7 +100,9 @@ The summary rail beside an entity page’s prose: an optional header and image a
       <ul class="flex flex-col gap-1">
         {#each row.links ?? [] as link (link.href)}
           {@const href = safeHref(link.href)}
-          <li>{#if href === undefined}{link.label}{:else}<Link {href}>{link.label}</Link>{/if}</li>
+          <li>
+            {#if href === undefined}{link.label}{:else}<Link {href}>{link.label}</Link>{/if}
+          </li>
         {/each}
       </ul>
     </InfoboxRow>

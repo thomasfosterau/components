@@ -158,13 +158,21 @@ A daisyUI `input` over a native `<input>`, with a bindable `value` and `FieldCon
   <div class={box}>
     {@render leading?.()}
     {#if prefix !== undefined}
-      <span id={prefixId} class="text-base-content/60 whitespace-nowrap select-none" {@attach focus}>
+      <span
+        id={prefixId}
+        class="text-base-content/60 whitespace-nowrap select-none"
+        {@attach focus}
+      >
         {prefix}
       </span>
     {/if}
     {@render field('min-w-0 grow')}
     {#if suffix !== undefined}
-      <span id={suffixId} class="text-base-content/60 whitespace-nowrap select-none" {@attach focus}>
+      <span
+        id={suffixId}
+        class="text-base-content/60 whitespace-nowrap select-none"
+        {@attach focus}
+      >
         {suffix}
       </span>
     {/if}

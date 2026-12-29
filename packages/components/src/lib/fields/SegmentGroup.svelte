@@ -34,7 +34,13 @@ The segment group the bits-ui date and time controls share; internal, not export
     parts: typeof DateField | typeof TimeField | typeof DatePicker | typeof DateRangePicker;
     group: SegmentGroupOptions;
     /** One half of a range: which half, its name, and its posted field name. */
-    range?: { readonly type: 'start' | 'end'; readonly label: string; readonly name?: string | undefined } | undefined;
+    range?:
+      | {
+          readonly type: 'start' | 'end';
+          readonly label: string;
+          readonly name?: string | undefined;
+        }
+      | undefined;
     /** Rendered inside the shell after the segments (a picker's trigger). */
     trailing?: Snippet<[]> | undefined;
   }
@@ -56,19 +62,27 @@ The segment group the bits-ui date and time controls share; internal, not export
   } as { type: 'start' | 'end'; name: string });
 </script>
 
-{#snippet segmentList(segments: readonly { part: string; value: string }[], names: string | undefined)}
+{#snippet segmentList(
+  segments: readonly { part: string; value: string }[],
+  names: string | undefined,
+)}
   {#each segments as { part, value }, index (index)}
     <Segment part={part as 'literal'}>
       {#snippet child({ props: segmentProps })}
         {#if part === 'literal'}
-          <span {...segmentProps} aria-hidden="true" class="text-base-content/60 px-px">{value}</span>
+          <span {...segmentProps} aria-hidden="true" class="text-base-content/60 px-px">
+            {value}
+          </span>
         {:else}
           <span
             {...segmentProps}
-            aria-labelledby={names === undefined ? undefined : `${String(segmentProps['id'])} ${names}`}
-            class="focus:bg-primary focus:text-primary-content rounded-sm px-0.5 focus:outline-hidden aria-[valuetext=Empty]:text-base-content/70"
-            >{value}</span
+            aria-labelledby={
+              names === undefined ? undefined : `${String(segmentProps['id'])} ${names}`
+            }
+            class="focus:bg-primary focus:text-primary-content aria-[valuetext=Empty]:text-base-content/70 rounded-sm px-0.5 focus:outline-hidden"
           >
+            {value}
+          </span>
         {/if}
       {/snippet}
     </Segment>

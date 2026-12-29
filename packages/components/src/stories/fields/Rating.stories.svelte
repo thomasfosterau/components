@@ -32,7 +32,9 @@
 <Story name="Custom glyph" asChild>
   <Rating label="Hardiness" value={2} max={3} tone="success">
     {#snippet item({ state })}
-      <span class={['text-lg leading-none', state === 'inactive' ? 'opacity-20' : 'text-success']}>●</span>
+      <span class={['text-lg leading-none', state === 'inactive' ? 'opacity-20' : 'text-success']}>
+        ●
+      </span>
     {/snippet}
   </Rating>
 </Story>
@@ -51,7 +53,11 @@
 
 <Story name="Inside FormField" asChild>
   <!-- `{...control}` alone names it: the root is `aria-labelledby` the FormField's `labelId`. -->
-  <FormField label="How well did it grow?" hint="Five is a bumper crop." errors={['Rate it before saving.']}>
+  <FormField
+    label="How well did it grow?"
+    hint="Five is a bumper crop."
+    errors={['Rate it before saving.']}
+  >
     {#snippet children(control)}
       <Rating {...control} name="score" />
     {/snippet}

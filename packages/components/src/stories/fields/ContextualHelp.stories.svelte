@@ -26,8 +26,8 @@
           title="Hardiness zone"
           learnMore={{ href: 'https://example.com/zones', label: 'Find your zone' }}
         >
-          The coldest winter a plant can survive, as a number from 1 (coldest) to 13. Pick the
-          zone for where the garden is, not where you bought the plant.
+          The coldest winter a plant can survive, as a number from 1 (coldest) to 13. Pick the zone
+          for where the garden is, not where you bought the plant.
         </ContextualHelp>
       {/snippet}
       {#snippet children(control)}
@@ -51,8 +51,14 @@
       </tr>
     </thead>
     <tbody>
-      <tr><td>Garlic</td><td>4.2</td></tr>
-      <tr><td>Kale</td><td>3.8</td></tr>
+      <tr>
+        <td>Garlic</td>
+        <td>4.2</td>
+      </tr>
+      <tr>
+        <td>Kale</td>
+        <td>3.8</td>
+      </tr>
     </tbody>
   </table>
 </Story>

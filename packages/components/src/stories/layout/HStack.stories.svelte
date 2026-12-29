@@ -7,7 +7,9 @@
 
 <Story name="Row, centred" asChild>
   <HStack align="center" gap="sm">
-    <span class="avatar avatar-placeholder"><span class="bg-neutral text-neutral-content w-8 rounded-full">AL</span></span>
+    <span class="avatar avatar-placeholder">
+      <span class="bg-neutral text-neutral-content w-8 rounded-full">AL</span>
+    </span>
     <span>Ada Lovelace</span>
   </HStack>
 </Story>

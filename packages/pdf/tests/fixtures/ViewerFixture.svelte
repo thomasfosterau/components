@@ -4,7 +4,10 @@
   import type { ComponentProps } from 'svelte';
   import PdfViewer from '../../src/lib/PdfViewer.svelte';
 
-  let { page = $bindable(1), ...props }: Omit<ComponentProps<typeof PdfViewer>, 'workerSrc'> = $props();
+  let {
+    page = $bindable(1),
+    ...props
+  }: Omit<ComponentProps<typeof PdfViewer>, 'workerSrc'> = $props();
 </script>
 
 <PdfViewer {workerSrc} style="width: 720px; height: 640px;" bind:page {...props} />

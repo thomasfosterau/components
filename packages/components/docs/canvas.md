@@ -6,15 +6,34 @@ Each component's props, defaults, snippets and ARIA contract are in its doc comm
 
 ```svelte
 <script lang="ts">
-  import { VectorCanvas, type CanvasElement, type VectorDocument, type Viewport } from '@thomasfosterau/components/canvas';
+  import {
+    VectorCanvas,
+    type CanvasElement,
+    type VectorDocument,
+    type Viewport,
+  } from '@thomasfosterau/components/canvas';
   let doc = $state<VectorDocument>(plan);
 </script>
 
-<VectorCanvas {doc} tool="pan" width={640} height={360} label="Floor plan"
-  onViewportChange={(viewport: Viewport) => { doc = { ...doc, viewport }; }}>
+<VectorCanvas
+  {doc}
+  tool="pan"
+  width={640}
+  height={360}
+  label="Floor plan"
+  onViewportChange={(viewport: Viewport) => {
+    doc = { ...doc, viewport };
+  }}
+>
   {#snippet element(shape: CanvasElement, selected: boolean)}
-    <rect x={shape.position.x} y={shape.position.y} width="120" height="80" fill={shape.fillColor}
-          stroke={selected ? 'var(--color-primary)' : shape.strokeColor} />
+    <rect
+      x={shape.position.x}
+      y={shape.position.y}
+      width="120"
+      height="80"
+      fill={shape.fillColor}
+      stroke={selected ? 'var(--color-primary)' : shape.strokeColor}
+    />
   {/snippet}
 </VectorCanvas>
 ```

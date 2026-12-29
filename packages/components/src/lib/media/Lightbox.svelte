@@ -35,7 +35,6 @@ A full-screen viewer for one image or a set: zoom (pinch, Ctrl+wheel, double-cli
     /** A smaller image for the thumbnail button. Falls back to `src`. */
     readonly thumbnailSrc?: string | undefined;
   }
-
 </script>
 
 <script lang="ts">
@@ -169,7 +168,9 @@ A full-screen viewer for one image or a set: zoom (pinch, Ctrl+wheel, double-cli
 
   function goTo(next: number): void {
     if (images.length === 0) return;
-    const wrapped = loop ? (next + images.length) % images.length : Math.min(images.length - 1, Math.max(0, next));
+    const wrapped = loop
+      ? (next + images.length) % images.length
+      : Math.min(images.length - 1, Math.max(0, next));
     zoom = unzoomed;
     index = wrapped;
   }
@@ -253,7 +254,6 @@ A full-screen viewer for one image or a set: zoom (pinch, Ctrl+wheel, double-cli
     else close();
   }
 
-
   // Pointer gestures: one pointer pans when zoomed or swipes when fitted; two pinch.
   const pointers = new Map<number, Point>(); // oxlint-disable-line svelte/prefer-svelte-reactivity -- bookkeeping that nothing renders or derives from.
   type Gesture =
@@ -275,7 +275,10 @@ A full-screen viewer for one image or a set: zoom (pinch, Ctrl+wheel, double-cli
     }
     const [only] = [...pointers.values()];
     if (only === undefined) gesture = undefined;
-    else gesture = zoomed ? { kind: 'pan', start: zoom, origin: only } : { kind: 'swipe', origin: only };
+    else
+      gesture = zoomed
+        ? { kind: 'pan', start: zoom, origin: only }
+        : { kind: 'swipe', origin: only };
   }
 
   function onpointerdown(event: PointerEvent): void {
@@ -292,10 +295,22 @@ A full-screen viewer for one image or a set: zoom (pinch, Ctrl+wheel, double-cli
     const { image, stage: stageSize } = sizes();
     if (gesture?.kind === 'pinch') {
       const pair = twoPointers();
-      if (pair !== undefined) zoom = pinch(gesture.start, gesture.from, pinchGeometry(...pair), maxZoom, image, stageSize);
+      if (pair !== undefined)
+        zoom = pinch(
+          gesture.start,
+          gesture.from,
+          pinchGeometry(...pair),
+          maxZoom,
+          image,
+          stageSize,
+        );
     } else if (gesture?.kind === 'pan') {
       const { start, origin } = gesture;
-      zoom = clampPan({ scale: start.scale, x: start.x + point.x - origin.x, y: start.y + point.y - origin.y }, image, stageSize);
+      zoom = clampPan(
+        { scale: start.scale, x: start.x + point.x - origin.x, y: start.y + point.y - origin.y },
+        image,
+        stageSize,
+      );
     }
   }
 
@@ -349,13 +364,31 @@ A full-screen viewer for one image or a set: zoom (pinch, Ctrl+wheel, double-cli
   style="position: fixed; inset: 0; width: auto; max-width: none; height: auto; max-height: none; display: flex; flex-direction: column;"
 >
   <div class="flex items-center gap-1 p-2">
-    <IconButtonCore label={zoomOutLabel} size="sm" class={onDark} disabled={!zoomed} onclick={() => zoomTo(zoom.scale - zoomStep)}>
+    <IconButtonCore
+      label={zoomOutLabel}
+      size="sm"
+      class={onDark}
+      disabled={!zoomed}
+      onclick={() => zoomTo(zoom.scale - zoomStep)}
+    >
       {#snippet icon()}<ZoomOut class="size-5" />{/snippet}
     </IconButtonCore>
-    <IconButtonCore label={zoomInLabel} size="sm" class={onDark} disabled={zoom.scale >= maxZoom} onclick={() => zoomTo(zoom.scale + zoomStep)}>
+    <IconButtonCore
+      label={zoomInLabel}
+      size="sm"
+      class={onDark}
+      disabled={zoom.scale >= maxZoom}
+      onclick={() => zoomTo(zoom.scale + zoomStep)}
+    >
       {#snippet icon()}<ZoomIn class="size-5" />{/snippet}
     </IconButtonCore>
-    <IconButtonCore label={resetZoomLabel} size="sm" class={onDark} disabled={!zoomed} onclick={() => (zoom = unzoomed)}>
+    <IconButtonCore
+      label={resetZoomLabel}
+      size="sm"
+      class={onDark}
+      disabled={!zoomed}
+      onclick={() => (zoom = unzoomed)}
+    >
       {#snippet icon()}<RotateCcw class="size-5" />{/snippet}
     </IconButtonCore>
     <IconButtonCore label={closeLabel} size="sm" class={[onDark, 'ms-auto']} onclick={close}>
@@ -363,7 +396,9 @@ A full-screen viewer for one image or a set: zoom (pinch, Ctrl+wheel, double-cli
     </IconButtonCore>
   </div>
   {#if current !== undefined}
-    <figure style="position: relative; display: flex; flex: 1 1 0; min-height: 0; flex-direction: column; margin: 0;">
+    <figure
+      style="position: relative; display: flex; flex: 1 1 0; min-height: 0; flex-direction: column; margin: 0;"
+    >
       <!-- Pointer gestures only: every one has a button above or beside the image. -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
@@ -387,7 +422,10 @@ A full-screen viewer for one image or a set: zoom (pinch, Ctrl+wheel, double-cli
           width={current.width}
           height={current.height}
           draggable="false"
-          class={['select-none', gesture === undefined && 'motion-safe:transition-transform motion-safe:duration-150']}
+          class={[
+            'select-none',
+            gesture === undefined && 'motion-safe:transition-transform motion-safe:duration-150',
+          ]}
           style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; transform: translate({zoom.x}px, {zoom.y}px) scale({zoom.scale});"
         />
       </div>

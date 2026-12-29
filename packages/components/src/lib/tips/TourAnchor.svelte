@@ -68,12 +68,21 @@ Marks the element a `Tour` step points at; the step's dialog floats beside it wh
       <span id={`${uid}-position`} class="text-base-content/70 text-xs">
         {tour.labels.position(position.index, position.total)}
       </span>
-      <button type="button" class="btn btn-ghost btn-xs ms-auto" onclick={tour.skip}>{tour.labels.skip}</button>
+      <button type="button" class="btn btn-ghost btn-xs ms-auto" onclick={tour.skip}>
+        {tour.labels.skip}
+      </button>
       <div class="join">
         {#if position.index > 1}
-          <button type="button" class="btn btn-sm join-item" onclick={tour.back}>{tour.labels.back}</button>
+          <button type="button" class="btn btn-sm join-item" onclick={tour.back}>
+            {tour.labels.back}
+          </button>
         {/if}
-        <button bind:this={nextButton} type="button" class="btn btn-primary btn-sm join-item" onclick={tour.next}>
+        <button
+          bind:this={nextButton}
+          type="button"
+          class="btn btn-primary btn-sm join-item"
+          onclick={tour.next}
+        >
           {last ? tour.labels.done : tour.labels.next}
         </button>
       </div>

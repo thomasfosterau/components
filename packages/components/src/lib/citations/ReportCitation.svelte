@@ -71,11 +71,11 @@ A report as "Authors, <cite>Title</cite> (2021) Canberra: Department of X pp 88"
   <cite itemprop="name">{report.title ?? untitledLabel}</cite>
   <CreditList credits={report.editors ?? []} role="editor" {locales} />
   <CreditList credits={report.translators ?? []} role="translator" {locales} />
-  ({#if report.datePublished !== undefined}<Year
-      value={report.datePublished}
-      itemprop="datePublished"
-      {locales}
-    />{:else}{noDateLabel}{/if})
+  ({#if report.datePublished !== undefined}
+    <Year value={report.datePublished} itemprop="datePublished" {locales} />
+  {:else}
+    {noDateLabel}
+  {/if})
   {#if report.publisher !== undefined}
     <Publisher publisher={report.publisher} />
   {/if}

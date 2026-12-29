@@ -60,11 +60,10 @@ An exact number the reader types or nudges, shown locale-formatted (units, perce
     type NumberLocales,
   } from './number-format.ts';
 
-  interface Props
-    extends Omit<
-      HTMLInputAttributes,
-      'value' | 'type' | 'size' | 'min' | 'max' | 'step' | 'inputmode' | 'children'
-    > {
+  interface Props extends Omit<
+    HTMLInputAttributes,
+    'value' | 'type' | 'size' | 'min' | 'max' | 'step' | 'inputmode' | 'children'
+  > {
     /** The number, or `undefined` while the field is empty. Bindable. */
     value?: number | undefined;
     /** The lowest value; also what Home goes to. */

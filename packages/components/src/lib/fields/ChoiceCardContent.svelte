@@ -30,10 +30,14 @@ The inside of a `RadioGroup` or `CheckboxGroup` card: title, description and che
     <span id={titleId} class="font-semibold">{option.label}</span>
   {/if}
   {#if option.description !== undefined}
-    <span id={descriptionId} class={card ? 'sr-only' : 'text-base-content/70 text-sm'}>{option.description}</span>
+    <span id={descriptionId} class={card ? 'sr-only' : 'text-base-content/70 text-sm'}>
+      {option.description}
+    </span>
   {/if}
 </span>
 {#if state.checked}
-  <span class="badge badge-primary badge-sm shrink-0" aria-hidden="true"><Check class="size-3" /></span>
+  <span class="badge badge-primary badge-sm shrink-0" aria-hidden="true">
+    <Check class="size-3" />
+  </span>
 {/if}
 {#if indicatorAtEnd}{@render indicator?.()}{/if}

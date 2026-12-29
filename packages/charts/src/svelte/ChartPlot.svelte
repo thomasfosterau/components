@@ -184,8 +184,10 @@
       font-family={FONT_FAMILY}
       font-size="14"
       font-weight="600"
-      fill="currentColor">{title}</text
+      fill="currentColor"
     >
+      {title}
+    </text>
   {/if}
   <g
     transform="translate({dimensions.margins.left},{dimensions.margins.top})"

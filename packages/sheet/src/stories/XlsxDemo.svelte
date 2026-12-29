@@ -4,7 +4,16 @@
   import { readXLSX, toXLSX, XLSXError, type XLSXWorksheet } from '../lib/xlsx.ts';
 
   const sample = createSheet({
-    cells: { A1: 'Item', B1: 'Cost', A2: 'Seeds', B2: 12, A3: 'Compost', B3: 18, A4: 'Total', B4: '=SUM(B2:B3)' },
+    cells: {
+      A1: 'Item',
+      B1: 'Cost',
+      A2: 'Seeds',
+      B2: 12,
+      A3: 'Compost',
+      B3: 18,
+      A4: 'Total',
+      B4: '=SUM(B2:B3)',
+    },
   });
 
   let worksheets = $state.raw<readonly XLSXWorksheet[]>([]);
@@ -68,6 +77,6 @@
     {/if}
     <button type="button" class="btn" onclick={save}>Save as XLSX</button>
   </div>
-  <p role="alert" class="text-sm text-error">{error}</p>
+  <p role="alert" class="text-error text-sm">{error}</p>
   <Sheet {sheet} label={name} style="height: 420px" />
 </div>

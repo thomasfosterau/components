@@ -21,8 +21,16 @@
   <PanelWorkspace label="Garden plan" class="bg-base-200 rounded-box h-[28rem] p-2">
     <FloatingPanel title="Layers" rect={{ x: 16, y: 16, width: 240, height: 180 }}>
       <ul class="flex flex-col gap-1 text-sm">
-        <li><label class="flex gap-2"><input type="checkbox" class="checkbox checkbox-sm" checked /> Beds</label></li>
-        <li><label class="flex gap-2"><input type="checkbox" class="checkbox checkbox-sm" /> Irrigation</label></li>
+        <li>
+          <label class="flex gap-2">
+            <input type="checkbox" class="checkbox checkbox-sm" checked /> Beds
+          </label>
+        </li>
+        <li>
+          <label class="flex gap-2">
+            <input type="checkbox" class="checkbox checkbox-sm" /> Irrigation
+          </label>
+        </li>
       </ul>
     </FloatingPanel>
     <FloatingPanel title="Legend" rect={{ x: 280, y: 40, width: 220, height: 160 }}>

@@ -23,9 +23,7 @@ One `JsonView` row: the key, then a typed value or a container's size. Internal.
     text: string;
     truncated: boolean;
     moreLabel: string;
-    renderValue?:
-      | Snippet<[{ value: unknown; path: readonly JsonPathSegment[] }]>
-      | undefined;
+    renderValue?: Snippet<[{ value: unknown; path: readonly JsonPathSegment[] }]> | undefined;
   }
 
   let {
@@ -56,7 +54,31 @@ One `JsonView` row: the key, then a typed value or a container's size. Internal.
 </script>
 
 {#snippet primitive()}
-  {#if renderValue}{@render renderValue({ value: entry.value, path: entry.path })}{:else if entry.kind === 'string'}<span aria-hidden="true">"</span><Highlight {text} {query} /><span aria-hidden="true">"</span>{#if truncated}{' '}<span class="link link-primary">{moreLabel}</span>{/if}{:else}<Highlight text={entry.kind === 'null' ? 'null' : String(entry.value)} {query} />{/if}
+  {#if renderValue}
+    {@render renderValue({ value: entry.value, path: entry.path })}
+  {:else if entry.kind === 'string'}
+    <span aria-hidden="true">"</span><Highlight {text} {query} /><span aria-hidden="true">
+      "
+    </span>{#if truncated}{' '}<span class="link link-primary">{moreLabel}</span>{/if}
+  {:else}
+    <Highlight text={entry.kind === 'null' ? 'null' : String(entry.value)} {query} />
+  {/if}
 {/snippet}
 
-<span class="min-w-0 truncate font-mono text-sm" data-json-path={path}><span class={keyClass}><Highlight text={keyLabel} {query} /></span>{#if entry.kind === 'object' || entry.kind === 'array'}<span class="sr-only">, {typeLabel},</span> <span aria-hidden="true" class="text-base-content/70">{brackets[0]}</span><span class={valueClasses[entry.kind]}>{sizeLabel}</span><span aria-hidden="true" class="text-base-content/70">{brackets[1]}</span>{:else}<span class="text-base-content/70">:</span> <span class={valueClasses[entry.kind]}>{#if entry.kind === 'circular'}{circularLabel}{:else}{@render primitive()}{/if}</span><span class="sr-only">, {typeLabel}</span>{/if}</span>
+<span class="min-w-0 truncate font-mono text-sm" data-json-path={path}>
+  <span class={keyClass}><Highlight text={keyLabel} {query} /></span>{#if
+    entry.kind === 'object' || entry.kind === 'array'
+  }
+    <span class="sr-only">, {typeLabel},</span>
+    <span aria-hidden="true" class="text-base-content/70">{brackets[0]}</span><span
+      class={valueClasses[entry.kind]}
+    >
+      {sizeLabel}
+    </span><span aria-hidden="true" class="text-base-content/70">{brackets[1]}</span>
+  {:else}
+    <span class="text-base-content/70">:</span>
+    <span class={valueClasses[entry.kind]}>
+      {#if entry.kind === 'circular'}{circularLabel}{:else}{@render primitive()}{/if}
+    </span><span class="sr-only">, {typeLabel}</span>
+  {/if}
+</span>

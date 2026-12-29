@@ -18,7 +18,7 @@ A bare desktop window drawn around its content, on daisyUI's `mockup-window`.
 </script>
 
 <div {...rest} class={['mockup-window border border-base-300 bg-base-100', className]}>
-  <div class="border-t border-base-300 bg-base-200">
+  <div class="border-base-300 bg-base-200 border-t">
     {@render children()}
   </div>
 </div>

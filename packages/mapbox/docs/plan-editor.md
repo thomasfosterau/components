@@ -27,13 +27,20 @@
   let history = $state(emptyHistory<MapShape>());
 </script>
 
-<MapEditor {doc} {selected} tool="draw-polygon" label="Site plan"
+<MapEditor
+  {doc}
+  {selected}
+  tool="draw-polygon"
+  label="Site plan"
   onDocChange={(next, edit) => {
     doc = next;
     if (edit.committed) history = recordEdit(history, edit.transform, edit.transform.type);
   }}
-  onselect={(ids) => { selected = ids; }}
-  newShape={(kind, at) => blankShape(kind, crypto.randomUUID(), at)} />
+  onselect={(ids) => {
+    selected = ids;
+  }}
+  newShape={(kind, at) => blankShape(kind, crypto.randomUUID(), at)}
+/>
 ```
 
 `blankShape` gives a shape neutral styling; a page with a house style returns its own from `newShape`. Without `newShape`, drawing is off.

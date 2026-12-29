@@ -28,9 +28,16 @@
     { id: 'archive', label: 'Archive' },
   ];
 
-  const sections = ['Overview', 'Plantings', 'Harvests', 'Soil tests', 'Watering', 'Pests', 'Photos', 'Notes'].map(
-    (label) => ({ value: label.toLowerCase(), label, href: `#${label.toLowerCase()}` }),
-  );
+  const sections = [
+    'Overview',
+    'Plantings',
+    'Harvests',
+    'Soil tests',
+    'Watering',
+    'Pests',
+    'Photos',
+    'Notes',
+  ].map((label) => ({ value: label.toLowerCase(), label, href: `#${label.toLowerCase()}` }));
 
   const trail = [
     { label: 'Home', href: '#' },
@@ -64,7 +71,13 @@
     <div class="flex flex-col gap-6">
       {#each widths as width (width)}
         <div style="width: {width}px;">
-          <Tabs mode="links" items={sections} value="photos" label="Bed sections, {width}px" overflow />
+          <Tabs
+            mode="links"
+            items={sections}
+            value="photos"
+            label="Bed sections, {width}px"
+            overflow
+          />
         </div>
       {/each}
     </div>

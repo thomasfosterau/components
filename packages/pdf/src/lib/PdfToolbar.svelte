@@ -1,6 +1,16 @@
 <!-- @component A `PdfViewer`'s toolbar: pages, zoom, search, the sidebar, download and print. Left and Right move between its buttons. -->
 <script lang="ts">
-  import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Download, Minus, PanelLeft, Plus, Printer } from '@lucide/svelte';
+  import {
+    ChevronDown,
+    ChevronLeft,
+    ChevronRight,
+    ChevronUp,
+    Download,
+    Minus,
+    PanelLeft,
+    Plus,
+    Printer,
+  } from '@lucide/svelte';
   import type { PdfZoom } from './document.ts';
   import type { PdfLabels } from './labels.ts';
   import { zoomChoice, zoomChoices, moveFocus } from './toolbar.ts';
@@ -71,10 +81,34 @@
   onkeydown={moveFocus}
 >
   {#if sidebar !== undefined}
-    <button type="button" class={button} aria-label={labels.sidebarLabel} aria-pressed={sidebar} onclick={onsidebar}><PanelLeft class="size-4" aria-hidden="true" /></button>
+    <button
+      type="button"
+      class={button}
+      aria-label={labels.sidebarLabel}
+      aria-pressed={sidebar}
+      onclick={onsidebar}
+    >
+      <PanelLeft class="size-4" aria-hidden="true" />
+    </button>
   {/if}
-  <button type="button" class={button} aria-label={labels.previousPageLabel} disabled={page <= 1} onclick={() => ongotopage(page - 1)}><ChevronLeft class="size-4" aria-hidden="true" /></button>
-  <button type="button" class={button} aria-label={labels.nextPageLabel} disabled={page >= total} onclick={() => ongotopage(page + 1)}><ChevronRight class="size-4" aria-hidden="true" /></button>
+  <button
+    type="button"
+    class={button}
+    aria-label={labels.previousPageLabel}
+    disabled={page <= 1}
+    onclick={() => ongotopage(page - 1)}
+  >
+    <ChevronLeft class="size-4" aria-hidden="true" />
+  </button>
+  <button
+    type="button"
+    class={button}
+    aria-label={labels.nextPageLabel}
+    disabled={page >= total}
+    onclick={() => ongotopage(page + 1)}
+  >
+    <ChevronRight class="size-4" aria-hidden="true" />
+  </button>
   <label class="flex items-center gap-1 text-sm">
     <span class="sr-only">{labels.pageNumberLabel}</span>
     <input
@@ -95,12 +129,21 @@
     <span aria-hidden="true">{labels.pageCountLabel(total)}</span>
   </label>
   <span class="mx-1"></span>
-  <button type="button" class={button} aria-label={labels.zoomOutLabel} onclick={() => onstepzoom(-1)}><Minus class="size-4" aria-hidden="true" /></button>
+  <button
+    type="button"
+    class={button}
+    aria-label={labels.zoomOutLabel}
+    onclick={() => onstepzoom(-1)}
+  >
+    <Minus class="size-4" aria-hidden="true" />
+  </button>
   <select
     class="select select-sm w-32"
     aria-label={labels.zoomLabel}
     value={zoomChoice(zoom, scale)}
-    onchange={(event) => onzoom(choices.find((choice) => choice.value === event.currentTarget.value)?.zoom ?? zoom)}
+    onchange={(event) =>
+      onzoom(choices.find((choice) => choice.value === event.currentTarget.value)?.zoom ?? zoom)
+    }
   >
     {#each choices as choice (choice.value)}
       <option value={choice.value}>{choice.label}</option>
@@ -109,7 +152,14 @@
       <option value={zoomChoice(zoom, scale)}>{Math.round(zoom * 100)}%</option>
     {/if}
   </select>
-  <button type="button" class={button} aria-label={labels.zoomInLabel} onclick={() => onstepzoom(1)}><Plus class="size-4" aria-hidden="true" /></button>
+  <button
+    type="button"
+    class={button}
+    aria-label={labels.zoomInLabel}
+    onclick={() => onstepzoom(1)}
+  >
+    <Plus class="size-4" aria-hidden="true" />
+  </button>
   {#if search}
     <span class="mx-1"></span>
     <input
@@ -128,15 +178,33 @@
         }
       }}
     />
-    <button type="button" class={button} aria-label={labels.previousMatchLabel} onclick={() => onmatch(-1)}><ChevronUp class="size-4" aria-hidden="true" /></button>
-    <button type="button" class={button} aria-label={labels.nextMatchLabel} onclick={() => onmatch(1)}><ChevronDown class="size-4" aria-hidden="true" /></button>
+    <button
+      type="button"
+      class={button}
+      aria-label={labels.previousMatchLabel}
+      onclick={() => onmatch(-1)}
+    >
+      <ChevronUp class="size-4" aria-hidden="true" />
+    </button>
+    <button
+      type="button"
+      class={button}
+      aria-label={labels.nextMatchLabel}
+      onclick={() => onmatch(1)}
+    >
+      <ChevronDown class="size-4" aria-hidden="true" />
+    </button>
     <span id="{id}-status" role="status" class="min-w-20 text-sm">{status}</span>
   {/if}
   <span class="flex-1"></span>
   {#if download}
-    <button type="button" class={button} aria-label={labels.downloadLabel} onclick={ondownload}><Download class="size-4" aria-hidden="true" /></button>
+    <button type="button" class={button} aria-label={labels.downloadLabel} onclick={ondownload}>
+      <Download class="size-4" aria-hidden="true" />
+    </button>
   {/if}
   {#if print}
-    <button type="button" class={button} aria-label={labels.printLabel} onclick={onprint}><Printer class="size-4" aria-hidden="true" /></button>
+    <button type="button" class={button} aria-label={labels.printLabel} onclick={onprint}>
+      <Printer class="size-4" aria-hidden="true" />
+    </button>
   {/if}
 </div>
