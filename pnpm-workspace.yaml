@@ -8,11 +8,11 @@ catalogMode: strict
 
 catalog:
   # alchemy.run.ts only. Each `@alchemy.run/*` peers on the exact `alchemy`, so they move together.
-  '@alchemy.run/cloudflare': 2.0.0-beta.87
-  '@alchemy.run/github': 2.0.0-beta.87
+  '@alchemy.run/cloudflare': 2.0.0-beta.88
+  '@alchemy.run/github': 2.0.0-beta.88
   # alchemy.run.ts's security settings.
   '@thomasfosterau/alchemy-github': ^0.3.2
-  alchemy: 2.0.0-beta.87
+  alchemy: 2.0.0-beta.88
   # The alchemy CLI's peer for alchemy.run.ts; moves with `effect`.
   '@effect/platform-node': 4.1.6
   # A required peer of bits-ui, made a dependency of packages/components so consumers needn't know it.
