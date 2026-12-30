@@ -49,7 +49,7 @@ catalog:
   '@thomasfosterau/effect-document': ^0.9.0
   # effect-document's optional peer for its readers; packages/import's suite reads CSV with it.
   '@thomasfosterau/effect-parse': ^0.11.0
-  '@lucide/svelte': ^1.80.0
+  '@lucide/svelte': ^1.96.0
   # DEV/BROWSER conditions, resolved by the consumer's bundler; Svelte itself depends on it.
   esm-env: ^1.2.2
   '@types/d3-scale': ^4.0.9
@@ -75,7 +75,7 @@ catalog:
   '@types/node': ^26.6.11
   # Pins `vitest` exactly, so it follows the `vitest` entry below.
   '@vitest/browser-playwright': 5.1.2
-  bits-ui: ^2.22.0
+  bits-ui: ^2.24.4
   daisyui: ^5.8.2
   # Exact: each release expects one Chromium revision. 1.56.1–1.59.x hang
   # extracting the browser on Node >= 26.1.0.
