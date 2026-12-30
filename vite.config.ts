@@ -96,7 +96,7 @@ export default defineConfig({
       'fallow:ci': {
         command: [
           'vp exec fallow architecture --quiet',
-          'bash -c \'vp exec fallow audit --only dead-code,architecture --base "${FALLOW_AUDIT_BASE:-origin/trunk}" --quiet\'',
+          'bash -c \'vp exec fallow audit --only-analyses dead-code,architecture --base "${FALLOW_AUDIT_BASE:-origin/trunk}" --quiet\'',
         ],
         cache: false,
       },
