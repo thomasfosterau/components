@@ -38,7 +38,7 @@ catalog:
   'pdfjs-dist': ^6.5.438
   '@changesets/cli': ^3.2.0
   # Optional peer of `/entity-form`; a devDependency for its suite and story.
-  '@thomasfosterau/effect-forms-svelte': ^0.9.0
+  '@thomasfosterau/effect-forms-svelte': ^0.10.0
   effect: 4.2.1
   # Loaded by oxlint as a JS plugin: only its script-level rules run there.
   eslint-plugin-svelte: 3.24.1
