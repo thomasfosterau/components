@@ -1,7 +1,7 @@
 {
   "$schema": "https://www.schemastore.org/package",
   "name": "@thomasfosterau/components-maplibre",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "The MapLibre GL engine for @thomasfosterau/components/maps: interactive maps from any MapLibre style, with no account or token",
   "keywords": [
     "accessibility",
