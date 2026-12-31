@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import VStack from '../../lib/layout/VStack.svelte';
 
   const { Story } = defineMeta({ title: 'Layout/VStack', component: VStack });

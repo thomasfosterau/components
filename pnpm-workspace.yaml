@@ -62,14 +62,13 @@ catalog:
   '@thomasfosterau/effect-richtext': ^0.13.0
   vega: ^6.4.6
   vega-lite: ^6.4.3
-  '@storybook/addon-a11y': ^10.6.9
-  '@storybook/addon-vitest': 10.6.9
-  '@storybook/addon-svelte-csf': ^5.1.6
-  '@storybook/sveltekit': ^10.6.9
+  '@storybook/addon-a11y': ^11.1.2
+  '@storybook/addon-vitest': ^11.1.2
+  '@storybook/sveltekit': ^11.1.2
   # Build-time only: `svelte-kit sync` and `svelte-package`.
-  '@sveltejs/kit': 3.4.1
-  '@sveltejs/package': 3.0.3
-  '@sveltejs/vite-plugin-svelte': ^7.3.2
+  '@sveltejs/kit': 3.7.0
+  '@sveltejs/package': 4.0.1
+  '@sveltejs/vite-plugin-svelte': ^7.4.0
   '@tailwindcss/vite': ^4.3.5
   '@testing-library/jest-dom': ^8.0.0
   '@types/node': ^26.6.11
@@ -79,10 +78,10 @@ catalog:
   daisyui: ^5.8.3
   # Exact: each release expects one Chromium revision. 1.56.1–1.59.x hang
   # extracting the browser on Node >= 26.1.0.
-  playwright: 1.65.1
-  storybook: ^10.6.9
-  svelte-check: ^4.7.8
-  svelte: ^5.59.2
+  playwright: 1.66.1
+  storybook: ^11.1.2
+  svelte-check: ^4.8.2
+  svelte: ^5.63.1
   tailwindcss: ^4.3.5
   # TS6 under the `typescript` name, for svelte-check (which needs the JS API).
   typescript: 'npm:@typescript/typescript6@6.0.2'
@@ -125,9 +124,8 @@ catalogs:
 
 # Singletons whose duplication would break at runtime, not in any gate.
 overrides:
-  # One copy, at the release `@alchemy.run/github` beta.87 uses. Move it with
-  # alchemy; beta.88 uses the one alchemy-github asks for, so drop it then.
-  '@thomasfosterau/alchemy-github>@distilled.cloud/github': 1.0.0-rc.20
+  # One copy, at the release `@alchemy.run/github` uses. Move it with alchemy.
+  '@thomasfosterau/alchemy-github>@distilled.cloud/github': 1.0.0-rc.23
   svelte: 'catalog:'
   '@sveltejs/kit': 'catalog:'
   # CodeMirror checks extensions and facets by identity: two copies of either

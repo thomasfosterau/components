@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import DiffText from '../../lib/data/DiffText.svelte';
   import type { DiffSegment } from '../../lib/data/diff.ts';
 

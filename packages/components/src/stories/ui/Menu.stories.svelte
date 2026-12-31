@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { Leaf, Sprout } from '@lucide/svelte';
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Menu from '../../lib/ui/Menu.svelte';
   import MenuItem from '../../lib/ui/MenuItem.svelte';
   import MenuSeparator from '../../lib/ui/MenuSeparator.svelte';

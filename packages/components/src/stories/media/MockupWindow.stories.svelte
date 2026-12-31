@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import MockupWindow from '../../lib/media/MockupWindow.svelte';
 
   const { Story } = defineMeta({

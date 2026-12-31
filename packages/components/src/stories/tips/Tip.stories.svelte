@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Tip from '../../lib/tips/Tip.svelte';
   import { createTipStore, memoryTipStorage } from '../../lib/tips/tip-store.svelte.ts';
   import type { TipConfig } from '../../lib/tips/types.ts';

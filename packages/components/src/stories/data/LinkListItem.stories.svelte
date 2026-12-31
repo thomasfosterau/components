@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import LinkListItem from '../../lib/data/LinkListItem.svelte';
   import DateTime from '../../lib/formatting/DateTime.svelte';
 

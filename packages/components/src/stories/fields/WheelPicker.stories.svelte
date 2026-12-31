@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import { CalendarDate, Time } from '@internationalized/date';
   import DateWheel from '../../lib/fields/DateWheel.svelte';
   import FormField from '../../lib/fields/FormField.svelte';

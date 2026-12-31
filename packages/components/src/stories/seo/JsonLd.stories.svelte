@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import JsonLd from '../../lib/seo/JsonLd.svelte';
   import HeadInspector from './HeadInspector.svelte';
 

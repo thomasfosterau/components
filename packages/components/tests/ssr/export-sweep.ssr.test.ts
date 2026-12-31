@@ -39,7 +39,7 @@ const entries: Entry[] = Object.entries(exportEntries).flatMap(([name, target]) 
   const source = resolve(
     packageRoot,
     'src/lib',
-    target.default.replace(/^\.\/dist\//, '').replace(/\.js$/, '.ts'),
+    target.default.replace(/^\.\/dist\/src\//, '').replace(/\.js$/, '.ts'),
   );
   return [{ name, source }];
 });

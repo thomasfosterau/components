@@ -6,6 +6,7 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite-plus';
+import { svelteCheck } from '../../scripts/svelte-check.ts';
 
 /**
  * Input fingerprint for this package's cached tasks: everything the task can
@@ -39,8 +40,7 @@ export default defineConfig({
         },
       },
       check: {
-        command:
-          'tsc -p tsconfig.json && tsc -p tsconfig.pure.json && svelte-check --fail-on-warnings --tsconfig ./tsconfig.svelte.json',
+        command: `tsc -p tsconfig.json && tsc -p tsconfig.pure.json && ${svelteCheck('tsconfig.svelte.json')}`,
         cache: {
           input: cacheInputs,
           output: [],

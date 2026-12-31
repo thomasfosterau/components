@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import { CalendarPlus, MapPin, Share2 } from '@lucide/svelte';
   import ActionChip from '../../lib/ui/ActionChip.svelte';
   import ChipGroup from '../../lib/ui/ChipGroup.svelte';

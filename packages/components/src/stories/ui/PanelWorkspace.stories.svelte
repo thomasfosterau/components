@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import FloatingPanel from '../../lib/ui/FloatingPanel.svelte';
   import PanelWorkspace from '../../lib/ui/PanelWorkspace.svelte';
 

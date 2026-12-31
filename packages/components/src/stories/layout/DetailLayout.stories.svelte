@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Breadcrumbs from '../../lib/layout/Breadcrumbs.svelte';
   import DetailLayout from '../../lib/layout/DetailLayout.svelte';
   import Main from '../../lib/layout/Main.svelte';

@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import EventCalendar from '../../lib/calendar/EventCalendar.svelte';
   import type { CalendarEvent } from '../../lib/calendar/events.ts';
 

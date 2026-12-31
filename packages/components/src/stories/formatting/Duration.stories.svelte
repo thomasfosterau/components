@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Countdown from '../../lib/formatting/Countdown.svelte';
   import Duration from '../../lib/formatting/Duration.svelte';
 

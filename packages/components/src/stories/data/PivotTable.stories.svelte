@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import PivotTable from '../../lib/data/PivotTable.svelte';
   import PivotTableDemo from './PivotTableDemo.svelte';
 

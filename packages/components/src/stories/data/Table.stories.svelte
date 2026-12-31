@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Table from '../../lib/data/Table.svelte';
   import type { SortState, TableBulkActions, TableColumn } from '../../lib/data/table-types.ts';
   import Badge from '../../lib/ui/Badge.svelte';

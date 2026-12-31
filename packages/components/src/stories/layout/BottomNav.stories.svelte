@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { Bell, Leaf, Sprout, User } from '@lucide/svelte';
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import BottomNav from '../../lib/layout/BottomNav.svelte';
   import type { NavDestination } from '../../lib/layout/nav-destination.ts';
   import BottomNavItem from '../../lib/layout/BottomNavItem.svelte';

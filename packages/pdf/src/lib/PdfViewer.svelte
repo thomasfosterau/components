@@ -165,6 +165,8 @@
       goTo(target);
     }
   };
+
+  const statusHidden = $derived(pdf.status === 'ready' && !pdf.noText);
 </script>
 
 <!-- fallow-ignore-next-line complexity -->
@@ -250,7 +252,7 @@
       {/if}
     </div>
   </div>
-  <p role="status" class="pdf-status text-sm" class:sr-only={pdf.status === 'ready' && !pdf.noText}>
+  <p role="status" class={['pdf-status text-sm', statusHidden && 'sr-only']}>
     {#if pdf.status === 'loading'}
       {labels.loadingLabel}
     {:else if pdf.status === 'error'}

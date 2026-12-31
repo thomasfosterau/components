@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import DashboardGrid from '../../lib/layout/DashboardGrid.svelte';
   import type { DashboardTile, TileLayout } from '../../lib/layout/dashboard.ts';
 

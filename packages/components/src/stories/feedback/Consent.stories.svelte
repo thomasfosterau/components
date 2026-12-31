@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import ConsentBanner from '../../lib/feedback/ConsentBanner.svelte';
   import ConsentSettings from '../../lib/feedback/ConsentSettings.svelte';
   import { createConsent, type ConsentChoice } from '../../lib/feedback/consent.svelte.ts';

@@ -35,6 +35,7 @@ test('picks one node by keyboard and closes', async () => {
 test('with leavesOnly, a parent cannot be picked', async () => {
   const screen = await render(TreeSelectFixture, { searchable: false, leavesOnly: true });
   await userEvent.click(screen.getByRole('combobox'));
+  await expect.element(screen.getByRole('treeitem', { name: 'Zone A' })).toHaveFocus();
 
   await userEvent.keyboard(' ');
 
@@ -48,6 +49,8 @@ test('multiple: checking a parent checks its leaves, and unchecking one makes it
   const screen = await render(TreeSelectFixture, { multiple: true, searchable: false });
   await userEvent.click(screen.getByRole('combobox'));
   const zone = screen.getByRole('treeitem', { name: 'Zone A' });
+  // Before the tree takes focus, a space would press the trigger and close it.
+  await expect.element(zone).toHaveFocus();
 
   await userEvent.keyboard(' ');
   await expect.element(zone).toHaveAttribute('aria-checked', 'true');
@@ -76,6 +79,7 @@ test('reports a whole subtree by its leaves under strategy="leaf"', async () => 
 test('filters to matches and their ancestors, announcing the count', async () => {
   const screen = await render(TreeSelectFixture, {});
   await userEvent.click(screen.getByRole('combobox'));
+  await expect.element(screen.getByRole('searchbox')).toHaveFocus();
 
   await userEvent.keyboard('bed 3');
 

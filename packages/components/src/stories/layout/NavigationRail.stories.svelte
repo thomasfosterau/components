@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { Bell, BellRing, Leaf, Pencil, Settings, Sprout } from '@lucide/svelte';
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import { setComponentsContext } from '../../lib/context.svelte.ts';
   import NavigationRail from '../../lib/layout/NavigationRail.svelte';
   import type { NavDestination } from '../../lib/layout/nav-destination.ts';

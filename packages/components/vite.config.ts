@@ -8,6 +8,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite-plus';
 import { browserSuite } from '../../scripts/browser-suite.ts';
+import { svelteCheck } from '../../scripts/svelte-check.ts';
 
 /**
  * Input fingerprint for this package's cached tasks: everything the task can
@@ -61,7 +62,7 @@ export default defineConfig({
       },
       // `src/` (stories included), `tests/` and `.storybook/`.
       check: {
-        command: 'svelte-check --fail-on-warnings --tsconfig ./tsconfig.json',
+        command: svelteCheck('tsconfig.json'),
         dependsOn: [{ task: 'check', from: 'dependencies' }, 'sync'],
         cache: {
           input: cacheInputs,

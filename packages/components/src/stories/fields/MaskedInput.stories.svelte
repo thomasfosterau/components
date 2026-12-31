@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import FormField from '../../lib/fields/FormField.svelte';
   import { cardBrand, luhnValid, maskPresets } from '../../lib/fields/mask.ts';
   import MaskedInput from '../../lib/fields/MaskedInput.svelte';

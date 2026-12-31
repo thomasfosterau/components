@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { Bell, Leaf, Settings, Sprout } from '@lucide/svelte';
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import { setComponentsContext } from '../../lib/context.svelte.ts';
   import AppShell from '../../lib/layout/AppShell.svelte';
   import Sidebar from '../../lib/layout/Sidebar.svelte';

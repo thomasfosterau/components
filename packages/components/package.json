@@ -27,95 +27,95 @@
   ],
   "type": "module",
   "sideEffects": false,
-  "types": "./dist/index.d.ts",
-  "svelte": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "svelte": "./dist/src/index.js",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "svelte": "./dist/index.js",
-      "default": "./dist/index.js"
+      "types": "./dist/types/index.d.ts",
+      "svelte": "./dist/src/index.js",
+      "default": "./dist/src/index.js"
     },
     "./citations": {
-      "types": "./dist/citations/index.d.ts",
-      "svelte": "./dist/citations/index.js",
-      "default": "./dist/citations/index.js"
+      "types": "./dist/types/citations/index.d.ts",
+      "svelte": "./dist/src/citations/index.js",
+      "default": "./dist/src/citations/index.js"
     },
     "./canvas": {
-      "types": "./dist/canvas/index.d.ts",
-      "svelte": "./dist/canvas/index.js",
-      "default": "./dist/canvas/index.js"
+      "types": "./dist/types/canvas/index.d.ts",
+      "svelte": "./dist/src/canvas/index.js",
+      "default": "./dist/src/canvas/index.js"
     },
     "./maps": {
-      "types": "./dist/maps/index.d.ts",
-      "svelte": "./dist/maps/index.js",
-      "default": "./dist/maps/index.js"
+      "types": "./dist/types/maps/index.d.ts",
+      "svelte": "./dist/src/maps/index.js",
+      "default": "./dist/src/maps/index.js"
     },
     "./testing": {
-      "types": "./dist/testing/index.d.ts",
-      "svelte": "./dist/testing/index.js",
-      "default": "./dist/testing/index.js"
+      "types": "./dist/types/testing/index.d.ts",
+      "svelte": "./dist/src/testing/index.js",
+      "default": "./dist/src/testing/index.js"
     },
     "./charts": {
-      "types": "./dist/charts/index.d.ts",
-      "svelte": "./dist/charts/index.js",
-      "default": "./dist/charts/index.js"
+      "types": "./dist/types/charts/index.d.ts",
+      "svelte": "./dist/src/charts/index.js",
+      "default": "./dist/src/charts/index.js"
     },
     "./tips": {
-      "types": "./dist/tips/index.d.ts",
-      "svelte": "./dist/tips/index.js",
-      "default": "./dist/tips/index.js"
+      "types": "./dist/types/tips/index.d.ts",
+      "svelte": "./dist/src/tips/index.js",
+      "default": "./dist/src/tips/index.js"
     },
     "./dates": {
-      "types": "./dist/fields/dates.d.ts",
-      "svelte": "./dist/fields/dates.js",
-      "default": "./dist/fields/dates.js"
+      "types": "./dist/types/fields/dates.d.ts",
+      "svelte": "./dist/src/fields/dates.js",
+      "default": "./dist/src/fields/dates.js"
     },
     "./color-picker": {
-      "types": "./dist/fields/color-picker.d.ts",
-      "svelte": "./dist/fields/color-picker.js",
-      "default": "./dist/fields/color-picker.js"
+      "types": "./dist/types/fields/color-picker.d.ts",
+      "svelte": "./dist/src/fields/color-picker.js",
+      "default": "./dist/src/fields/color-picker.js"
     },
     "./hotkeys": {
-      "types": "./dist/hotkeys/index.d.ts",
-      "svelte": "./dist/hotkeys/index.js",
-      "default": "./dist/hotkeys/index.js"
+      "types": "./dist/types/hotkeys/index.d.ts",
+      "svelte": "./dist/src/hotkeys/index.js",
+      "default": "./dist/src/hotkeys/index.js"
     },
     "./seo": {
-      "types": "./dist/seo/index.d.ts",
-      "svelte": "./dist/seo/index.js",
-      "default": "./dist/seo/index.js"
+      "types": "./dist/types/seo/index.d.ts",
+      "svelte": "./dist/src/seo/index.js",
+      "default": "./dist/src/seo/index.js"
     },
     "./entity-form": {
-      "types": "./dist/forms/entity-form.d.ts",
-      "svelte": "./dist/forms/entity-form.js",
-      "default": "./dist/forms/entity-form.js"
+      "types": "./dist/types/forms/entity-form.d.ts",
+      "svelte": "./dist/src/forms/entity-form.js",
+      "default": "./dist/src/forms/entity-form.js"
     },
     "./toaster-service": {
-      "types": "./dist/feedback/toaster-service.d.ts",
-      "svelte": "./dist/feedback/toaster-service.js",
-      "default": "./dist/feedback/toaster-service.js"
+      "types": "./dist/types/feedback/toaster-service.d.ts",
+      "svelte": "./dist/src/feedback/toaster-service.js",
+      "default": "./dist/src/feedback/toaster-service.js"
     },
     "./calendar": {
-      "types": "./dist/calendar/index.d.ts",
-      "svelte": "./dist/calendar/index.js",
-      "default": "./dist/calendar/index.js"
+      "types": "./dist/types/calendar/index.d.ts",
+      "svelte": "./dist/src/calendar/index.js",
+      "default": "./dist/src/calendar/index.js"
     },
     "./qr": {
-      "types": "./dist/media/qr/index.d.ts",
-      "svelte": "./dist/media/qr/index.js",
-      "default": "./dist/media/qr/index.js"
+      "types": "./dist/types/media/qr/index.d.ts",
+      "svelte": "./dist/src/media/qr/index.js",
+      "default": "./dist/src/media/qr/index.js"
     },
     "./context-menu": {
-      "types": "./dist/ui/context-menu.d.ts",
-      "svelte": "./dist/ui/context-menu.js",
-      "default": "./dist/ui/context-menu.js"
+      "types": "./dist/types/ui/context-menu.d.ts",
+      "svelte": "./dist/src/ui/context-menu.js",
+      "default": "./dist/src/ui/context-menu.js"
     },
     "./menubar": {
-      "types": "./dist/ui/menubar.d.ts",
-      "svelte": "./dist/ui/menubar.js",
-      "default": "./dist/ui/menubar.js"
+      "types": "./dist/types/ui/menubar.d.ts",
+      "svelte": "./dist/src/ui/menubar.js",
+      "default": "./dist/src/ui/menubar.js"
     },
-    "./theme.css": "./dist/theme.css"
+    "./theme.css": "./dist/src/theme.css"
   },
   "dependencies": {
     "@internationalized/date": "catalog:",
@@ -126,7 +126,6 @@
   "devDependencies": {
     "@effect/vitest": "catalog:",
     "@storybook/addon-a11y": "catalog:",
-    "@storybook/addon-svelte-csf": "catalog:",
     "@storybook/addon-vitest": "catalog:",
     "@storybook/sveltekit": "catalog:",
     "@sveltejs/kit": "catalog:",

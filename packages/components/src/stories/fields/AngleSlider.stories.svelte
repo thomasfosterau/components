@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import AngleSlider from '../../lib/fields/AngleSlider.svelte';
   import FormField from '../../lib/fields/FormField.svelte';
   import NumberField from '../../lib/fields/NumberField.svelte';

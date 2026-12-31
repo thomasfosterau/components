@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import FilterBar from '../../lib/layout/FilterBar.svelte';
 
   const { Story } = defineMeta({

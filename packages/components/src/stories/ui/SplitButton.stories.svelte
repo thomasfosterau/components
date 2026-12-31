@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import { Download } from '@lucide/svelte';
   import MenuItem from '../../lib/ui/MenuItem.svelte';
   import MenuSeparator from '../../lib/ui/MenuSeparator.svelte';

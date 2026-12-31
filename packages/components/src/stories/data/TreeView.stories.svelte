@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import { SvelteSet } from 'svelte/reactivity';
   import TreeView from '../../lib/data/TreeView.svelte';
   import type { TreeNode, TreeRowState } from '../../lib/data/tree-view.ts';

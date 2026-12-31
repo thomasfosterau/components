@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { ChevronDown } from '@lucide/svelte';
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Slider from '../../lib/fields/Slider.svelte';
   import Button from '../../lib/ui/Button.svelte';
   import DirectionProvider from '../../lib/ui/DirectionProvider.svelte';

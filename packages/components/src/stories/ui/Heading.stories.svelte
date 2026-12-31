@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Heading from '../../lib/ui/Heading.svelte';
 
   const { Story } = defineMeta({

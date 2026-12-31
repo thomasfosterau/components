@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import ImportMapper from '../svelte/ImportMapper.svelte';
   import type { ImportPreset, ImportResult } from '../svelte/index.ts';
   import {

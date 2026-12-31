@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Autocomplete from '../../lib/fields/Autocomplete.svelte';
 
   const { Story } = defineMeta({

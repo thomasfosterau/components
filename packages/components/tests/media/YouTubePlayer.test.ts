@@ -19,8 +19,16 @@ const takeOver = async (container: HTMLElement) => {
   if (frame === null) throw new Error('no player iframe');
   const src = new URL(frame.src);
   // Its own URL shows the frame has arrived: a `load` event can be YouTube's page finishing first.
-  frame.srcdoc = '<!doctype html>';
-  await expect.poll(() => frame.contentDocument?.URL).toBe('about:srcdoc');
+  // In WebKit, YouTube's page can still commit over the first one, so ask again until it holds.
+  await expect
+    .poll(
+      () => {
+        if (frame.contentDocument?.URL !== 'about:srcdoc') frame.srcdoc = '<!doctype html>';
+        return frame.contentDocument?.URL;
+      },
+      { interval: 250 },
+    )
+    .toBe('about:srcdoc');
   await expect.poll(() => frame.contentDocument?.readyState).toBe('complete');
   const posted = vi.fn<(data: string, origin: string) => void>();
   Object.defineProperty(frame.contentWindow, 'postMessage', { value: posted });

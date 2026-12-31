@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import LoadingBoundary from '../../lib/feedback/LoadingBoundary.svelte';
   import Card from '../../lib/ui/Card.svelte';
   import Skeleton from '../../lib/ui/Skeleton.svelte';

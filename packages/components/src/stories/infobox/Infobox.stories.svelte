@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Infobox from '../../lib/infobox/Infobox.svelte';
   import InfoboxRow from '../../lib/infobox/InfoboxRow.svelte';
   import InfoboxSection from '../../lib/infobox/InfoboxSection.svelte';

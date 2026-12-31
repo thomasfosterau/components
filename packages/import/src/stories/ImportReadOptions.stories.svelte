@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import ImportReadOptions from '../svelte/ImportReadOptions.svelte';
   import { sampleRegion, semicolonCsv, sourceOf, titledCsv, titledRegion } from './demo.ts';
 

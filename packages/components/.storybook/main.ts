@@ -1,11 +1,11 @@
 import type { StorybookConfig } from '@storybook/sveltekit';
 
 /**
- * Storybook 10 over the SvelteKit framework preset (which is what
+ * Storybook over the SvelteKit framework preset (which is what
  * `svelte-package` libraries use too — it supplies the Svelte 5 + Vite
- * pipeline this package's `vite.config.ts` already configures), plus the
- * Svelte CSF addon so snippet-taking components can be storied in `.svelte`
- * and the a11y addon so every story is audited as it is reviewed.
+ * pipeline this package's `vite.config.ts` already configures, and Svelte CSF,
+ * so snippet-taking components can be storied in `.svelte`), plus the a11y
+ * addon so every story is audited as it is reviewed.
  */
 const config: StorybookConfig = {
   // ONE Storybook for the design system, reaching across into the sibling
@@ -22,7 +22,7 @@ const config: StorybookConfig = {
     '../../import/src/stories/**/*.stories.@(ts|svelte)',
     '../../charts/src/stories/**/*.stories.@(ts|svelte)',
   ],
-  addons: ['@storybook/addon-svelte-csf', '@storybook/addon-a11y', '@storybook/addon-vitest'],
+  addons: ['@storybook/addon-a11y', '@storybook/addon-vitest'],
   framework: {
     name: '@storybook/sveltekit',
     options: {},

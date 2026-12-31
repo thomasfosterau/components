@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import type { TreeNode } from '../../lib/data/tree-view.ts';
   import FormField from '../../lib/fields/FormField.svelte';
   import TreeSelect from '../../lib/fields/TreeSelect.svelte';

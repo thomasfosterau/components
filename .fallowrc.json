@@ -26,6 +26,8 @@
     "packages/sheet/src/lib/xlsx.ts",
     "packages/code/src/lib/languages/*.ts",
     "packages/pdf/src/lib/index.ts",
+    "packages/charts/src/svelte/index.ts",
+    "packages/import/src/svelte/index.ts",
     "packages/*/src/stories/**/*.stories.{ts,svelte}",
     "packages/*/tests/**/*.test.ts",
     "packages/*/tests/setup.ts",

@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Navbar from '../../lib/layout/Navbar.svelte';
   import NavigationMenu from '../../lib/layout/NavigationMenu.svelte';
   import type { NavigationSection } from '../../lib/layout/types.ts';

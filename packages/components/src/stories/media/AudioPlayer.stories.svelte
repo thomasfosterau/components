@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import AudioPlayer from '../../lib/media/AudioPlayer.svelte';
   import { captionsVtt, chirpWav } from './tone-wav.ts';
 

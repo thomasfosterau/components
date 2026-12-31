@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Checkbox from '../../lib/fields/Checkbox.svelte';
   import Fieldset from '../../lib/fields/Fieldset.svelte';
 

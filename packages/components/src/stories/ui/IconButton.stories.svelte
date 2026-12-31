@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { EllipsisVertical, Pencil, Trash2, X } from '@lucide/svelte';
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import IconButton from '../../lib/ui/IconButton.svelte';
 
   const { Story } = defineMeta({

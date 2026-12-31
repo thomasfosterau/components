@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import HStack from '../../lib/layout/HStack.svelte';
   import Spacer from '../../lib/layout/Spacer.svelte';
 

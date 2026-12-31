@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import { Sprout } from '@lucide/svelte';
   import Stats from '../../lib/feedback/Stats.svelte';
   import StatTile from '../../lib/feedback/StatTile.svelte';
