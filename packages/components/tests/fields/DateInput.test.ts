@@ -42,3 +42,16 @@ test('the FieldControl wiring becomes aria-describedby and aria-invalid', async 
   await expect.element(input).toHaveAttribute('aria-invalid', 'true');
   await expect.element(input).toHaveClass('input-error');
 });
+
+test('type="datetime-local" holds a local date and time', async () => {
+  const screen = await render(DateInput, {
+    'aria-label': 'Published',
+    type: 'datetime-local',
+    value: '2026-09-14T08:30',
+    'data-testid': 'published',
+  });
+
+  const input = screen.getByTestId('published');
+  await expect.element(input).toHaveAttribute('type', 'datetime-local');
+  await expect.element(input).toHaveValue('2026-09-14T08:30');
+});

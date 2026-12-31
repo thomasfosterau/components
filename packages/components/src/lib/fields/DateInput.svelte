@@ -1,12 +1,14 @@
 <!-- @component
-A native `<input type="date">` in daisyUI `input` styling, with `FieldControl` wiring.
+A native `<input type="date">` (or `datetime-local`) in daisyUI `input` styling, with `FieldControl` wiring.
 -->
 <!--
   DateInput — the native `<input type="date">` in daisyUI `input` styling.
 
   `value` holds the ISO calendar date (`YYYY-MM-DD`) the control speaks
   natively, which is also the shape a JSON API's date fields take, so no
-  conversion sits between the two.
+  conversion sits between the two. With `type="datetime-local"` it is a local
+  date and time with no offset (`YYYY-MM-DDTHH:mm`); which instant that names
+  is the caller's to decide.
 
   Native on purpose, and the reason is worth stating: bits-ui's `DateField`
   is a segmented control with its own locale handling and its own keyboard
@@ -21,7 +23,12 @@ A native `<input type="date">` in daisyUI `input` styling, with `FieldControl` w
 
   interface Props extends Omit<HTMLInputAttributes, 'type' | 'value' | 'size' | 'min' | 'max'> {
     /**
-     * ISO calendar date, `YYYY-MM-DD`; empty when unset.
+     * `'datetime-local'` asks for a time of day as well.
+     * @defaultValue `'date'`
+     */
+    type?: 'date' | 'datetime-local' | undefined;
+    /**
+     * ISO calendar date, `YYYY-MM-DD` (`YYYY-MM-DDTHH:mm` for `datetime-local`); empty when unset.
      * @defaultValue `''`
      */
     value?: string | undefined;
@@ -50,6 +57,7 @@ A native `<input type="date">` in daisyUI `input` styling, with `FieldControl` w
   }
 
   let {
+    type = 'date',
     value = $bindable(''),
     min,
     max,
@@ -64,7 +72,7 @@ A native `<input type="date">` in daisyUI `input` styling, with `FieldControl` w
 
 <input
   {...rest}
-  type="date"
+  {type}
   bind:value
   {min}
   {max}

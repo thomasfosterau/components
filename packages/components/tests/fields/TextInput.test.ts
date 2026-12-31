@@ -156,3 +156,25 @@ test('countWarnAt defaults to 10 characters left', async () => {
     .poll(() => screen.container.querySelector('[aria-live="polite"]')?.textContent?.trim())
     .toBe('10 characters left');
 });
+
+test('a number input keeps the typed text, part-way numbers included', async () => {
+  let value = '';
+  const screen = await render(TextInput, {
+    'aria-label': 'Latitude',
+    type: 'number',
+    step: 'any',
+    get value() {
+      return value;
+    },
+    set value(next: string) {
+      value = next;
+    },
+  });
+
+  const input = screen.getByRole('spinbutton', { name: 'Latitude' });
+  await userEvent.type(input, '-1.05');
+  await expect.element(input).toHaveValue(-1.05);
+  expect(value).toBe('-1.05');
+  await userEvent.clear(input);
+  expect(value).toBe('');
+});
