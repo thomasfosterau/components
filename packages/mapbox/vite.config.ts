@@ -22,7 +22,6 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite-plus';
 import { browserSuite } from '../../scripts/browser-suite.ts';
-import { svelteCheck } from '../../scripts/svelte-check.ts';
 
 /**
  * Input fingerprint for this package's cached tasks: everything the task can
@@ -59,7 +58,7 @@ export default defineConfig({
       },
       // Type-checks `src/` (stories included) and `tests/`.
       check: {
-        command: svelteCheck('tsconfig.json'),
+        command: 'svelte-check --fail-on-warnings --tsconfig ./tsconfig.json',
         dependsOn: [
           { task: 'check', from: ['dependencies', 'devDependencies'] },
           { task: 'build', from: ['dependencies', 'devDependencies'] },

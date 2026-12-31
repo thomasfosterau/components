@@ -81,7 +81,7 @@ catalog:
   playwright: 1.66.1
   storybook: ^11.1.2
   svelte-check: ^4.8.2
-  svelte: ^5.63.1
+  svelte: ^5.64.0
   tailwindcss: ^4.3.5
   # TS6 under the `typescript` name, for svelte-check (which needs the JS API).
   typescript: 'npm:@typescript/typescript6@6.0.2'

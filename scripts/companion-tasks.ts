@@ -4,8 +4,6 @@
  * `run.tasks`.
  */
 
-import { svelteCheck } from './svelte-check.ts';
-
 /**
  * Input fingerprint for this package's cached tasks: everything the task can
  * read, minus `node_modules`, plus the lockfile — so a dependency bump busts
@@ -39,7 +37,7 @@ export const companionTasks = {
   },
   // Type-checks `src/` (stories included) and `tests/`.
   check: {
-    command: svelteCheck('tsconfig.json'),
+    command: 'svelte-check --fail-on-warnings --tsconfig ./tsconfig.json',
     dependsOn: [
       { task: 'check', from: ['dependencies', 'devDependencies'] },
       { task: 'build', from: ['dependencies', 'devDependencies'] },
