@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/rule-pack-schema.json",
   "version": 1,
   "name": "components-boundaries",
-  "description": "The import boundaries AGENTS.md and the package AGENTS.md files state, as policy-violation findings. Relative imports across packages and the charts layering are .fallowrc.json's zones; this pack covers what a zone cannot see: package-name and external specifiers.",
+  "description": "The import boundaries AGENTS.md and the package AGENTS.md files state, as policy-violation findings. The zones in .fallowrc.json say which package may import which, and the charts layering; this pack covers what a zone cannot see: how the import is written, and external specifiers.",
   "rules": [
     {
       "id": "no-sveltekit-app-modules",
@@ -95,6 +95,17 @@
       "specifiers": ["../spec", "../core"],
       "files": ["packages/charts/src/svelte/**"],
       "message": "svelte-package copies src/svelte alone into dist/svelte, so a relative path to spec or core breaks in the published package. Import `@thomasfosterau/charts` or `@thomasfosterau/charts/core` instead (packages/charts/AGENTS.md § Boundary)."
+    },
+    {
+      "id": "components-by-package-name",
+      "kind": "banned-import",
+      "specifiers": ["../../../components"],
+      "files": [
+        "packages/mapbox/src/lib/**",
+        "packages/maplibre/src/lib/**",
+        "packages/import/src/svelte/**"
+      ],
+      "message": "A relative path into packages/components breaks in the published package. Import `@thomasfosterau/components` or one of its entries instead."
     },
     {
       "id": "import-core-independent",
