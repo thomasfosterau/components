@@ -19,7 +19,10 @@ test('a failed submission is in the server HTML: posted values, field errors, su
   });
   expect(body).toContain('value="Typed"');
   expect(body).toContain('aria-invalid="true"');
-  expect(body).toContain('href="#entity-form-title"');
+  // The summary links to the field, whose id is this form's own.
+  const [, fieldId] = /href="#([^"]+)"/.exec(body) ?? [];
+  expect(fieldId).toMatch(/^entity-form-.+-title$/);
+  expect(body).toContain(`id="${fieldId}"`);
   expect(body).toContain('Not saved.');
   expect(body).toContain('1 rows');
 });

@@ -1,6 +1,7 @@
 <!-- A stand-in FK picker speaking the widget bridge contract. -->
 <script lang="ts">
   interface Props {
+    id?: string | undefined;
     name: string;
     value: string;
     onChange: (next: string) => void;
@@ -10,12 +11,12 @@
     hint?: string | undefined;
   }
 
-  let { name, value, onChange, errors, label, options, hint }: Props = $props();
+  let { id, name, value, onChange, errors, label, options, hint }: Props = $props();
 </script>
 
 <label>
   {label}
-  <select {name} {value} onchange={(event) => onChange(event.currentTarget.value)}>
+  <select {id} {name} {value} onchange={(event) => onChange(event.currentTarget.value)}>
     <option value="">None</option>
     {#each options as option (option)}
       <option value={option}>{option}</option>
