@@ -413,8 +413,8 @@
           aria-hidden="true"
         >
           {#each layout.edges as edge, index (index)}
-            {@const source = layout.nodes[edge.source]}
-            {@const target = layout.nodes[edge.target]}
+            {const source = $derived(layout.nodes[edge.source])}
+            {const target = $derived(layout.nodes[edge.target])}
             {#if source !== undefined && target !== undefined}
               {#if edge.source === edge.target}
                 <path

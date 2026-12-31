@@ -97,8 +97,8 @@ A set of toggles inside a `Toolbar` (Bold / Italic, alignment), sharing the tool
   class={['inline-flex items-center gap-0.5', className]}
 >
   {#each items as entry (entry.value)}
-    {@const pressed = selected.includes(entry.value)}
-    {@const off = isOff(entry)}
+    {const pressed = $derived(selected.includes(entry.value))}
+    {const off = $derived(isOff(entry))}
     <button
       type="button"
       data-roving-item

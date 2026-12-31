@@ -193,8 +193,8 @@ A set of toggle buttons answering one question, exclusively or independently.
 </div>
 
 {#snippet itemButton(entry: ToggleGroupItem<V>, extra: Record<string, unknown>)}
-  {@const pressed = selected.includes(entry.value)}
-  {@const off = disabled || entry.disabled === true}
+  {const pressed = $derived(selected.includes(entry.value))}
+  {const off = $derived(disabled || entry.disabled === true)}
   <button
     {...extra}
     data-roving-item

@@ -287,8 +287,8 @@ A round dial for an angle or bearing (a bed's aspect, wind direction, rotation):
   <svg viewBox="0 0 100 100" aria-hidden="true" class="absolute inset-0 size-full overflow-visible">
     <circle cx={centre} cy={centre} r={ring} fill="none" class="stroke-base-300" stroke-width="4" />
     {#each allMarks as mark (mark.value)}
-      {@const inner = at(mark.value, ring - 5)}
-      {@const outer = at(mark.value, ring - 2)}
+      {const inner = $derived(at(mark.value, ring - 5))}
+      {const outer = $derived(at(mark.value, ring - 2))}
       <line
         x1={inner.x}
         y1={inner.y}

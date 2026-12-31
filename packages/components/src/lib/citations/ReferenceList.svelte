@@ -60,7 +60,7 @@ The numbered bibliography a page’s `<Citation>` markers accumulated, in citati
 
     <ol class="space-y-2 text-sm">
       {#each entries as entry (entry.id)}
-        {@const href = safeHref(entry.url)}
+        {const href = $derived(safeHref(entry.url))}
         <li id="ref-{entry.id}" class="text-base-content/80 flex gap-2 leading-relaxed">
           <span class="text-base-content/60 shrink-0 font-medium">[{entry.order}]</span>
           <span>

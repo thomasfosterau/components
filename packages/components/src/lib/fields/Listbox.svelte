@@ -332,8 +332,8 @@ An always-visible list of options to choose one or several from, as a form field
 </script>
 
 {#snippet item(entry: ListboxOption)}
-  {@const index = indexOf(entry)}
-  {@const selected = isSelected(entry)}
+  {const index = $derived(indexOf(entry))}
+  {const selected = $derived(isSelected(entry))}
   <!-- Focus stays on the listbox (aria-activedescendant), which handles the
        keys, so an option is neither focusable nor keyboard-activated itself. -->
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->

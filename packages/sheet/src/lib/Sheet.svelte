@@ -302,11 +302,11 @@
 </script>
 
 {#snippet cell(row: number, column: number)}
-  {@const address = { row, column }}
-  {@const value = (view.version, sheet.get(address))}
-  {@const active = row === view.active.row && column === view.active.column}
-  {@const ref = formatAddress(address)}
-  {@const formula = (view.version, sheet.formula(address))}
+  {const address = $derived({ row, column })}
+  {const value = $derived((view.version, sheet.get(address)))}
+  {const active = $derived(row === view.active.row && column === view.active.column)}
+  {const ref = $derived(formatAddress(address))}
+  {const formula = $derived((view.version, sheet.formula(address)))}
   <!-- The grid keeps focus and points at the active cell with aria-activedescendant, so cells take no tab stop. -->
   <!-- svelte-ignore a11y_interactive_supports_focus, a11y_role_supports_aria_props -->
   <div

@@ -855,7 +855,7 @@ A plan-drawing surface for areas, paths and points on a snapping grid: select, d
   class={className}
 >
   {#snippet element(shape: MapShape, isSelected: boolean)}
-    {@const focused = !drawingTool && shape.id === target?.id}
+    {const focused = $derived(!drawingTool && shape.id === target?.id)}
     <MapShapeView
       {shape}
       selected={isSelected}

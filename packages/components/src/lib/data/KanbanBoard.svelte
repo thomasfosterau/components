@@ -613,8 +613,8 @@ A board of columns holding cards that move within and between columns by draggin
     class="flex max-h-[70vh] min-h-16 flex-col gap-2 overflow-y-auto p-2"
   >
     {#each column.cards as item, index (key(item))}
-      {@const id = key(item)}
-      {@const dragging = held?.id === id}
+      {const id = $derived(key(item))}
+      {const dragging = $derived(held?.id === id)}
       <li
         {@attach register(rows, id)}
         animate:flip={{ duration: prefersReducedMotion.current ? 0 : 150 }}
@@ -634,8 +634,8 @@ A board of columns holding cards that move within and between columns by draggin
 {/snippet}
 
 {#snippet tabPanel(tab: TabItem)}
-  {@const columnIndex = view.findIndex((column) => column.id === tab.value)}
-  {@const column = view[columnIndex]}
+  {const columnIndex = $derived(view.findIndex((column) => column.id === tab.value))}
+  {const column = $derived(view[columnIndex])}
   {#if column}
     <div class="bg-base-200 rounded-box">{@render cardList(column, columnIndex)}</div>
   {/if}

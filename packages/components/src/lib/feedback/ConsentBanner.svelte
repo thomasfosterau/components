@@ -132,7 +132,7 @@ A cookie and third-party content consent banner: Accept and Reject with equal we
 </script>
 
 {#snippet buttons()}
-  {@const type = action === undefined ? 'button' : 'submit'}
+  {const type = $derived(action === undefined ? 'button' : 'submit')}
   <Button {...choiceButton} {type} name="consent" value="accept" onclick={() => pick(true)}>
     {acceptLabel}
   </Button>

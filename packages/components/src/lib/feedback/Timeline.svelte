@@ -104,8 +104,8 @@ A vertical daisyUI `timeline` of dated entries.
   class={['timeline timeline-vertical timeline-compact timeline-snap-icon', className]}
 >
   {#each items as entry, index (entry.id)}
-    {@const href = safeHref(entry.href)}
-    {@const current = entry.end === undefined}
+    {const href = $derived(safeHref(entry.href))}
+    {const current = $derived(entry.end === undefined)}
     <li style={colourTokenStyle(TIMELINE_COLOUR_PROPERTY, entry.colourToken)}>
       {#if index > 0}<hr />{/if}
       <div class="timeline-start text-base-content/70 mb-2 text-sm tabular-nums md:mb-0">

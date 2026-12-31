@@ -229,14 +229,14 @@ A row that shows as many items as fit and moves the rest, lowest priority first,
 {#snippet menu(Dropdown: DropdownMenuComponent)}
   <Dropdown label={moreLabel}>
     {#snippet trigger({ props })}
-      {@const triggerProps = {
+      {const triggerProps = $derived({
         ...props,
         type: 'button' as const,
         class: triggerClass,
         style: 'flex-shrink: 0;',
         'data-overflow-more': '',
         'aria-label': moreText === undefined ? undefined : moreLabel,
-      }}
+      })}
       {#if customTrigger}
         {@render customTrigger({ props: triggerProps, text: triggerText })}
       {:else}

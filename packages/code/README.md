@@ -10,7 +10,7 @@ It is a separate package so that an application with no code field never install
 pnpm add @thomasfosterau/components-code
 ```
 
-CodeMirror comes with it; `svelte` (`^5.40.0`) is the only peer. The editor's colours are daisyUI's theme variables, so it follows `data-theme`; add this package's `dist/` to Tailwind's `@source` beside the core library's.
+CodeMirror comes with it; `svelte` (`^5.56.5`) is the only peer. The editor's colours are daisyUI's theme variables, so it follows `data-theme`; add this package's `dist/` to Tailwind's `@source` beside the core library's.
 
 ## Example
 

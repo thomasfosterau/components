@@ -496,8 +496,8 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
 {/snippet}
 
 {#snippet menuFor(item: T, k: Key, index: number)}
-  {@const first = index === 0}
-  {@const last = index === view.length - 1}
+  {const first = $derived(index === 0)}
+  {const last = $derived(index === view.length - 1)}
   <DropdownMenu label={moveMenuLabel(item)}>
     {#snippet trigger({ props })}
       <IconButtonCore
@@ -532,8 +532,8 @@ A list the reader puts in order: rows move by dragging a handle, by keyboard (pi
   ]}
 >
   {#each view as item, index (key(item))}
-    {@const k = key(item)}
-    {@const dragging = held?.key === k}
+    {const k = $derived(key(item))}
+    {const dragging = $derived(held?.key === k)}
     <li
       {@attach register(rows, k)}
       data-moving={flag(dragging)}

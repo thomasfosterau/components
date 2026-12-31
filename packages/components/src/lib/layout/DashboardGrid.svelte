@@ -549,7 +549,7 @@ A grid of tiles the reader can rearrange: in edit mode each tile moves by its ha
     style:grid-auto-rows={rowHeight}
   >
     {#each cells as { tile, def, index } (tile.id)}
-      {@const dragging = held?.id === tile.id}
+      {const dragging = $derived(held?.id === tile.id)}
       <section
         aria-labelledby="{base}-{tile.id}-title"
         animate:flip={{ duration: prefersReducedMotion.current ? 0 : 150 }}

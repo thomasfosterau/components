@@ -49,8 +49,8 @@
 
 <!-- Two tips, one stack: Escape closes the one that appeared last, not both. -->
 <Story name="Two tips sharing a stack" asChild>
-  {@const store = storyStore(search, filters)}
-  {@const stack = createTipStack()}
+  {const store = storyStore(search, filters)}
+  {const stack = createTipStack()}
   <div class="flex justify-around py-24">
     <PopoverTip config={search} {store} {stack} placement="bottom">
       <button type="button" class="btn btn-primary">Search</button>

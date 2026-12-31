@@ -206,10 +206,10 @@ One choice from a short, known list, on native radios.
 {/snippet}
 
 {#snippet cardItem(option: FieldOption, index: number)}
-  {@const titleId = `${uid}-card-${index}`}
-  {@const descriptionId = `${uid}-card-${index}-description`}
-  {@const off = disabled || option.disabled === true}
-  {@const checked = value === option.value}
+  {const titleId = $derived(`${uid}-card-${index}`)}
+  {const descriptionId = $derived(`${uid}-card-${index}-description`)}
+  {const off = $derived(disabled || option.disabled === true)}
+  {const checked = $derived(value === option.value)}
   {#snippet marker()}
     {@render radio(option, {
       'aria-labelledby': titleId,
@@ -265,7 +265,7 @@ One choice from a short, known list, on native radios.
       {#if cards}
         {@render cardItem(option, index)}
       {:else}
-        {@const off = disabled || option.disabled === true}
+        {const off = $derived(disabled || option.disabled === true)}
         <label
           class={[
             'rounded-field flex cursor-pointer items-center gap-3 text-left',

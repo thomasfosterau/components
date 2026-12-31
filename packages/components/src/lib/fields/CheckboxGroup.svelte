@@ -162,10 +162,10 @@ Several checkboxes answering one question, inside one `Fieldset`.
 </script>
 
 {#snippet cardBox(option: FieldOption, index: number)}
-  {@const titleId = `${optionId(index)}-title`}
-  {@const descriptionId = `${optionId(index)}-description`}
-  {@const checked = values.includes(option.value)}
-  {@const off = disabled || option.disabled === true}
+  {const titleId = $derived(`${optionId(index)}-title`)}
+  {const descriptionId = $derived(`${optionId(index)}-description`)}
+  {const checked = $derived(values.includes(option.value))}
+  {const off = $derived(disabled || option.disabled === true)}
   {#snippet box()}
     <input
       id={optionId(index)}

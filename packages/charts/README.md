@@ -10,7 +10,7 @@ A portable, renderer-agnostic charting system built around a durable chart speci
 pnpm add @thomasfosterau/charts
 ```
 
-The package is ESM-only. The spec, core and Vega-Lite entries need nothing else. The framework entries need their framework, declared as an optional peer: `svelte` (`^5.40.0`) for `/svelte`, and `@thomasfosterau/effect-richtext` (`^0.3.0`, with its `effect` peer) for `/richtext`.
+The package is ESM-only. The spec, core and Vega-Lite entries need nothing else. The framework entries need their framework, declared as an optional peer: `svelte` (`^5.56.5`) for `/svelte`, and `@thomasfosterau/effect-richtext` (`^0.3.0`, with its `effect` peer) for `/richtext`.
 
 ## Example
 

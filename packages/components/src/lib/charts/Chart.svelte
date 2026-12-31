@@ -296,7 +296,7 @@ A line, area or bar chart drawn as plain SVG from a declarative series spec, wit
               stroke-linejoin="round"
             />
             {#if hovered >= 0}
-              {@const marked = entry.points[hovered]}
+              {const marked = $derived(entry.points[hovered])}
               {#if marked !== undefined}
                 <!-- The 2px surface ring is what keeps two markers that land on
                    the same value from reading as one mark. -->
@@ -311,7 +311,7 @@ A line, area or bar chart drawn as plain SVG from a declarative series spec, wit
               {/if}
             {/if}
             {#if series.length > 1 && series.length <= 4}
-              {@const last = entry.points.at(-1)}
+              {const last = $derived(entry.points.at(-1))}
               {#if last !== undefined}
                 <text
                   x={x(entry.points.length - 1) + 6}
@@ -338,7 +338,7 @@ A line, area or bar chart drawn as plain SVG from a declarative series spec, wit
         <p class="font-semibold">{categories[hovered]}</p>
         <ul>
           {#each series as entry, index (entry.key)}
-            {@const point = entry.points[hovered]}
+            {const point = $derived(entry.points[hovered])}
             {#if point !== undefined}
               <li class="flex items-center gap-1.5">
                 <span

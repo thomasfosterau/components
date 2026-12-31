@@ -91,7 +91,7 @@ The ancestor trail above a page title, as daisyUI `breadcrumbs` inside a labelle
 {/snippet}
 
 {#snippet contents(crumb: Crumb, current: boolean)}
-  {@const href = resolveSafeHref(crumb.href, false, (path) => context.href(path))}
+  {const href = $derived(resolveSafeHref(crumb.href, false, (path) => context.href(path)))}
   {#if href !== undefined && !current}
     <a {href} class="link link-hover">{crumb.label}</a>
   {:else}
@@ -114,7 +114,7 @@ The ancestor trail above a page title, as daisyUI `breadcrumbs` inside a labelle
   {:else}
     <ol>
       {#each items as crumb, index (index)}
-        {@const current = index === items.length - 1}
+        {const current = $derived(index === items.length - 1)}
         {#if item}
           <li aria-current={current ? 'page' : undefined}>{@render item(crumb, index)}</li>
         {:else}

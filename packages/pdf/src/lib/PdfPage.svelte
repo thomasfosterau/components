@@ -121,7 +121,7 @@
         {link.href}
       </a>
     {:else if link.page !== undefined}
-      {@const target = link.page}
+      {const target = $derived(link.page)}
       <a
         href="#page={target}"
         class="pdf-link"

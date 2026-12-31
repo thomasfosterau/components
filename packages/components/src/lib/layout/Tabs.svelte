@@ -346,7 +346,7 @@ A tab strip that is either a tab widget over panels (`mode="panels"`) or navigat
   {#if item.disabled === true}
     <span {...attributes} class="tab tab-disabled" aria-disabled="true">{item.label}</span>
   {:else}
-    {@const current = isCurrentLink(item)}
+    {const current = $derived(isCurrentLink(item))}
     <a
       {...attributes}
       href={resolveSafeHref(item.href ?? '', false, (path) => context.href(path))}

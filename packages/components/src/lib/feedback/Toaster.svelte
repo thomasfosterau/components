@@ -375,7 +375,7 @@ The notification region, plus the context that lets any descendant push a toast 
     aria-label={regionLabel}
   >
     {#each toasts as toast (toast.id)}
-      {@const error = failed[toast.id]}
+      {const error = $derived(failed[toast.id])}
       <div
         class={[
           'alert items-start shadow-lg',

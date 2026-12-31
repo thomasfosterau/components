@@ -307,8 +307,8 @@ A daisyUI `table` from column definitions and rows, with optional sortable heade
 {/snippet}
 
 {#snippet bodyRow(row: T)}
-  {@const own = rowAttributes?.(row)}
-  {@const key = rowKey(row)}
+  {const own = $derived(rowAttributes?.(row))}
+  {const key = $derived(rowKey(row))}
   <tr
     {...activation(row)}
     id={own?.id}
