@@ -38,14 +38,14 @@ catalog:
   'pdfjs-dist': ^6.5.438
   '@changesets/cli': ^3.2.0
   # Optional peer of `/entity-form`; a devDependency for its suite and story.
-  '@thomasfosterau/effect-forms-svelte': ^0.10.0
+  '@thomasfosterau/effect-forms-svelte': ^0.11.0
   effect: 4.2.2
   # Loaded by oxlint as a JS plugin: only its script-level rules run there.
   eslint-plugin-svelte: 3.24.1
   # Peers `effect` at its own exact version: moves with `effect`.
   '@effect/vitest': 4.2.2
   # Optional peer of `/maps` (its GeoJSON schemas), a required one of the map engines.
-  '@thomasfosterau/effect-ext': ^0.16.0
+  '@thomasfosterau/effect-ext': ^0.17.0
   '@thomasfosterau/effect-document': ^0.9.0
   # effect-document's optional peer for its readers; packages/import's suite reads CSV with it.
   '@thomasfosterau/effect-parse': ^0.11.0
@@ -113,12 +113,12 @@ catalog:
 catalogs:
   peers:
     svelte: ^5.40.0
-    '@thomasfosterau/effect-ext': ^0.16.0
-    '@thomasfosterau/effect-forms-svelte': ^0.4.2 || ^0.6.0 || ^0.7.0 || ^0.8.0 || ^0.9.0
+    '@thomasfosterau/effect-ext': ^0.16.0 || ^0.17.0
+    '@thomasfosterau/effect-forms-svelte': ^0.11.0
     effect: ^4.0.0
     '@thomasfosterau/effect-document': ^0.9.0
     # Optional peer of packages/sheet's `/xlsx`: effect-document's own range, and the release tested here.
-    '@thomasfosterau/effect-parse': ^0.6.2 || ^0.8.0 || ^0.10.0
+    '@thomasfosterau/effect-parse': ^0.6.2 || ^0.8.0 || ^0.10.0 || ^0.11.0
     '@thomasfosterau/effect-richtext': ^0.3.0 || ^0.9.2 || ^0.12.0
   published:
     effect: ^4.0.0

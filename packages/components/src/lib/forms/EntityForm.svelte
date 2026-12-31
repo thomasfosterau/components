@@ -14,17 +14,11 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   `@thomasfosterau/effect-forms-svelte` an OPTIONAL peer: a consumer that
   never imports this entry never installs the form library or `effect`.
   `effect` is an optional peer of this package for the same reason: the
-  renderer imports its `Layer`, `Option`, `Predicate` and `Record` modules.
+  renderer imports its `Option`, `Predicate` and `Record` modules.
 
   **The store.** A `FormStore` over the definition's all-string input record
   (`EntityFormData`), validated by the mode's `createInput` / `updateInput`.
-  It is constructed directly rather than through `createForm`, whose seed
-  overloads take only a schema whose decoded and encoded types are form data
-  trees: the definition types its input schemas `Command.FormInputField`
-  (`Schema.Codec<unknown, unknown>`), though each is a struct of strings at
-  runtime. The store's own constructor takes any service-free schema, so the
-  data type is stated here instead of asserted. Each entry is addressed by the
-  focus `form.root.key(entry.key)`.
+  Each entry is addressed by the focus `form.root.key(entry.key)`.
 
   **Seeding.** `definition`, `mode`, `initial` and `initialRows` configure the
   store ONCE, at mount: a form never changes entity or mode mid-flight, and an
@@ -83,8 +77,7 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
     SelectEntry,
     WidgetEntry,
   } from '@thomasfosterau/effect-forms-svelte/EntityForm';
-  import { FormStore } from '@thomasfosterau/effect-forms-svelte/FormStore';
-  import * as Layer from 'effect/Layer';
+  import { createForm, type FormStore } from '@thomasfosterau/effect-forms-svelte/FormStore';
   import * as Option from 'effect/Option';
   import * as P from 'effect/Predicate';
   import * as R from 'effect/Record';
@@ -260,18 +253,13 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
       : undefined;
   const defaults = { ...baseDefaults, ...configured.initial, ...mintedId };
 
-  // The blank, unposted state `createForm`'s seed overload would build (see
-  // the header for why the store is constructed directly).
-  const form: Store = new FormStore<EntityFormDefinition['createInput'], EntityFormData>(
-    { id: 'default', isValid: true, isPosted: false, data: defaults, errors: {} },
-    {
-      schema:
-        configured.mode === 'create'
-          ? configured.definition.createInput
-          : configured.definition.updateInput,
-      layer: Layer.empty,
-    },
-  );
+  const form: Store = createForm({
+    schema:
+      configured.mode === 'create'
+        ? configured.definition.createInput
+        : configured.definition.updateInput,
+    defaults,
+  });
   const entries = configured.definition.entriesFor(configured.mode);
   const seedRows = (): Record<string, unknown[]> =>
     R.fromEntries(
