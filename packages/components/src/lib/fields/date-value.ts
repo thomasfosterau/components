@@ -16,7 +16,7 @@ import {
 } from '@internationalized/date';
 import * as DateTime from 'effect/DateTime';
 import * as Match from 'effect/Match';
-import * as P from 'effect/Predicate';
+import * as Predicate from 'effect/Predicate';
 
 /**
  * A date the date components take: Effect's `DateTime`, a `Date` (read in the
@@ -44,7 +44,7 @@ export function originOf(input: DateInput | undefined, fallback: DateKind): Date
     };
   }
   if (input instanceof Date) return { kind: 'date', timeZone: undefined };
-  if (P.isString(input)) return { kind: 'iso', timeZone: undefined };
+  if (Predicate.isString(input)) return { kind: 'iso', timeZone: undefined };
   return { kind: 'datevalue', timeZone: undefined };
 }
 
@@ -94,7 +94,7 @@ export function toDateValue(input: DateInput, withTime = false): DateValue {
       withTime,
     );
   }
-  if (P.isString(input)) {
+  if (Predicate.isString(input)) {
     return withTime && input.includes('T')
       ? parseDateTime(input.slice(0, 19))
       : parseDate(input.slice(0, 10));

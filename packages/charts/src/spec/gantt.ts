@@ -11,11 +11,11 @@
  * @module
  */
 
-import * as Arr from 'effect/Array';
+import * as Array from 'effect/Array';
 import * as DateTime from 'effect/DateTime';
 import * as Option from 'effect/Option';
 import * as Order from 'effect/Order';
-import * as P from 'effect/Predicate';
+import * as Predicate from 'effect/Predicate';
 import type { ChartSpec, Datum, DatumValue, FieldType } from './types.ts';
 
 /** The fields of each row that `ganttSpec` reads. */
@@ -43,8 +43,8 @@ export interface GanttOptions extends GanttFields {
 
 /** A start value as a number for ordering, when it has one. */
 const startKey = (value: DatumValue | undefined): Option.Option<number> => {
-  if (P.isNumber(value)) return Option.some(value);
-  if (P.isString(value)) return Option.map(DateTime.make(value), DateTime.toEpochMillis);
+  if (Predicate.isNumber(value)) return Option.some(value);
+  if (Predicate.isString(value)) return Option.map(DateTime.make(value), DateTime.toEpochMillis);
   return Option.none();
 };
 
@@ -57,7 +57,7 @@ const byStart = (field: string): Order.Order<Datum> =>
 
 /** Each task once, in the order its earliest row starts. */
 const taskOrder = (rows: ReadonlyArray<Datum>, field: string): Array<string> =>
-  Arr.dedupe(Arr.map(rows, (row) => String(row[field] ?? '')));
+  Array.dedupe(Array.map(rows, (row) => String(row[field] ?? '')));
 
 /**
  * Build a spec 1.1 Gantt chart from `rows`. The rows are sorted by `start`
@@ -70,7 +70,7 @@ const taskOrder = (rows: ReadonlyArray<Datum>, field: string): Array<string> =>
  */
 export function ganttSpec(rows: ReadonlyArray<Datum>, options: GanttOptions): ChartSpec {
   const time = options.time ?? 'temporal';
-  const sorted = Arr.sort(rows, byStart(options.start));
+  const sorted = Array.sort(rows, byStart(options.start));
   return {
     specVersion: '1.1',
     mark: 'bar',

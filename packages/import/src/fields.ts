@@ -5,14 +5,14 @@
  * @module
  */
 
-import * as Arr from 'effect/Array';
+import * as Array from 'effect/Array';
 import * as Effect from 'effect/Effect';
 import * as Option from 'effect/Option';
-import * as P from 'effect/Predicate';
-import * as R from 'effect/Record';
+import * as Predicate from 'effect/Predicate';
+import * as Record from 'effect/Record';
 import * as Result from 'effect/Result';
 import * as Schema from 'effect/Schema';
-import * as Str from 'effect/String';
+import * as String from 'effect/String';
 import { parseTextFor, type ParseText } from './parse.ts';
 import {
   type ColumnMapping,
@@ -83,39 +83,40 @@ export const resolveColumn = (
   ref: ColumnRef,
 ): Option.Option<number> => {
   const fallback = Option.fromUndefinedOr(ref.index).pipe(
-    Option.filter((index) => Arr.isReadonlyArrayEmpty(headers) || index < headers.length),
+    Option.filter((index) => Array.isReadonlyArrayEmpty(headers) || index < headers.length),
   );
-  if (!P.hasProperty(ref, 'header')) return fallback;
+  if (!Predicate.hasProperty(ref, 'header')) return fallback;
   const wanted = normaliseHeader(ref.header);
   return Option.fromUndefinedOr(ref.index).pipe(
     Option.filter((index) => headers[index] === ref.header),
-    Option.orElse(() => Arr.findFirstIndex(headers, (h) => h === ref.header)),
-    Option.orElse(() => Arr.findFirstIndex(headers, (h) => normaliseHeader(h) === wanted)),
+    Option.orElse(() => Array.findFirstIndex(headers, (h) => h === ref.header)),
+    Option.orElse(() => Array.findFirstIndex(headers, (h) => normaliseHeader(h) === wanted)),
     Option.orElse(() => fallback),
   );
 };
 
 const describeColumn = (ref: ColumnRef): string =>
-  P.hasProperty(ref, 'header') ? `headed "${ref.header}"` : `at position ${ref.index}`;
+  Predicate.hasProperty(ref, 'header') ? `headed "${ref.header}"` : `at position ${ref.index}`;
 
 /**
  * A cell as the StringTree codec reads it: text as written, any other value
  * in its canonical text (a `Date` as ISO 8601), none for an empty cell.
  */
 const cellText = (cell: SourceCell): Option.Option<string> => {
-  if (P.isDate(cell)) {
+  if (Predicate.isDate(cell)) {
     return Option.some(Number.isNaN(cell.getTime()) ? 'Invalid Date' : cell.toISOString());
   }
-  return Option.fromUndefinedOr(cell).pipe(Option.map(String));
+  return Option.fromUndefinedOr(cell).pipe(Option.map(globalThis.String));
 };
 
 /** The one cell a mapping over a single column reads, as text; none when it is empty. */
 const filledText = (cells: ReadonlyArray<SourceCell>): Option.Option<string> =>
-  cellText(cells[0]).pipe(Option.filter(Str.isNonEmpty));
+  cellText(cells[0]).pipe(Option.filter(String.isNonEmpty));
 
 /** A JSON value as the StringTree codec reads it: a scalar's text, any other as it is. */
 const jsonInput = (value: Schema.Json): FieldInput => {
-  if (P.isNumber(value) || P.isBoolean(value)) return Option.some(String(value));
+  if (Predicate.isNumber(value) || Predicate.isBoolean(value))
+    return Option.some(globalThis.String(value));
   return Option.fromNullishOr(value);
 };
 
@@ -123,9 +124,9 @@ const jsonInput = (value: Schema.Json): FieldInput => {
 const readColumn = (parse: ParseOptions, parseText: ParseText): FieldPlan['read'] => {
   const nullValues = parse.nullValues ?? [''];
   return ([cell]) => {
-    if (!P.isString(cell)) return Effect.succeed(cellText(cell));
-    const text = parse.trimWhitespace === true ? Str.trim(cell) : cell;
-    if (Arr.contains(nullValues, text)) return Effect.succeedNone;
+    if (!Predicate.isString(cell)) return Effect.succeed(cellText(cell));
+    const text = parse.trimWhitespace === true ? String.trim(cell) : cell;
+    if (Array.contains(nullValues, text)) return Effect.succeedNone;
     return Effect.asSome(Effect.fromResult(parseText(text)));
   };
 };
@@ -138,7 +139,7 @@ const columnReader = (mapping: ColumnMapping, field: FieldDescriptor): Reader =>
 const PLACEHOLDER = /\{(\d+)\}/gu;
 
 const templateReader = ({ template, columns }: TemplateMapping): Reader => {
-  const missing = Arr.findFirst(
+  const missing = Array.findFirst(
     [...template.matchAll(PLACEHOLDER)],
     ([, index]) => Number(index) >= columns.length,
   );
@@ -146,10 +147,10 @@ const templateReader = ({ template, columns }: TemplateMapping): Reader => {
     return Result.fail(`its template has ${missing.value[0]} but only ${columns.length} columns`);
   }
   return Result.succeed((cells) => {
-    const texts = Arr.map(cells, (cell) => Option.getOrElse(cellText(cell), () => ''));
-    if (Arr.every(texts, Str.isEmpty)) return Effect.succeedNone;
+    const texts = Array.map(cells, (cell) => Option.getOrElse(cellText(cell), () => ''));
+    if (Array.every(texts, String.isEmpty)) return Effect.succeedNone;
     return Effect.succeedSome(
-      Str.trim(template.replace(PLACEHOLDER, (_, index: string) => texts[Number(index)] ?? '')),
+      String.trim(template.replace(PLACEHOLDER, (_, index: string) => texts[Number(index)] ?? '')),
     );
   });
 };
@@ -160,9 +161,9 @@ const splitReader = ({ separator, index }: SplitMapping): Reader =>
     : Result.succeed((cells) =>
         Effect.succeed(
           filledText(cells).pipe(
-            Option.flatMap((text) => Arr.get(Str.split(text, separator), index)),
-            Option.map(Str.trim),
-            Option.filter(Str.isNonEmpty),
+            Option.flatMap((text) => Array.get(String.split(text, separator), index)),
+            Option.map(String.trim),
+            Option.filter(String.isNonEmpty),
           ),
         ),
       );
@@ -185,7 +186,7 @@ const regexReader = ({ pattern, group }: RegexMapping): Reader =>
               filledText(cells).pipe(
                 Option.flatMap((text) => Option.fromNullOr(regExp.exec(text))),
                 Option.flatMap((match) => Option.fromUndefinedOr(match[group])),
-                Option.filter(Str.isNonEmpty),
+                Option.filter(String.isNonEmpty),
               ),
             ),
           ),
@@ -200,7 +201,7 @@ const valueMapReader = ({ map, otherwise = 'error' }: ValueMapMapping): FieldPla
   };
   return ([cell]) => {
     const text = Option.getOrElse(cellText(cell), () => '');
-    return Option.match(R.get(map, text), {
+    return Option.match(Record.get(map, text), {
       onNone: () => unmapped(text),
       onSome: (value) => Effect.succeed(jsonInput(value)),
     });
@@ -279,23 +280,24 @@ export const planField = (
   ): Effect.Effect<FieldPlan, FieldPlanError> =>
     Effect.gen(function* () {
       const columns = yield* Effect.forEach(refs, resolve, { concurrency: 1 });
+
       return { key, columns, read: yield* reader };
     });
   const checked = (reader: Reader) =>
     Effect.fromResult(Result.mapError(reader, (reason) => invalid(key, mapping.kind, reason)));
 
   return FieldMapping.match(mapping, {
-    column: (m) => over([m.column], checked(columnReader(m, field))),
+    column: (column) => over([column.column], checked(columnReader(column, field))),
     constant: ({ value }) =>
       over(
         [],
         Effect.succeed(() => Effect.succeed(jsonInput(value))),
       ),
     skip: () => Effect.succeed(skipField(key)),
-    template: (m) => over(m.columns, checked(templateReader(m))),
-    split: (m) => over([m.column], checked(splitReader(m))),
-    regex: (m) => over([m.column], checked(regexReader(m))),
-    valueMap: (m) => over([m.column], Effect.succeed(valueMapReader(m))),
-    custom: (m) => over(m.columns, customReader(key, m, transforms)),
+    template: (template) => over(template.columns, checked(templateReader(template))),
+    split: (split) => over([split.column], checked(splitReader(split))),
+    regex: (regex) => over([regex.column], checked(regexReader(regex))),
+    valueMap: (valueMap) => over([valueMap.column], Effect.succeed(valueMapReader(valueMap))),
+    custom: (custom) => over(custom.columns, customReader(key, custom, transforms)),
   });
 };

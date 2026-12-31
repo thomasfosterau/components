@@ -6,11 +6,11 @@
  * @module
  */
 
-import * as Arr from 'effect/Array';
-import * as Eq from 'effect/Equal';
+import * as Array from 'effect/Array';
+import * as Equal from 'effect/Equal';
 import * as Option from 'effect/Option';
 import * as Order from 'effect/Order';
-import * as Str from 'effect/String';
+import * as String from 'effect/String';
 import type { ColumnRef, SourceFingerprint } from './spec.ts';
 import { normaliseHeader, type SourceTable } from './table.ts';
 import type { FieldDescriptor, ImportTarget, TargetSchema } from './target.ts';
@@ -48,11 +48,11 @@ const confidences: Record<MatchSignal, number> = {
 };
 
 /** A name's letters and digits, lower-cased: what a `fuzzy` match compares. */
-const compact = (name: string): string => Str.toLowerCase(name).replace(/[^\p{L}\p{N}]+/gu, '');
+const compact = (name: string): string => String.toLowerCase(name).replace(/[^\p{L}\p{N}]+/gu, '');
 
 /** The names a field answers to: its key, its title and its aliases. */
 const namesOf = (field: FieldDescriptor): ReadonlyArray<string> =>
-  Arr.appendAll(field.title === undefined ? [field.key] : [field.key, field.title], [
+  Array.appendAll(field.title === undefined ? [field.key] : [field.key, field.title], [
     ...field.importAliases,
   ]);
 
@@ -61,11 +61,11 @@ const signalOf = (field: FieldDescriptor, header: string): Option.Option<MatchSi
   if (header === field.key) return Option.some('key');
   if (header === field.title) return Option.some('title');
   const normal = normaliseHeader(header);
-  if (Arr.some(field.importAliases, (alias) => normaliseHeader(alias) === normal)) {
+  if (Array.some(field.importAliases, (alias) => normaliseHeader(alias) === normal)) {
     return Option.some('alias');
   }
   const letters = compact(header);
-  return letters !== '' && Arr.some(namesOf(field), (name) => compact(name) === letters)
+  return letters !== '' && Array.some(namesOf(field), (name) => compact(name) === letters)
     ? Option.some('fuzzy')
     : Option.none();
 };
@@ -94,20 +94,20 @@ export const suggestMapping = <S extends TargetSchema>(
   target: ImportTarget<S>,
   table: SourceTable,
 ): ReadonlyArray<ColumnSuggestion> =>
-  Arr.flatMap(target.descriptor.fields, (field) => {
-    const candidates = Arr.getSomes(
-      Arr.map(table.headers, (header, index) =>
+  Array.flatMap(target.descriptor.fields, (field) => {
+    const candidates = Array.getSomes(
+      Array.map(table.headers, (header, index) =>
         Option.map(signalOf(field, header), (signal) => ({ index, signal })),
       ),
     );
-    const best = Arr.reduce(candidates, Option.none<(typeof candidates)[number]>(), (acc, next) =>
+    const best = Array.reduce(candidates, Option.none<(typeof candidates)[number]>(), (acc, next) =>
       Option.match(acc, {
         onNone: () => Option.some(next),
         onSome: (current) =>
           confidences[next.signal] > confidences[current.signal] ? Option.some(next) : acc,
       }),
     );
-    return Arr.fromOption(
+    return Array.fromOption(
       Option.map(best, ({ index, signal }): ColumnSuggestion => ({
         field: field.key,
         column: columnRef(table, index),
@@ -124,7 +124,7 @@ export const suggestMapping = <S extends TargetSchema>(
  */
 export const fingerprintOf = (format: string, table: SourceTable): SourceFingerprint => ({
   format,
-  headers: Arr.map(table.headers, normaliseHeader),
+  headers: Array.map(table.headers, normaliseHeader),
 });
 
 /**
@@ -133,7 +133,7 @@ export const fingerprintOf = (format: string, table: SourceTable): SourceFingerp
  * order, as a spec finds its columns by name. A table without a header row
  * has nothing to be told by, so it is never the same as another.
  */
-export const isSameSource = (a: SourceFingerprint, b: SourceFingerprint): boolean =>
-  a.format === b.format &&
-  Arr.isReadonlyArrayNonEmpty(a.headers) &&
-  Eq.equals(Arr.sort(a.headers, Order.String), Arr.sort(b.headers, Order.String));
+export const isSameSource = (left: SourceFingerprint, right: SourceFingerprint): boolean =>
+  left.format === right.format &&
+  Array.isReadonlyArrayNonEmpty(left.headers) &&
+  Equal.equals(Array.sort(left.headers, Order.String), Array.sort(right.headers, Order.String));

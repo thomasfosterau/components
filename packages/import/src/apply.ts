@@ -5,13 +5,13 @@
  * @module
  */
 
-import * as Arr from 'effect/Array';
+import * as Array from 'effect/Array';
 import * as Effect from 'effect/Effect';
 import * as HashMap from 'effect/HashMap';
 import * as Option from 'effect/Option';
 import * as Order from 'effect/Order';
-import * as P from 'effect/Predicate';
-import * as R from 'effect/Record';
+import * as Predicate from 'effect/Predicate';
+import * as Record from 'effect/Record';
 import * as Result from 'effect/Result';
 import * as Schema from 'effect/Schema';
 import * as SchemaIssue from 'effect/SchemaIssue';
@@ -49,7 +49,7 @@ export interface RowIssue {
 export interface MappedRow<A> {
   /** The source row's `index`. */
   readonly row: number;
-  readonly result: Result.Result<A, Arr.NonEmptyReadonlyArray<RowIssue>>;
+  readonly result: Result.Result<A, Array.NonEmptyReadonlyArray<RowIssue>>;
 }
 
 /** Options for {@link applyMapping}. */
@@ -86,8 +86,8 @@ const planFields = <S extends TargetSchema>(
   transforms: Option.Option<Transforms>,
 ): Effect.Effect<ReadonlyArray<FieldPlan>, ApplyMappingError> => {
   const { fields } = target.descriptor;
-  const keys = Arr.map(fields, (field) => field.key);
-  const unknown = Arr.findFirst(R.keys(spec.fields), (key) => !Arr.contains(keys, key));
+  const keys = Array.map(fields, (field) => field.key);
+  const unknown = Array.findFirst(Record.keys(spec.fields), (key) => !Array.contains(keys, key));
   return Option.match(unknown, {
     onSome: (field) =>
       Effect.fail(
@@ -100,7 +100,7 @@ const planFields = <S extends TargetSchema>(
       Effect.forEach(
         fields,
         (field) =>
-          Option.match(R.get(spec.fields, field.key), {
+          Option.match(Record.get(spec.fields, field.key), {
             onNone: () => Effect.succeed(skipField(field.key)),
             onSome: (mapping) => planField(field, mapping, headers, transforms),
           }),
@@ -119,7 +119,7 @@ const fieldInput = (
 ): Effect.Effect<Result.Result<Option.Option<Schema.Json>, string>> =>
   Effect.result(
     plan.read(
-      Arr.map(plan.columns, (column) =>
+      Array.map(plan.columns, (column) =>
         HashMap.get(edits, cellKey(row.index, column)).pipe(
           Option.getOrElse(() => row.cells[column]),
         ),
@@ -131,27 +131,27 @@ const formatIssue = SchemaIssue.makeFormatterStandardSchemaV1();
 
 /** The path segment an issue starts at: the field it is about. */
 const fieldOf = (path: ReadonlyArray<PropertyKey | { readonly key: PropertyKey }>) =>
-  Arr.head(path).pipe(
-    Option.map((segment) => (P.isObject(segment) ? segment.key : segment)),
-    Option.filter(P.isString),
+  Array.head(path).pipe(
+    Option.map((segment) => (Predicate.isObject(segment) ? segment.key : segment)),
+    Option.filter(Predicate.isString),
   );
 
 /** The cell an issue with a field is about: the first its mapping reads. */
 const cellOf = (plan: FieldPlan, row: number): Option.Option<CellPosition> =>
-  Option.map(Arr.head(plan.columns), (column) => ({ row, column }));
+  Option.map(Array.head(plan.columns), (column) => ({ row, column }));
 
 /** A decode failure as row issues, each tied to its field and the cell that field read. */
 const rowIssues = (
   issue: SchemaIssue.Issue,
   plans: ReadonlyArray<FieldPlan>,
   row: number,
-): Arr.NonEmptyReadonlyArray<RowIssue> => {
-  const issues = Arr.map(formatIssue(issue).issues, ({ path, message }): RowIssue => {
+): Array.NonEmptyReadonlyArray<RowIssue> => {
+  const issues = Array.map(formatIssue(issue).issues, ({ path, message }): RowIssue => {
     const field = fieldOf(path ?? []);
-    const plan = Option.flatMap(field, (name) => Arr.findFirst(plans, ({ key }) => key === name));
+    const plan = Option.flatMap(field, (name) => Array.findFirst(plans, ({ key }) => key === name));
     return { field, cell: Option.flatMap(plan, (found) => cellOf(found, row)), message };
   });
-  return Arr.match(issues, {
+  return Array.match(issues, {
     onEmpty: () => [
       {
         field: Option.none(),
@@ -182,9 +182,9 @@ const readRow = (
       { concurrency: 1 },
     ),
     (read) => ({
-      values: R.fromEntries(
-        Arr.getSomes(
-          Arr.map(read, ({ plan, input }) =>
+      values: Record.fromEntries(
+        Array.getSomes(
+          Array.map(read, ({ plan, input }) =>
             Option.map(
               Option.flatten(Result.getSuccess(input)),
               (value) => [plan.key, value] as const,
@@ -192,8 +192,8 @@ const readRow = (
           ),
         ),
       ),
-      unread: Arr.getSomes(
-        Arr.map(read, ({ plan, input }) =>
+      unread: Array.getSomes(
+        Array.map(read, ({ plan, input }) =>
           Option.map(Result.getFailure(input), (message): RowIssue => ({
             field: Option.some(plan.key),
             cell: cellOf(plan, row.index),
@@ -212,20 +212,20 @@ const readRow = (
  */
 const withUnread = <A>(
   plans: ReadonlyArray<FieldPlan>,
-  unread: Arr.NonEmptyReadonlyArray<RowIssue>,
+  unread: Array.NonEmptyReadonlyArray<RowIssue>,
   decoded: MappedRow<A>['result'],
 ): MappedRow<A>['result'] => {
   const isRead = (field: string): boolean =>
-    !Arr.some(unread, (issue) => Option.contains(issue.field, field));
+    !Array.some(unread, (issue) => Option.contains(issue.field, field));
   const others = Result.match(decoded, {
     onSuccess: () => [],
-    onFailure: (issues) => Arr.filter(issues, (issue) => Option.exists(issue.field, isRead)),
+    onFailure: (issues) => Array.filter(issues, (issue) => Option.exists(issue.field, isRead)),
   });
   const position = (issue: RowIssue): number =>
-    Arr.findFirstIndex(plans, ({ key }) => Option.contains(issue.field, key)).pipe(
+    Array.findFirstIndex(plans, ({ key }) => Option.contains(issue.field, key)).pipe(
       Option.getOrElse(() => plans.length),
     );
-  return Result.fail(Arr.sortWith(Arr.appendAll(unread, others), position, Order.Number));
+  return Result.fail(Array.sortWith(Array.appendAll(unread, others), position, Order.Number));
 };
 
 /**
@@ -258,7 +258,10 @@ export const applyMapping = <S extends TargetSchema>(
     errors: 'all',
   });
   const edits = HashMap.fromIterable(
-    Arr.map(options?.edits ?? [], (edit) => [cellKey(edit.row, edit.column), edit.value] as const),
+    Array.map(
+      options?.edits ?? [],
+      (edit) => [cellKey(edit.row, edit.column), edit.value] as const,
+    ),
   );
   const mapRow =
     (plans: ReadonlyArray<FieldPlan>) =>
@@ -268,15 +271,16 @@ export const applyMapping = <S extends TargetSchema>(
         const decoded = Result.mapError(yield* Effect.result(decode(values)), (error) =>
           rowIssues(error.issue, plans, row.index),
         );
+
         return {
           row: row.index,
-          result: Arr.isReadonlyArrayNonEmpty(unread)
+          result: Array.isReadonlyArrayNonEmpty(unread)
             ? withUnread(plans, unread, decoded)
             : decoded,
         };
       });
   const transforms = Option.fromUndefinedOr(options?.transforms);
-  const waits = Arr.some(R.values(spec.fields), ({ kind }) => kind === 'custom');
+  const waits = Array.some(Record.values(spec.fields), ({ kind }) => kind === 'custom');
   const concurrency = options?.concurrency ?? (waits ? 8 : 1);
   return Stream.unwrap(
     Effect.map(planFields(target, spec, table.headers, transforms), (plans) =>

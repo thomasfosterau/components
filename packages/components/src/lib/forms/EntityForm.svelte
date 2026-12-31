@@ -86,8 +86,8 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   import { createForm, type FormStore } from '@thomasfosterau/effect-forms-svelte/FormStore';
   import type { ActionFormState } from '@thomasfosterau/effect-forms-svelte/kit/FormStateReaders';
   import * as Option from 'effect/Option';
-  import * as P from 'effect/Predicate';
-  import * as R from 'effect/Record';
+  import * as Predicate from 'effect/Predicate';
+  import * as Record from 'effect/Record';
   import * as Result from 'effect/Result';
   import * as Schema from 'effect/Schema';
   import type { ComponentProps } from 'svelte';
@@ -273,7 +273,7 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   /** The values the failed submission posted, by field name; empty without one. */
   const posted: Readonly<Record<string, string>> = Option.match(configured.formState, {
     onNone: () => ({}),
-    onSome: ({ data = {} }) => R.filter(data, (_, key) => R.has(baseDefaults, key)),
+    onSome: ({ data = {} }) => Record.filter(data, (_, key) => Record.has(baseDefaults, key)),
   });
   const clientId =
     configured.mode === 'create' && configured.definition.clientId
@@ -296,13 +296,13 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   }
   const entries = configured.definition.entriesFor(configured.mode);
   const seedRows = (): Record<string, unknown[]> =>
-    R.fromEntries(
+    Record.fromEntries(
       entries
-        .filter((entry) => P.isTagged(entry, 'widget') && entry.bridge === 'rows')
+        .filter((entry) => Predicate.isTagged(entry, 'widget') && entry.bridge === 'rows')
         .map((entry) => [entry.key, [...(configured.initialRows[entry.key] ?? [])]]),
     );
   /** The lists the failed submission posted: each `rows` widget serialises its own as JSON. */
-  const postedRows = R.filterMap(seedRows(), (_, key) =>
+  const postedRows = Record.filterMap(seedRows(), (_, key) =>
     Result.flatMap(
       Result.fromNullishOr(posted[key], () => key),
       decodeRows,
@@ -319,7 +319,7 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   const fieldErrors = (key: string): readonly string[] => form.visibleErrorsAt(focus(key));
 
   let rows: Record<string, unknown[]> = $state({ ...seedRows(), ...postedRows });
-  let rowsChanged = $state(!R.isEmptyRecord(postedRows));
+  let rowsChanged = $state(!Record.isEmptyRecord(postedRows));
   const isDirty = $derived(form.isTainted || rowsChanged);
   $effect(() => {
     dirty = isDirty;
@@ -360,7 +360,7 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   /** A per-key label override from `fieldProps`, when it is a string. */
   const fieldLabel = (key: string, prop: 'trueLabel' | 'falseLabel'): string | undefined => {
     const value = fieldProps[key]?.[prop];
-    return P.isString(value) ? value : undefined;
+    return Predicate.isString(value) ? value : undefined;
   };
 
   const booleanOptions = (entry: ScalarEntry) => [
@@ -382,7 +382,9 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   const gated = $derived(
     entries.some(
       (entry) =>
-        P.isTagged(entry, 'widget') && entry.options.gate === true && getField(entry.key) === '',
+        Predicate.isTagged(entry, 'widget') &&
+        entry.options.gate === true &&
+        getField(entry.key) === '',
     ),
   );
   // The form's own (non-field) messages, then the caller's `messages` (a
@@ -393,7 +395,7 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   const summary = $derived(errorSummary === false ? undefined : errorSummary);
   const summaryItems = $derived(
     errorSummaryItems(
-      R.fromEntries(entries.map((entry) => [entry.key, fieldErrors(entry.key)])),
+      Record.fromEntries(entries.map((entry) => [entry.key, fieldErrors(entry.key)])),
       FORM_ID,
     ),
   );

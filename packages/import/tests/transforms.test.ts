@@ -33,6 +33,7 @@ const map = <S extends TargetSchema>(
     const target = yield* importTarget(schema);
     const table = sourceTableFromGrid(rows, { skipRows: 0 });
     const mapped = yield* Stream.runCollect(applyMapping(target, specOf(fields), table, options));
+
     return mapped.map(({ result }) =>
       Result.match(result, {
         onSuccess: (record): S['Type'] | ReadonlyArray<string> => record,

@@ -26,11 +26,11 @@ import {
   type TableRegion,
   type WorksheetRegion,
 } from '@thomasfosterau/effect-document/schema';
-import * as Arr from 'effect/Array';
+import * as Array from 'effect/Array';
 import * as Equivalence from 'effect/Equivalence';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
-import * as P from 'effect/Predicate';
+import * as Predicate from 'effect/Predicate';
 import {
   headerIndex,
   headerText,
@@ -67,7 +67,7 @@ const sheetCellValue = (cell: SheetCell): SourceCell =>
     CellFormula: ({ result }) =>
       Option.match(result, {
         onNone: () => undefined,
-        onSome: (value) => (P.isTagged(value, 'CellError') ? value.value : value),
+        onSome: (value) => (Predicate.isTagged(value, 'CellError') ? value.value : value),
       }),
     CellRichText: (rich) => cellToText(rich),
     CellBlank: () => undefined,
@@ -75,7 +75,7 @@ const sheetCellValue = (cell: SheetCell): SourceCell =>
 
 /** A worksheet row position as a source cell: a plain cell as it is, a gap as no value. */
 const rowCellValue = (position: RowCell): SourceCell =>
-  P.isString(position) || P.isNumber(position) || P.isBoolean(position)
+  Predicate.isString(position) || Predicate.isNumber(position) || Predicate.isBoolean(position)
     ? position
     : Option.match(cellOf(position), {
         onNone: () => undefined,
@@ -111,50 +111,50 @@ const withMergedHeaders = (
 ): SourceTable => {
   const header = headerIndex(source);
   if (header === undefined) return table;
-  const width = Arr.reduce(spans, table.headers.length, (widest, span) =>
+  const width = Array.reduce(spans, table.headers.length, (widest, span) =>
     covers(span, header, span.column + span.colSpan - 1)
       ? Math.max(widest, span.column + span.colSpan)
       : widest,
   );
   const textAt = (row: number, column: number): Option.Option<string> =>
-    Arr.findFirst(rows, (candidate) => candidate.index === row).pipe(
+    Array.findFirst(rows, (candidate) => candidate.index === row).pipe(
       Option.map((found) => headerText(found.cells[column])),
     );
   const nameOf = (column: number): string => {
     const own = table.headers[column] ?? '';
     if (own !== '') return own;
-    return Arr.findFirst(spans, (span) => covers(span, header, column)).pipe(
+    return Array.findFirst(spans, (span) => covers(span, header, column)).pipe(
       Option.flatMap((span) => textAt(span.row, span.column)),
       Option.getOrElse(() => own),
     );
   };
   return {
-    headers: width === 0 ? table.headers : Arr.map(Arr.range(0, width - 1), nameOf),
+    headers: width === 0 ? table.headers : Array.map(Array.range(0, width - 1), nameOf),
     rows: table.rows,
   };
 };
 
 const worksheetTable = (region: WorksheetRegion, source: SourceRead): SourceTable => {
   const sheet = region.worksheet;
-  const rows = Arr.map(Arr.zip(rowIndexes(sheet), sheet.rows), ([index, row]): SourceRow => ({
+  const rows = Array.map(Array.zip(rowIndexes(sheet), sheet.rows), ([index, row]): SourceRow => ({
     index,
-    cells: Arr.map(rowCellsOf(row), rowCellValue),
+    cells: Array.map(rowCellsOf(row), rowCellValue),
   }));
   return withMergedHeaders(
     sourceTableFromRows(rows, source),
     rows,
-    Arr.map(sheet.merges, spanOfMerge),
+    Array.map(sheet.merges, spanOfMerge),
     source,
   );
 };
 
 const proseTable = (region: ProseTableRegion, source: SourceRead): SourceTable => {
-  const grid = Arr.map(region.cells, (cells, row) =>
-    Arr.map(cells, (text, column): SourceCell =>
-      Arr.some(region.spans, (span) => covers(span, row, column)) ? undefined : text,
+  const grid = Array.map(region.cells, (cells, row) =>
+    Array.map(cells, (text, column): SourceCell =>
+      Array.some(region.spans, (span) => covers(span, row, column)) ? undefined : text,
     ),
   );
-  const rows = Arr.map(grid, (cells, index): SourceRow => ({ index, cells }));
+  const rows = Array.map(grid, (cells, index): SourceRow => ({ index, cells }));
   return withMergedHeaders(sourceTableFromGrid(grid, source), rows, region.spans, source);
 };
 
@@ -202,7 +202,7 @@ export const sourceTableFromRegion = (
     ProseTableRegion: (prose) => proseTable(prose, source),
   });
 
-const sameLocator = Arr.makeEquivalence(Equivalence.strictEqual<number | string>());
+const sameLocator = Array.makeEquivalence(Equivalence.strictEqual<number | string>());
 
 /**
  * The candidate table of `doc` at `locator`, such as a stored spec's
@@ -210,4 +210,4 @@ const sameLocator = Arr.makeEquivalence(Equivalence.strictEqual<number | string>
  * for another file, or a file since edited).
  */
 export const findRegion = (doc: Document, locator: TableLocator): Option.Option<TableRegion> =>
-  Arr.findFirst(candidateTables(doc), (region) => sameLocator(region.locator, locator));
+  Array.findFirst(candidateTables(doc), (region) => sameLocator(region.locator, locator));

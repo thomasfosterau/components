@@ -14,12 +14,12 @@ import type {
   SourceRow,
   SourceTable,
 } from '@thomasfosterau/components-import';
-import * as Arr from 'effect/Array';
+import * as Array from 'effect/Array';
 import * as HashMap from 'effect/HashMap';
 import * as Option from 'effect/Option';
 import * as Order from 'effect/Order';
-import * as P from 'effect/Predicate';
-import * as R from 'effect/Record';
+import * as Predicate from 'effect/Predicate';
+import * as Record from 'effect/Record';
 import { cellDisplay, columnCount } from './choices.ts';
 import type { MappedTable } from './session.ts';
 
@@ -40,13 +40,13 @@ export const withEdit = (
   table: SourceTable,
   { row, column, text }: { readonly row: number; readonly column: number; readonly text: string },
 ): ReadonlyArray<CellEdit> => {
-  const others = Arr.filter(edits, (edit) => edit.row !== row || edit.column !== column);
+  const others = Array.filter(edits, (edit) => edit.row !== row || edit.column !== column);
   const original = Option.flatMap(
-    Arr.findFirst(table.rows, ({ index }) => index === row),
+    Array.findFirst(table.rows, ({ index }) => index === row),
     ({ cells }) => Option.fromUndefinedOr(cells[column]),
   );
   if (cellDisplay(Option.getOrUndefined(original)) === text) return others;
-  return Arr.append(others, { row, column, value: text === '' ? undefined : text });
+  return Array.append(others, { row, column, value: text === '' ? undefined : text });
 };
 
 /** `rows` with `row` in or out, in row order. */
@@ -55,8 +55,8 @@ export const withRow = (
   row: number,
   isIn: boolean,
 ): ReadonlyArray<number> => {
-  const others = Arr.filter(rows, (other) => other !== row);
-  return isIn ? Arr.sort(Arr.append(others, row), Order.Number) : others;
+  const others = Array.filter(rows, (other) => other !== row);
+  return isIn ? Array.sort(Array.append(others, row), Order.Number) : others;
 };
 
 /** `mapped` with one of its rows' outcomes replaced by `outcome`, the same row mapped again. */
@@ -65,17 +65,17 @@ export const withOutcome = <A>(
   row: number,
   outcome: MappedTable<A>,
 ): MappedTable<A> => {
-  const recorded = Arr.appendAll(
-    Arr.filter(Arr.zip(mapped.recordRows, mapped.records), ([index]) => index !== row),
-    Arr.zip(outcome.recordRows, outcome.records),
+  const recorded = Array.appendAll(
+    Array.filter(Array.zip(mapped.recordRows, mapped.records), ([index]) => index !== row),
+    Array.zip(outcome.recordRows, outcome.records),
   );
-  const sorted = Arr.sortWith(recorded, ([index]) => index, Order.Number);
+  const sorted = Array.sortWith(recorded, ([index]) => index, Order.Number);
   return {
-    records: Arr.map(sorted, ([, record]) => record),
-    recordRows: Arr.map(sorted, ([index]) => index),
-    invalid: Arr.sortWith(
-      Arr.appendAll(
-        Arr.filter(mapped.invalid, (invalid) => invalid.row !== row),
+    records: Array.map(sorted, ([, record]) => record),
+    recordRows: Array.map(sorted, ([index]) => index),
+    invalid: Array.sortWith(
+      Array.appendAll(
+        Array.filter(mapped.invalid, (invalid) => invalid.row !== row),
         outcome.invalid,
       ),
       (invalid) => invalid.row,
@@ -89,15 +89,15 @@ export const withoutRows = <A>(
   mapped: MappedTable<A>,
   rows: ReadonlyArray<number>,
 ): MappedTable<A> => {
-  if (Arr.isReadonlyArrayEmpty(rows)) return mapped;
-  const kept = Arr.filter(
-    Arr.zip(mapped.recordRows, mapped.records),
-    ([index]) => !Arr.contains(rows, index),
+  if (Array.isReadonlyArrayEmpty(rows)) return mapped;
+  const kept = Array.filter(
+    Array.zip(mapped.recordRows, mapped.records),
+    ([index]) => !Array.contains(rows, index),
   );
   return {
-    records: Arr.map(kept, ([, record]) => record),
-    recordRows: Arr.map(kept, ([index]) => index),
-    invalid: Arr.filter(mapped.invalid, ({ row }) => !Arr.contains(rows, row)),
+    records: Array.map(kept, ([, record]) => record),
+    recordRows: Array.map(kept, ([index]) => index),
+    invalid: Array.filter(mapped.invalid, ({ row }) => !Array.contains(rows, row)),
   };
 };
 
@@ -110,34 +110,34 @@ export const reviewRows = (
   isListed: (row: number) => boolean,
 ): ReadonlyArray<ReviewRow> => {
   const width = columnCount(table);
-  const fixes = Arr.groupBy(edits, ({ row }) => String(row));
+  const fixes = Array.groupBy(edits, ({ row }) => String(row));
   const issues = HashMap.fromIterable(
-    Arr.map(mapped.invalid, (invalid) => [invalid.row, invalid.issues] as const),
+    Array.map(mapped.invalid, (invalid) => [invalid.row, invalid.issues] as const),
   );
   const cellsOf = ({ index, cells }: SourceRow): ReadonlyArray<string> => {
-    const fixed = R.get(fixes, String(index));
+    const fixed = Record.get(fixes, String(index));
     const cellAt = (column: number): SourceCell =>
       Option.flatMap(
         fixed,
-        Arr.findFirst((edit) => edit.column === column),
+        Array.findFirst((edit) => edit.column === column),
       ).pipe(Option.match({ onNone: () => cells[column], onSome: ({ value }) => value }));
-    return Array.from({ length: width }, (_, column) => cellDisplay(cellAt(column)));
+    return globalThis.Array.from({ length: width }, (_, column) => cellDisplay(cellAt(column)));
   };
-  return Arr.map(
-    Arr.filter(table.rows, ({ index }) => isListed(index)),
+  return Array.map(
+    Array.filter(table.rows, ({ index }) => isListed(index)),
     (row) => ({
       index: row.index,
       cells: cellsOf(row),
       issues: Option.getOrElse(HashMap.get(issues, row.index), () => []),
-      excluded: Arr.contains(excluded, row.index),
+      excluded: Array.contains(excluded, row.index),
     }),
   );
 };
 
 /** The messages of the issues with one cell of a row. */
 export const cellIssues = (row: ReviewRow, column: number): ReadonlyArray<string> =>
-  Arr.map(
-    Arr.filter(row.issues, ({ cell }) =>
+  Array.map(
+    Array.filter(row.issues, ({ cell }) =>
       Option.exists(cell, (position) => position.column === column),
     ),
     ({ message }) => message,
@@ -147,25 +147,26 @@ export const cellIssues = (row: ReviewRow, column: number): ReadonlyArray<string
 export const issueCounts = (
   mapped: MappedTable<unknown>,
 ): ReadonlyArray<{ readonly field: string; readonly rows: number }> => {
-  const fields = Arr.flatMap(mapped.invalid, ({ issues }) =>
-    Arr.dedupe(Arr.getSomes(Arr.map(issues, ({ field }) => field))),
+  const fields = Array.flatMap(mapped.invalid, ({ issues }) =>
+    Array.dedupe(Array.getSomes(Array.map(issues, ({ field }) => field))),
   );
-  return Arr.map(R.toEntries(Arr.groupBy(fields, (field) => field)), ([field, rows]) => ({
+  return Array.map(Record.toEntries(Array.groupBy(fields, (field) => field)), ([field, rows]) => ({
     field,
     rows: rows.length,
   }));
 };
 
 const refsOf = (spec: ImportSpec): ReadonlyArray<ColumnRef> =>
-  Arr.flatMap(R.values(spec.fields), (mapping) => {
+  Array.flatMap(Record.values(spec.fields), (mapping) => {
     if ('columns' in mapping) return mapping.columns;
     return 'column' in mapping ? [mapping.column] : [];
   });
 
 /** Whether the spec reads the column at `index` of `table`. */
 export const isColumnRead = (spec: ImportSpec, table: SourceTable, index: number): boolean =>
-  Arr.some(
+  Array.some(
     refsOf(spec),
     (ref) =>
-      ref.index === index || (P.hasProperty(ref, 'header') && ref.header === table.headers[index]),
+      ref.index === index ||
+      (Predicate.hasProperty(ref, 'header') && ref.header === table.headers[index]),
   );

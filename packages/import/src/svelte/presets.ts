@@ -24,13 +24,13 @@ import {
   type SourceTable,
   type TargetSchema,
 } from '@thomasfosterau/components-import';
-import * as Arr from 'effect/Array';
-import * as Eq from 'effect/Equal';
+import * as Array from 'effect/Array';
+import * as Equal from 'effect/Equal';
 import * as Option from 'effect/Option';
-import * as P from 'effect/Predicate';
-import * as R from 'effect/Record';
+import * as Predicate from 'effect/Predicate';
+import * as Record from 'effect/Record';
 import * as Schema from 'effect/Schema';
-import * as Str from 'effect/String';
+import * as String from 'effect/String';
 import {
   mappingOf,
   namedColumn,
@@ -89,7 +89,7 @@ const toOption = <A>(
 
 const SEPARATORS: ReadonlyArray<SeparatorChoice> = [',', ';', '\t'];
 
-const isUnicode = (encoding: string): boolean => Str.toLowerCase(encoding).startsWith('utf');
+const isUnicode = (encoding: string): boolean => String.toLowerCase(encoding).startsWith('utf');
 
 /**
  * The encoding to read `file` in as `spec` was. Detection tells Unicode from
@@ -113,9 +113,9 @@ export const readerFor = (file: ImportFile, source: ImportSource): ReaderChoice 
     (): typeof SavedReaderOptions.Type => ({}),
   );
   const dialect = Option.flatten(Option.map(Option.fromUndefinedOr(saved.dialect), toOption));
-  const separator = Arr.findFirst(
+  const separator = Array.findFirst(
     SEPARATORS,
-    (known) => known === Option.getOrUndefined(Option.map(dialect, (d) => d.separator)),
+    (known) => known === Option.getOrUndefined(Option.map(dialect, (data) => data.separator)),
   );
   return {
     encoding: encodingFor(file, source),
@@ -137,20 +137,20 @@ const columnOf = ({ headers }: SourceTable, ref: ColumnRef): Option.Option<numbe
   resolveColumn(headers, ref).pipe(
     Option.filter(
       () =>
-        Arr.isReadonlyArrayEmpty(headers) ||
-        !P.hasProperty(ref, 'header') ||
+        Array.isReadonlyArrayEmpty(headers) ||
+        !Predicate.hasProperty(ref, 'header') ||
         Option.isSome(resolveColumn(headers, { header: ref.header })),
     ),
   );
 
 /** `mapping` with each column named as this table has it, or none when it lacks one. */
 const rebased = (table: SourceTable, mapping: FieldMapping): Option.Option<FieldMapping> => {
-  const columns = Option.all(Arr.map(refsOf(mapping), (ref) => columnOf(table, ref)));
+  const columns = Option.all(Array.map(refsOf(mapping), (ref) => columnOf(table, ref)));
   return Option.map(columns, (indexes): FieldMapping => {
-    const refs = Arr.map(indexes, (index) => columnRef(table, index));
-    if (P.hasProperty(mapping, 'columns')) return { ...mapping, columns: refs };
+    const refs = Array.map(indexes, (index) => columnRef(table, index));
+    if (Predicate.hasProperty(mapping, 'columns')) return { ...mapping, columns: refs };
     const [column] = refs;
-    return P.hasProperty(mapping, 'column') && column !== undefined
+    return Predicate.hasProperty(mapping, 'column') && column !== undefined
       ? { ...mapping, column }
       : mapping;
   });
@@ -162,13 +162,13 @@ const NUMBER_STYLES: ReadonlyArray<NumberStyle> = ['plain', 'comma', 'point', 's
 const parseChoiceOf = (options: ParseOptions): ParseChoice => {
   const { nullValues = [], booleans, decimalChar, groupChar, percent, datePatterns = [] } = options;
   const [yes, no] = booleans === undefined || booleans === false ? [] : booleans;
-  const style = Arr.findFirst(NUMBER_STYLES, (name) => {
+  const style = Array.findFirst(NUMBER_STYLES, (name) => {
     const { decimalChar: decimal, groupChar: group } = numberParse[name];
     return decimal === decimalChar && group === groupChar;
   });
-  const empty = Arr.filter(nullValues, Str.isNonEmpty);
+  const empty = Array.filter(nullValues, String.isNonEmpty);
   return {
-    empty: Arr.isReadonlyArrayNonEmpty(empty) ? Arr.join(empty, ', ') : undefined,
+    empty: Array.isReadonlyArrayNonEmpty(empty) ? Array.join(empty, ', ') : undefined,
     numbers: Option.getOrUndefined(style),
     percent,
     date: datePatterns[0],
@@ -184,7 +184,7 @@ const templateText = (
   refs: ReadonlyArray<ColumnRef>,
 ): string =>
   template.replace(/\{(\d+)\}/gu, (whole, position: string) => {
-    const index = Option.flatMap(Arr.get(refs, Number(position)), (ref) => columnOf(table, ref));
+    const index = Option.flatMap(Array.get(refs, Number(position)), (ref) => columnOf(table, ref));
     return Option.match(index, {
       onNone: () => whole,
       onSome: (column) => {
@@ -203,19 +203,19 @@ const choiceOf = (
 
 /** The choice nearest to `mapping` that the field map has controls for. */
 const nearestChoice = (table: SourceTable, mapping: FieldMapping): FieldChoice => {
-  const indexes = Arr.map(refsOf(mapping), (ref) => Option.getOrUndefined(columnOf(table, ref)));
+  const indexes = Array.map(refsOf(mapping), (ref) => Option.getOrUndefined(columnOf(table, ref)));
   const [first] = indexes;
   return FieldMapping.match(mapping, {
     skip: () => choiceOf(undefined),
     column: ({ parse = {} }) => choiceOf(first, undefined, parseChoiceOf(parse)),
     constant: ({ value }) =>
-      choiceOf(undefined, { kind: 'constant', value: P.isString(value) ? value : '' }),
+      choiceOf(undefined, { kind: 'constant', value: Predicate.isString(value) ? value : '' }),
     template: ({ template, columns }) =>
       choiceOf(undefined, { kind: 'template', template: templateText(table, template, columns) }),
     split: ({ separator, index }) => choiceOf(first, { kind: 'split', separator, index }),
     regex: ({ pattern, group }) => choiceOf(first, { kind: 'regex', pattern, group }),
     valueMap: ({ map, otherwise = 'error' }) =>
-      choiceOf(first, { kind: 'valueMap', map: R.filter(map, P.isString), otherwise }),
+      choiceOf(first, { kind: 'valueMap', map: Record.filter(map, Predicate.isString), otherwise }),
     custom: ({ name, args }) =>
       choiceOf(undefined, { kind: 'custom', name, columns: indexes, args }),
   });
@@ -228,12 +228,12 @@ const isOffered = (
   transformChoices: ReadonlyArray<TransformChoice>,
 ): boolean =>
   mapping.kind !== 'custom' ||
-  Arr.some(
+  Array.some(
     transformChoices,
     ({ name, columnLabels, fields }) =>
       name === mapping.name &&
       columnLabels.length === mapping.columns.length &&
-      (fields === undefined || Arr.contains(fields, field.key)),
+      (fields === undefined || Array.contains(fields, field.key)),
   );
 
 /**
@@ -258,16 +258,16 @@ export const choicesFrom = <S extends TargetSchema>(
   table: SourceTable,
   transformChoices: ReadonlyArray<TransformChoice>,
 ): FieldChoices =>
-  R.fromEntries(
-    Arr.getSomes(
-      Arr.map(target.descriptor.fields, (field) =>
-        R.get(spec.fields, field.key).pipe(
+  Record.fromEntries(
+    Array.getSomes(
+      Array.map(target.descriptor.fields, (field) =>
+        Record.get(spec.fields, field.key).pipe(
           Option.flatMap((mapping) => rebased(table, mapping)),
           Option.map((mapping) => {
             const nearest = nearestChoice(table, mapping);
             const isWhole =
               isOffered(field, mapping, transformChoices) &&
-              Eq.equals(mappingOf(table, nearest), stated(mapping));
+              Equal.equals(mappingOf(table, nearest), stated(mapping));
             const saved: FieldChoice = {
               column: undefined,
               suggested: false,
@@ -313,6 +313,6 @@ export const matchingPreset = async (
       )
     );
   };
-  const matches = await Promise.all(Arr.map(presets, isMatch));
+  const matches = await Promise.all(Array.map(presets, isMatch));
   return presets.find((_, index) => matches[index]);
 };

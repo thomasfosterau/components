@@ -18,13 +18,13 @@ import {
   worksheetFromRows,
 } from '@thomasfosterau/effect-document';
 import { makeXlsxReader, makeXlsxWriter, Xlsx } from '@thomasfosterau/effect-document/ooxml/xlsx';
-import * as Arr from 'effect/Array';
+import * as Array from 'effect/Array';
 import * as Effect from 'effect/Effect';
 import * as HashSet from 'effect/HashSet';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
-import * as P from 'effect/Predicate';
-import * as R from 'effect/Record';
+import * as Predicate from 'effect/Predicate';
+import * as Record from 'effect/Record';
 import { parseFormula, precedents, tryParseFormula } from './formula.ts';
 import { createSheet, SheetModel } from './model.ts';
 import { formatAddress, type Address } from './reference.ts';
@@ -137,9 +137,9 @@ const entryOf = (source: SheetCell): string =>
           Option.match(result, {
             onNone: () => '',
             onSome: (value) =>
-              P.isString(value)
+              Predicate.isString(value)
                 ? textEntry(value)
-                : P.isObject(value)
+                : Predicate.isObject(value)
                   ? errorEntry(value.value)
                   : String(value).toUpperCase(),
           })
@@ -156,13 +156,13 @@ const reach = ([address, entry]: readonly [Address, string]): readonly Address[]
 ];
 
 const openWorksheet = (source: Worksheet, minRows: number, minColumns: number): SheetModel => {
-  const entries = Arr.flatMap(rowsOf(source), (row) =>
+  const entries = Array.flatMap(rowsOf(source), (row) =>
     rowEntries(row)
       .map(([column, content]) => [{ row: row.index, column }, entryOf(content)] as const)
       .filter(([, entry]) => entry !== ''),
   );
-  const size = Arr.reduce(
-    Arr.flatMap(entries, reach),
+  const size = Array.reduce(
+    Array.flatMap(entries, reach),
     { rows: minRows, columns: minColumns },
     ({ rows, columns }, { row, column }) => ({
       rows: Math.max(rows, row + 1),
@@ -171,7 +171,7 @@ const openWorksheet = (source: Worksheet, minRows: number, minColumns: number): 
   );
   return createSheet({
     ...size,
-    cells: R.fromEntries(entries.map(([address, entry]) => [formatAddress(address), entry])),
+    cells: Record.fromEntries(entries.map(([address, entry]) => [formatAddress(address), entry])),
   });
 };
 
@@ -287,9 +287,9 @@ const valueCell = (value: CellValue): SheetCell => {
   if (value instanceof CellError) {
     return cell.error(value.code);
   }
-  return P.isNumber(value)
+  return Predicate.isNumber(value)
     ? cell.number(value)
-    : P.isBoolean(value)
+    : Predicate.isBoolean(value)
       ? cell.boolean(value)
       : cell.text(value ?? '');
 };
@@ -314,14 +314,14 @@ const cellFrom = (
 };
 
 const rowsFrom = (sheet: SheetModel, worksheets: HashSet.HashSet<string>): readonly SheetRow[] =>
-  R.toEntries(Arr.groupBy(sheet.addresses(), ({ row }) => String(row)))
+  Record.toEntries(Array.groupBy(sheet.addresses(), ({ row }) => String(row)))
     .map(([row, cells]) => [Number(row), cells] as const)
-    .toSorted(([a], [b]) => a - b)
+    .toSorted(([first], [second]) => first - second)
     .map(([row, cells]) =>
       sparseRow(
         row,
         cells
-          .toSorted((a, b) => a.column - b.column)
+          .toSorted((left, right) => left.column - right.column)
           .map((address) => [address.column, cellFrom(sheet, address, worksheets)] as const),
       ),
     );

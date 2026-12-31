@@ -55,7 +55,7 @@ Use Effect wherever it makes the code better. The one rule: these packages must 
 
 In Effect code, use Effect idioms throughout and strongly prefer Effect v4's own modules (`Option`, `Array`, `Match`, `Schema`, `Stream`, tagged errors) over hand-rolled equivalents; convert existing code where practical. Exceptions: Svelte component code, non-Effect third-party APIs (adapt them at the edge), and hot paths where measured performance needs plain code. If you find non-idiomatic code you can't fix trivially, file an issue listing the sites and the idiomatic replacement.
 
-The Effect lint rules apply to the files listed in `effectFiles` (root `vite.config.ts`); add a file there when it starts using Effect. They require namespace imports under the canonical aliases (`Arr`, `P`, `R`, `Str`, `Eq`, `Bool`), `Option` for absence, explicit construction instead of conditional empty spreads. Read `node_modules/effect/dist/*.d.ts` rather than guessing at an API.
+The Effect lint rules apply to the files listed in `effectFiles` (root `vite.config.ts`); add a file there when it starts using Effect. They require namespace imports under each module's own name (`Array`, `Predicate`, `Record`, …; the native globals through `globalThis`), `Option` for absence, explicit construction instead of conditional empty spreads. Read `node_modules/effect/dist/*.d.ts` rather than guessing at an API.
 
 ### Comments
 

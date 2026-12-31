@@ -16,7 +16,7 @@ import {
   withSheetLayout,
   worksheetFromRows,
 } from '@thomasfosterau/effect-document/schema';
-import * as Arr from 'effect/Array';
+import * as Array from 'effect/Array';
 import * as DateTime from 'effect/DateTime';
 import * as Effect from 'effect/Effect';
 import * as Option from 'effect/Option';
@@ -98,7 +98,7 @@ const regions = candidateTables(doc);
 describe('sourceTableFromRegion', () => {
   it.effect('maps a worksheet’s typed cells and keeps its row indexes', () =>
     Effect.gen(function* () {
-      const region = yield* Effect.fromOption(Arr.get(regions, 0));
+      const region = yield* Effect.fromOption(Array.get(regions, 0));
       assert.strictEqual(region._tag, 'WorksheetRegion');
       assert.deepStrictEqual(regionRead(region), { headerRow: 0, skipRows: 0 });
       const table = sourceTableFromRegion(region);
@@ -114,7 +114,7 @@ describe('sourceTableFromRegion', () => {
 
   it.effect('reads a worksheet as the spec says, over its own guess', () =>
     Effect.gen(function* () {
-      const table = sourceTableFromRegion(yield* Effect.fromOption(Arr.get(regions, 0)), {
+      const table = sourceTableFromRegion(yield* Effect.fromOption(Array.get(regions, 0)), {
         skipRows: 1,
       });
       assert.deepStrictEqual(table.headers, []);
@@ -127,7 +127,7 @@ describe('sourceTableFromRegion', () => {
 
   it.effect('reads a prose table under its last head row, merged cells covered', () =>
     Effect.gen(function* () {
-      const region = yield* Effect.fromOption(Arr.get(regions, 1));
+      const region = yield* Effect.fromOption(Array.get(regions, 1));
       assert.strictEqual(region._tag, 'ProseTableRegion');
       assert.deepStrictEqual(regionRead(region), { headerRow: 1, skipRows: 0 });
       const table = sourceTableFromRegion(region);
@@ -142,7 +142,7 @@ describe('sourceTableFromRegion', () => {
 
   it.effect('lets the spec pick another header row of a prose table', () =>
     Effect.gen(function* () {
-      const table = sourceTableFromRegion(yield* Effect.fromOption(Arr.get(regions, 1)), {
+      const table = sourceTableFromRegion(yield* Effect.fromOption(Array.get(regions, 1)), {
         headerRow: 0,
         skipRows: 0,
       });
@@ -158,7 +158,7 @@ describe('sourceTableFromRegion', () => {
 describe('findRegion', () => {
   it.effect('finds the region at a locator', () =>
     Effect.gen(function* () {
-      const region = yield* Effect.fromOption(Arr.get(regions, 1));
+      const region = yield* Effect.fromOption(Array.get(regions, 1));
       assert.deepStrictEqual(findRegion(doc, [...region.locator]), Option.some(region));
     }),
   );
@@ -190,7 +190,7 @@ const importCsv = (preview: Csv.CsvReaderOptions) =>
       treatFirstRowAsHeader: Option.some(true),
       ...preview,
     }).read(text(csv));
-    const region = yield* Effect.fromOption(Arr.get(candidateTables(read), 0));
+    const region = yield* Effect.fromOption(Array.get(candidateTables(read), 0));
     // Every column is text, so `candidateTables` guesses no header; the
     // reader was told there is one, and the spec says so.
     assert.deepStrictEqual(regionRead(region), { skipRows: 0 });
@@ -211,6 +211,7 @@ const importCsv = (preview: Csv.CsvReaderOptions) =>
     const rows = yield* Stream.runCollect(
       applyMapping(target, spec, sourceTableFromRegion(found, spec.source)),
     );
+
     return { truncated: isTruncated(read), rows };
   });
 
@@ -227,7 +228,7 @@ describe('a CSV read through effect-document', () => {
           [3, false],
         ],
       );
-      assert.deepStrictEqual(Result.getOrUndefined(Arr.getUnsafe(rows, 0).result), {
+      assert.deepStrictEqual(Result.getOrUndefined(Array.getUnsafe(rows, 0).result), {
         name: 'Ada Lovelace',
         email: 'ada@example.com',
         dob: born,

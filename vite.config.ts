@@ -46,8 +46,8 @@ const effectFiles = [
 // blocks, so its template rules never fire.
 const svelteRecommended = Object.assign(
   {},
-  ...eslintPluginSvelte.configs.recommended.flatMap((c) =>
-    c.name === 'svelte:recommended:rules' ? [c.rules] : [],
+  ...eslintPluginSvelte.configs.recommended.flatMap((config) =>
+    config.name === 'svelte:recommended:rules' ? [config.rules] : [],
   ),
 );
 

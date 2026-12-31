@@ -34,9 +34,9 @@ export const bedForm = defineEntityForm(
     }),
     submit: { create: () => 'Create bed', update: () => 'Save bed' },
   },
-  (f) => [
-    f.text('name', { label: () => 'Name', required: true, placeholder: () => 'Bed 4' }),
-    f.custom(
+  (entryBuilders) => [
+    entryBuilders.text('name', { label: () => 'Name', required: true, placeholder: () => 'Bed 4' }),
+    entryBuilders.custom(
       'gardenId',
       ParentPicker,
       () => ({
@@ -48,9 +48,9 @@ export const bedForm = defineEntityForm(
       }),
       { gate: true },
     ),
-    f.textarea('notes', { label: () => 'Notes' }),
-    f.text('planted', { label: () => 'Planted', type: 'date' }),
-    f.select('status', {
+    entryBuilders.textarea('notes', { label: () => 'Notes' }),
+    entryBuilders.text('planted', { label: () => 'Planted', type: 'date' }),
+    entryBuilders.select('status', {
       label: () => 'Status',
       required: true,
       optionLabels: { draft: () => 'Draft', published: () => 'Published' },

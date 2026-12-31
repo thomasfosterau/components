@@ -45,19 +45,21 @@ export const thingForm = defineEntityForm(
     update: UpdateThing,
     submit: { create: () => 'Create thing', update: () => 'Save changes' },
   },
-  (f) => [
-    f.text('title', { label: () => 'Title', required: true }),
-    f.custom('parentId', Picker, () => ({ label: 'Parent', options: ['a', 'b'] }), { gate: true }),
-    f.text('note', { label: () => 'Note', placeholder: () => 'Anything else' }),
-    f.textarea('summary', { label: () => 'Summary' }),
-    f.text('published', { label: () => 'Published', type: 'date' }),
-    f.text('pages', { label: () => 'Pages' }),
-    f.select('status', {
+  (entryBuilders) => [
+    entryBuilders.text('title', { label: () => 'Title', required: true }),
+    entryBuilders.custom('parentId', Picker, () => ({ label: 'Parent', options: ['a', 'b'] }), {
+      gate: true,
+    }),
+    entryBuilders.text('note', { label: () => 'Note', placeholder: () => 'Anything else' }),
+    entryBuilders.textarea('summary', { label: () => 'Summary' }),
+    entryBuilders.text('published', { label: () => 'Published', type: 'date' }),
+    entryBuilders.text('pages', { label: () => 'Pages' }),
+    entryBuilders.select('status', {
       label: () => 'Status',
       required: true,
       optionLabels: { draft: () => 'Draft', published: () => 'Published' },
     }),
-    f.rows('rows', RowsWidget, () => ({ label: 'Contributors' })),
+    entryBuilders.rows('rows', RowsWidget, () => ({ label: 'Contributors' })),
   ],
 );
 
@@ -80,9 +82,9 @@ export const flagForm = defineEntityForm(
     update: UpdateFlag,
     submit: { create: () => 'Create flag', update: () => 'Save flag' },
   },
-  (f) => [
-    f.text('name', { label: () => 'Name', required: true }),
-    f.text('isPinned', { label: () => 'Pinned', required: true }),
-    f.text('isDraft', { label: () => 'Draft' }),
+  (entryBuilders) => [
+    entryBuilders.text('name', { label: () => 'Name', required: true }),
+    entryBuilders.text('isPinned', { label: () => 'Pinned', required: true }),
+    entryBuilders.text('isDraft', { label: () => 'Draft' }),
   ],
 );

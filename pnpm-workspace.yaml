@@ -99,7 +99,7 @@ catalog:
   '@effect/tsgo': 0.80.0
   # TS7, Effect-patched by `prepare`; type-checks packages/charts and packages/import.
   '@typescript/native': npm:typescript@7.1.2
-  '@enfect/oxlint': 0.10.0
+  '@enfect/oxlint': 0.15.0
   fallow: 4.1.0
   # Checks each packed package's manifest (`vp run publint`).
   publint: ^0.3.25
