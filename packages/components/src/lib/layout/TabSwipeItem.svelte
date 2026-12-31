@@ -51,6 +51,8 @@
   }
 </script>
 
+<!-- The listeners only track a swipe: the card's own buttons open and close it from the keyboard. -->
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <li
   class="relative touch-pan-y"
   style:transform={swipe === undefined || swipe.dx === 0 ? undefined : `translateX(${swipe.dx}px)`}
