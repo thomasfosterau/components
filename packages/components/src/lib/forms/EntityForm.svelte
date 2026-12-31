@@ -51,6 +51,12 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   labels are `trueLabel` / `falseLabel`, overridable per key through
   `fieldProps[key]`.
 
+  **Hidden fields.** A `hidden` entry posts its seeded value (`initial[key]`)
+  and has no control to show errors at, so its errors join the form-level ones.
+
+  **Limits.** `definition.limitsFor(mode)` gives text fields their `minlength`
+  / `maxlength` and `number` inputs their `min` / `max` / `step`.
+
   **Form-level messages.** The store's `formErrors` and the caller's
   `messages` (a failure the store never saw, such as a server action's
   `fail(500, { message })`) share one `FormErrors` block, store errors first.
@@ -85,6 +91,7 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   } from '@thomasfosterau/effect-forms-svelte/EntityForm';
   import { createForm, type FormStore } from '@thomasfosterau/effect-forms-svelte/FormStore';
   import type { ActionFormState } from '@thomasfosterau/effect-forms-svelte/kit/FormStateReaders';
+  import * as Array from 'effect/Array';
   import * as Option from 'effect/Option';
   import * as Predicate from 'effect/Predicate';
   import * as Record from 'effect/Record';
@@ -375,6 +382,19 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
         : Option.none(),
     );
 
+  const limits = configured.definition.limitsFor(configured.mode);
+  const lengths = (key: string) => {
+    const { minlength, maxlength } = limits[key] ?? {};
+    return { minlength, maxlength };
+  };
+  const range = (key: string) => {
+    const { min, max, step } = limits[key] ?? {};
+    return { min, max, step };
+  };
+  const [shownEntries, hiddenEntries] = Array.partition(entries, (entry) =>
+    Predicate.isTagged(entry, 'hidden') ? Result.fail(entry) : Result.succeed(entry),
+  );
+
   const showHiddenId = configured.mode === 'update' || configured.definition.clientId;
   const submitLabel = $derived(
     mode === 'create' ? definition.submit.create() : definition.submit.update(),
@@ -387,15 +407,19 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
         getField(entry.key) === '',
     ),
   );
-  // The form's own (non-field) messages, then the caller's `messages` (a
-  // server fault with no form state).
-  const rootErrors = $derived([...form.formErrors, ...(messages ?? [])]);
+  // The form's own (non-field) messages, those of fields with no control, then
+  // the caller's `messages` (a server fault with no form state).
+  const rootErrors = $derived([
+    ...form.formErrors,
+    ...hiddenEntries.flatMap((entry) => fieldErrors(entry.key)),
+    ...(messages ?? []),
+  ]);
   const FORM_ID = 'entity-form';
   const controlId = (key: string): string => fieldId(FORM_ID, key);
   const summary = $derived(errorSummary === false ? undefined : errorSummary);
   const summaryItems = $derived(
     errorSummaryItems(
-      Record.fromEntries(entries.map((entry) => [entry.key, fieldErrors(entry.key)])),
+      Record.fromEntries(shownEntries.map((entry) => [entry.key, fieldErrors(entry.key)])),
       FORM_ID,
     ),
   );
@@ -403,6 +427,7 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   const fieldAttrs = (entry: SelectEntry | ScalarEntry) => ({
     id: controlId(entry.key),
     label: entry.options.label(),
+    hint: entry.options.hint?.(),
     required: entry.options.required === true,
     errors: fieldErrors(entry.key),
     requiredLabel,
@@ -424,19 +449,31 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   {:else if entry.multiline}
     <Textarea
       {...control}
+      {...lengths(entry.key)}
       name={entry.key}
       placeholder={entry.options.placeholder?.()}
       bind:value={() => getField(entry.key), (next: string) => setField(entry.key, next)}
     />
-  {:else if entry.options.type === 'date'}
+  {:else if entry.options.type === 'number'}
+    <TextInput
+      {...control}
+      {...range(entry.key)}
+      type="number"
+      name={entry.key}
+      placeholder={entry.options.placeholder?.()}
+      bind:value={() => getField(entry.key), (next: string) => setField(entry.key, next)}
+    />
+  {:else if entry.options.type === 'date' || entry.options.type === 'datetime-local'}
     <DateInput
       {...control}
+      type={entry.options.type}
       name={entry.key}
       bind:value={() => getField(entry.key), (next: string) => setField(entry.key, next)}
     />
   {:else}
     <TextInput
       {...control}
+      {...lengths(entry.key)}
       name={entry.key}
       type={entry.options.type === 'url' ? 'url' : 'text'}
       inputmode={Option.getOrUndefined(inputMode(entry))}
@@ -450,6 +487,9 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   {#if showHiddenId}
     <input type="hidden" name="id" value={getField('id')} />
   {/if}
+  {#each hiddenEntries as entry (entry.key)}
+    <input type="hidden" name={entry.key} value={getField(entry.key)} />
+  {/each}
 
   {#if summary === undefined}
     <FormErrors messages={rootErrors} />
@@ -464,7 +504,7 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
     />
   {/if}
 
-  {#each entries as entry (entry.key)}
+  {#each shownEntries as entry (entry.key)}
     {#if entry._tag === 'widget'}
       <entry.component {...entry.props()} {...fieldProps[entry.key] ?? {}} {...bridge(entry)} />
     {:else if entry._tag === 'select'}

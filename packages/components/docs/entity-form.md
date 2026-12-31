@@ -2,11 +2,15 @@
 
 Each component's props, defaults, snippets and ARIA contract are in its doc comments, so they show on hover in your editor and in the generated `.d.ts`; this guide covers what a doc comment cannot: how the family fits together, which component to choose, and worked examples.
 
-`@thomasfosterau/components/entity-form`. The renderer for [`@thomasfosterau/effect-forms-svelte`](https://github.com/thomasfosterau/effect-forms)'s `defineEntityForm` definitions. It is the only entry point that reaches Effect, so it is kept separate, and its form library and `effect` are optional peers. If you use it, install the form library at `^0.11.0` with its own required peers: `pnpm add @thomasfosterau/effect-forms-svelte @thomasfosterau/effect-ext effect`.
+`@thomasfosterau/components/entity-form`. The renderer for [`@thomasfosterau/effect-forms-svelte`](https://github.com/thomasfosterau/effect-forms)'s `defineEntityForm` definitions. It is the only entry point that reaches Effect, so it is kept separate, and its form library and `effect` are optional peers. If you use it, install the form library at `^0.12.0` with its own required peers: `pnpm add @thomasfosterau/effect-forms-svelte @thomasfosterau/effect-ext effect`.
 
 Field labels, submit labels and option labels come from the definition's own message thunks. Every other string is a prop.
 
 **The widget bridge.** A `custom` or `rows` widget receives its definition's `props()`, then your `fieldProps[key]`, then `name` / `value` / `onChange` / `errors`, in that order. The bridge goes last, so neither of the first two can sever the store binding. A `custom` widget bridges a string field of the store. A `rows` widget bridges a row list held by the renderer and serialises it itself. Its row list is renderer state, not a store array, so a rows widget adds a row by calling `onChange` with the longer list; it does not reach the store's array mutators. The form library types a widget's `props()` thunk and your `fieldProps[key]` as `WidgetOwnProps<Props>`: the component's own props, partial, without the four bridge keys. A `gate: true` widget disables submit while its value is empty. A create form whose command carries a client id gets a `crypto.randomUUID()` minted once per mount, so a retried submission stays idempotent.
+
+**Hints, types and limits.** An entry's `hint` shows under its control and describes it. `type: 'number'` draws a number input, and `type: 'datetime-local'` a date with a time of day. That one holds and posts a local time with no offset, so the definition turns it into an instant in `adaptOverrides`. `minlength`, `maxlength`, `min`, `max` and `step` come from the command struct's own checks.
+
+**Hidden fields.** `f.hidden('blogId')` posts a value the reader does not choose, such as the parent a route fixes. Seed it through `initial`. It has no control, so its errors show with the form-level ones.
 
 **Boolean fields.** Declare a boolean-kind field with `f.text` and the renderer draws a two-option `Select`, No then Yes, posting the `"false"` / `"true"` strings the form library's boolean adapter reads. A blank value shows and posts No. `trueLabel` and `falseLabel` set the option text for every boolean field, and `fieldProps[key].trueLabel` / `.falseLabel` for one (`'Registered'` / `'Not registered'`). No `BooleanSelectField` widget is needed.
 

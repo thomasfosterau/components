@@ -5,7 +5,7 @@ import * as Option from 'effect/Option';
 import type { EntityFormDefinition } from '@thomasfosterau/effect-forms-svelte/EntityForm';
 import type { FormStore } from '@thomasfosterau/effect-forms-svelte/FormStore';
 import EntityForm from '../../src/lib/forms/EntityForm.svelte';
-import { flagForm, thingForm } from './fixtures/entity-form-definitions.ts';
+import { flagForm, placeForm, thingForm } from './fixtures/entity-form-definitions.ts';
 
 /**
  * The store `EntityForm` hands its `enhance` prop: validated by the mode's
@@ -385,5 +385,44 @@ describe('boolean fields', () => {
       'Published',
       'Draft',
     ]);
+  });
+});
+
+describe('hints, native types and limits', () => {
+  it('describes each control by its hint and gives it its limits', async () => {
+    const screen = await render(EntityForm, { definition: placeForm, mode: 'create' });
+    const name = screen.getByRole('textbox', { name: /Name/ });
+    await expect.element(name).toHaveAccessibleDescription('As on the map');
+    await expect.element(name).toHaveAttribute('maxlength', '80');
+    await expect
+      .element(screen.getByRole('combobox', { name: 'Status' }))
+      .toHaveAccessibleDescription('Drafts stay private');
+    const latitude = screen.getByRole('spinbutton', { name: 'Latitude' });
+    await expect.element(latitude).toHaveAttribute('min', '-90');
+    await expect.element(latitude).toHaveAttribute('step', 'any');
+    await expect.element(screen.getByLabelText('Opened')).toHaveAttribute('type', 'datetime-local');
+  });
+
+  it('posts a number as typed', async () => {
+    const screen = await render(EntityForm, { definition: placeForm, mode: 'create' });
+    await userEvent.type(screen.getByRole('spinbutton', { name: 'Latitude' }), '-1.05');
+    const form = screen.container.querySelector('form');
+    expect(form === null ? null : new FormData(form).get('latitude')).toBe('-1.05');
+  });
+});
+
+describe('hidden fields', () => {
+  it('posts the seeded value and shows its errors with the form-level ones', async () => {
+    const screen = await render(EntityForm, {
+      definition: placeForm,
+      mode: 'create',
+      initial: { blogId: 'b' },
+      errorSummary: true,
+      formState: Option.some({ errors: { blogId: { _errors: ['No such blog'] } } }),
+    });
+    const form = screen.container.querySelector('form');
+    expect(form === null ? null : new FormData(form).get('blogId')).toBe('b');
+    await expect.element(screen.getByRole('alert')).toHaveTextContent('No such blog');
+    expect(screen.getByRole('link').elements()).toHaveLength(0);
   });
 });
