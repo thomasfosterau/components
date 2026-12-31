@@ -20,14 +20,14 @@ import {
   type SourceTable,
   type TargetSchema,
 } from '@thomasfosterau/components-import';
-import * as Arr from 'effect/Array';
+import * as Array from 'effect/Array';
 import * as Match from 'effect/Match';
 import * as MutableHashSet from 'effect/MutableHashSet';
 import * as Option from 'effect/Option';
-import * as P from 'effect/Predicate';
-import * as R from 'effect/Record';
+import * as Predicate from 'effect/Predicate';
+import * as Record from 'effect/Record';
 import type * as Schema from 'effect/Schema';
-import * as Str from 'effect/String';
+import * as String from 'effect/String';
 
 /**
  * How a column's numbers are written: `'plain'` is `1234.56`, `'comma'` is
@@ -118,16 +118,22 @@ export const seedChoices = <S extends TargetSchema>(
   suggestions: ReadonlyArray<ColumnSuggestion>,
   previous: FieldChoices,
 ): FieldChoices =>
-  R.fromEntries(
-    Arr.map(target.descriptor.fields, (field) => {
+  Record.fromEntries(
+    Array.map(target.descriptor.fields, (field) => {
       const kept = Option.fromUndefinedOr(previous[field.key]).pipe(
         Option.filter((choice) => !choice.suggested),
       );
       const choice = Option.getOrElse(kept, (): FieldChoice => {
-        const suggestion = Arr.findFirst(suggestions, (s) => s.field === field.key);
+        const suggestion = Array.findFirst(
+          suggestions,
+          (columnSuggestion) => columnSuggestion.field === field.key,
+        );
         return Option.match(suggestion, {
           onNone: () => ({ column: undefined, suggested: false }),
-          onSome: (s) => ({ column: s.column.index, suggested: true }),
+          onSome: (columnSuggestion) => ({
+            column: columnSuggestion.column.index,
+            suggested: true,
+          }),
         });
       });
       return [field.key, choice] as const;
@@ -136,16 +142,18 @@ export const seedChoices = <S extends TargetSchema>(
 
 /** A cell as the UI shows it: its text, a `Date` as ISO 8601, nothing for an empty or invalid one. */
 export const cellDisplay = (cell: SourceCell): string => {
-  if (P.isDate(cell)) return Number.isNaN(cell.getTime()) ? '' : cell.toISOString();
-  return cell === undefined ? '' : String(cell);
+  if (Predicate.isDate(cell)) return Number.isNaN(cell.getTime()) ? '' : cell.toISOString();
+  return cell === undefined ? '' : globalThis.String(cell);
 };
 
 /** How many columns the table has: its header's width, or its widest row. */
 export const columnCount = (table: SourceTable): number =>
-  Arr.reduce(table.rows, table.headers.length, (widest, row) => Math.max(widest, row.cells.length));
+  Array.reduce(table.rows, table.headers.length, (widest, row) =>
+    Math.max(widest, row.cells.length),
+  );
 
 /** A text without its case and outer spaces, for a loose comparison. */
-const fold = (text: string): string => Str.toLowerCase(Str.trim(text));
+const fold = (text: string): string => String.toLowerCase(String.trim(text));
 
 const PLACEHOLDER = /\{([^{}]+)\}/gu;
 
@@ -153,8 +161,8 @@ const PLACEHOLDER = /\{([^{}]+)\}/gu;
 export const namedColumn = (table: SourceTable, name: string): Option.Option<number> => {
   const wanted = fold(name);
   const position = /^\d+$/u.test(wanted) ? Number(wanted) - 1 : -1;
-  return Arr.findFirstIndex(table.headers, (header) => header === name).pipe(
-    Option.orElse(() => Arr.findFirstIndex(table.headers, (h) => fold(h) === wanted)),
+  return Array.findFirstIndex(table.headers, (header) => header === name).pipe(
+    Option.orElse(() => Array.findFirstIndex(table.headers, (h) => fold(h) === wanted)),
     Option.orElse(() =>
       position >= 0 && position < columnCount(table) ? Option.some(position) : Option.none(),
     ),
@@ -163,32 +171,32 @@ export const namedColumn = (table: SourceTable, name: string): Option.Option<num
 
 /** The `{name}`s of a template, each with the column it is, if any. */
 const placeholders = (table: SourceTable, template: string) =>
-  Arr.map(Arr.fromIterable(template.matchAll(PLACEHOLDER)), ([, name = '']) => ({
+  Array.map(Array.fromIterable(template.matchAll(PLACEHOLDER)), ([, name = '']) => ({
     name,
     column: namedColumn(table, name),
   }));
 
 /** The first name in a template that is no column of the table. */
 export const unknownColumn = (table: SourceTable, template: string): string | undefined =>
-  Arr.findFirst(placeholders(table, template), ({ column }) => Option.isNone(column)).pipe(
+  Array.findFirst(placeholders(table, template), ({ column }) => Option.isNone(column)).pipe(
     Option.map(({ name }) => name),
     Option.getOrUndefined,
   );
 
 const templateMapping = (table: SourceTable, template: string): FieldMapping => {
-  const columns = Arr.dedupe(
-    Arr.getSomes(Arr.map(placeholders(table, template), ({ column }) => column)),
+  const columns = Array.dedupe(
+    Array.getSomes(Array.map(placeholders(table, template), ({ column }) => column)),
   );
   // An unknown name becomes a position past the columns, which the engine refuses.
   const position = (name: string): number =>
     namedColumn(table, name).pipe(
-      Option.flatMap((column) => Arr.findFirstIndex(columns, (index) => index === column)),
+      Option.flatMap((column) => Array.findFirstIndex(columns, (index) => index === column)),
       Option.getOrElse(() => columns.length),
     );
   return {
     kind: 'template',
     template: template.replace(PLACEHOLDER, (_, name: string) => `{${position(name)}}`),
-    columns: Arr.map(columns, (index) => columnRef(table, index)),
+    columns: Array.map(columns, (index) => columnRef(table, index)),
   };
 };
 
@@ -200,12 +208,12 @@ export const numberParse: Record<NumberStyle, ParseOptions> = {
 };
 
 const filled = (text: string | undefined): Option.Option<string> =>
-  Option.fromUndefinedOr(text).pipe(Option.map(Str.trim), Option.filter(Str.isNonEmpty));
+  Option.fromUndefinedOr(text).pipe(Option.map(String.trim), Option.filter(String.isNonEmpty));
 
 /** The spec's parse options for how the user said a column is written; always trimmed. */
 const parseOptionsOf = (choice: ParseChoice): ParseOptions => {
   const nullValues = Option.map(filled(choice.empty), (texts) =>
-    Arr.dedupe(['', ...Arr.map(Str.split(texts, ','), Str.trim)]),
+    Array.dedupe(['', ...Array.map(String.split(texts, ','), String.trim)]),
   );
   const percent = Option.filter(Option.fromUndefinedOr(choice.percent), (on) => on);
   const booleans = Option.all([filled(choice.yes), filled(choice.no)]);
@@ -218,7 +226,7 @@ const parseOptionsOf = (choice: ParseChoice): ParseOptions => {
     Option.map(booleans, (value) => ({ booleans: value })),
     Option.map(datePatterns, (value) => ({ datePatterns: value })),
   ];
-  return Arr.reduce(Arr.getSomes(given), {}, (all: ParseOptions, one) => ({ ...all, ...one }));
+  return Array.reduce(Array.getSomes(given), {}, (all: ParseOptions, one) => ({ ...all, ...one }));
 };
 
 /** A transform over the choice's one column. */
@@ -231,7 +239,7 @@ const columnMapping = (
 ): FieldMapping => {
   const column = columnRef(table, index);
   return transform.kind === 'valueMap'
-    ? { ...transform, column, map: R.filter(transform.map, Str.isNonEmpty) }
+    ? { ...transform, column, map: Record.filter(transform.map, String.isNonEmpty) }
     : { ...transform, column };
 };
 
@@ -242,7 +250,9 @@ const customMapping = (
   const mapping = {
     kind: 'custom' as const,
     name,
-    columns: Arr.map(Arr.filter(columns, P.isNotUndefined), (index) => columnRef(table, index)),
+    columns: Array.map(Array.filter(columns, Predicate.isNotUndefined), (index) =>
+      columnRef(table, index),
+    ),
   };
   return args === undefined ? mapping : { ...mapping, args };
 };
@@ -278,23 +288,24 @@ export const mappingOf = (table: SourceTable, choice: FieldChoice): FieldMapping
 
 /** The columns a mapping names. */
 export const refsOf = (mapping: FieldMapping): ReadonlyArray<ColumnRef> => {
-  if (P.hasProperty(mapping, 'columns')) return mapping.columns;
-  return P.hasProperty(mapping, 'column') ? [mapping.column] : [];
+  if (Predicate.hasProperty(mapping, 'columns')) return mapping.columns;
+  return Predicate.hasProperty(mapping, 'column') ? [mapping.column] : [];
 };
 
 /** The positions of the columns a choice reads. */
 const columnsRead = (table: SourceTable, choice: FieldChoice): ReadonlyArray<number> => {
   const { column, transform } = choice;
   if (transform?.kind === 'constant') return [];
-  if (transform?.kind === 'custom') return Arr.filter(transform.columns, P.isNotUndefined);
+  if (transform?.kind === 'custom')
+    return Array.filter(transform.columns, Predicate.isNotUndefined);
   if (transform?.kind === 'template') {
-    return Arr.getSomes(
-      Arr.map(placeholders(table, transform.template), (placeholder) => placeholder.column),
+    return Array.getSomes(
+      Array.map(placeholders(table, transform.template), (placeholder) => placeholder.column),
     );
   }
   if (transform?.kind === 'saved') {
-    return Arr.getSomes(
-      Arr.map(refsOf(transform.mapping), (ref) => resolveColumn(table.headers, ref)),
+    return Array.getSomes(
+      Array.map(refsOf(transform.mapping), (ref) => resolveColumn(table.headers, ref)),
     );
   }
   return Option.toArray(Option.fromUndefinedOr(column));
@@ -302,10 +313,10 @@ const columnsRead = (table: SourceTable, choice: FieldChoice): ReadonlyArray<num
 
 /** The positions of the table's columns that no field reads, in order. */
 export const unusedColumns = (table: SourceTable, choices: FieldChoices): ReadonlyArray<number> => {
-  const used = Arr.flatMap(R.values(choices), (choice) => columnsRead(table, choice));
-  return Arr.filter(
-    Array.from({ length: columnCount(table) }, (_, index) => index),
-    (index) => !Arr.contains(used, index),
+  const used = Array.flatMap(Record.values(choices), (choice) => columnsRead(table, choice));
+  return Array.filter(
+    globalThis.Array.from({ length: columnCount(table) }, (_, index) => index),
+    (index) => !Array.contains(used, index),
   );
 };
 
@@ -318,11 +329,11 @@ export type ChoiceGap = 'missing' | 'incomplete' | undefined;
 const hasEmptySetting = (transform: FieldTransform): boolean =>
   Match.value(transform).pipe(
     Match.discriminatorsExhaustive('kind')({
-      constant: ({ value }) => Str.isEmpty(Str.trim(value)),
-      template: ({ template }) => Str.isEmpty(Str.trim(template)),
-      split: ({ separator }) => Str.isEmpty(separator),
-      regex: ({ pattern }) => Str.isEmpty(pattern),
-      custom: ({ columns }) => Arr.some(columns, P.isUndefined),
+      constant: ({ value }) => String.isEmpty(String.trim(value)),
+      template: ({ template }) => String.isEmpty(String.trim(template)),
+      split: ({ separator }) => String.isEmpty(separator),
+      regex: ({ pattern }) => String.isEmpty(pattern),
+      custom: ({ columns }) => Array.some(columns, Predicate.isUndefined),
       valueMap: () => false,
       saved: () => false,
     }),
@@ -348,15 +359,15 @@ export interface ColumnValues {
 /** The first `limit` different values of a column, in table order, empty cells aside. */
 export const columnValues = (table: SourceTable, column: number, limit: number): ColumnValues => {
   const seen = MutableHashSet.empty<string>();
-  const values = Arr.filter(
-    Arr.map(table.rows, (row) => cellDisplay(row.cells[column])),
+  const values = Array.filter(
+    Array.map(table.rows, (row) => cellDisplay(row.cells[column])),
     (text) => {
-      if (Str.isEmpty(Str.trim(text)) || MutableHashSet.has(seen, text)) return false;
+      if (String.isEmpty(String.trim(text)) || MutableHashSet.has(seen, text)) return false;
       MutableHashSet.add(seen, text);
       return true;
     },
   );
-  return { values: Arr.take(values, limit), more: Math.max(0, values.length - limit) };
+  return { values: Array.take(values, limit), more: Math.max(0, values.length - limit) };
 };
 
 /** A value map to start with: each value that is one of the field's literals but for its case. */
@@ -364,11 +375,11 @@ export const seedValueMap = (
   field: FieldDescriptor,
   values: ReadonlyArray<string>,
 ): Readonly<Record<string, string>> => {
-  const members = Arr.map(field.enum ?? [], String);
-  return R.fromEntries(
-    Arr.getSomes(
-      Arr.map(values, (value) =>
-        Arr.findFirst(members, (member) => fold(member) === fold(value)).pipe(
+  const members = Array.map(field.enum ?? [], globalThis.String);
+  return Record.fromEntries(
+    Array.getSomes(
+      Array.map(values, (value) =>
+        Array.findFirst(members, (member) => fold(member) === fold(value)).pipe(
           Option.map((member) => [value, member] as const),
         ),
       ),

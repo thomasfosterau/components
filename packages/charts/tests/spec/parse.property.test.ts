@@ -1,5 +1,5 @@
 import { assert, describe, it } from '@effect/vitest';
-import * as Arr from 'effect/Array';
+import * as Array from 'effect/Array';
 import * as Arbitrary from 'effect/Arbitrary';
 import { ChartDocument as ChartDocumentSchema } from '../../src/spec/internal/spec.ts';
 import {
@@ -31,7 +31,7 @@ const copyChannels = (
   keys: ReadonlyArray<keyof Encoding>,
   type?: FieldType,
 ): void => {
-  Arr.forEach(keys, (key) => {
+  Array.forEach(keys, (key) => {
     const channel = source[key];
     if (channel !== undefined) {
       target[key] = { field: channel.field, type: type ?? channel.type };
@@ -104,7 +104,7 @@ const validSingle = (spec: ChartSpec): ChartSpec => {
 
   copyChannels(spec.encoding, encoding, ['x', 'y', 'color', 'size', 'opacity']);
   if (spec.mark === 'bar' && spec.specVersion !== '1') {
-    Arr.forEach(
+    Array.forEach(
       [
         ['x2', 'x'],
         ['y2', 'y'],

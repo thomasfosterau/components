@@ -7,8 +7,8 @@
 
 import * as Effect from 'effect/Effect';
 import * as Option from 'effect/Option';
-import * as P from 'effect/Predicate';
-import * as R from 'effect/Record';
+import * as Predicate from 'effect/Predicate';
+import * as Record from 'effect/Record';
 import * as Schema from 'effect/Schema';
 import type { CustomMapping } from './spec.ts';
 import type { SourceCell } from './table.ts';
@@ -42,7 +42,8 @@ export interface Transforms {
   ) => Option.Option<Effect.Effect<PreparedTransform, Schema.SchemaError>>;
 }
 
-const messageOf = (cause: unknown): string => (P.isError(cause) ? cause.message : String(cause));
+const messageOf = (cause: unknown): string =>
+  Predicate.isError(cause) ? cause.message : String(cause);
 
 const prepareWith =
   <Args>(transform: Transform<Args>) =>
@@ -73,9 +74,9 @@ const prepareWith =
 export const makeTransforms = <Args extends Readonly<Record<string, unknown>>>(transforms: {
   readonly [Name in keyof Args]: Transform<Args[Name]>;
 }): Transforms => {
-  const prepared = R.map(transforms, prepareWith);
+  const prepared = Record.map(transforms, prepareWith);
   return {
     prepare: (mapping) =>
-      R.get(prepared, mapping.name).pipe(Option.map((prepare) => prepare(mapping))),
+      Record.get(prepared, mapping.name).pipe(Option.map((prepare) => prepare(mapping))),
   };
 };

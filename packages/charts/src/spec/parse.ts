@@ -1,7 +1,7 @@
-import * as Arr from 'effect/Array';
+import * as Array from 'effect/Array';
 import * as Option from 'effect/Option';
-import * as P from 'effect/Predicate';
-import * as R from 'effect/Record';
+import * as Predicate from 'effect/Predicate';
+import * as Record from 'effect/Record';
 import * as Result from 'effect/Result';
 import * as Schema from 'effect/Schema';
 import { LayerMark as LayerMarkSchema, Mark as MarkSchema } from './internal/mark.ts';
@@ -101,7 +101,7 @@ function rangePairErrors(
   if (channel === undefined) return [];
   const startChannel = spec.encoding[start];
   const at = `["encoding"]["${end}"]`;
-  return Arr.getSomes([
+  return Array.getSomes([
     spec.specVersion === '1'
       ? Option.some(`${at}: range channels need specVersion "1.1"`)
       : Option.none(),
@@ -129,7 +129,7 @@ function isContinuous(channel: Channel): boolean {
  * channel with the same `quantitative` or `temporal` type.
  */
 function rangeErrors(spec: ChartSpec): ReadonlyArray<string> {
-  return Arr.flatMap(RANGE_PAIRS, ([end, start]) => rangePairErrors(spec, end, start));
+  return Array.flatMap(RANGE_PAIRS, ([end, start]) => rangePairErrors(spec, end, start));
 }
 
 /** The channels only the `tree` mark takes, and the positional ones it does not. */
@@ -141,7 +141,7 @@ function present(
   spec: ChartSpec,
   names: ReadonlyArray<keyof Encoding>,
 ): ReadonlyArray<keyof Encoding> {
-  return Arr.filter(names, (name) => spec.encoding[name] !== undefined);
+  return Array.filter(names, (name) => spec.encoding[name] !== undefined);
 }
 
 /**
@@ -153,15 +153,15 @@ function present(
  */
 function treeErrors(spec: ChartSpec): ReadonlyArray<string> {
   if (spec.mark !== 'tree') {
-    return Arr.appendAll(
-      Arr.map(
+    return Array.appendAll(
+      Array.map(
         present(spec, TREE_CHANNELS),
         (name) => `["encoding"]["${name}"]: only valid with mark "tree"`,
       ),
       spec.tree === undefined ? [] : ['["tree"]: only valid with mark "tree"'],
     );
   }
-  return Arr.getSomes([
+  return Array.getSomes([
     spec.specVersion === '1'
       ? Option.some('["mark"]: "tree" needs specVersion "1.1"')
       : Option.none(),
@@ -171,7 +171,7 @@ function treeErrors(spec: ChartSpec): ReadonlyArray<string> {
     spec.encoding.parent === undefined
       ? Option.some('["encoding"]["parent"]: mark "tree" needs a parent channel')
       : Option.none(),
-    ...Arr.map(present(spec, POSITIONAL_CHANNELS), (name) =>
+    ...Array.map(present(spec, POSITIONAL_CHANNELS), (name) =>
       Option.some(`["encoding"]["${name}"]: mark "tree" lays out position; it takes no "${name}"`),
     ),
   ]);
@@ -184,7 +184,7 @@ function treeErrors(spec: ChartSpec): ReadonlyArray<string> {
  */
 function sectorErrors(spec: ChartSpec): ReadonlyArray<string> {
   if (spec.mark !== 'sector') {
-    return Arr.getSomes([
+    return Array.getSomes([
       spec.encoding.theta === undefined
         ? Option.none()
         : Option.some('["encoding"]["theta"]: only valid with mark "sector"'),
@@ -194,13 +194,13 @@ function sectorErrors(spec: ChartSpec): ReadonlyArray<string> {
     ]);
   }
   const theta = spec.encoding.theta;
-  return Arr.getSomes([
+  return Array.getSomes([
     theta === undefined
       ? Option.some('["encoding"]["theta"]: mark "sector" needs a theta channel')
       : theta.type === 'quantitative'
         ? Option.none()
         : Option.some('["encoding"]["theta"]: must be quantitative'),
-    ...Arr.map(present(spec, POSITIONAL_CHANNELS), (name) =>
+    ...Array.map(present(spec, POSITIONAL_CHANNELS), (name) =>
       Option.some(
         `["encoding"]["${name}"]: mark "sector" lays out position; it takes no "${name}"`,
       ),
@@ -215,8 +215,10 @@ function sectorErrors(spec: ChartSpec): ReadonlyArray<string> {
  */
 function ruleErrors(spec: ChartSpec): ReadonlyArray<string> {
   if (spec.mark !== 'rule') return [];
-  const { x, y, x2, y2 } = spec.encoding;
-  const given = [x, y, x2, y2].map((channel) => channel !== undefined).join();
+  const { x: firstChannel, y: secondChannel, x2, y2 } = spec.encoding;
+  const given = [firstChannel, secondChannel, x2, y2]
+    .map((channel) => channel !== undefined)
+    .join();
   const valid = [
     'true,false,false,false',
     'false,true,false,false',
@@ -235,7 +237,7 @@ function ruleErrors(spec: ChartSpec): ReadonlyArray<string> {
  */
 function rectErrors(spec: ChartSpec): ReadonlyArray<string> {
   if (spec.mark !== 'rect') return [];
-  return Arr.flatMap(RANGE_PAIRS, ([end, start]) => {
+  return Array.flatMap(RANGE_PAIRS, ([end, start]) => {
     const channel = spec.encoding[start];
     if (channel === undefined) return [`["encoding"]["${start}"]: mark "rect" needs "${start}"`];
     return isContinuous(channel) && spec.encoding[end] === undefined
@@ -246,20 +248,28 @@ function rectErrors(spec: ChartSpec): ReadonlyArray<string> {
 
 /** Where `stack` may go: the axis a `bar` or `area` stacks its measure on, as the core does. */
 function stackableAxis(spec: ChartSpec): Option.Option<'x' | 'y'> {
-  const { x, y, x2, y2 } = spec.encoding;
-  if (x === undefined || y === undefined || x2 !== undefined || y2 !== undefined)
+  const { x: firstChannel, y: secondChannel, x2, y2 } = spec.encoding;
+  if (
+    firstChannel === undefined ||
+    secondChannel === undefined ||
+    x2 !== undefined ||
+    y2 !== undefined
+  )
     return Option.none();
-  if (spec.mark === 'area') return y.type === 'quantitative' ? Option.some('y') : Option.none();
+  if (spec.mark === 'area')
+    return secondChannel.type === 'quantitative' ? Option.some('y') : Option.none();
   if (spec.mark !== 'bar') return Option.none();
-  if (y.type === 'quantitative' && x.type !== 'quantitative') return Option.some('y');
-  if (x.type === 'quantitative' && y.type !== 'quantitative') return Option.some('x');
+  if (secondChannel.type === 'quantitative' && firstChannel.type !== 'quantitative')
+    return Option.some('y');
+  if (firstChannel.type === 'quantitative' && secondChannel.type !== 'quantitative')
+    return Option.some('x');
   return Option.none();
 }
 
 /** `stack` (spec 1.2) is valid only on the quantitative measure of a `bar` or `area`. */
 function stackErrors(spec: ChartSpec): ReadonlyArray<string> {
   const axis = stackableAxis(spec);
-  return Arr.flatMap(CHANNELS, (name) =>
+  return Array.flatMap(CHANNELS, (name) =>
     spec.encoding[name]?.stack === undefined || Option.contains(axis, name)
       ? []
       : [
@@ -270,7 +280,7 @@ function stackErrors(spec: ChartSpec): ReadonlyArray<string> {
 
 /** The spec 1.2 features a spec of an earlier version may not use. */
 function versionErrors(spec: ChartSpec): ReadonlyArray<string> {
-  return Arr.getSomes([
+  return Array.getSomes([
     spec.mark === 'rule' || spec.mark === 'rect' || spec.mark === 'sector'
       ? needsMinor(spec, 2, '["mark"]', `"${spec.mark}"`)
       : Option.none(),
@@ -278,7 +288,7 @@ function versionErrors(spec: ChartSpec): ReadonlyArray<string> {
     spec.encoding.theta === undefined
       ? Option.none()
       : needsMinor(spec, 2, '["encoding"]["theta"]', 'it'),
-    ...Arr.map(CHANNELS, (name) =>
+    ...Array.map(CHANNELS, (name) =>
       spec.encoding[name]?.stack === undefined
         ? Option.none()
         : needsMinor(spec, 2, `["encoding"]["${name}"]["stack"]`, 'it'),
@@ -370,7 +380,7 @@ function checked(
   errors: ReadonlyArray<string>,
   degradation?: SpecDegradation,
 ): ValidationResult {
-  return Arr.match(errors, {
+  return Array.match(errors, {
     onEmpty: (): ValidationResult =>
       degradation === undefined ? { ok: true, value } : { ok: true, value, degradation },
     onNonEmpty: (all): ValidationResult => ({ ok: false, errors: all }),
@@ -379,7 +389,7 @@ function checked(
 
 /** Whether a JSON value is a layered document: an object with a `layer` key. */
 function isLayerInput(input: unknown): boolean {
-  return P.isObject(input) && !Array.isArray(input) && 'layer' in input;
+  return Predicate.isObject(input) && !globalThis.Array.isArray(input) && 'layer' in input;
 }
 
 /**
@@ -389,8 +399,9 @@ function isLayerInput(input: unknown): boolean {
  * {@link decodeNewerLayers} walks itself.
  */
 function droppedPaths(input: unknown, output: unknown, at: string): ReadonlyArray<string> {
-  if (!P.isObject(input) || !P.isObject(output) || Array.isArray(input)) return [];
-  return Arr.flatMap(R.keys(input), (key) => {
+  if (!Predicate.isObject(input) || !Predicate.isObject(output) || globalThis.Array.isArray(input))
+    return [];
+  return Array.flatMap(Record.keys(input), (key) => {
     const path = `${at}["${key}"]`;
     return key in output ? droppedPaths(input[key], output[key], path) : [path];
   });
@@ -398,13 +409,15 @@ function droppedPaths(input: unknown, output: unknown, at: string): ReadonlyArra
 
 /** The value at `key` of a JSON object, or `undefined` for anything else. */
 function fieldOf(input: unknown, key: string): unknown {
-  return P.isObject(input) && !Array.isArray(input) ? input[key] : undefined;
+  return Predicate.isObject(input) && !globalThis.Array.isArray(input) ? input[key] : undefined;
 }
 
 /** The declared `specVersion` when it is a `1.N` newer than every version this interpreter knows. */
 function newerMinorOf(input: unknown): Option.Option<string> {
   const version = fieldOf(input, 'specVersion');
-  return P.isString(version) && isNewerMinor(version) ? Option.some(version) : Option.none();
+  return Predicate.isString(version) && isNewerMinor(version)
+    ? Option.some(version)
+    : Option.none();
 }
 
 /** The failed result for an unknown mark: the spec's known fields, for the data-table fallback. */
@@ -439,9 +452,9 @@ function unsupportedMark(
  * result carrying the `unsupported` spec, for the data-table fallback.
  */
 function decodeNewerMinor(input: unknown, declaredVersion: string): ValidationResult {
-  const candidate = P.isObject(input) ? { ...input, specVersion: SPEC_VERSION } : input;
+  const candidate = Predicate.isObject(input) ? { ...input, specVersion: SPEC_VERSION } : input;
   const mark = fieldOf(input, 'mark');
-  if (P.isString(mark) && !isKnownMark(mark)) {
+  if (Predicate.isString(mark) && !isKnownMark(mark)) {
     return unsupportedMark(candidate, mark, declaredVersion, []);
   }
   return Result.match(decodeDegraded(candidate), {
@@ -462,24 +475,24 @@ function decodeNewerMinor(input: unknown, declaredVersion: string): ValidationRe
  * the `unsupported` spec, so its data shows as a table.
  */
 function decodeNewerLayers(input: unknown, declaredVersion: string): ValidationResult {
-  const record = P.isObject(input) ? input : {};
+  const record = Predicate.isObject(input) ? input : {};
   const layers = fieldOf(input, 'layer');
-  if (!Array.isArray(layers)) return decodeNewerMinor(input, declaredVersion);
+  if (!globalThis.Array.isArray(layers)) return decodeNewerMinor(input, declaredVersion);
   const indexed = layers.map((layer: unknown, index) => ({ layer, index }));
   const known = indexed.filter(({ layer }) => {
     const mark = fieldOf(layer, 'mark');
-    return !P.isString(mark) || isKnownLayerMark(mark);
+    return !Predicate.isString(mark) || isKnownLayerMark(mark);
   });
   const droppedLayers = indexed
     .filter((entry) => !known.includes(entry))
     .map(({ index }) => `["layer"][${index}]`);
   const { layer: _layers, ...rest } = record;
-  if (Arr.isReadonlyArrayEmpty(known)) {
+  if (Array.isReadonlyArrayEmpty(known)) {
     const first: unknown = layers[0];
     const mark = fieldOf(first, 'mark');
-    const firstFields = P.isObject(first) ? first : {};
+    const firstFields = Predicate.isObject(first) ? first : {};
     const candidate = {
-      ...R.filter(rest, (_, key) => isSharedKey(key)),
+      ...Record.filter(rest, (_, key) => isSharedKey(key)),
       ...firstFields,
       specVersion: SPEC_VERSION,
     };

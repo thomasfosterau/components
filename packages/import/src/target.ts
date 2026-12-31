@@ -6,11 +6,11 @@
  * @module
  */
 
-import * as Arr from 'effect/Array';
+import * as Array from 'effect/Array';
 import * as Effect from 'effect/Effect';
 import * as Option from 'effect/Option';
-import * as P from 'effect/Predicate';
-import * as R from 'effect/Record';
+import * as Predicate from 'effect/Predicate';
+import * as Record from 'effect/Record';
 import * as Result from 'effect/Result';
 import * as Schema from 'effect/Schema';
 import * as SchemaAST from 'effect/SchemaAST';
@@ -100,31 +100,31 @@ const isDateRepresentation = Schema.is(
 const enumMembersOf = (ast: SchemaAST.AST): Option.Option<ReadonlyArray<EnumMember>> => {
   if (SchemaAST.isLiteral(ast)) {
     const value = ast.literal;
-    return P.isBigInt(value) ? Option.none() : Option.some([value]);
+    return Predicate.isBigInt(value) ? Option.none() : Option.some([value]);
   }
-  if (SchemaAST.isEnum(ast)) return Option.some(Arr.map(ast.enums, ([, value]) => value));
+  if (SchemaAST.isEnum(ast)) return Option.some(Array.map(ast.enums, ([, value]) => value));
   return Option.none();
 };
 
 /** A union's members, less `undefined` and `null` (which an empty cell stands for). */
 const presentMembers = (ast: SchemaAST.Union): ReadonlyArray<SchemaAST.AST> =>
-  Arr.filter(ast.types, (m) => !SchemaAST.isUndefined(m) && !SchemaAST.isNull(m));
+  Array.filter(ast.types, (type) => !SchemaAST.isUndefined(type) && !SchemaAST.isNull(type));
 
 /** An enum of `ast`'s literals, or `fallback` when some member is not a literal a descriptor can carry. */
 const enumOf = (
   asts: ReadonlyArray<SchemaAST.AST>,
   fallback: UnsupportedFieldType['type'],
 ): Classified =>
-  Option.match(Option.all(Arr.map(asts, enumMembersOf)), {
+  Option.match(Option.all(Array.map(asts, enumMembersOf)), {
     onNone: () => Result.fail(fallback),
-    onSome: (sets) => Result.succeed({ kind: 'enum', members: Option.some(Arr.flatten(sets)) }),
+    onSome: (sets) => Result.succeed({ kind: 'enum', members: Option.some(Array.flatten(sets)) }),
   });
 
 /** A union of one present member is that member; any other is an enum or unsupported. */
 const classifyUnion = (ast: SchemaAST.Union): Classified => {
   const members = presentMembers(ast);
   const [only] = members;
-  return only !== undefined && Arr.isReadonlyArrayEmpty(Arr.drop(members, 1))
+  return only !== undefined && Array.isReadonlyArrayEmpty(Array.drop(members, 1))
     ? classify(only)
     : enumOf(members, 'union');
 };
@@ -150,7 +150,7 @@ const classify = (ast: SchemaAST.AST): Classified => {
       ? scalar('date')
       : Result.fail('declaration');
   }
-  return Arr.findFirst(byNode, ([is]) => is(ast)).pipe(
+  return Array.findFirst(byNode, ([is]) => is(ast)).pipe(
     Option.map(([, classified]) => classified),
     Option.getOrElse((): Classified => Result.fail('other')),
   );
@@ -192,9 +192,9 @@ type JsonSchemaProperty = (typeof JsonSchemaObject.Type)['properties'][string];
  * whose annotations may sit on either level.
  */
 const docNodes = (property: JsonSchemaProperty): ReadonlyArray<JsonSchemaNode> => {
-  const inner = Arr.filter(property.anyOf ?? [], (node) => node.type !== 'null');
+  const inner = Array.filter(property.anyOf ?? [], (node) => node.type !== 'null');
   const [only] = inner;
-  return only !== undefined && Arr.isReadonlyArrayEmpty(Arr.drop(inner, 1))
+  return only !== undefined && Array.isReadonlyArrayEmpty(Array.drop(inner, 1))
     ? [property, only]
     : [property];
 };
@@ -204,8 +204,8 @@ const firstOf = <K extends 'title' | 'description' | 'importAliases'>(
   nodes: ReadonlyArray<JsonSchemaNode>,
   key: K,
 ): Option.Option<NonNullable<JsonSchemaNode[K]>> =>
-  Arr.findFirst(
-    Arr.map(nodes, (node) => Option.fromUndefinedOr(node[key])),
+  Array.findFirst(
+    Array.map(nodes, (node) => Option.fromUndefinedOr(node[key])),
     Option.isSome,
   ).pipe(Option.flatten);
 
@@ -238,17 +238,17 @@ const describeField = (
         message: `The field "${key}" ${unsupportedMessages[type]}, which an import cannot fill from one cell.`,
       }),
     onSuccess: ({ kind, members }) => {
-      const nodes = Option.match(R.get(jsonSchema.properties, key), {
+      const nodes = Option.match(Record.get(jsonSchema.properties, key), {
         onNone: () => [],
         onSome: docNodes,
       });
-      const isInteger = Arr.some(nodes, (node) => node.type === 'integer');
+      const isInteger = Array.some(nodes, (node) => node.type === 'integer');
       return {
         key,
         title: firstOf(nodes, 'title'),
         description: firstOf(nodes, 'description'),
         kind: kind === 'number' && isInteger ? 'integer' : kind,
-        isRequired: Arr.contains(jsonSchema.required ?? [], key),
+        isRequired: Array.contains(jsonSchema.required ?? [], key),
         enum: members,
         importAliases: Option.getOrElse(firstOf(nodes, 'importAliases'), () => []),
       };
@@ -287,11 +287,12 @@ export const importTarget = Effect.fnUntraced(function* <S extends TargetSchema>
     Effect.orDie,
   );
   const fields = yield* Effect.forEach(
-    R.toEntries(schema.fields),
+    Record.toEntries(schema.fields),
     ([key, field]) => Effect.fromResult(describeField(key, field.ast, jsonSchema)),
     { concurrency: 1 },
   );
   // A defect: the fields were built from the descriptor schema's own types.
   const descriptor: TargetDescriptor = { fields: yield* encodeFields(fields).pipe(Effect.orDie) };
+
   return { schema, descriptor };
 });

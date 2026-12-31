@@ -1,7 +1,7 @@
 <!-- A Calendar bound to a value of any kind, printing what comes back and what a day callback received. -->
 <script lang="ts">
   import * as DateTime from 'effect/DateTime';
-  import * as P from 'effect/Predicate';
+  import * as Predicate from 'effect/Predicate';
   import Calendar from '../../../src/lib/fields/Calendar.svelte';
   import type { DateInput, DateKind } from '../../../src/lib/fields/date-value.ts';
 
@@ -29,7 +29,7 @@
     }
     if (input instanceof Date)
       return `Date ${input.getFullYear()}-${input.getMonth() + 1}-${input.getDate()} ${input.getHours()}h`;
-    if (P.isString(input)) return `string ${input}`;
+    if (Predicate.isString(input)) return `string ${input}`;
     return `DateValue ${input.toString()}`;
   };
 

@@ -45,17 +45,17 @@ import {
   type Document,
   type TableRegion,
 } from '@thomasfosterau/effect-document/schema';
-import * as Arr from 'effect/Array';
+import * as Array from 'effect/Array';
 import * as DateTime from 'effect/DateTime';
 import * as Effect from 'effect/Effect';
 import * as Formatter from 'effect/Formatter';
 import * as Option from 'effect/Option';
-import * as P from 'effect/Predicate';
-import * as R from 'effect/Record';
+import * as Predicate from 'effect/Predicate';
+import * as Record from 'effect/Record';
 import * as Result from 'effect/Result';
 import * as Schema from 'effect/Schema';
 import * as Stream from 'effect/Stream';
-import * as Str from 'effect/String';
+import * as String from 'effect/String';
 import { cellDisplay, choiceGap, mappingOf, type FieldChoices } from './choices.ts';
 
 /**
@@ -145,17 +145,18 @@ export const defaultReaderChoice: ReaderChoice = {
 
 /** Whether two reader choices read a file the same way; an absent one is the default. */
 export const sameReaderChoice = (
-  a: ReaderChoice | undefined,
-  b: ReaderChoice | undefined,
+  left: ReaderChoice | undefined,
+  right: ReaderChoice | undefined,
 ): boolean => {
-  const x = a ?? defaultReaderChoice;
-  const y = b ?? defaultReaderChoice;
+  const firstReaderChoice = left ?? defaultReaderChoice;
+  const secondReaderChoice = right ?? defaultReaderChoice;
   return (
-    x.encoding === y.encoding &&
-    x.separator === y.separator &&
-    (x.separator === 'auto' || x.quote === y.quote) &&
-    x.allowRaggedRows === y.allowRaggedRows &&
-    x.inferTypes === y.inferTypes
+    firstReaderChoice.encoding === secondReaderChoice.encoding &&
+    firstReaderChoice.separator === secondReaderChoice.separator &&
+    (firstReaderChoice.separator === 'auto' ||
+      firstReaderChoice.quote === secondReaderChoice.quote) &&
+    firstReaderChoice.allowRaggedRows === secondReaderChoice.allowRaggedRows &&
+    firstReaderChoice.inferTypes === secondReaderChoice.inferTypes
   );
 };
 
@@ -243,7 +244,7 @@ export class StepError extends Error {
 
 /** A failure's reason for the user: a `ParseError`'s `reason` (its `message` is empty), or its message. */
 const reasonOf = (error: { readonly message: string }): string =>
-  P.hasProperty(error, 'reason') && P.isString(error.reason) && error.reason !== ''
+  Predicate.hasProperty(error, 'reason') && Predicate.isString(error.reason) && error.reason !== ''
     ? error.reason
     : error.message;
 
@@ -258,8 +259,8 @@ const run = <A, E extends { readonly message: string }>(
 
 /** The `accept` attribute for these formats: each extension with its dot. */
 export const acceptOf = (formats: ReadonlyArray<ImportFormat>): string =>
-  Arr.dedupe(
-    Arr.flatMap(formats, (format) => Arr.map(format.extensions ?? [], (ext) => `.${ext}`)),
+  Array.dedupe(
+    Array.flatMap(formats, (format) => Array.map(format.extensions ?? [], (ext) => `.${ext}`)),
   ).join(',');
 
 /** `file`'s bytes, read inside the step so its signal can stop the read. */
@@ -310,11 +311,12 @@ const decoded = (
     const name = yield* Option.match(Option.fromUndefinedOr(encoding), {
       onNone: () => Effect.map(detectEncoding(bytes(data)), (found) => found.encoding),
       onSome: (wanted) =>
-        Effect.fromOption(Arr.findFirst(ENCODING_NAMES, (known) => known === wanted)).pipe(
+        Effect.fromOption(Array.findFirst(ENCODING_NAMES, (known) => known === wanted)).pipe(
           Effect.mapError(() => new StepError(`"${wanted}" is not a text encoding.`)),
         ),
     });
     const content = yield* decodeText(bytes(data), { encoding: name });
+
     return { content, encoding: name };
   });
 
@@ -358,6 +360,7 @@ export const readFile = (
               : { ...readerOptions, maxRows: Option.some(options.maxRows) },
           );
           const doc = yield* reader.read(text.content);
+
           return {
             tables: candidateTables(doc),
             encoding: text.encoding,
@@ -380,13 +383,13 @@ export const readFile = (
 export const defaultRead = (region: TableRegion): SourceRead => {
   const guess = regionRead(region);
   if (guess.headerRow !== undefined) return guess;
-  const first = Arr.head(sourceTableFromRegion(region, { skipRows: 0 }).rows);
+  const first = Array.head(sourceTableFromRegion(region, { skipRows: 0 }).rows);
   const isHeaderLike = Option.exists(
     first,
     (row) =>
       row.index === 0 &&
-      Arr.isReadonlyArrayNonEmpty(row.cells) &&
-      Arr.every(row.cells, (cell) => P.isString(cell) && cell.trim() !== ''),
+      Array.isReadonlyArrayNonEmpty(row.cells) &&
+      Array.every(row.cells, (cell) => Predicate.isString(cell) && cell.trim() !== ''),
   );
   return isHeaderLike ? { headerRow: 0, skipRows: 0 } : guess;
 };
@@ -396,11 +399,11 @@ const FIRST_CELLS = 3;
 
 /** The texts at the start of a table's first row, to tell tables without a name apart. */
 export const firstCells = (region: TableRegion): ReadonlyArray<string> =>
-  Arr.head(sourceTableFromRegion(region, { skipRows: 0 }).rows).pipe(
-    Option.map(({ cells }) => Arr.map(cells, (cell) => cellDisplay(cell).trim())),
-    Option.map(Arr.filter(Str.isNonEmpty)),
-    Option.map(Arr.take(FIRST_CELLS)),
-    Option.getOrElse(Arr.empty<string>),
+  Array.head(sourceTableFromRegion(region, { skipRows: 0 }).rows).pipe(
+    Option.map(({ cells }) => Array.map(cells, (cell) => cellDisplay(cell).trim())),
+    Option.map(Array.filter(String.isNonEmpty)),
+    Option.map(Array.take(FIRST_CELLS)),
+    Option.getOrElse(Array.empty<string>),
   );
 
 /**
@@ -443,7 +446,7 @@ export const specFor = (
 ): ImportSpec => ({
   version: 1,
   source: sourceOf(source, read),
-  fields: R.map(choices, (choice) => mappingOf(table, choice)),
+  fields: Record.map(choices, (choice) => mappingOf(table, choice)),
   fingerprint: fingerprintOf(source.format.id, table),
 });
 
@@ -480,7 +483,7 @@ export const mapTable = <S extends ServiceFreeTarget>(
     Stream.runForEach((batch) =>
       Effect.andThen(
         Effect.sync(() => {
-          Arr.forEach(batch, ({ row, result }) =>
+          Array.forEach(batch, ({ row, result }) =>
             Result.match(result, {
               onSuccess: (record) => {
                 records.push(record);
@@ -512,7 +515,7 @@ export const mapRow = <S extends ServiceFreeTarget>(
   mapTable(
     target,
     spec,
-    { ...table, rows: Arr.filter(table.rows, ({ index }) => index === row) },
+    { ...table, rows: Array.filter(table.rows, ({ index }) => index === row) },
     options,
   );
 
@@ -529,7 +532,7 @@ const oneField = <S extends ServiceFreeTarget>(
   target: ImportTarget<S>,
   field: FieldDescriptor,
 ): ImportTarget<ServiceFreeTarget> => ({
-  schema: Schema.Struct(R.filter(target.schema.fields, (_, key) => key === field.key)),
+  schema: Schema.Struct(Record.filter(target.schema.fields, (_, key) => key === field.key)),
   descriptor: { fields: [field] },
 });
 
@@ -541,9 +544,9 @@ const sampled = <S extends ServiceFreeTarget>(
   table: SourceTable,
   options: MappingOptions & { readonly rows: number },
 ): Effect.Effect<FieldSample, StepError> => {
-  const rows = Arr.take(table.rows, options.rows);
+  const rows = Array.take(table.rows, options.rows);
   const cellText = ({ row, column }: CellPosition): string =>
-    Arr.findFirst(rows, ({ index }) => index === row).pipe(
+    Array.findFirst(rows, ({ index }) => index === row).pipe(
       Option.match({ onNone: () => '', onSome: ({ cells }) => cellDisplay(cells[column]) }),
     );
   const spec: ImportSpec = {
@@ -560,14 +563,14 @@ const sampled = <S extends ServiceFreeTarget>(
   ).pipe(
     Stream.runCollect,
     Effect.map((mapped): FieldSample => {
-      const texts = Arr.map(mapped, ({ result }) =>
+      const texts = Array.map(mapped, ({ result }) =>
         Result.match(result, {
           onSuccess: (record) =>
             Option.match(Option.fromNullishOr(record[field.key]), {
               onNone: () => '',
               onSome: (value) => {
-                if (P.isString(value)) return value;
-                if (P.isDate(value)) return cellDisplay(value);
+                if (Predicate.isString(value)) return value;
+                if (Predicate.isDate(value)) return cellDisplay(value);
                 return DateTime.isDateTime(value)
                   ? DateTime.formatIso(value)
                   : Formatter.format(value);
@@ -576,11 +579,11 @@ const sampled = <S extends ServiceFreeTarget>(
           onFailure: ([issue]) => Option.match(issue.cell, { onNone: () => '', onSome: cellText }),
         }),
       );
-      const failure = Arr.head(
-        Arr.getSomes(Arr.map(mapped, (row) => Result.getFailure(row.result))),
+      const failure = Array.head(
+        Array.getSomes(Array.map(mapped, (row) => Result.getFailure(row.result))),
       );
       return {
-        values: Arr.filter(Arr.map(texts, Str.trim), Str.isNonEmpty),
+        values: Array.filter(Array.map(texts, String.trim), String.isNonEmpty),
         issue: Option.getOrUndefined(Option.map(failure, ([first]) => first.message)),
       };
     }),
@@ -619,7 +622,7 @@ export const canMap = <S extends ServiceFreeTarget>(
     { concurrency: 1 },
   );
   return run(
-    Effect.map(checks, (oks) => Arr.every(oks, (ok) => ok)),
+    Effect.map(checks, (oks) => Array.every(oks, (ok) => ok)),
     options.signal,
   );
 };

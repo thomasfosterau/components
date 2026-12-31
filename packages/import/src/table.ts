@@ -11,10 +11,10 @@
  * @module
  */
 
-import * as Arr from 'effect/Array';
+import * as Array from 'effect/Array';
 import * as Option from 'effect/Option';
-import * as P from 'effect/Predicate';
-import * as Str from 'effect/String';
+import * as Predicate from 'effect/Predicate';
+import * as String from 'effect/String';
 import type { ImportSource } from './spec.ts';
 
 /** One cell's value; `undefined` is an empty cell (a gap, or a blank). */
@@ -43,13 +43,13 @@ export type SourceRead = Pick<ImportSource, 'headerRow' | 'skipRows'>;
 
 /** A header name as preset matching compares it: trimmed, lower-cased, inner whitespace collapsed. */
 export const normaliseHeader = (header: string): string =>
-  Str.toLowerCase(Str.trim(header)).replace(/\s+/gu, ' ');
+  String.toLowerCase(String.trim(header)).replace(/\s+/gu, ' ');
 
 /** A header cell's text: its string, or the canonical text of any other value. */
 export const headerText = (cell: SourceCell): string => {
-  if (P.isString(cell)) return cell;
-  if (P.isDate(cell)) return Number.isNaN(cell.getTime()) ? '' : cell.toISOString();
-  return cell === undefined ? '' : String(cell);
+  if (Predicate.isString(cell)) return cell;
+  if (Predicate.isDate(cell)) return Number.isNaN(cell.getTime()) ? '' : cell.toISOString();
+  return cell === undefined ? '' : globalThis.String(cell);
 };
 
 /** The header row's position in the whole table, counting skipped rows; none without a header. */
@@ -72,13 +72,13 @@ export const sourceTableFromRows = (
     headers:
       header === undefined
         ? []
-        : Arr.findFirst(rows, (row) => row.index === header).pipe(
+        : Array.findFirst(rows, (row) => row.index === header).pipe(
             Option.match({
               onNone: () => [],
-              onSome: (row) => Arr.map(row.cells, headerText),
+              onSome: (row) => Array.map(row.cells, headerText),
             }),
           ),
-    rows: Arr.filter(rows, (row) => row.index >= firstData),
+    rows: Array.filter(rows, (row) => row.index >= firstData),
   };
 };
 
@@ -93,6 +93,6 @@ export const sourceTableFromGrid = (
   source: SourceRead,
 ): SourceTable =>
   sourceTableFromRows(
-    Arr.map(grid, (cells, index): SourceRow => ({ index, cells })),
+    Array.map(grid, (cells, index): SourceRow => ({ index, cells })),
     source,
   );

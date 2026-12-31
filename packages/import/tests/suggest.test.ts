@@ -60,7 +60,9 @@ describe('suggestMapping', () => {
           login: Schema.String.annotate({ importAliases: ['email'] }),
         }),
       );
-      const fields = suggestMapping(target, tableOf(['email'])).map((s) => s.field);
+      const fields = suggestMapping(target, tableOf(['email'])).map(
+        (columnSuggestion) => columnSuggestion.field,
+      );
       assert.deepStrictEqual(fields, ['email', 'login']);
     }),
   );

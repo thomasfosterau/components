@@ -6,15 +6,15 @@
  * @module
  */
 
-import * as Arr from 'effect/Array';
+import * as Array from 'effect/Array';
 import * as BigDecimal from 'effect/BigDecimal';
 import * as DateTime from 'effect/DateTime';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
-import * as P from 'effect/Predicate';
-import * as R from 'effect/Record';
+import * as Predicate from 'effect/Predicate';
+import * as Record from 'effect/Record';
 import * as Result from 'effect/Result';
-import * as Str from 'effect/String';
+import * as String from 'effect/String';
 import type { ParseOptions } from './spec.ts';
 import type { FieldKind } from './target.ts';
 
@@ -24,8 +24,8 @@ export type ParseText = (text: string) => Result.Result<string, string>;
 const escapeRegExp = (text: string): string => text.replace(/[\\^$.*+?()[\]{}|/-]/gu, '\\$&');
 
 const quoted = (texts: ReadonlyArray<string>): string =>
-  Arr.join(
-    Arr.map(texts, (text) => `"${text}"`),
+  Array.join(
+    Array.map(texts, (text) => `"${text}"`),
     ' or ',
   );
 
@@ -50,7 +50,7 @@ const parseNumber = (parse: ParseOptions): ParseText => {
       `Expected a number such as "1${groupChar ?? ''}234${decimalChar}5${percent ? '%' : ''}", got "${text}"`,
     );
   return (text) => {
-    const match = pattern.exec(Str.trim(text));
+    const match = pattern.exec(String.trim(text));
     if (match === null) return refused(text);
     const [, sign = '', whole = '', fraction = '', exponent = '', sigil] = match;
     if (whole + fraction === '' || (sigil !== undefined && !percent)) return refused(text);
@@ -59,7 +59,7 @@ const parseNumber = (parse: ParseOptions): ParseText => {
     if (sigil === undefined) return Result.succeed(number);
     return BigDecimal.fromString(number).pipe(
       Option.map((value) =>
-        String(BigDecimal.toNumberUnsafe(BigDecimal.multiply(value, hundredth))),
+        globalThis.String(BigDecimal.toNumberUnsafe(BigDecimal.multiply(value, hundredth))),
       ),
       Result.fromOption(() => `Expected a percentage, got "${text}"`),
     );
@@ -73,7 +73,7 @@ const parseBoolean = (parse: ParseOptions): ParseText => {
   if (booleans === false) {
     return (text) => Result.fail(`Expected a true or false value, got the text "${text}"`);
   }
-  const fold = booleansCaseSensitive ? (text: string) => text : Str.toLowerCase;
+  const fold = booleansCaseSensitive ? (text: string) => text : String.toLowerCase;
   const [yes, no] = booleans;
   return (text) => {
     if (fold(text) === fold(yes)) return Result.succeed('true');
@@ -110,7 +110,7 @@ interface DateToken {
 const shortYear = (text: string): number => Number(text) + (Number(text) >= 69 ? 1900 : 2000);
 
 const monthNamed = (text: string): number =>
-  Arr.findFirstIndex(MONTHS, Str.startsWith(Str.toLowerCase(text))).pipe(
+  Array.findFirstIndex(MONTHS, String.startsWith(String.toLowerCase(text))).pipe(
     Option.match({ onNone: () => 0, onSome: (index) => index + 1 }),
   );
 
@@ -118,11 +118,11 @@ const monthNamed = (text: string): number =>
 const DATE_TOKENS: ReadonlyArray<DateToken> = [
   { name: 'YYYY', part: 'year', pattern: '\\d{4}', read: Number },
   { name: 'YY', part: 'year', pattern: '\\d{2}', read: shortYear },
-  { name: 'MMMM', part: 'month', pattern: Arr.join(MONTHS, '|'), read: monthNamed },
+  { name: 'MMMM', part: 'month', pattern: Array.join(MONTHS, '|'), read: monthNamed },
   {
     name: 'MMM',
     part: 'month',
-    pattern: Arr.join(Arr.map(MONTHS, Str.slice(0, 3)), '|'),
+    pattern: Array.join(Array.map(MONTHS, String.slice(0, 3)), '|'),
     read: monthNamed,
   },
   { name: 'MM', part: 'month', pattern: '\\d{2}', read: Number },
@@ -137,8 +137,8 @@ const DATE_TOKENS: ReadonlyArray<DateToken> = [
 
 /** Matches a token, a longer one before its own prefix, as {@link DATE_TOKENS} lists them. */
 const TOKEN = new RegExp(
-  Arr.join(
-    Arr.map(DATE_TOKENS, ({ name }) => name),
+  Array.join(
+    Array.map(DATE_TOKENS, ({ name }) => name),
     '|',
   ),
   'gu',
@@ -153,25 +153,27 @@ const realDate = (parts: Readonly<Record<DatePart, number>>): Option.Option<Date
     Option.map(DateTime.toUtc),
     Option.filter((date) => {
       const actual = DateTime.toPartsUtc(date);
-      return Arr.every(R.toEntries(parts), ([part, value]) => actual[part] === value);
+      return Array.every(Record.toEntries(parts), ([part, value]) => actual[part] === value);
     }),
   );
 
 /** The reader a pattern compiles to; none when it doesn't say the year, month and day once each. */
 const dateReader = (pattern: string): Option.Option<DateReader> => {
-  const tokens = Arr.filter(
-    Arr.map(pattern.match(TOKEN) ?? [], (name) => DATE_TOKENS.find((token) => token.name === name)),
-    P.isNotUndefined,
+  const tokens = Array.filter(
+    Array.map(pattern.match(TOKEN) ?? [], (name) =>
+      DATE_TOKENS.find((token) => token.name === name),
+    ),
+    Predicate.isNotUndefined,
   );
   const count = (part: DatePart): number =>
-    Arr.length(Arr.filter(tokens, (token) => token.part === part));
+    Array.length(Array.filter(tokens, (token) => token.part === part));
   const isComplete =
-    Arr.every(['year', 'month', 'day'] as const, (part) => count(part) === 1) &&
-    Arr.every(['hour', 'minute', 'second'] as const, (part) => count(part) <= 1);
+    Array.every(['year', 'month', 'day'] as const, (part) => count(part) === 1) &&
+    Array.every(['hour', 'minute', 'second'] as const, (part) => count(part) <= 1);
   if (!isComplete) return Option.none();
   const literals = pattern.split(TOKEN).map(escapeRegExp);
-  const source = Arr.join(
-    Arr.map(literals, (literal, index) => {
+  const source = Array.join(
+    Array.map(literals, (literal, index) => {
       const token = tokens[index];
       return token === undefined ? literal : `${literal}(${token.pattern})`;
     }),
@@ -179,10 +181,13 @@ const dateReader = (pattern: string): Option.Option<DateReader> => {
   );
   const regExp = new RegExp(`^${source}$`, 'iu');
   return Option.some((text) =>
-    Option.fromNullOr(regExp.exec(Str.trim(text))).pipe(
+    Option.fromNullOr(regExp.exec(String.trim(text))).pipe(
       Option.flatMap(([, ...values]) => {
-        const read = R.fromEntries(
-          Arr.map(tokens, (token, index) => [token.part, token.read(values[index] ?? '')] as const),
+        const read = Record.fromEntries(
+          Array.map(
+            tokens,
+            (token, index) => [token.part, token.read(values[index] ?? '')] as const,
+          ),
         );
         return realDate({ year: 0, month: 0, day: 0, hour: 0, minute: 0, second: 0, ...read });
       }),
@@ -194,7 +199,7 @@ const dateReader = (pattern: string): Option.Option<DateReader> => {
 const parseDate = (patterns: ReadonlyArray<string>): Result.Result<ParseText, string> =>
   Result.map(
     Result.all(
-      Arr.map(patterns, (pattern) =>
+      Array.map(patterns, (pattern) =>
         Result.fromOption(
           dateReader(pattern),
           () => `the date pattern "${pattern}" does not have one year, one month and one day`,
@@ -203,7 +208,7 @@ const parseDate = (patterns: ReadonlyArray<string>): Result.Result<ParseText, st
     ),
     (readers): ParseText =>
       (text) =>
-        Arr.findFirst(readers, (read) => read(text)).pipe(
+        Array.findFirst(readers, (read) => read(text)).pipe(
           Option.map(DateTime.formatIso),
           Result.fromOption(() => `Expected a date written as ${quoted(patterns)}, got "${text}"`),
         ),
