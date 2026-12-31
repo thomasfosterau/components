@@ -19,6 +19,10 @@ declare module 'vite-plus/test' {
 beforeAll(() => {
   // The whole viewport, so that a popup is in the picture, with Storybook's own padding.
   Object.assign(document.body.style, { minHeight: '100vh', padding: '1rem' });
+  // Playwright hides the caret, but not in forced colours, where it would blink in some pictures.
+  const style = document.createElement('style');
+  style.textContent = '* { caret-animation: manual !important; }';
+  document.head.append(style);
 });
 
 // The story is still mounted here: Storybook clears it when the next one runs.
