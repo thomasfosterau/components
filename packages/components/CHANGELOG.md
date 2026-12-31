@@ -1,5 +1,20 @@
 # @thomasfosterau/components
 
+## 0.17.0
+
+### Minor Changes
+
+- 6b60880: `EntityForm` (`@thomasfosterau/components/entity-form`) builds its store with effect-forms' `createForm`, so it no longer depends on the store's internal state shape. The optional peer `@thomasfosterau/effect-forms-svelte` must now be `^0.11.0`, the first release that types a definition's `createInput` and `updateInput` as form schemas. Upgrade it if you use this entry.
+- 6f839ee: `EntityForm` (`@thomasfosterau/components/entity-form`) takes `formState`, what a failed action handed back (effect-forms' `formStateOf(form)`). A form submitted without JavaScript now renders the posted values and their errors, where it used to come back with neither.
+- 6f839ee: `TextInput` with `type="number"` keeps `value` the string that was typed. It used to turn into a number (or `null` when emptied) on the first edit, although it is typed as a string. `DateInput` takes `type="datetime-local"` for a date with a time of day.
+- 03cb5b4: **Breaking:** the packages need Svelte 5.56.5 or later (was 5.40). Their components now use declaration tags (`{const … = $derived(…)}`) in place of the deprecated `{@const}`, and your build compiles them, so an older Svelte can't parse them.
+- cdaa36f: The packages are built with `@sveltejs/package` 4, which puts runtime files in `dist/src/` and declarations in `dist/types/`. Imports don't change. If your Tailwind `@source` names a family's directory, add `src`: `@thomasfosterau/components/dist/fields` becomes `@thomasfosterau/components/dist/src/fields`. An `@source` on the whole `dist/` still works.
+
+### Patch Changes
+
+- 6b60880: Accept `@thomasfosterau/effect-ext` 0.17 (`/maps` and `/dates`) as a peer.
+- d62c0f2: Spell out the one-letter parameter names in the declarations and doc comments, so an editor shows what each argument is. Behaviour is unchanged.
+
 ## 0.16.0
 
 ### Minor Changes
