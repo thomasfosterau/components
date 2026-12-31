@@ -1,5 +1,12 @@
 # @thomasfosterau/components-maplibre
 
+## 0.18.0
+
+### Patch Changes
+
+- Updated dependencies [d5d4a6a]
+  - @thomasfosterau/components@0.18.0
+
 ## 0.17.0
 
 ### Minor Changes
