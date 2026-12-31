@@ -1,5 +1,23 @@
 # @thomasfosterau/components-import
 
+## 0.16.0
+
+### Minor Changes
+
+- 9408131: Move the `@thomasfosterau/effect-document` peer range to `^0.6.0`, and take effect-document 0.6's `Option` shapes on the public types (breaking):
+
+  - `ImportReaderOptions`'s `dialect`, `allowVariableColumns`, `inferTypes` and `maxRows` are now `Option`s, matching effect-document's `CsvReaderOptions`, so `Csv.makeCsvReader` is a format's `readerWith` directly and `Csv.format` is an `ImportFormat` as it is. Apps that build their own reader options wrap each set value in `Option.some`; a spec's `source.readerOptions` holds them in the same shape.
+  - `ImportFormat.reader` is an `Option`, as effect-document 0.6's `Format.reader` is.
+
+  The workspace now installs a single copy of effect-document: the duplicate `xlsx` catalog is dropped, `packages/sheet`'s `/xlsx` peer uses the shared `^0.6.0` entry, and the `optimizeDeps.exclude` workaround in `packages/components/vite.config.ts` is gone.
+
+### Patch Changes
+
+- 953db93: Adapt to the `thomasfosterau` group's six updates (`alchemy-github` 0.3.2, `effect-document` 0.6.0, `effect-forms`/`effect-forms-svelte` 0.9.0, `effect-parse` 0.10.0, `effect-richtext` 0.12.0), and widen the matching peer ranges. `EntityForm` and its suite and story import `defineEntityForm` and the form types from `@thomasfosterau/effect-forms-svelte/EntityForm`, and `FormStore` from `…/FormStore`, where 0.9 moved them off the root export. The import mapper reads `Format.reader`/`writer` and CSV reader options as the `Option`s effect-document 0.6 makes them, and takes a formula cell's typed, optional result.
+- Updated dependencies [cc168e8]
+- Updated dependencies [953db93]
+  - @thomasfosterau/components@0.16.0
+
 ## 0.15.0
 
 ### Patch Changes
