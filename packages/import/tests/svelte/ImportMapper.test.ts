@@ -12,6 +12,10 @@ import {
   documentFormats,
   fileOf,
   formats,
+  iworkFormats,
+  numbersFile,
+  pagesFile,
+  personTarget,
   readerFormats,
   semicolonCsv,
   titledCsv,
@@ -247,6 +251,65 @@ test('a table of a Word document, told apart by its first cells', async () => {
 
   const [result] = onSubmit.mock.calls[0] ?? [];
   expect(result?.records).toEqual([{ name: 'Ada Lovelace', email: 'ada@example.com' }]);
+});
+
+test('a table of a Pages document, with the header its author declared', async () => {
+  const onSubmit = vi.fn<Submit>(async () => {});
+  const screen = await render(ImportMapper, {
+    props: { target: contactTarget, formats: iworkFormats, onSubmit },
+  });
+  await screen.getByLabelText(/^File to import/u).upload(pagesFile());
+  await expect.element(screen.getByText('Detected Pages document, 2 tables.')).toBeVisible();
+  await screen
+    .getByRole('combobox', { name: 'Table to import' })
+    .selectOptions('Table 2: Name, E-mail');
+
+  const next = screen.getByRole('button', { name: 'Continue' });
+  await next.click();
+  await expect
+    .element(screen.getByRole('checkbox', { name: 'The first row is the header' }))
+    .toBeChecked();
+  await next.click();
+  await next.click();
+  await screen.getByRole('button', { name: 'Import 1 record' }).click();
+  await expect.element(screen.getByText('Imported.')).toBeVisible();
+
+  const [result] = onSubmit.mock.calls[0] ?? [];
+  expect(result?.records).toEqual([{ name: 'Ada Lovelace', email: 'ada@example.com' }]);
+});
+
+test('a Numbers sheet, its typed cells kept', async () => {
+  const onSubmit = vi.fn<Submit>(async () => {});
+  const screen = await render(ImportMapper, {
+    props: { target: personTarget, formats: iworkFormats, onSubmit },
+  });
+  await screen.getByLabelText(/^File to import/u).upload(numbersFile());
+  await expect.element(screen.getByText('Detected Numbers spreadsheet, 1 table.')).toBeVisible();
+
+  const next = screen.getByRole('button', { name: 'Continue' });
+  await next.click();
+  await next.click();
+  await next.click();
+  await screen.getByRole('button', { name: 'Import 2 records' }).click();
+  await expect.element(screen.getByText('Imported.')).toBeVisible();
+
+  const [result] = onSubmit.mock.calls[0] ?? [];
+  expect(result?.records).toEqual([
+    {
+      name: 'Ada Lovelace',
+      born: new Date('1815-12-10T00:00:00.000Z'),
+      spent: 1234.5,
+      level: 'gold',
+      active: true,
+    },
+    {
+      name: 'Lin Wu',
+      born: new Date('1990-04-03T00:00:00.000Z'),
+      spent: 99,
+      level: 'silver',
+      active: false,
+    },
+  ]);
 });
 
 test('a semicolon CSV, split by choosing the separator', async () => {
