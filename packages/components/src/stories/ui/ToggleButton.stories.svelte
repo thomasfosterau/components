@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import { Star, VolumeX } from '@lucide/svelte';
   import ToggleButton from '../../lib/ui/ToggleButton.svelte';
 

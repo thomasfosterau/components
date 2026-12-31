@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { Info } from '@lucide/svelte';
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Button from '../../lib/ui/Button.svelte';
   import Tooltip from '../../lib/ui/Tooltip.svelte';
   import TooltipProvider from '../../lib/ui/TooltipProvider.svelte';

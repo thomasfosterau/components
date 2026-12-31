@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import FormField from '../../lib/fields/FormField.svelte';
   import ImageInput from '../../lib/fields/ImageInput.svelte';
   import type { CropArea } from '../../lib/fields/crop.ts';

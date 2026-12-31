@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import LeaveGuardDialog from '../../lib/forms/LeaveGuardDialog.svelte';
   import LeaveGuardDemo from './LeaveGuardDemo.svelte';
 

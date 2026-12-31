@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import TreeList from '../../lib/data/TreeList.svelte';
   import TreeListItem from '../../lib/data/TreeListItem.svelte';
   import Link from '../../lib/ui/Link.svelte';

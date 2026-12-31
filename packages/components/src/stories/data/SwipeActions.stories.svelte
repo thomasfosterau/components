@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import SwipeActions from '../../lib/data/SwipeActions.svelte';
   import Toaster from '../../lib/feedback/Toaster.svelte';
   import SwipeMailDemo from './SwipeMailDemo.svelte';

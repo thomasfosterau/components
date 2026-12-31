@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import { Bell } from '@lucide/svelte';
   import Avatar from '../../lib/ui/Avatar.svelte';
   import Badge from '../../lib/ui/Badge.svelte';

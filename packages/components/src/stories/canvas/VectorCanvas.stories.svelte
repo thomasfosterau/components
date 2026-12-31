@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import type { CanvasElement, VectorDocument, Viewport } from '../../lib/canvas/types.ts';
   import VectorCanvas from '../../lib/canvas/VectorCanvas.svelte';
 

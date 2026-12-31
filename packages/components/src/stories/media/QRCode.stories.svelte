@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import QRCode from '../../lib/media/qr/QRCode.svelte';
 
   const logo = `data:image/svg+xml,${encodeURIComponent(

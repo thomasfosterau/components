@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import { Bold, Italic, LayoutGrid, List, Map as MapIcon, Underline } from '@lucide/svelte';
   import ToggleGroup from '../../lib/ui/ToggleGroup.svelte';
 

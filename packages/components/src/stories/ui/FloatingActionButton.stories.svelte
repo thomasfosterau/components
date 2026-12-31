@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import { Leaf, PenLine, Plus, Sprout } from '@lucide/svelte';
   import FabMenu from '../../lib/ui/FabMenu.svelte';
   import FloatingActionButton from '../../lib/ui/FloatingActionButton.svelte';

@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { ChevronRight } from '@lucide/svelte';
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Breadcrumbs from '../../lib/layout/Breadcrumbs.svelte';
 
   const { Story } = defineMeta({

@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import EntityForm from '../../lib/forms/EntityForm.svelte';
   import { bedForm } from './entity-form-demo.ts';
 

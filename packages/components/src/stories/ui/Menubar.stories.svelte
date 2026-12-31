@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Menubar from '../../lib/ui/Menubar.svelte';
   import MenubarMenu from '../../lib/ui/MenubarMenu.svelte';
   import MenuCheckboxItem from '../../lib/ui/MenuCheckboxItem.svelte';

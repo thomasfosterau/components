@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import { parseDate, type DateValue } from '@internationalized/date';
   import DatePicker from '../../lib/fields/DatePicker.svelte';
   import DateRangePicker from '../../lib/fields/DateRangePicker.svelte';

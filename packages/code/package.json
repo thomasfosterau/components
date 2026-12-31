@@ -26,33 +26,33 @@
   ],
   "type": "module",
   "sideEffects": false,
-  "types": "./dist/index.d.ts",
-  "svelte": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "svelte": "./dist/src/index.js",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "svelte": "./dist/index.js",
-      "default": "./dist/index.js"
+      "types": "./dist/types/index.d.ts",
+      "svelte": "./dist/src/index.js",
+      "default": "./dist/src/index.js"
     },
     "./css": {
-      "types": "./dist/languages/css.d.ts",
-      "default": "./dist/languages/css.js"
+      "types": "./dist/types/languages/css.d.ts",
+      "default": "./dist/src/languages/css.js"
     },
     "./json": {
-      "types": "./dist/languages/json.d.ts",
-      "default": "./dist/languages/json.js"
+      "types": "./dist/types/languages/json.d.ts",
+      "default": "./dist/src/languages/json.js"
     },
     "./markdown": {
-      "types": "./dist/languages/markdown.d.ts",
-      "default": "./dist/languages/markdown.js"
+      "types": "./dist/types/languages/markdown.d.ts",
+      "default": "./dist/src/languages/markdown.js"
     },
     "./sql": {
-      "types": "./dist/languages/sql.d.ts",
-      "default": "./dist/languages/sql.js"
+      "types": "./dist/types/languages/sql.d.ts",
+      "default": "./dist/src/languages/sql.js"
     },
     "./yaml": {
-      "types": "./dist/languages/yaml.d.ts",
-      "default": "./dist/languages/yaml.js"
+      "types": "./dist/types/languages/yaml.d.ts",
+      "default": "./dist/src/languages/yaml.js"
     }
   },
   "dependencies": {
@@ -72,7 +72,6 @@
     "@lezer/highlight": "catalog:"
   },
   "devDependencies": {
-    "@storybook/addon-svelte-csf": "catalog:",
     "@storybook/sveltekit": "catalog:",
     "@sveltejs/kit": "catalog:",
     "@sveltejs/package": "catalog:",

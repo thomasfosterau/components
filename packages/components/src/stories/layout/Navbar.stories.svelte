@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { Search } from '@lucide/svelte';
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Navbar from '../../lib/layout/Navbar.svelte';
   import DropdownMenu from '../../lib/ui/DropdownMenu.svelte';
   import Menu from '../../lib/ui/Menu.svelte';

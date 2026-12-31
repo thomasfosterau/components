@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import TabOverview from '../../lib/layout/TabOverview.svelte';
   import type { AppTabCard } from '../../lib/layout/app-tabs.ts';
 

@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import DataGrid from '../../lib/data/DataGrid.svelte';
   import type { CellChange, TableColumn } from '../../lib/data/table-types.ts';
   import Button from '../../lib/ui/Button.svelte';

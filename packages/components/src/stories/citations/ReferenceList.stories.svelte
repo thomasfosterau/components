@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import ReferenceList from '../../lib/citations/ReferenceList.svelte';
   import type { Citation } from '../../lib/citations/citation.ts';
   import BibliographyProvider from './BibliographyProvider.svelte';

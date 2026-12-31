@@ -294,6 +294,9 @@
     }
   };
 
+  const frozenColumnClass = (column: number): string | false =>
+    column < frozenColumns && 'sheet-frozen-column';
+  const frozenRowClass = (row: number): string | false => row < frozenRows && 'sheet-frozen-row';
   const sticky = (column: number): string | undefined =>
     column < frozenColumns ? `${ROW_HEADER + (columnOffsets[column] ?? 0)}px` : undefined;
 </script>
@@ -321,8 +324,8 @@
       active && 'sheet-active outline-primary',
       isNumeric(value) && 'sheet-number',
       isError(value) && 'text-error',
+      frozenColumnClass(column),
     ]}
-    class:sheet-frozen-column={column < frozenColumns}
     style:width="{widths[column]}px"
     style:left={sticky(column)}
     ondblclick={() => view.startEdit('edit') && (editIn = 'cell')}
@@ -422,8 +425,7 @@
         <div
           role="columnheader"
           aria-colindex={column + 2}
-          class="sheet-column-header bg-base-200 border-base-300"
-          class:sheet-frozen-column={column < frozenColumns}
+          class={['sheet-column-header bg-base-200 border-base-300', frozenColumnClass(column)]}
           style:width="{widths[column]}px"
           style:left={sticky(column)}
         >
@@ -444,8 +446,7 @@
       <div
         role="row"
         aria-rowindex={row + 2}
-        class="sheet-row"
-        class:sheet-frozen-row={row < frozenRows}
+        class={['sheet-row', frozenRowClass(row)]}
         style:width="{totalWidth}px"
         style:height="{rowHeight}px"
         style:top={row < frozenRows ? `${(row + 1) * rowHeight}px` : undefined}

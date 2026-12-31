@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import {
     emptyHistory,
     recordEdit,
@@ -221,8 +221,7 @@
         {#each TOOLS as option (option.id)}
           <button
             type="button"
-            class="join-item btn btn-sm"
-            class:btn-active={tool === option.id}
+            class={['join-item btn btn-sm', tool === option.id && 'btn-active']}
             aria-pressed={tool === option.id}
             onclick={() => {
               tool = option.id;

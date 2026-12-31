@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { Sprout } from '@lucide/svelte';
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Section from '../../lib/layout/Section.svelte';
   import EmptyState from '../../lib/ui/EmptyState.svelte';
   import Link from '../../lib/ui/Link.svelte';

@@ -7,7 +7,7 @@ const entries: Record<string, Conditions | string> = pkg.exports;
 /** Every `src/lib` module an `exports` entry can point at, keyed by its `dist` path. */
 const sources = new Set(
   Object.keys(import.meta.glob('../src/lib/**/*.ts')).map((path) =>
-    path.replace('../src/lib/', './dist/').replace(/\.ts$/, '.js'),
+    path.replace('../src/lib/', './dist/src/').replace(/\.ts$/, '.js'),
   ),
 );
 
@@ -16,7 +16,9 @@ test('every JS entry resolves to a source module that svelte-package will emit',
     if (typeof target === 'string') continue;
     expect(sources.has(target.default), `${key} → ${target.default}`).toBe(true);
     expect(target.svelte, key).toBe(target.default);
-    expect(target.types, key).toBe(target.default.replace(/\.js$/, '.d.ts'));
+    expect(target.types, key).toBe(
+      target.default.replace('/src/', '/types/').replace(/\.js$/, '.d.ts'),
+    );
   }
 });
 

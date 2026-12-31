@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { Sprout } from '@lucide/svelte';
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Avatar from '../../lib/ui/Avatar.svelte';
   import AvatarGroup from '../../lib/ui/AvatarGroup.svelte';
 

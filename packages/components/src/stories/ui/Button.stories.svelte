@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { Plus } from '@lucide/svelte';
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Button from '../../lib/ui/Button.svelte';
 
   const { Story } = defineMeta({

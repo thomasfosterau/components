@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Grid from '../../lib/layout/Grid.svelte';
 
   const { Story } = defineMeta({ title: 'Layout/Grid', component: Grid });

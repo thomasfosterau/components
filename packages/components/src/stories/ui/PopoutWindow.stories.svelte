@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import PopoutWindow from '../../lib/ui/PopoutWindow.svelte';
   import Popover from '../../lib/ui/Popover.svelte';
 

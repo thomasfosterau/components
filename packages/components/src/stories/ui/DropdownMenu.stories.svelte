@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { ChevronDown, LogOut, Settings, User } from '@lucide/svelte';
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Button from '../../lib/ui/Button.svelte';
   import DropdownMenu from '../../lib/ui/DropdownMenu.svelte';
   import MenuCheckboxItem from '../../lib/ui/MenuCheckboxItem.svelte';

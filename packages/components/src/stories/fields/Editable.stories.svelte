@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Editable from '../../lib/fields/Editable.svelte';
 
   const { Story } = defineMeta({

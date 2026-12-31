@@ -44,13 +44,13 @@ Without the `@source` line the components render unstyled — Tailwind has no wa
 
 ### Scanning only what you use
 
-Scanning the whole `dist/` is the simple setup, and it emits CSS for every component in the package, whether your app renders it or not. That CSS is render-blocking. To ship less, point `@source` at the families you use instead (each is a directory under `dist/`):
+Scanning the whole `dist/` is the simple setup, and it emits CSS for every component in the package, whether your app renders it or not. That CSS is render-blocking. To ship less, point `@source` at the families you use instead (each is a directory under `dist/src/`):
 
 ```css
 @import 'tailwindcss';
-@source '../node_modules/@thomasfosterau/components/dist/fields';
-@source '../node_modules/@thomasfosterau/components/dist/feedback';
-@source '../node_modules/@thomasfosterau/components/dist/layout';
+@source '../node_modules/@thomasfosterau/components/dist/src/fields';
+@source '../node_modules/@thomasfosterau/components/dist/src/feedback';
+@source '../node_modules/@thomasfosterau/components/dist/src/layout';
 @plugin "daisyui" {
   themes: false;
 }

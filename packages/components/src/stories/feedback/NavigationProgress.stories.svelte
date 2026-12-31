@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import NavigationProgress from '../../lib/feedback/NavigationProgress.svelte';
   import { createNavigationProgress } from '../../lib/feedback/navigation-progress.svelte.ts';
   import Button from '../../lib/ui/Button.svelte';

@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { ChevronRight, CloudRain, MapPin } from '@lucide/svelte';
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import IconLabel from '../../lib/ui/IconLabel.svelte';
 
   const { Story } = defineMeta({

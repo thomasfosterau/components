@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { Leaf, Sprout, User } from '@lucide/svelte';
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import type { NavDestination } from '../../lib/layout/nav-destination.ts';
   import Sidebar from '../../lib/layout/Sidebar.svelte';
   import Menu from '../../lib/ui/Menu.svelte';

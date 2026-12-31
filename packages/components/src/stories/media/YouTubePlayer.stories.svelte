@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import YouTubePlayer from '../../lib/media/YouTubePlayer.svelte';
   import type { YouTubePlayerState } from '../../lib/media/youtube-player.ts';
 

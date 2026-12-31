@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import { parseDate } from '@internationalized/date';
   import DateField from '../../lib/fields/DateField.svelte';
   import FormField from '../../lib/fields/FormField.svelte';

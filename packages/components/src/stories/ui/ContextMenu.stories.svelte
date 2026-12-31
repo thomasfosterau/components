@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { Copy, Pencil, Trash2 } from '@lucide/svelte';
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import ContextMenu from '../../lib/ui/ContextMenu.svelte';
   import MenuCheckboxItem from '../../lib/ui/MenuCheckboxItem.svelte';
   import MenuItem from '../../lib/ui/MenuItem.svelte';

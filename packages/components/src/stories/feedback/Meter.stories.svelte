@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { defineMeta } from '@storybook/sveltekit';
   import Meter from '../../lib/feedback/Meter.svelte';
   import RadialProgress from '../../lib/feedback/RadialProgress.svelte';
 
