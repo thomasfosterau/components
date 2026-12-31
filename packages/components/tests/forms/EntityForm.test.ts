@@ -1,6 +1,7 @@
 import { userEvent } from 'vite-plus/test/browser';
 import { describe, expect, it } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
+import * as Option from 'effect/Option';
 import type { EntityFormDefinition } from '@thomasfosterau/effect-forms-svelte/EntityForm';
 import type { FormStore } from '@thomasfosterau/effect-forms-svelte/FormStore';
 import EntityForm from '../../src/lib/forms/EntityForm.svelte';
@@ -117,6 +118,70 @@ describe('update mode', () => {
     await expect.element(screen.getByRole('combobox', { name: /Status/ })).toHaveValue('published');
     expect(hiddenId(screen.container)).toBe(id);
     await expect.element(screen.getByRole('button', { name: 'Save changes' })).toBeInTheDocument();
+  });
+});
+
+describe('formState', () => {
+  const id = '0b54f5a1-6f2d-4f4e-9a0f-2f63c1f6a111';
+
+  it('renders what a failed action handed back: its values, blanks included, and errors', async () => {
+    const screen = await render(EntityForm, {
+      definition: thingForm,
+      mode: 'update',
+      initial: { id, title: 'Saved', note: 'Saved note', summary: 'Saved summary' },
+      formState: Option.some({
+        data: { id, title: 'Typed', note: '', unknown: 'x' },
+        errors: { _errors: ['Not saved.'], title: { _errors: ['Already taken'] } },
+      }),
+    });
+    const title = screen.getByRole('textbox', { name: /Title/ });
+    await expect.element(title).toHaveValue('Typed');
+    await expect.element(title).toHaveAccessibleDescription('Already taken');
+    await expect.element(title).toHaveAttribute('aria-invalid', 'true');
+    await expect.element(screen.getByRole('textbox', { name: 'Note' })).toHaveValue('');
+    // A field the action did not hand back keeps its initial value.
+    await expect
+      .element(screen.getByRole('textbox', { name: 'Summary' }))
+      .toHaveValue('Saved summary');
+    await expect.element(screen.getByText('Not saved.')).toBeInTheDocument();
+  });
+
+  it('keeps the client id a failed create posted', async () => {
+    const screen = await render(EntityForm, {
+      definition: thingForm,
+      mode: 'create',
+      formState: Option.some({ data: { id }, errors: {} }),
+    });
+    expect(hiddenId(screen.container)).toBe(id);
+  });
+
+  it('counts as unsaved changes, which Discard takes back to the saved values', async () => {
+    const screen = await render(EntityForm, {
+      definition: thingForm,
+      mode: 'update',
+      initial: { id, title: 'Saved' },
+      initialRows: { rows: [{ agentId: 'a' }] },
+      formState: Option.some({
+        data: { id, title: 'Typed', rows: '[{"agentId":"a"},{"agentId":"b"}]' },
+      }),
+      saveBar: true,
+      saveBarProps: { confirmDiscard: false },
+    });
+    await expect.element(screen.getByText('2 rows')).toBeInTheDocument();
+    await screen.getByRole('button', { name: 'Discard' }).click();
+    await expect.element(screen.getByRole('textbox', { name: /Title/ })).toHaveValue('Saved');
+    await expect.element(screen.getByText('1 rows')).toBeInTheDocument();
+    await expect.element(screen.getByRole('region')).not.toBeInTheDocument();
+  });
+
+  it('falls back to the initial rows when the posted list is not one', async () => {
+    const screen = await render(EntityForm, {
+      definition: thingForm,
+      mode: 'create',
+      initialRows: { rows: [{ agentId: 'a' }] },
+      formState: Option.some({ data: { rows: 'nope' } }),
+    });
+    await expect.element(screen.getByText('1 rows')).toBeInTheDocument();
   });
 });
 

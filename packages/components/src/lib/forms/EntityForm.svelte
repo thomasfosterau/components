@@ -27,6 +27,12 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   A create form whose command carries a client id gets one minted here, once
   per mount, so a retried submission stays idempotent.
 
+  **A failed submission without JavaScript.** `formState` is what the page's
+  action handed back. Its values and errors are applied over the seed as the
+  server's answer (`setServerState`), so they are in the SSR HTML, while
+  `initial` stays what Discard returns to and what `dirty` compares with. A
+  create form keeps the client id it posted, and a `rows` widget the list.
+
   **The widget contract.** A widget entry receives, in this order: its
   definition's `props()`, then the caller's `fieldProps[key]`, then the bridge
   — `name`, `value`, `onChange`, `errors`. The bridge is spread LAST, so
@@ -78,9 +84,12 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
     WidgetEntry,
   } from '@thomasfosterau/effect-forms-svelte/EntityForm';
   import { createForm, type FormStore } from '@thomasfosterau/effect-forms-svelte/FormStore';
+  import type { ActionFormState } from '@thomasfosterau/effect-forms-svelte/kit/FormStateReaders';
   import * as Option from 'effect/Option';
   import * as P from 'effect/Predicate';
   import * as R from 'effect/Record';
+  import * as Result from 'effect/Result';
+  import * as Schema from 'effect/Schema';
   import type { ComponentProps } from 'svelte';
   import type { HTMLFormAttributes } from 'svelte/elements';
   import DateInput from '../fields/DateInput.svelte';
@@ -136,6 +145,14 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
      * @defaultValue `{}`
      */
     initialRows?: Readonly<Record<string, readonly unknown[]>> | undefined;
+    /**
+     * What a failed action handed back, from the form library's
+     * `formStateOf(form)`: the form renders the posted values and their errors.
+     * Read once, at mount, so a submission without JavaScript keeps both; an
+     * enhanced one updates the store itself.
+     * @defaultValue `Option.none()`
+     */
+    formState?: Option.Option<ActionFormState> | undefined;
     /**
      * Render-time extra props per widget key (a picker's load-resolved `options`).
      * @defaultValue `{}`
@@ -221,6 +238,7 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
     action,
     initial = {},
     initialRows = {},
+    formState = Option.none(),
     fieldProps = {},
     enhance = (form) => form.props,
     cancelLabel = 'Cancel',
@@ -238,20 +256,30 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
     ...rest
   }: Props = $props();
 
+  /** Parse the JSON a `rows` widget posted its list as. */
+  const decodeRows = Schema.decodeUnknownResult(
+    Schema.fromJsonString(Schema.mutable(Schema.Array(Schema.Unknown))),
+  );
+
   // Configure-once, at mount (see the header): these reads are deliberately
   // not reactive.
   // svelte-ignore state_referenced_locally
-  const configured = { definition, mode, initial, initialRows };
+  const configured = { definition, mode, initial, initialRows, formState };
 
   const baseDefaults =
     configured.mode === 'create'
       ? configured.definition.createDefaults
       : configured.definition.updateDefaults;
-  const mintedId =
+  /** The values the failed submission posted, by field name; empty without one. */
+  const posted: Readonly<Record<string, string>> = Option.match(configured.formState, {
+    onNone: () => ({}),
+    onSome: ({ data = {} }) => R.filter(data, (_, key) => R.has(baseDefaults, key)),
+  });
+  const clientId =
     configured.mode === 'create' && configured.definition.clientId
-      ? { id: crypto.randomUUID() }
+      ? { id: posted['id'] || crypto.randomUUID() }
       : undefined;
-  const defaults = { ...baseDefaults, ...configured.initial, ...mintedId };
+  const defaults = { ...baseDefaults, ...configured.initial, ...clientId };
 
   const form: Store = createForm({
     schema:
@@ -260,6 +288,12 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
         : configured.definition.updateInput,
     defaults,
   });
+  if (Option.isSome(configured.formState)) {
+    form.setServerState(
+      { ...defaults, ...posted, ...clientId },
+      configured.formState.value.errors ?? {},
+    );
+  }
   const entries = configured.definition.entriesFor(configured.mode);
   const seedRows = (): Record<string, unknown[]> =>
     R.fromEntries(
@@ -267,6 +301,13 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
         .filter((entry) => P.isTagged(entry, 'widget') && entry.bridge === 'rows')
         .map((entry) => [entry.key, [...(configured.initialRows[entry.key] ?? [])]]),
     );
+  /** The lists the failed submission posted: each `rows` widget serialises its own as JSON. */
+  const postedRows = R.filterMap(seedRows(), (_, key) =>
+    Result.flatMap(
+      Result.fromNullishOr(posted[key], () => key),
+      decodeRows,
+    ),
+  );
 
   // Every entry key is a key of the all-string input record, so its focus is
   // a total lens: an absent key reads as `undefined`, and a write sets it.
@@ -277,8 +318,8 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   };
   const fieldErrors = (key: string): readonly string[] => form.visibleErrorsAt(focus(key));
 
-  let rows: Record<string, unknown[]> = $state(seedRows());
-  let rowsChanged = $state(false);
+  let rows: Record<string, unknown[]> = $state({ ...seedRows(), ...postedRows });
+  let rowsChanged = $state(!R.isEmptyRecord(postedRows));
   const isDirty = $derived(form.isTainted || rowsChanged);
   $effect(() => {
     dirty = isDirty;

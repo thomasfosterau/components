@@ -139,19 +139,32 @@ A daisyUI `input` over a native `<input>`, with a bindable `value` and `FieldCon
   );
   const box = $derived(['input w-full', inputSize[size], invalid && 'input-error', className]);
   const focus = $derived(focusInputOnPress(() => input));
+  // `bind:value` on a number input holds a number, which loses text the reader
+  // is part-way through (`-`, `1.0`), so that type reads its own text instead.
+  const attrs = $derived({
+    ...rest,
+    type,
+    maxlength,
+    'aria-invalid': invalid ? ('true' as const) : undefined,
+    'aria-describedby': description === '' ? undefined : description,
+  });
 </script>
 
 {#snippet field(classes: ClassValue)}
-  <input
-    {...rest}
-    bind:this={input}
-    {type}
-    {maxlength}
-    bind:value
-    aria-invalid={invalid ? 'true' : undefined}
-    aria-describedby={description === '' ? undefined : description}
-    class={classes}
-  />
+  {#if type === 'number'}
+    <input
+      {...attrs}
+      bind:this={input}
+      {value}
+      oninput={(event) => {
+        value = event.currentTarget.value;
+        rest.oninput?.(event);
+      }}
+      class={classes}
+    />
+  {:else}
+    <input {...attrs} bind:this={input} bind:value class={classes} />
+  {/if}
 {/snippet}
 
 {#if decorated}
