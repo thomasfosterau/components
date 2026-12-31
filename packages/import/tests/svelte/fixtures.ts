@@ -9,6 +9,8 @@ import {
   table,
   worksheet,
 } from '@thomasfosterau/effect-document';
+import * as Numbers from '@thomasfosterau/effect-document/iwork/numbers';
+import * as Pages from '@thomasfosterau/effect-document/iwork/pages';
 import { Docx, Xlsx } from '@thomasfosterau/effect-document/ooxml';
 import * as Effect from 'effect/Effect';
 import * as Option from 'effect/Option';
@@ -84,6 +86,30 @@ export const wordFile = async (
     type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   });
 };
+
+/** The formats of Apple's apps. */
+export const iworkFormats = [Numbers.format, Pages.format];
+
+const fileFromBase64 = (name: string, base64: string): File =>
+  new File([Uint8Array.from(atob(base64), (char) => char.charCodeAt(0))], name);
+
+/**
+ * A Numbers document whose one sheet, "People", has a cell of each type. No
+ * writer makes iWork files, so this one and {@link pagesFile} are the bytes of
+ * minimal packages built with effect-document's own test encoders.
+ */
+export const numbersFile = (): File =>
+  fileFromBase64(
+    'people.numbers',
+    'UEsDBBQAAAAIAAAAIVyyiyeyKAAAACgAAAASAAAASW5kZXgvRG9jdW1lbnQuaXdhY1BhYFBq4eBgFGLhYJRg4WLiYOLgYAJymCR4uNgCUvMLclKFmDhSAFBLAwQUAAAACAAAACFcV8bhJNoBAAAVAwAAFwAAAEluZGV4L1RhYmxlcy9UYWJsZXMuaXdhbVIxb9NAFD6f7+x3BqmHp9MtRAFVUQfLykJVIdF2QiiqIjGw4sTXNKljpyWEiT+A+BVMDEwVIxLqilhYECssjJSKsnTpOzupnKjPep++d+999z3LJndc8tb7d8sVkIYcziLFQgpGgMHqb6T2HjvN9cCeZZhjDYEHBNl+k8LgjUPhoE2hOEFyFLubfNfrmmKSmXNKIX/H/YDDV5D+CfNCFhJNAtgPPTiP1He60QPS7nKXlAGYDma9piu1pfWardQccysgRJIGick2PhszcNppfcazc3Zwrsf48fr04pRbs/kOW78sLuJhXNf7Vm8vme9Xxdmjyvc+enYrX7rsW+637Et+Pvi45PthvWa74itu9F2878J30xEwwA93EamRBnA020vGBhnVbLc4zrUAV/OnE5NPkTLNO2ZmMh0A195OfzqcGS3B07d30qTRKbCV9K3a12xQZCnOgfY6w7zx7CVyob0Xw2xmjgUcVJ7YBecJhZGAIZ5cRipA9W9fu9NXhYARnn2JFQsoHAo4xOrbmtUkQe/P508C/zAO/yNFBIyvWW7vidV2wOC59BGTEnsl9ktMpS+ZdCWVjiTNsoeIPUTstWjLaeFNRbUjsqNrNkH2/q5am/+m6l6vlFwBUEsBAhQAFAAAAAgAAAAhXLKLJ7IoAAAAKAAAABIAAAAAAAAAAAAAAAAAAAAAAEluZGV4L0RvY3VtZW50Lml3YVBLAQIUABQAAAAIAAAAIVxXxuEk2gEAABUDAAAXAAAAAAAAAAAAAAAAAFgAAABJbmRleC9UYWJsZXMvVGFibGVzLml3YVBLBQYAAAAAAgACAIUAAABnAgAAAAA=',
+  );
+
+/** A Pages document of two tables, each with a header row: actions, then contacts. */
+export const pagesFile = (): File =>
+  fileFromBase64(
+    'minutes.pages',
+    'UEsDBBQAAAAIAAAAIVzHl1hEFgAAABQAAAASAAAASW5kZXgvRG9jdW1lbnQuaXdhYxBgYOAz4eRgFGLlmOAnwaLExCECAFBLAwQUAAAACAAAACFcZqXQsk0CAAAIBAAAFQAAAEluZGV4L1RhYmxlcy9UZXh0Lml3Yb2Tz2sTQRTH58du9s2gZE09LHMxRJBS7BLipRaENiJIKLa9iQdhm2ybNPuj1WA9e+yf4cmj5Cx4rbVa2+rf4FEt6kVQv7sbQ3rz1MCb/b63b17evM8Osyz2x/n+WyrqVGz66ntWRVCoKIT3zfeW7/LaNZ3FIlhsSJeIQa3XBG3sckHdhqB0CLFdF3Oi6Sy2B700eXwqBCXPbUfbdECuM7RKFavCDFO0jsKnvvdw5jqxRtWWLP8RjMMmfQGbtxhz2QJDNj+bnclJH4nj7DmuaAP/88P3bhhN3JSKtowiYezlnSR8ZC6RNBebadqvDrphtRtEkXHIMnKplyjqFpvJlIi3BG0q6iHyy/e0IfrsGDnYSRVtIrZf9ywtqK+oD++onO0J9NqX168URmbTT9/DoeOxSrI6da+qLWq7DtaO67jcZbXcxwp/mk8jMy16gNoeqy2oF1e88mis3tW1fIOmPV7QsyuS3nANK/jdB79ZnUU/cCxH3CjtgKCkfV6T9JbvckkHvCHphA8hP/EcI91Ok0HQHoCjpGNegHypJkBqFDgXkhpNFue/hdlzY90L4hBQhSndmY2DXmRckLyw2AmqS+mTMAraoZkCyHLQCRbCp0G8FYV+O401jlnUUQDNW5Leo/a7LHaWq8aLAqytJR0i6TDzJ9HqbJoFUY2ZjuVxXu0/6GqMewRVY+Zj+TGTAOyOxg3ANti6jqIVvDkp5x9bR9Fq4WUd7uFjv1w0eJOY8UY3UGd9/sOYOTNsnjVZy8UNJtzgFTyn8Fx9wJ5x9hdQSwECFAAUAAAACAAAACFcx5dYRBYAAAAUAAAAEgAAAAAAAAAAAAAAAAAAAAAASW5kZXgvRG9jdW1lbnQuaXdhUEsBAhQAFAAAAAgAAAAhXGal0LJNAgAACAQAABUAAAAAAAAAAAAAAAAARgAAAEluZGV4L1RhYmxlcy9UZXh0Lml3YVBLBQYAAAAAAgACAIMAAADGAgAAAAA=',
+  );
 
 /** The formats with reader factories, and the CSV texts and sources their read options fix. */
 export { readerFormats, semicolonCsv, sourceOf, titledCsv } from '../../src/stories/demo.ts';
