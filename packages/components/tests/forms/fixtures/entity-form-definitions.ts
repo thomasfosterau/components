@@ -3,7 +3,8 @@
  * command pair shaped like the apps' creative-work family: a client-id create,
  * a required title, a required FK behind a gated picker, an optional note, a
  * multiline summary, a date, a numeric field, an enum-kind status, and a
- * contributor-style row list. `flagForm` adds boolean-kind fields.
+ * contributor-style row list. `flagForm` adds boolean-kind fields, `placeForm` hints,
+ * a hidden parent, native types and limits.
  */
 
 import { defineEntityForm } from '@thomasfosterau/effect-forms-svelte/EntityForm';
@@ -86,5 +87,39 @@ export const flagForm = defineEntityForm(
     entryBuilders.text('name', { label: () => 'Name', required: true }),
     entryBuilders.text('isPinned', { label: () => 'Pinned', required: true }),
     entryBuilders.text('isDraft', { label: () => 'Draft' }),
+  ],
+);
+
+const Name = Schema.String.check(Schema.isMaxLength(80));
+const Latitude = Schema.Finite.check(Schema.isBetween({ minimum: -90, maximum: 90 }));
+
+export const placeForm = defineEntityForm(
+  {
+    create: Schema.Struct({
+      blogId: Uuid,
+      name: Name,
+      latitude: Schema.optional(Latitude),
+      openedAt: Schema.optional(Schema.String),
+      status: Status,
+    }),
+    update: Schema.Struct({
+      id: Uuid,
+      name: Schema.optional(Name),
+      latitude: Schema.optional(Schema.NullOr(Latitude)),
+      openedAt: Schema.optional(Schema.NullOr(Schema.String)),
+      status: Schema.optional(Status),
+    }),
+    submit: { create: () => 'Create place', update: () => 'Save place' },
+  },
+  (field) => [
+    field.hidden('blogId'),
+    field.text('name', { label: () => 'Name', hint: () => 'As on the map', required: true }),
+    field.text('latitude', { label: () => 'Latitude', type: 'number' }),
+    field.text('openedAt', { label: () => 'Opened', type: 'datetime-local' }),
+    field.select('status', {
+      label: () => 'Status',
+      hint: () => 'Drafts stay private',
+      optionLabels: { draft: () => 'Draft', published: () => 'Published' },
+    }),
   ],
 );
