@@ -125,7 +125,7 @@ A floating action button that opens a short, labelled list of related actions (a
     hidden={!open}
   >
     {#each items as item (item.label)}
-      {@const href = resolveSafeHref(item.href, false, (path) => context.href(path))}
+      {const href = $derived(resolveSafeHref(item.href, false, (path) => context.href(path)))}
       {#if href !== undefined}
         <a {href} class={itemClass} onclick={() => close(false)}>
           {#if item.icon}

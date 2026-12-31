@@ -196,7 +196,7 @@ Opens `ConfirmDialog`, `PromptDialog` or an alert from code: wrap the app once, 
 {@render children()}
 
 {#if current !== undefined}
-  {@const binding = openFor(current)}
+  {const binding = $derived(openFor(current))}
   {#key current.id}
     {#if current.kind === 'confirm'}
       <ConfirmDialog

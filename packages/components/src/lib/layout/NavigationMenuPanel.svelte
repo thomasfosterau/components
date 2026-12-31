@@ -15,7 +15,7 @@ The links in a horizontal `NavigationMenu` panel; internal, not exported.
 
 <ul class="grid gap-2 sm:grid-cols-2">
   {#each links as link (link.href)}
-    {@const current = context.isCurrent(link.href)}
+    {const current = $derived(context.isCurrent(link.href))}
     <li>
       <NavigationMenu.Link
         href={resolveSafeHref(link.href, false, (path) => context.href(path))}

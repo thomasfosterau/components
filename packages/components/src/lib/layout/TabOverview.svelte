@@ -263,7 +263,7 @@ A Safari-style overview of an app's open tabs: the current page zooms out into a
       class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
     >
       {#each tabs as tab (tab.id)}
-        {@const isCurrent = tab.id === current}
+        {const isCurrent = $derived(tab.id === current)}
         <TabSwipeItem onclose={() => void close(tab.id)}>
           <button
             type="button"

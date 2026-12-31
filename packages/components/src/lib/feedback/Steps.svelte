@@ -127,9 +127,9 @@ The stages of a multi-step flow as daisyUI `steps`, with the current one marked.
 
 <ol {...rest} aria-label={label} class={['steps', stepsOrientation[orientation], className]}>
   {#each items as step, index (step.id)}
-    {@const state = stateOf(step, index)}
-    {@const ariaCurrent = state === 'current' ? 'step' : undefined}
-    {@const href = resolveSafeHref(step.href, false, (path) => context.href(path))}
+    {const state = $derived(stateOf(step, index))}
+    {const ariaCurrent = $derived(state === 'current' ? 'step' : undefined)}
+    {const href = $derived(resolveSafeHref(step.href, false, (path) => context.href(path)))}
     <li
       class={['step', stateClasses[state]]}
       aria-current={href === undefined ? ariaCurrent : undefined}

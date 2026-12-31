@@ -23,7 +23,7 @@ pnpm add @thomasfosterau/components
 
 | Package | Range | Why |
 | --- | --- | --- |
-| `svelte` | `^5.40.0` | A declared peer. The components are compiled by your build, not pre-compiled. |
+| `svelte` | `^5.56.5` | A declared peer. The components are compiled by your build, not pre-compiled. |
 | `tailwindcss` | `^4.0.0` | Not a declared peer, but **required**: the components emit Tailwind classes and ship none. |
 | `daisyui` | `^5.0.0` | Same — the class vocabulary is daisyUI's (`btn`, `input`, `bg-base-200`, `text-error`). |
 | `effect`, `@thomasfosterau/effect-ext` | `^4.2.0`, `^0.16.0 \|\| ^0.17.0` | **Optional** declared peers, needed by the `/maps` entry. |

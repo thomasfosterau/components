@@ -194,7 +194,7 @@ A line-by-line diff of two texts, unified or side by side, with word highlights 
 
 {#snippet unified(block: DiffBlock, revealed: string | undefined)}
   {#each block.lines as line, index (index)}
-    {@const focusTarget = index === 0 ? revealed : undefined}
+    {const focusTarget = $derived(index === 0 ? revealed : undefined)}
     <tr class={rowTone[line.kind]}>
       {#if lineNumbers}
         <td class={numberCell}>{line.beforeNumber ?? ''}</td>
@@ -233,7 +233,7 @@ A line-by-line diff of two texts, unified or side by side, with word highlights 
 {/snippet}
 
 {#snippet body(block: DiffBlock)}
-  {@const key = blockKey(block)}
+  {const key = $derived(blockKey(block))}
   {#if block.kind === 'shown' || expanded.has(key)}
     {@render lines(block, block.kind === 'shown' ? undefined : key)}
   {:else}

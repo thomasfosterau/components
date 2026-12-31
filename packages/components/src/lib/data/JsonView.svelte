@@ -232,8 +232,8 @@ A read-only, collapsible tree of structured data: keys beside typed values, a fi
 
 {#snippet row(node: TreeNode<JsonEntry>)}
   {#if node.data}
-    {@const entry = node.data}
-    {@const cut = long(entry) && !whole.has(node.id)}
+    {const entry = $derived(node.data)}
+    {const cut = $derived(long(entry) && !whole.has(node.id))}
     <JsonRow
       {entry}
       path={node.id}

@@ -677,8 +677,8 @@ A single-select typeahead over a static list or an asynchronous search, on bits-
       >
         <Combobox.Viewport>
           {#each visible as entry (getId(entry))}
-            {@const entryId = getId(entry)}
-            {@const badge = getBadge?.(entry)}
+            {const entryId = $derived(getId(entry))}
+            {const badge = $derived(getBadge?.(entry))}
             <Combobox.Item
               value={entryId}
               label={getLabel(entry)}

@@ -88,7 +88,7 @@ An icon beside a title, shown as title and icon, icon only or title only; the ti
 {#if tooltip && labelStyle === 'icon-only'}
   <Tooltip text={title}>
     {#snippet children({ props })}
-      {@const { 'aria-describedby': _describedBy, ...triggerProps } = props}
+      {const { 'aria-describedby': _describedBy, ...triggerProps } = $derived(props)}
       {@render pair(triggerProps)}
     {/snippet}
   </Tooltip>

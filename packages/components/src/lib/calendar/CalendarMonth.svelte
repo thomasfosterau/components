@@ -155,7 +155,7 @@
     {#each cells as week (week[0]?.key)}
       <tr>
         {#each week as cell (cell.key)}
-          {@const day = cell.day}
+          {const day = $derived(cell.day)}
           <td
             role="gridcell"
             data-date={day.toString()}

@@ -333,7 +333,7 @@ Choose one or many files by dropping them on a target or through a "Choose files
 </script>
 
 {#snippet row(entry: File, index: number)}
-  {@const preview = previewUrls.get(entry)}
+  {const preview = $derived(previewUrls.get(entry))}
   {#if preview !== undefined}
     <img src={preview} alt="" class="rounded-field size-10 object-cover" />
   {/if}

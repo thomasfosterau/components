@@ -16,7 +16,7 @@
   {#each entries as entry, index (index)}
     <li>
       {#if entry.page !== undefined}
-        {@const page = entry.page}
+        {const page = $derived(entry.page)}
         <button
           type="button"
           class="hover:bg-base-200 w-full rounded px-2 py-1 text-start text-sm outline-hidden focus-visible:outline-2"

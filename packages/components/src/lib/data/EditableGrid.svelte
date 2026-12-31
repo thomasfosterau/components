@@ -1016,14 +1016,14 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
 {/snippet}
 
 {#snippet bodyCell(row: T, column: TableColumn<T>, point: GridPoint)}
-  {@const key = cellKey(rowKey(row), column.key)}
-  {@const editable = isCellEditable(column, row, editing)}
-  {@const changed = editing === 'batch' && batch.has(key)}
+  {const key = $derived(cellKey(rowKey(row), column.key))}
+  {const editable = $derived(isCellEditable(column, row, editing))}
+  {const changed = $derived(editing === 'batch' && batch.has(key))}
   <!-- Only a checkbox cell hands its tab stop to a widget for good. An editing
        cell keeps its own `tabindex="-1"`: a focused cell that stopped being
        focusable would blur, and the blur would commit the edit just opened. -->
-  {@const widget = editable && namedEditor(column) === 'checkbox'}
-  {@const inRange = selectedRange !== undefined && inGridRange(selectedRange, point)}
+  {const widget = $derived(editable && namedEditor(column) === 'checkbox')}
+  {const inRange = $derived(selectedRange !== undefined && inGridRange(selectedRange, point))}
   <svelte:element
     this={column.rowHeader ? 'th' : 'td'}
     scope={column.rowHeader ? 'row' : undefined}
@@ -1055,8 +1055,8 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
 {/snippet}
 
 {#snippet bodyRow(row: T, index: number)}
-  {@const own = rowAttributes?.(row)}
-  {@const key = rowKey(row)}
+  {const own = $derived(rowAttributes?.(row))}
+  {const key = $derived(rowKey(row))}
   <tr
     id={own?.id}
     aria-rowindex={rowOffset + index + 2}
@@ -1130,7 +1130,7 @@ The `role="grid"` table an editing `DataGrid` draws; internal, not exported.
     {#if part.kind === 'spacer'}
       {@render spacer(part.size)}
     {:else}
-      {@const row = rows[part.index]}
+      {const row = $derived(rows[part.index])}
       {#if row !== undefined}{@render bodyRow(row, part.index)}{/if}
     {/if}
   {/each}

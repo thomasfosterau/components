@@ -108,8 +108,8 @@ A locale-joined byline for one credited role (authors, editors, translators), ea
     {/if}
     {#each parts as part, index (index)}
       {#if part.kind === 'item'}
-        {@const credit = part.value}
-        {@const href = safeHref(credit.href)}
+        {const credit = $derived(part.value)}
+        {const href = $derived(safeHref(credit.href))}
         {#if credit.itemtype !== undefined}
           <span
             itemprop={creditItemprop}

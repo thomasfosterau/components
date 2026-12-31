@@ -514,12 +514,12 @@ An ARIA `tree` widget over a `nodes` array: one tab stop, arrow-key navigation, 
 
 {#snippet branch(list: readonly TreeNode<T>[], level: number)}
   {#each list as node, index (node.id)}
-    {@const parent = shape.isParent(node)}
-    {@const open = parent && expanded.has(node.id)}
-    {@const isSelected = selected.has(node.id)}
-    {@const isBusy = busy.has(node.id)}
-    {@const children = shape.childrenOf(node)}
-    {@const check = checked?.(node)}
+    {const parent = $derived(shape.isParent(node))}
+    {const open = $derived(parent && expanded.has(node.id))}
+    {const isSelected = $derived(selected.has(node.id))}
+    {const isBusy = $derived(busy.has(node.id))}
+    {const children = $derived(shape.childrenOf(node))}
+    {const check = $derived(checked?.(node))}
     <li
       role="treeitem"
       tabindex={node.id === tabStopId ? 0 : -1}

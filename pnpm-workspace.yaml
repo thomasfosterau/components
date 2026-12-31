@@ -107,11 +107,11 @@ catalog:
 
 # Ranges promised to consumers, written into the packed manifests by `pnpm pack`.
 # Raising one is a published change and needs a changeset. `svelte` is
-# effect-forms-svelte's own floor; `effect` is `^4.0.0` unless a dependency
-# requires more.
+# the first release that compiles the declaration tags the components use without
+# known bugs on the server; `effect` is `^4.0.0` unless a dependency requires more.
 catalogs:
   peers:
-    svelte: ^5.40.0
+    svelte: ^5.56.5
     '@thomasfosterau/effect-ext': ^0.16.0 || ^0.17.0
     '@thomasfosterau/effect-forms-svelte': ^0.11.0
     effect: ^4.0.0

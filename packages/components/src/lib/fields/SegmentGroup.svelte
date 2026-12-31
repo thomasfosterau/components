@@ -92,7 +92,7 @@ The segment group the bits-ui date and time controls share; internal, not export
 <Input {...inputProps}>
   {#snippet child({ props, segments })}
     {#if range !== undefined}
-      {@const ownId = String(props['id'])}
+      {const ownId = $derived(String(props['id']))}
       <div {...props} role="group" aria-label={range.label} class="inline-flex items-center">
         {@render segmentList(segments, [group.labelId, ownId].filter(Boolean).join(' '))}
       </div>

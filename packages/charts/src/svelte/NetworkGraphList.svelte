@@ -23,7 +23,7 @@
   {/if}
   <ul aria-label={caption} class="space-y-2">
     {#each nodes as node (node.id)}
-      {@const links = neighbours.get(node.id) ?? []}
+      {const links = $derived(neighbours.get(node.id) ?? [])}
       <li>
         <a
           class="link font-medium"

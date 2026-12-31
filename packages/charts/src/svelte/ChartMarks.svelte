@@ -38,7 +38,7 @@
 {#snippet directLabels(series: ReadonlyArray<Series>)}
   {#if series.length > 0 && series.length <= 4}
     {#each series as line, index (line.key ?? index)}
-      {@const last = line.points.at(-1)}
+      {const last = $derived(line.points.at(-1))}
       {#if last !== undefined && line.key !== null}
         <text
           data-direct-label=""

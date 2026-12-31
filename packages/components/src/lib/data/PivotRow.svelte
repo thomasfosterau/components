@@ -42,7 +42,7 @@
     {/if}
   </th>
   {#each row.cells as cell (cell.headers)}
-    {@const shown = value(cell)}
+    {const shown = $derived(value(cell))}
     <td headers={cell.headers} class="text-end tabular-nums">
       {#if shown}<data value={shown.amount}>{shown.text}</data>{/if}
     </td>

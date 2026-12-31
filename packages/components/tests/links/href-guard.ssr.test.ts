@@ -112,7 +112,7 @@ function returnsChecked(body: unknown, checked: ReadonlySet<string>): boolean {
   return returned.length > 0 && returned.every((value) => isChecked(value, checked));
 }
 
-/** Names bound, in the script or by `{@const}`, to a checked value; repeated until nothing changes. */
+/** Names bound, in the script or by a `{const}` tag, to a checked value; repeated until nothing changes. */
 function checkedNames(ast: unknown): Set<string> {
   const declarators: Node[] = [];
   walk(ast, (node) => {
@@ -194,7 +194,7 @@ test('flags URLs that skip the check and accepts those that pass it', () => {
 <a href="/static/{id}">f</a>
 <button formaction={safeHref(action)}>g</button>
 {#each [href] as item}
-  {@const safe = safeHref(item)}
+  {const safe = $derived(safeHref(item))}
   <a href={context.href(safe)}>h</a>
 {/each}
 <Bits.Link href={other}>i</Bits.Link>

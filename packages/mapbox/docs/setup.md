@@ -12,7 +12,7 @@ pnpm add @thomasfosterau/components-mapbox @thomasfosterau/components mapbox-gl 
 | Package | Range | Why |
 | --- | --- | --- |
 | `mapbox-gl` | `^3.33.0`, **required** | The engine `DynamicMap` (and therefore `Map`) renders with. It is reached only through a dynamic `import()` inside `MapboxEngine.create`, so it lands in the chunk for the route that renders a live map and nowhere else. |
-| `svelte` | `^5.40.0` | A declared peer. The components are compiled by your build, not pre-compiled. |
+| `svelte` | `^5.56.5` | A declared peer. The components are compiled by your build, not pre-compiled. |
 | `@thomasfosterau/components` | the minor released alongside it (`^0.x.0`), **required** | A peer, so the map shares your app's copy: the adapter and re-exported editor use its `/maps` and `/canvas` entries. |
 | `@thomasfosterau/effect-ext`, `effect` | `^0.16.0`, `^4.2.0`, **required** | `@thomasfosterau/components/maps` checks GeoJSON with their schemas. Your code never has to touch either. |
 | `tailwindcss` | `^4.0.0` | Not a declared peer, but **required**: the components emit Tailwind classes and ship none. |
