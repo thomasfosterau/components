@@ -2,20 +2,23 @@ import { userEvent } from 'vite-plus/test/browser';
 import { describe, expect, it } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import * as Option from 'effect/Option';
-import type { EntityFormDefinition } from '@thomasfosterau/effect-forms-svelte/EntityForm';
+import type { FormDefinition } from '@thomasfosterau/effect-forms-svelte/EntityForm';
 import type { FormStore } from '@thomasfosterau/effect-forms-svelte/FormStore';
 import EntityForm from '../../src/lib/forms/EntityForm.svelte';
-import { flagForm, placeForm, thingForm } from './fixtures/entity-form-definitions.ts';
+import {
+  commentForm,
+  entryForm,
+  flagForm,
+  placeForm,
+  thingForm,
+} from './fixtures/entity-form-definitions.ts';
 
 /**
  * The store `EntityForm` hands its `enhance` prop: validated by the mode's
  * input schema, over the all-string input record. Spelled out because the
  * type-aware lint cannot read the `.svelte` component's own types.
  */
-type Store = FormStore<
-  EntityFormDefinition['createInput'],
-  Readonly<Record<string, string | undefined>>
->;
+type Store = FormStore<FormDefinition['createInput'], Readonly<Record<string, string | undefined>>>;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -424,5 +427,221 @@ describe('hidden fields', () => {
     expect(form === null ? null : new FormData(form).get('blogId')).toBe('b');
     await expect.element(screen.getByRole('alert')).toHaveTextContent('No such blog');
     expect(screen.getByRole('link').elements()).toHaveLength(0);
+  });
+});
+
+/** What the browser would post, by field name. */
+const postedBy = (container: HTMLElement): Record<string, unknown> => {
+  const form = container.querySelector('form');
+  return form === null ? {} : Object.fromEntries(new FormData(form));
+};
+
+/** An `enhance` that hands the test the store, as an app's `enhanceForm` receives it. */
+const capturing = () => {
+  const captured: { store?: Store } = {};
+  return {
+    enhance: (form: Store) => {
+      captured.store = form;
+      return form.props;
+    },
+    markSent: (outcome: 'accepted' | 'kept') => captured.store?.markSent(outcome),
+  };
+};
+
+describe('select options at render time', () => {
+  it("takes the entry's, and fieldProps over those or a schema's own", async () => {
+    const screen = await render(EntityForm, { definition: entryForm, mode: 'create' });
+    const unit = screen.getByRole('combobox', { name: 'Unit' });
+    expect(optionTexts(unit.element())).toEqual(['Choose…', 'Centimetres']);
+    await screen.rerender({
+      fieldProps: { unit: { options: [{ value: 'in', label: 'Inches' }] } },
+    });
+    expect(optionTexts(unit.element())).toEqual(['Choose…', 'Inches']);
+    await userEvent.selectOptions(unit, 'in');
+    expect(postedBy(screen.container)).toMatchObject({ unit: 'in' });
+  });
+});
+
+/** A select's blank option. */
+const blankOption = (select: HTMLElement | SVGElement) =>
+  select.querySelector<HTMLOptionElement>('option[value=""]');
+
+describe('clearing a select', () => {
+  it('empties an optional one, and never a required one', async () => {
+    const screen = await render(EntityForm, {
+      definition: entryForm,
+      mode: 'update',
+      initial: { unit: 'cm', kind: 'watering' },
+    });
+    const unit = screen.getByRole('combobox', { name: 'Unit' });
+    await userEvent.selectOptions(unit, 'Choose…');
+    expect(postedBy(screen.container)).toMatchObject({ unit: '' });
+    expect(blankOption(screen.getByRole('combobox', { name: /Kind/ }).element())?.disabled).toBe(
+      true,
+    );
+  });
+});
+
+describe('a submission that has gone through', () => {
+  const id = '0b54f5a1-6f2d-4f4e-9a0f-2f63c1f6a111';
+
+  it('starts a kept create form afresh, so a second entry has an id of its own', async () => {
+    const { enhance, markSent } = capturing();
+    const screen = await render(EntityForm, {
+      definition: thingForm,
+      mode: 'create',
+      initial: { parentId: 'a', published: '2026-12-31' },
+      initialRows: { rows: [{ agentId: 'a' }] },
+      enhance,
+    });
+    const title = screen.getByRole('textbox', { name: /Title/ });
+    const date = screen.getByLabelText('Published', { exact: true });
+    await userEvent.type(title, 'Roses');
+    await userEvent.fill(date, '2026-01-02');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Parent' }), 'b');
+    await screen.getByRole('button', { name: 'Add row' }).click();
+    const first = hiddenId(screen.container);
+
+    markSent('kept');
+    await expect.element(title).toHaveValue('');
+    // A date box goes back to its seed, not blank.
+    await expect.element(date).toHaveValue('2026-12-31');
+    await expect.element(screen.getByRole('combobox', { name: 'Parent' })).toHaveValue('a');
+    await expect.element(screen.getByText('1 rows')).toBeInTheDocument();
+    const second = hiddenId(screen.container);
+    expect(second).toMatch(UUID);
+    expect(second).not.toBe(first);
+
+    markSent('kept');
+    await expect.poll(() => hiddenId(screen.container)).not.toBe(second);
+    expect(hiddenId(screen.container)).not.toBe(first);
+  });
+
+  it('announces a kept submission until the next one starts', async () => {
+    const { enhance, markSent } = capturing();
+    const screen = await render(EntityForm, {
+      definition: entryForm,
+      mode: 'create',
+      enhance,
+      keptLabel: 'Saved here',
+    });
+    // In the document before it says anything, or it wouldn't be announced.
+    const status = screen.getByRole('status');
+    await expect.element(status).toBeEmptyDOMElement();
+    markSent('kept');
+    await expect.element(status).toHaveTextContent('Saved here');
+    markSent('accepted');
+    await expect.element(status).toBeEmptyDOMElement();
+  });
+
+  it('keeps what an update form holds, as its saved values', async () => {
+    const { enhance, markSent } = capturing();
+    const screen = await render(EntityForm, {
+      definition: thingForm,
+      mode: 'update',
+      initial: { id, title: 'Old', parentId: 'a', status: 'draft' },
+      saveBar: true,
+      saveBarProps: { confirmDiscard: false },
+      enhance,
+    });
+    const title = screen.getByRole('textbox', { name: /Title/ });
+    await userEvent.fill(title, 'New');
+    await screen.getByRole('button', { name: 'Add row' }).click();
+    const bar = screen.getByRole('region', { name: 'Unsaved changes' });
+    await expect.element(bar).toBeInTheDocument();
+
+    markSent('kept');
+    await expect.element(bar).not.toBeInTheDocument();
+    await expect.element(title).toHaveValue('New');
+    expect(hiddenId(screen.container)).toBe(id);
+
+    await userEvent.fill(title, 'Newer');
+    await screen.getByRole('button', { name: 'Add row' }).click();
+    await bar.getByRole('button', { name: 'Discard' }).click();
+    await expect.element(title).toHaveValue('New');
+    await expect.element(screen.getByText('1 rows')).toBeInTheDocument();
+  });
+
+  it('clears an accepted create form only when it is repeatable, without moving focus', async () => {
+    const { enhance, markSent } = capturing();
+    const screen = await render(EntityForm, { definition: commentForm, mode: 'create', enhance });
+    const body = screen.getByRole('textbox', { name: 'Comment' });
+    await userEvent.type(body, 'Lovely');
+    const first = hiddenId(screen.container);
+    markSent('accepted');
+    await expect.element(body).toHaveValue('Lovely');
+    expect(hiddenId(screen.container)).toBe(first);
+
+    await screen.rerender({ repeatable: true });
+    markSent('accepted');
+    await expect.element(body).toHaveValue('');
+    await expect.element(body).toHaveFocus();
+    expect(hiddenId(screen.container)).not.toBe(first);
+  });
+});
+
+describe('hiddenValues', () => {
+  it('changes a hidden value while keeping what is typed, and outlives a reset', async () => {
+    const { enhance, markSent } = capturing();
+    const screen = await render(EntityForm, {
+      definition: commentForm,
+      mode: 'create',
+      initial: { parentId: 'thread' },
+      repeatable: true,
+      saveBar: true,
+      enhance,
+    });
+    const body = screen.getByRole('textbox', { name: 'Comment' });
+    expect(postedBy(screen.container)).toMatchObject({ parentId: 'thread' });
+
+    await screen.rerender({ hiddenValues: { parentId: 'comment-1', body: 'ignored' } });
+    // The user didn't change it, so there is nothing of theirs to save.
+    expect(screen.getByRole('region').elements()).toHaveLength(0);
+    await userEvent.type(body, 'Agreed');
+    expect(postedBy(screen.container)).toMatchObject({ parentId: 'comment-1', body: 'Agreed' });
+
+    markSent('accepted');
+    await expect.element(body).toHaveValue('');
+    expect(postedBy(screen.container)).toMatchObject({ parentId: 'comment-1' });
+
+    await userEvent.type(body, 'Hm');
+    await screen.rerender({ hiddenValues: {} });
+    expect(postedBy(screen.container)).toMatchObject({ parentId: 'thread', body: 'Hm' });
+  });
+});
+
+describe('two forms on one page', () => {
+  it('labels and links each to its own controls', async () => {
+    const failed = Option.some({ errors: { body: { _errors: ['Say something'] } } });
+    const props = { definition: commentForm, mode: 'create', errorSummary: true } as const;
+    const answer = await render(EntityForm, { ...props, 'aria-label': 'Answer' });
+    const comment = await render(EntityForm, {
+      ...props,
+      'aria-label': 'Comment form',
+      formState: failed,
+    });
+    const boxes = document.querySelectorAll('textarea');
+    expect(boxes).toHaveLength(2);
+    expect(boxes[0]?.id).not.toBe(boxes[1]?.id);
+    const second = comment.container.querySelector('textarea');
+    await comment.getByRole('link', { name: 'Say something' }).click();
+    expect(document.activeElement).toBe(second);
+    expect(answer.container.querySelector('label')?.htmlFor).toBe(
+      answer.container.querySelector('textarea')?.id,
+    );
+  });
+
+  it('takes a prefix the page chooses, and gives a widget its id', async () => {
+    const screen = await render(EntityForm, {
+      definition: thingForm,
+      mode: 'create',
+      idPrefix: 'thing',
+    });
+    await expect
+      .element(screen.getByRole('textbox', { name: /Title/ }))
+      .toHaveAttribute('id', 'thing-title');
+    await expect
+      .element(screen.getByRole('combobox', { name: 'Parent' }))
+      .toHaveAttribute('id', 'thing-parentId');
   });
 });

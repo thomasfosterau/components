@@ -1,11 +1,16 @@
 /**
  * Storybook only: a `defineEntityForm` definition shaped like an app's — a
  * client-id create, a required title, a gated parent picker, a note, a
- * summary, a date and an enum-kind status.
+ * summary, a date and an enum-kind status — and a `defineForm` one whose two
+ * boxes make one command field.
  */
 
-import { defineEntityForm } from '@thomasfosterau/effect-forms-svelte/EntityForm';
+import { defineEntityForm, defineForm } from '@thomasfosterau/effect-forms-svelte/EntityForm';
+import type { ComponentProps } from 'svelte';
+import { createAttachmentKey } from 'svelte/attachments';
+import { on } from 'svelte/events';
 import * as Schema from 'effect/Schema';
+import type EntityForm from '../../lib/forms/EntityForm.svelte';
 import ParentPicker from './EntityFormParentPicker.svelte';
 
 const Uuid = Schema.String.check(Schema.isUUID());
@@ -57,3 +62,41 @@ export const bedForm = defineEntityForm(
     }),
   ],
 );
+
+const Harvest = Schema.Struct({
+  id: Schema.String,
+  quantity: Schema.String,
+  unit: Schema.String,
+  pickedOn: Schema.String,
+});
+
+// fallow-ignore-next-line unused-export
+export const harvestForm = defineForm(
+  {
+    create: Harvest,
+    update: Harvest,
+    submit: { create: () => 'Log harvest', update: () => 'Save harvest' },
+  },
+  (field) => [
+    field.text('quantity', { label: () => 'Quantity', type: 'number', limits: { min: 0 } }),
+    field.select('unit', {
+      label: () => 'Unit',
+      options: () => [
+        { value: 'kg', label: 'Kilograms' },
+        { value: 'bunch', label: 'Bunches' },
+      ],
+    }),
+    field.text('pickedOn', { label: () => 'Picked on', type: 'date' }),
+  ],
+);
+
+/** An `enhance` that keeps every submission, as the form library's does while offline. */
+// fallow-ignore-next-line unused-export
+export const keepOnSubmit: NonNullable<ComponentProps<typeof EntityForm>['enhance']> = (form) => ({
+  method: 'post',
+  [createAttachmentKey()]: (node: HTMLFormElement) =>
+    on(node, 'submit', (event) => {
+      event.preventDefault();
+      form.markSent('kept');
+    }),
+});

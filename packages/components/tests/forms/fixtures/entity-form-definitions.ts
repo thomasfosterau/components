@@ -4,10 +4,10 @@
  * a required title, a required FK behind a gated picker, an optional note, a
  * multiline summary, a date, a numeric field, an enum-kind status, and a
  * contributor-style row list. `flagForm` adds boolean-kind fields, `placeForm` hints,
- * a hidden parent, native types and limits.
+ * a hidden parent, native types and limits. `commentForm` and `entryForm` are `defineForm` definitions.
  */
 
-import { defineEntityForm } from '@thomasfosterau/effect-forms-svelte/EntityForm';
+import { defineEntityForm, defineForm } from '@thomasfosterau/effect-forms-svelte/EntityForm';
 import * as Schema from 'effect/Schema';
 import Picker from './EntityFormPicker.svelte';
 import RowsWidget from './EntityFormRows.svelte';
@@ -120,6 +120,47 @@ export const placeForm = defineEntityForm(
       label: () => 'Status',
       hint: () => 'Drafts stay private',
       optionLabels: { draft: () => 'Draft', published: () => 'Published' },
+    }),
+  ],
+);
+
+const Comment = Schema.Struct({
+  id: Schema.String,
+  parentId: Schema.String,
+  body: Schema.String,
+});
+
+export const commentForm = defineForm(
+  {
+    create: Comment,
+    update: Comment,
+    submit: { create: () => 'Post', update: () => 'Save' },
+  },
+  (field) => [field.hidden('parentId'), field.textarea('body', { label: () => 'Comment' })],
+);
+
+const Entry = Schema.Struct({
+  quantity: Schema.String,
+  unit: Schema.String,
+  kind: Schema.String,
+});
+
+export const entryForm = defineForm(
+  {
+    create: Entry,
+    update: Entry,
+    submit: { create: () => 'Log', update: () => 'Save' },
+  },
+  (field) => [
+    field.text('quantity', { label: () => 'Quantity', type: 'number', limits: { min: 0 } }),
+    field.select('unit', {
+      label: () => 'Unit',
+      options: () => [{ value: 'cm', label: 'Centimetres' }],
+    }),
+    field.select('kind', {
+      label: () => 'Kind',
+      required: true,
+      options: () => [{ value: 'watering', label: 'Watering' }],
     }),
   ],
 );

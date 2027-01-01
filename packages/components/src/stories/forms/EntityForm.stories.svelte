@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { defineMeta } from '@storybook/sveltekit';
   import EntityForm from '../../lib/forms/EntityForm.svelte';
-  import { bedForm } from './entity-form-demo.ts';
+  import { bedForm, harvestForm, keepOnSubmit } from './entity-form-demo.ts';
 
   const { Story } = defineMeta({
     title: 'Forms/EntityForm',
@@ -40,6 +40,15 @@
       status: 'published',
     }}
     onsubmit={(event) => event.preventDefault()}
+  />
+</Story>
+
+<Story name="Kept on the device" asChild>
+  <EntityForm
+    definition={harvestForm}
+    mode="create"
+    initial={{ pickedOn: '2026-04-15' }}
+    enhance={keepOnSubmit}
   />
 </Story>
 

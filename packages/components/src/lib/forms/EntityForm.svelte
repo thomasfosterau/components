@@ -1,9 +1,9 @@
 <!-- @component
-Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition through this library’s field primitives.
+Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` or `defineForm` definition through this library’s field primitives.
 -->
 <!--
   EntityForm — the generic renderer for an `@thomasfosterau/effect-forms-svelte`
-  `defineEntityForm` definition: it walks `definition.entriesFor(mode)` and
+  `defineEntityForm` or `defineForm` definition: it walks `definition.entriesFor(mode)` and
   renders each entry through this library's field primitives —
   `FormField` + `TextInput` / `DateInput` / `Textarea` / `Select` for scalars
   and selects, and the entry's own component for a bespoke widget (a picker,
@@ -25,7 +25,20 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   edit page's values must land in the SSR HTML. There is no `$effect`
   re-seeding, so a value typed before hydration is never wiped by a late seed.
   A create form whose command carries a client id gets one minted here, once
-  per mount, so a retried submission stays idempotent.
+  per mount, so a retried submission stays idempotent, and another each time
+  the form starts afresh.
+
+  **Starting afresh.** A create form does so once a submission has been kept
+  on the device, or accepted when `repeatable`: the store and rows go back to
+  their seeds under a new client id, so a second press can't repeat the first
+  submission, and widgets mount again, since one may hold state of its own.
+  The other controls stay mounted, so focus stays put. The native
+  `form.reset()` is never called: it would blank the date boxes. A kept update
+  form keeps what was typed, as its new saved values.
+
+  **Status.** The store's `sent` outcome shows above the buttons, in a status
+  region that is always in the document: one that arrives with its text isn't
+  announced. It clears as the next submission starts.
 
   **A failed submission without JavaScript.** `formState` is what the page's
   action handed back. Its values and errors are applied over the seed as the
@@ -34,11 +47,14 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   create form keeps the client id it posted, and a `rows` widget the list.
 
   **The widget contract.** A widget entry receives, in this order: its
-  definition's `props()`, then the caller's `fieldProps[key]`, then the bridge
-  — `name`, `value`, `onChange`, `errors`. The bridge is spread LAST, so
-  neither of the first two can sever the store binding. A `value` widget
-  bridges a string field of the store; a `rows` widget bridges a row list held
-  here and serialises it itself (its own hidden input).
+  control's `id`, then its definition's `props()`, then the caller's
+  `fieldProps[key]`, then the bridge — `name`, `value`, `onChange`, `errors`.
+  The bridge is spread LAST, so nothing before it can sever the store binding.
+  A `value` widget bridges a string field of the store; a `rows` widget
+  bridges a row list held here and serialises it itself (its own hidden input).
+
+  **Selects.** A select whose entry isn't `required` keeps its blank option
+  selectable, so an edit can empty it.
 
   **Submission.** `enhance(form)` supplies the spreadable `<form>` attributes.
   It defaults to the store's own `form.props` (POST + its progressive
@@ -51,8 +67,10 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   labels are `trueLabel` / `falseLabel`, overridable per key through
   `fieldProps[key]`.
 
-  **Hidden fields.** A `hidden` entry posts its seeded value (`initial[key]`)
-  and has no control to show errors at, so its errors join the form-level ones.
+  **Hidden fields.** A `hidden` entry posts its seeded value (`initial[key]`),
+  or the `hiddenValues` prop's while it names the key, and has no control to
+  show errors at, so its errors join the form-level ones. It never counts as
+  an unsaved change.
 
   **Limits.** `definition.limitsFor(mode)` gives text fields their `minlength`
   / `maxlength` and `number` inputs their `min` / `max` / `step`.
@@ -63,8 +81,8 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
 
   **Error summary.** `errorSummary` renders an `ErrorSummary` at the top of
   the form: every field's visible errors, in entry order, each linking to the
-  control (`entity-form-<key>`, the id of every scalar and select field; a
-  widget links to that id only if it puts it on its focusable part), and the
+  control (`<idPrefix>-<key>`, the id of every scalar and select field; a
+  widget links only if it puts the `id` it is given on its focusable part), and the
   form-level messages above them. It replaces the separate `FormErrors` block
   rather than nesting alerts in alerts. It takes focus only once the form has
   been submitted (or was posted, `isPosted`), and again on every further
@@ -84,12 +102,16 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
 -->
 <script lang="ts">
   import type {
-    EntityFormDefinition,
+    FormDefinition,
     ScalarEntry,
     SelectEntry,
     WidgetEntry,
   } from '@thomasfosterau/effect-forms-svelte/EntityForm';
-  import { createForm, type FormStore } from '@thomasfosterau/effect-forms-svelte/FormStore';
+  import {
+    createForm,
+    type FormStore,
+    type SentOutcome,
+  } from '@thomasfosterau/effect-forms-svelte/FormStore';
   import type { ActionFormState } from '@thomasfosterau/effect-forms-svelte/kit/FormStateReaders';
   import * as Array from 'effect/Array';
   import * as Option from 'effect/Option';
@@ -97,7 +119,7 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   import * as Record from 'effect/Record';
   import * as Result from 'effect/Result';
   import * as Schema from 'effect/Schema';
-  import type { ComponentProps } from 'svelte';
+  import type { ComponentProps, Snippet } from 'svelte';
   import type { HTMLFormAttributes } from 'svelte/elements';
   import DateInput from '../fields/DateInput.svelte';
   import type { FieldControl } from '../fields/field-types.ts';
@@ -105,6 +127,7 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   import Select from '../fields/Select.svelte';
   import TextInput from '../fields/TextInput.svelte';
   import { safeHref } from '../links/safe-href.ts';
+  import Alert from '../ui/Alert.svelte';
   import Textarea from '../fields/Textarea.svelte';
   import FormActions from './FormActions.svelte';
   import ErrorSummary from './ErrorSummary.svelte';
@@ -115,7 +138,7 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   /** The store's data: the definition's all-string input, one value per entry key (absent until set). */
   type EntityFormData = Readonly<Record<string, string | undefined>>;
   /** The store `enhance` receives: validated by the mode's input schema, over {@link EntityFormData}. */
-  type Store = FormStore<EntityFormDefinition['createInput'], EntityFormData>;
+  type Store = FormStore<FormDefinition['createInput'], EntityFormData>;
   /** A widget entry's own props: its definition's `props()` shape (`WidgetOwnProps`), owned by the form library. */
   type WidgetProps = ReturnType<WidgetEntry['props']>;
   /** What the renderer bridges into a widget, spread after its own props. */
@@ -134,8 +157,8 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
       };
 
   interface Props extends Omit<HTMLFormAttributes, 'action' | 'method' | 'children'> {
-    /** The form definition from `defineEntityForm`. */
-    definition: EntityFormDefinition;
+    /** The form definition, from `defineEntityForm` or `defineForm`. */
+    definition: FormDefinition;
     /** Which of the definition’s entry sets to render. */
     mode: 'create' | 'update';
     /** Where Cancel goes. Omitted renders no cancel link. */
@@ -153,6 +176,13 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
      */
     initialRows?: Readonly<Record<string, readonly unknown[]>> | undefined;
     /**
+     * Values for hidden entries that change after mount, by key: the comment
+     * being replied to. A change keeps what is typed, and a reset keeps the
+     * value. A key left out again goes back to its value in `initial`.
+     * @defaultValue `{}`
+     */
+    hiddenValues?: Readonly<Record<string, string>> | undefined;
+    /**
      * What a failed action handed back, from the form library's
      * `formStateOf(form)`: the form renders the posted values and their errors.
      * Read once, at mount, so a submission without JavaScript keeps both; an
@@ -161,7 +191,9 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
      */
     formState?: Option.Option<ActionFormState> | undefined;
     /**
-     * Render-time extra props per widget key (a picker's load-resolved `options`).
+     * Render-time extra props per widget key (a picker's load-resolved
+     * `options`). On a select entry, `options` (`{ value, label }[]`) replaces
+     * the definition's.
      * @defaultValue `{}`
      */
     fieldProps?: Readonly<Record<string, Readonly<WidgetProps>>> | undefined;
@@ -170,6 +202,30 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
      * @defaultValue the store's own `form.props`
      */
     enhance?: ((form: Store) => Store['props']) | undefined;
+    /**
+     * Start a create form afresh once the server accepts a submission and the
+     * page stays (an answer or comment form): back to its initial values,
+     * under a new client id. A submission kept on the device does this anyway.
+     * @defaultValue `false`
+     */
+    repeatable?: boolean | undefined;
+    /**
+     * Prefix of every control's id (`<idPrefix>-<key>`), unique to each form by
+     * default. Set it for a link or script that needs to know the ids.
+     */
+    idPrefix?: string | undefined;
+    /**
+     * The message above the buttons once a submission has gone through, until
+     * the next one starts. It is given how: `'accepted'` by the server, or
+     * `'kept'` on the device. Announced to screen readers.
+     * @defaultValue `keptLabel` for a kept submission, and nothing for an accepted one
+     */
+    status?: Snippet<[outcome: SentOutcome]> | undefined;
+    /**
+     * The message for a submission kept on the device.
+     * @defaultValue `'Saved on this device.'`
+     */
+    keptLabel?: string | undefined;
     /**
      * Text of the cancel link.
      * @defaultValue `'Cancel'`
@@ -238,6 +294,7 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
       | undefined;
   }
 
+  const uid = $props.id();
   let {
     definition,
     mode,
@@ -245,9 +302,14 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
     action,
     initial = {},
     initialRows = {},
+    hiddenValues = {},
     formState = Option.none(),
     fieldProps = {},
     enhance = (form) => form.props,
+    repeatable = false,
+    idPrefix = `entity-form-${uid}`,
+    status,
+    keptLabel = 'Saved on this device.',
     cancelLabel = 'Cancel',
     pendingLabel = 'Saving…',
     selectPlaceholder = 'Choose…',
@@ -263,6 +325,11 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
     ...rest
   }: Props = $props();
 
+  /** Whether `fieldProps[key].options` are a select's. */
+  const isSelectOptions = Schema.is(
+    Schema.Array(Schema.Struct({ value: Schema.String, label: Schema.String })),
+  );
+
   /** Parse the JSON a `rows` widget posted its list as. */
   const decodeRows = Schema.decodeUnknownResult(
     Schema.fromJsonString(Schema.mutable(Schema.Array(Schema.Unknown))),
@@ -272,6 +339,11 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   // not reactive.
   // svelte-ignore state_referenced_locally
   const configured = { definition, mode, initial, initialRows, formState };
+  const entries = configured.definition.entriesFor(configured.mode);
+  const [shownEntries, hiddenEntries] = Array.partition(entries, (entry) =>
+    Predicate.isTagged(entry, 'hidden') ? Result.fail(entry) : Result.succeed(entry),
+  );
+  const isCreate = configured.mode === 'create';
 
   const baseDefaults =
     configured.mode === 'create'
@@ -282,26 +354,27 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
     onNone: () => ({}),
     onSome: ({ data = {} }) => Record.filter(data, (_, key) => Record.has(baseDefaults, key)),
   });
-  const clientId =
-    configured.mode === 'create' && configured.definition.clientId
-      ? { id: posted['id'] || crypto.randomUUID() }
-      : undefined;
-  const defaults = { ...baseDefaults, ...configured.initial, ...clientId };
+  const hasClientId = isCreate && configured.definition.clientId;
+  const clientId = hasClientId ? { id: posted['id'] || crypto.randomUUID() } : undefined;
+  const seed = { ...baseDefaults, ...configured.initial };
+  /** What the `hiddenValues` prop gives this mode's hidden entries. */
+  const givenHidden = () =>
+    Record.filter(hiddenValues, (_, key) => hiddenEntries.some((entry) => entry.key === key));
+  const defaults = { ...seed, ...givenHidden(), ...clientId };
 
-  const form: Store = createForm({
-    schema:
-      configured.mode === 'create'
-        ? configured.definition.createInput
-        : configured.definition.updateInput,
-    defaults,
-  });
+  const form: Store = createForm(
+    {
+      schema: isCreate ? configured.definition.createInput : configured.definition.updateInput,
+      defaults,
+    },
+    { onSent: (outcome) => (isCreate ? settleCreate : settleUpdate)(outcome) },
+  );
   if (Option.isSome(configured.formState)) {
     form.setServerState(
-      { ...defaults, ...posted, ...clientId },
+      { ...defaults, ...posted, ...givenHidden(), ...clientId },
       configured.formState.value.errors ?? {},
     );
   }
-  const entries = configured.definition.entriesFor(configured.mode);
   const seedRows = (): Record<string, unknown[]> =>
     Record.fromEntries(
       entries
@@ -327,15 +400,61 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
 
   let rows: Record<string, unknown[]> = $state({ ...seedRows(), ...postedRows });
   let rowsChanged = $state(!Record.isEmptyRecord(postedRows));
-  const isDirty = $derived(form.isTainted || rowsChanged);
+  /** The rows Discard goes back to. */
+  let savedRows = seedRows();
+  /** Counts the times the form has started afresh, to mount its widgets again. */
+  let round = $state(0);
+  const isDirty = $derived(
+    rowsChanged || shownEntries.some((entry) => form.taintedAt(focus(entry.key))),
+  );
   $effect(() => {
     dirty = isDirty;
   });
   const discard = (): void => {
     form.reset();
-    rows = seedRows();
+    rows = Record.map(savedRows, (list) => [...list]);
     rowsChanged = false;
   };
+
+  const startAfresh = (): void => {
+    form.reset({
+      ...seed,
+      ...givenHidden(),
+      ...(hasClientId && { id: crypto.randomUUID() }),
+    });
+    savedRows = seedRows();
+    rows = seedRows();
+    rowsChanged = false;
+    round += 1;
+  };
+  /** Take what is typed as the saved values. */
+  const adoptTyped = (): void => {
+    form.reset(form.capture().data);
+    savedRows = $state.snapshot(rows);
+    rowsChanged = false;
+  };
+  const settleCreate = (outcome: SentOutcome): void => {
+    if (outcome === 'kept' || repeatable) startAfresh();
+  };
+  const settleUpdate = (outcome: SentOutcome): void => {
+    if (outcome === 'kept') adoptTyped();
+  };
+
+  // Read from the prop too, so the server's HTML and the first paint have it.
+  const hiddenValue = (key: string): string => hiddenValues[key] ?? getField(key);
+
+  /** The keys `hiddenValues` has named, which go back to their seeds once it doesn't. */
+  let hiddenNamed: Readonly<Record<string, true>> = {};
+  // The store holds what is posted and validated, so a hidden value the page
+  // changes, or a reset takes back, is written to it.
+  $effect(() => {
+    const given = givenHidden();
+    hiddenNamed = { ...hiddenNamed, ...Record.map(given, () => true as const) };
+    Record.keys(hiddenNamed).forEach((key) => {
+      const next = given[key] ?? seed[key] ?? '';
+      if (getField(key) !== next) setField(key, next);
+    });
+  });
 
   const bridge = (entry: WidgetEntry): WidgetBridge =>
     entry.bridge === 'rows'
@@ -355,11 +474,15 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
           errors: fieldErrors(entry.key),
         };
 
-  const selectOptions = (entry: SelectEntry) =>
-    (configured.definition.fieldFor(entry.key).options ?? []).map((value) => ({
+  const selectOptions = ({ key, options }: SelectEntry) => {
+    const given = fieldProps[key]?.['options'];
+    if (isSelectOptions(given)) return given;
+    if (options.options !== undefined) return options.options();
+    return (configured.definition.fieldFor(key).options ?? []).map((value) => ({
       value,
-      label: entry.options.optionLabels[value]?.() ?? value,
+      label: options.optionLabels[value]?.() ?? value,
     }));
+  };
 
   const isBoolean = (entry: ScalarEntry): boolean =>
     configured.definition.fieldFor(entry.key).kind === 'boolean';
@@ -391,11 +514,8 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
     const { min, max, step } = limits[key] ?? {};
     return { min, max, step };
   };
-  const [shownEntries, hiddenEntries] = Array.partition(entries, (entry) =>
-    Predicate.isTagged(entry, 'hidden') ? Result.fail(entry) : Result.succeed(entry),
-  );
 
-  const showHiddenId = configured.mode === 'update' || configured.definition.clientId;
+  const showHiddenId = Record.has(baseDefaults, 'id');
   const submitLabel = $derived(
     mode === 'create' ? definition.submit.create() : definition.submit.update(),
   );
@@ -414,21 +534,27 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
     ...hiddenEntries.flatMap((entry) => fieldErrors(entry.key)),
     ...(messages ?? []),
   ]);
-  const FORM_ID = 'entity-form';
-  const controlId = (key: string): string => fieldId(FORM_ID, key);
+  const controlId = (key: string): string => fieldId(idPrefix, key);
+  /** The outcome to show a message for. */
+  const sentMessage = $derived(
+    Option.getOrUndefined(
+      Option.filter(form.sent, (outcome) => status !== undefined || outcome === 'kept'),
+    ),
+  );
   const summary = $derived(errorSummary === false ? undefined : errorSummary);
   const summaryItems = $derived(
     errorSummaryItems(
       Record.fromEntries(shownEntries.map((entry) => [entry.key, fieldErrors(entry.key)])),
-      FORM_ID,
+      idPrefix,
     ),
   );
+  const isRequired = (entry: SelectEntry | ScalarEntry): boolean => entry.options.required === true;
   // The `FormField` wrapper is the same for a select and a scalar entry.
   const fieldAttrs = (entry: SelectEntry | ScalarEntry) => ({
     id: controlId(entry.key),
     label: entry.options.label(),
     hint: entry.options.hint?.(),
-    required: entry.options.required === true,
+    required: isRequired(entry),
     errors: fieldErrors(entry.key),
     requiredLabel,
   });
@@ -483,12 +609,17 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
   {/if}
 {/snippet}
 
+<!-- What a submission kept on the device says, unless the page has its own `status`. -->
+{#snippet kept()}
+  <Alert tone="success" live="off">{keptLabel}</Alert>
+{/snippet}
+
 <form {...rest} {...enhance(form)} action={safeHref(action)} class={['space-y-4', className]}>
   {#if showHiddenId}
     <input type="hidden" name="id" value={getField('id')} />
   {/if}
   {#each hiddenEntries as entry (entry.key)}
-    <input type="hidden" name={entry.key} value={getField(entry.key)} />
+    <input type="hidden" name={entry.key} value={hiddenValue(entry.key)} />
   {/each}
 
   {#if summary === undefined}
@@ -506,7 +637,14 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
 
   {#each shownEntries as entry (entry.key)}
     {#if entry._tag === 'widget'}
-      <entry.component {...entry.props()} {...fieldProps[entry.key] ?? {}} {...bridge(entry)} />
+      {#key round}
+        <entry.component
+          id={controlId(entry.key)}
+          {...entry.props()}
+          {...fieldProps[entry.key]}
+          {...bridge(entry)}
+        />
+      {/key}
     {:else if entry._tag === 'select'}
       <FormField {...fieldAttrs(entry)}>
         {#snippet children(control)}
@@ -515,6 +653,7 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
             name={entry.key}
             options={selectOptions(entry)}
             placeholder={selectPlaceholder}
+            clearable={!isRequired(entry)}
             bind:value={() => getField(entry.key), (next: string) => setField(entry.key, next)}
           />
         {/snippet}
@@ -527,6 +666,13 @@ Renders an `@thomasfosterau/effect-forms-svelte` `defineEntityForm` definition t
       </FormField>
     {/if}
   {/each}
+
+  <!-- Out of the flow while empty, so it adds no gap. -->
+  <div role="status" class={{ 'sr-only': sentMessage === undefined }}>
+    {#if sentMessage !== undefined}
+      {@render (status ?? kept)(sentMessage)}
+    {/if}
+  </div>
 
   <FormActions
     {submitLabel}
